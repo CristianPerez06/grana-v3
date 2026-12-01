@@ -46,8 +46,8 @@ cp apps/web/.env.example apps/web/.env
 
 | Variable                        | Dónde encontrarla                                              |
 | ------------------------------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Panel de Supabase → Project Settings → API → Project URL       |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Panel de Supabase → Project Settings → API → Publishable key   |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Panel de Supabase → Project Settings → Data API → Project URL  |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Panel de Supabase → Project Settings → API Keys → Publishable key |
 
 ### 4. Configuración inicial de Supabase
 
