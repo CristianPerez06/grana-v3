@@ -217,18 +217,18 @@ Hoy son dos, ambas Supabase, ambas con prefijo `EXPO_PUBLIC_` (ver `apps/mobile/
 | Variable | Para qué |
 |----------|----------|
 | `EXPO_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase. |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Anon/publishable key — la security boundary real es RLS en la base, no esta key. |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (`sb_publishable_…`); el nombre `ANON_KEY` es histórico. La security boundary real es RLS en la base, no esta key. |
 
-> **Sobre el prefijo `EXPO_PUBLIC_`**: Expo inlinea estas variables en el bundle JS que se shipea al dispositivo. Cualquiera con la app puede extraerlas. Por eso `--visibility plaintext` es correcto en EAS — no hay nada que ocultar a nivel del CI/dashboard que no sea ya visible en el cliente. La seguridad real vive en Supabase: RLS (Row Level Security) sobre cada tabla, y rotación de la anon key si alguna vez se considera comprometida.
+> **Sobre el prefijo `EXPO_PUBLIC_`**: Expo inlinea estas variables en el bundle JS que se shipea al dispositivo. Cualquiera con la app puede extraerlas. Por eso `--visibility plaintext` es correcto en EAS — no hay nada que ocultar a nivel del CI/dashboard que no sea ya visible en el cliente. La seguridad real vive en Supabase: RLS (Row Level Security) sobre cada tabla, y rotación de la publishable key si alguna vez se considera comprometida.
 
 ### 4.2 De dónde sacar los valores
 
 Dos fuentes equivalentes:
 
 - **`apps/mobile/.env` local** — si ya configuraste `expo start` para que conecte a Supabase, los valores ya están ahí.
-- **Dashboard de Supabase** → Project Settings → API:
-  - `Project URL` → `EXPO_PUBLIC_SUPABASE_URL`
-  - `Publishable key` (la `anon` key pública) → `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+- **Dashboard de Supabase**:
+  - `Project URL` (Project Settings → Data API) → `EXPO_PUBLIC_SUPABASE_URL`
+  - `Publishable key` (Project Settings → API Keys, empieza con `sb_publishable_`) → `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Las claves de la pestaña **Legacy API Keys** están desactivadas.
 
 ### 4.3 Crear las variables con `eas env:create`
 
@@ -247,7 +247,7 @@ pnpm --filter mobile exec eas env:create \
 pnpm --filter mobile exec eas env:create \
   --environment production \
   --name EXPO_PUBLIC_SUPABASE_ANON_KEY \
-  --value '<tu anon key>' \
+  --value '<tu publishable key>' \
   --type string \
   --visibility plaintext \
   --scope project \
@@ -278,7 +278,7 @@ Tiene que listar `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`. P
 
 - **Nueva máquina del equipo** — no hace falta tocar nada. EAS las resuelve en cloud, cualquier `eas build` desde cualquier máquina las picks up.
 - **Cambia el Supabase project** — actualizar con `eas env:update` (mismo formato, sustituye el valor).
-- **Rotación de la anon key** — idem `eas env:update`. Las builds anteriores ya distribuidas siguen usando la key vieja hasta que se rebuildeen.
+- **Rotación de la publishable key** — idem `eas env:update`. Las builds anteriores ya distribuidas siguen usando la key vieja hasta que se rebuildeen.
 - **Se agrega un environment nuevo** (e.g., `staging`, `preview`) — repetir el flow para el environment nuevo. EAS no copia env vars entre environments automáticamente.
 
 ---

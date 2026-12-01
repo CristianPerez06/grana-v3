@@ -2,7 +2,7 @@
 
 Pasos punta a punta para integrar Supabase en este proyecto Next.js 16 App Router, tanto para **autenticación** como para **acceso a base de datos**, usando el paquete `@supabase/ssr` (que tiene buen soporte para SSR).
 
-> **Un único proyecto Supabase para web y mobile.** Tanto `apps/web` como `apps/mobile` (Expo) consumen el mismo proyecto: misma base de datos, mismas migraciones, mismos templates de email, mismos usuarios. Cambian sólo los wrappers del cliente: web usa `@supabase/ssr` (cookies de Next) y mobile usa `@supabase/supabase-js` con storage adaptado a AsyncStorage. La configuración de provider, URLs de redirect y templates descripta abajo aplica a ambas plataformas — usá la misma `Project URL` y `anon key` en los `.env` de cada app. Agregá la(s) URL(s) de redirect de mobile (por ejemplo `grana://auth/callback` o el deeplink que use tu build de Expo) además de las de web.
+> **Un único proyecto Supabase para web y mobile.** Tanto `apps/web` como `apps/mobile` (Expo) consumen el mismo proyecto: misma base de datos, mismas migraciones, mismos templates de email, mismos usuarios. Cambian sólo los wrappers del cliente: web usa `@supabase/ssr` (cookies de Next) y mobile usa `@supabase/supabase-js` con storage adaptado a AsyncStorage. La configuración de provider, URLs de redirect y templates descripta abajo aplica a ambas plataformas — usá la misma `Project URL` y **publishable key** en los `.env` de cada app. Agregá la(s) URL(s) de redirect de mobile (por ejemplo `grana://auth/callback` o el deeplink que use tu build de Expo) además de las de web.
 
 ---
 
@@ -11,10 +11,13 @@ Pasos punta a punta para integrar Supabase en este proyecto Next.js 16 App Route
 1. Andá a [supabase.com](https://supabase.com) e iniciá sesión.
 2. **New project** → elegí una organización, ponele un nombre (por ejemplo `grana-v3`), elegí un password fuerte para la base y la región más cercana.
 3. Esperá ~2 minutos a que se aprovisione.
-4. Abrí **Settings → API** y copiá:
-   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
-   - **anon public key** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - **service_role key** (opcional, solo server, nunca exponer) → `SUPABASE_SERVICE_ROLE_KEY`
+4. Copiá los dos valores que usa la app:
+   - **Project URL** (Project Settings → Data API) → `NEXT_PUBLIC_SUPABASE_URL`
+   - **Publishable key** (Project Settings → API Keys, empieza con `sb_publishable_`) → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+   La variable conserva el nombre `..._ANON_KEY` por historia, pero el valor es la publishable key: entra a la base con el rol `anon` cuando no hay sesión, igual que la anon key que reemplazó.
+
+   No uses las claves de la pestaña **Legacy API Keys** (`anon` y `service_role`, que empiezan con `eyJ…`): en este proyecto están desactivadas. Tampoco cargues una **Secret key** (`sb_secret_…`) en ninguna app: saltea RLS, y ni web ni mobile la necesitan (spec `db-access-boundary`).
 
 ---
 
@@ -37,9 +40,7 @@ Creá `.env.local` en la raíz del proyecto (ya viene ignorado por Next.js):
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-public-key>
-# Opcional, solo server:
-SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_<...>
 ```
 
 Mantené además un `.env.example` (este sí versionado) con los placeholders vacíos para que tus colaboradores sepan qué variables necesitan.
@@ -241,7 +242,7 @@ create table public.todos (
 
 ### 7.2 Habilitar Row Level Security (RLS)
 
-**Crítico.** Sin RLS la anon key puede leer y escribir todo.
+**Crítico.** Sin RLS, cualquiera con la publishable key (que es pública: va en el bundle) puede leer y escribir todo lo que el rol `anon` tenga permitido.
 
 ```sql
 alter table public.todos enable row level security;

@@ -4,25 +4,28 @@
 
 Define la frontera de acceso a datos a nivel base: qué puede hacer el rol `anon` sobre el schema `public` (nada), qué privilegios de tabla y de función existen por rol, y la invariante de cobertura RLS que impide que una tabla nueva quede expuesta.
 
-Existe porque la garantía era **emergente** y no estructural: se sostenía porque ~58 policies dereferencian `auth.uid()` una por una, sin una sola regla que lo afirmara, y una tabla futura sin `ENABLE ROW LEVEL SECURITY` la habría roto entera. La anon key es pública por diseño —web y mobile la inlinean en el bundle—, así que lo único que separa a un visitante anónimo de los datos es lo que esa key habilita. Acá las migraciones se aplican a mano desde el dashboard, sin CLI ni pipeline, por lo que la aserción ejecutable de cobertura es la única defensa automatizada contra una tabla mal configurada.
+Existe porque la garantía era **emergente** y no estructural: se sostenía porque ~58 policies dereferencian `auth.uid()` una por una, sin una sola regla que lo afirmara, y una tabla futura sin `ENABLE ROW LEVEL SECURITY` la habría roto entera. La clave pública del proyecto —la publishable key (`sb_publishable_…`), que reemplazó a la anon key con formato JWT y entra con el rol `anon`— es pública por diseño: web y mobile la inlinean en el bundle. Así que lo único que separa a un visitante anónimo de los datos es lo que esa key habilita. Acá las migraciones se aplican a mano desde el dashboard, sin CLI ni pipeline, por lo que la aserción ejecutable de cobertura es la única defensa automatizada contra una tabla mal configurada.
 
 ## Requirements
+
 ### Requirement: El rol `anon` no tiene acceso a ningún dato de `public`
 
 El sistema SHALL garantizar que el rol `anon` no pueda leer ni escribir ninguna fila del schema `public`. La garantía SHALL ser estructural (ausencia de GRANT), no emergente (dependiente de que cada policy dereferencie `auth.uid()`).
 
 El sistema SHALL revocar los privilegios de tabla que Supabase otorga a `anon` por defecto, y SHALL revocar también los default privileges, de modo que una tabla creada en el futuro no reciba GRANT para `anon` automáticamente. El rol `authenticated` NO SHALL verse afectado.
 
-La anon key SHALL seguir siendo pública por diseño: es la que `apps/web` y `apps/mobile` inlinean en el bundle. Lo que este requirement acota no es la difusión de la key, sino lo que la key habilita.
+La clave pública del proyecto SHALL seguir siendo pública por diseño: es la que `apps/web` y `apps/mobile` inlinean en el bundle. Desde 2026-12-01 esa clave es la **publishable key** (`sb_publishable_…`), que reemplazó a la anon key con formato JWT y entra a la base con el mismo rol `anon` cuando no hay sesión. Lo que este requirement acota no es la difusión de la key, sino lo que la key habilita.
+
+Las claves heredadas con formato JWT (`anon` y `service_role`) SHALL permanecer desactivadas en el proyecto de Supabase. Ni `apps/web` ni `apps/mobile` SHALL usar una clave secreta (`sb_secret_…`) ni el rol `service_role`: esas claves saltean RLS, así que la frontera descrita acá dejaría de valer para cualquier código que las tuviera.
 
 #### Scenario: Lectura anónima de cualquier tabla
 
-- **WHEN** un cliente sin sesión ejecuta `GET /rest/v1/<tabla>?select=*` contra cualquier tabla de `public` con la anon key
+- **WHEN** un cliente sin sesión ejecuta `GET /rest/v1/<tabla>?select=*` contra cualquier tabla de `public` con la publishable key
 - **THEN** la respuesta no contiene ninguna fila de datos de usuario
 
 #### Scenario: Escritura anónima de cualquier tabla
 
-- **WHEN** un cliente sin sesión ejecuta `POST /rest/v1/<tabla>` con la anon key
+- **WHEN** un cliente sin sesión ejecuta `POST /rest/v1/<tabla>` con la publishable key
 - **THEN** la operación es rechazada
 
 #### Scenario: Tabla nueva sin policy no queda expuesta
@@ -36,7 +39,16 @@ La anon key SHALL seguir siendo pública por diseño: es la que `apps/web` y `ap
 - **WHEN** un usuario con sesión válida ejecuta cualquier lectura o escritura que sus policies permiten
 - **THEN** la operación funciona igual que antes de la revocación
 
----
+#### Scenario: Una clave heredada no da acceso
+
+- **WHEN** un cliente ejecuta cualquier request contra el proyecto con la anon key o la service_role key heredadas (formato JWT)
+- **THEN** la request es rechazada, porque esas claves están desactivadas
+
+#### Scenario: Las apps sólo cargan la publishable key
+
+- **WHEN** se revisa la configuración de `apps/web` y `apps/mobile`, en local, en Vercel y en EAS
+- **THEN** la única clave de Supabase que cargan es la publishable key
+- **AND** ninguna carga una clave secreta ni la service_role key
 
 ### Requirement: Las funciones ejecutables declaran su rol explícitamente
 
@@ -46,7 +58,7 @@ Esto aplica tanto a las funciones `SECURITY DEFINER` (donde el default sería di
 
 #### Scenario: Invocación anónima de un RPC
 
-- **WHEN** un cliente sin sesión invoca cualquier RPC de `public` con la anon key
+- **WHEN** un cliente sin sesión invoca cualquier RPC de `public` con la publishable key
 - **THEN** la llamada es rechazada por falta de privilegio de ejecución
 - **AND** el rechazo ocurre antes de que se evalúe el cuerpo de la función
 
@@ -59,8 +71,6 @@ Esto aplica tanto a las funciones `SECURITY DEFINER` (donde el default sería di
 
 - **WHEN** se audita el conjunto de funciones de `public` invocables como RPC
 - **THEN** cada una tiene un `REVOKE`/`GRANT` explícito en alguna migración
-
----
 
 ### Requirement: Toda tabla de `public` tiene cobertura RLS verificable
 

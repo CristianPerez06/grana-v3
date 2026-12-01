@@ -5,6 +5,7 @@
 Define la tabla `public.profiles` como espejo de `auth.users` con la información de perfil que Grana necesita por encima de lo que provee Supabase Auth. Cada alta de usuario crea automáticamente su fila de profile vía trigger, y el row queda protegido por Row Level Security para que cada usuario solo pueda leer y modificar el suyo. Es la base sobre la que otras capabilities suman campos de perfil (zona horaria financiera, marca de onboarding completado, etc.) mediante migraciones y deltas posteriores.
 
 ## Requirements
+
 ### Requirement: La tabla profiles refleja a los usuarios de auth
 
 El sistema SHALL mantener una tabla `public.profiles` con una fila por cada fila de `auth.users`. La tabla SHALL contener `id` (uuid primary key referenciando `auth.users(id)` con `on delete cascade`), `full_name` (text, not null), `email` (text, not null, unique) y `created_at` (timestamptz, not null, default `now()`).
@@ -59,6 +60,7 @@ El sistema SHALL NOT definir sobre la tabla ninguna policy adicional que ensanch
 
 - **WHEN** un cliente anónimo (sin sesión) ejecuta `select * from profiles`
 - **THEN** la query devuelve cero filas
+
 ### Requirement: La tabla profiles persiste la zona horaria financiera y el estado del onboarding
 
 El sistema SHALL extender la tabla `public.profiles` con dos columnas adicionales:
@@ -91,6 +93,7 @@ El sistema SHALL incluir los campos (`financial_timezone`, `onboarding_completed
 
 - **WHEN** un usuario autenticado con id `U1` ejecuta `UPDATE profiles SET onboarding_completed_at=now() WHERE id='U2'`
 - **THEN** el update afecta cero filas
+
 ### Requirement: La lectura de profiles de convivientes expone solo las columnas del allowlist
 
 El sistema SHALL exponer un RPC `SECURITY DEFINER` que devuelva los profiles de los miembros del hogar del invocante — incluido el propio invocante — restringido a las columnas `(id, full_name)`. El RPC SHALL resolver la pertenencia al hogar con `auth.uid()` internamente — no SHALL aceptar el id del otro usuario como parámetro de confianza — y SHALL tener `REVOKE EXECUTE ... FROM public` + `GRANT EXECUTE ... TO authenticated`.
@@ -119,7 +122,7 @@ El impacto directo de la exposición previa era acotado — el hogar tiene máxi
 
 #### Scenario: El RPC no es invocable sin sesión
 
-- **WHEN** un cliente sin sesión invoca el RPC con la anon key
+- **WHEN** un cliente sin sesión invoca el RPC con la publishable key
 - **THEN** la llamada es rechazada por falta de privilegio de ejecución
 
 #### Scenario: Un usuario no puede pedir el profile de alguien con quien no convive
