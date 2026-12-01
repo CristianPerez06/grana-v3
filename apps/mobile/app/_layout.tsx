@@ -2,7 +2,7 @@ import '../global.css'
 import '../lib/yup-locale'
 
 import { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { LogBox, View } from 'react-native'
 import { Slot, useRouter } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import {
@@ -23,6 +23,15 @@ import { LocaleProvider } from '../lib/locale-context'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 registerFocusManager()
+
+// A session stored months ago opens the app with a refresh token the service no
+// longer knows. supabase-js logs that with `console.error` and then removes the
+// session itself, so `SIGNED_OUT` takes the person to sign-in: expected, not a
+// failure (issue #201). Only that exact message is hidden, and only from the
+// development overlay — Metro still prints it, and a network or any other auth
+// error keeps showing. Release builds have no overlay, so this changes nothing
+// a person using the app sees.
+LogBox.ignoreLogs(['Invalid Refresh Token'])
 
 export default function RootLayout() {
   const router = useRouter()
