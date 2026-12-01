@@ -2,7 +2,7 @@
 
 Pasos punta a punta para integrar Supabase en este proyecto Next.js 16 App Router, tanto para **autenticación** como para **acceso a base de datos**, usando el paquete `@supabase/ssr` (que tiene buen soporte para SSR).
 
-> **Un único proyecto Supabase para web y mobile.** Tanto `apps/web` como `apps/mobile` (Expo) consumen el mismo proyecto: misma base de datos, mismas migraciones, mismos templates de email, mismos usuarios. Cambian sólo los wrappers del cliente: web usa `@supabase/ssr` (cookies de Next) y mobile usa `@supabase/supabase-js` con storage adaptado a AsyncStorage. La configuración de provider, URLs de redirect y templates descripta abajo aplica a ambas plataformas — usá la misma `Project URL` y **publishable key** en los `.env` de cada app. Agregá la(s) URL(s) de redirect de mobile (por ejemplo `grana://auth/callback` o el deeplink que use tu build de Expo) además de las de web.
+> **Un único proyecto Supabase para web y mobile.** Tanto `apps/web` como `apps/mobile` (Expo) consumen el mismo proyecto: misma base de datos, mismas migraciones, mismos templates de email, mismos usuarios. Cambian sólo los wrappers del cliente: web usa `@supabase/ssr` (cookies de Next) y mobile usa `@supabase/supabase-js` y guarda la sesión con `expo-secure-store`, que la cifra en el almacenamiento seguro del teléfono (`apps/mobile/lib/supabase.ts`). La configuración de provider, URLs de redirect y templates descripta abajo aplica a ambas plataformas — usá la misma `Project URL` y **publishable key** en los `.env` de cada app. Agregá la(s) URL(s) de redirect de mobile (por ejemplo `grana://auth/callback` o el deeplink que use tu build de Expo) además de las de web.
 
 ---
 
@@ -36,14 +36,24 @@ sale de `packages/supabase/src/types.ts`, que se mantiene a mano.
 
 ## 3. Variables de entorno
 
-Creá `.env.local` en la raíz del proyecto (ya viene ignorado por Next.js):
+Cada app tiene su propio `.env`, dentro de su carpeta: Next.js y Expo lo cargan desde la carpeta de la app, no desde la raíz del repo. Copiá los ejemplos versionados y completalos:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_<...>
+cp apps/web/.env.example apps/web/.env
+cp apps/mobile/.env.example apps/mobile/.env
 ```
 
-Mantené además un `.env.example` (este sí versionado) con los placeholders vacíos para que tus colaboradores sepan qué variables necesitan.
+```bash
+# apps/web/.env
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_<...>
+
+# apps/mobile/.env
+EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_<...>
+```
+
+Los dos `.env` están en `.gitignore`; los `.env.example` sí se versionan. Si agregás una variable, sumala también al `.env.example` de esa app.
 
 ---
 
@@ -554,22 +564,4 @@ esperando que "deshaga el release" deja el calendario adelantado y el dinero atr
 
 ## 14. Resumen de archivos
 
-```
-grana-v3/
-├── middleware.ts                       # session refresh + route protection
-├── .env.local                          # secrets (gitignored)
-├── .env.example                        # placeholders (committed)
-├── lib/supabase/
-│   ├── client.ts                       # browser client
-│   ├── server.ts                       # server client
-│   ├── middleware.ts                   # middleware helper
-│   └── database.types.ts               # generated types
-└── app/
-    ├── (auth)/
-    │   ├── login/
-    │   ├── signup/
-    │   ├── forgot-password/
-    │   └── reset-password/
-    ├── _actions/                       # signup/login/logout/reset server actions
-    └── auth/callback/route.ts          # OTP + PKCE callback
-```
+La estructura del repo (dónde viven los clientes de Supabase, las rutas de auth y los `.env` de cada app) está en la sección **Estructura del proyecto** del [`README.md`](README.md#estructura-del-proyecto), que se mantiene al día con el monorepo. Esta guía no la repite para no tener dos copias que se desincronicen.
