@@ -125,7 +125,7 @@ Infer from the branch name, which may carry a leading issue number (`<prefix>/<i
 git branch --show-current | sed -nE 's|^[a-z]+/([0-9]+)-.*|\1|p'
 ```
 
-- **Number found** → verify it's a real, open issue with `gh issue view <n> --json number,title,state`. If it resolves, emit `Ticket: #<n>`. If it doesn't (typo, or the number was a semantic suffix like `migration-step-2`), omit the section and mention it in your report.
+- **Number found** → verify it's a real, open issue with `gh issue view <n> --json number,title,state`. If it resolves, emit `Closes #<n>` — the closing word is what makes GitHub close the issue on merge; a bare `#<n>` only moves its card to Done and leaves the issue open. If it doesn't (typo, or the number was a semantic suffix like `migration-step-2`), omit the section and mention it in your report.
 - **No number** → omit the whole section. Do not ask the user for one; a branch with no issue behind it is normal.
 
 This is what feeds `.github/workflows/ticket-to-done.yml` — the issue moves to "Done" in the Project on merge. No ticket here means nothing moves, which is the correct outcome for a PR with no ticket.

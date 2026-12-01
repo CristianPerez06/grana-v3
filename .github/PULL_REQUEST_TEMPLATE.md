@@ -5,9 +5,9 @@
 ### 🔗 Ticket
 
 <!-- Opcional. Link al ticket, issue o tarea que originó este cambio, si existe. Borrá esta sección si el PR no tiene uno. -->
-<!-- Si es un issue de este repo (`#26` o la URL completa), al mergear el PR se mueve solo a "Done" en el Project — ver .github/workflows/ticket-to-done.yml. -->
+<!-- Si es un issue de este repo, escribilo como `Closes #26` (o `Closes <URL completa>`). Al mergear, GitHub cierra el issue — sólo lo hace con una palabra de cierre, y tiene que estar en inglés — y .github/workflows/ticket-to-done.yml mueve su tarjeta a "Done" en el Project. Un `#26` solo mueve la tarjeta y deja el issue abierto. -->
 
-Ticket:
+Closes #
 
 ### 🧩 Tipo de cambio
 
