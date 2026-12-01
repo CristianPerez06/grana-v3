@@ -214,6 +214,7 @@ The type check runs on **TypeScript 7** (the native compiler), but the package n
 - `tsc` (what `pnpm typecheck`, `pnpm typecheck:mobile` and CI run) is TS 7. TS 6 installs its binary as `tsc6`, so the two never collide.
 - `require('typescript')` is TS 6, because TS 7.0 ships **no JavaScript API** and these tools need one: the `typescript-eslint` parser (peer range `<6.1`), `next build`'s own type check (Next 16.2 has no way to call the `tsc` CLI), Storybook's prop docs and Expo's TS config loader. Pointing `typescript` at 7.0 breaks lint and the web build.
 - Do NOT "fix" the alias. Revisit when TS 7.1 ships its new API and those tools support it — then the alias goes and `typescript` becomes plain TS 7.
+- The rule, and the condition for removing the alias, is normative in the `toolchain` spec (`openspec/specs/toolchain/spec.md`). This note is the practical summary; when the two disagree, the spec wins.
 - `tsconfig` options TS 7 rejects stay out: **no `baseUrl`** (`paths` resolve relative to the file that declares them), and side-effect imports are checked (`noUncheckedSideEffectImports`), so a stylesheet import needs a `declare module '*.css'` (mobile has it in `global.d.ts`; web gets it from Next).
 
 ## Specs — cross-platform convention
@@ -377,9 +378,9 @@ These affect every feature. Not knowing them causes silent bugs anywhere in the 
 
 ### Modules
 
-Build order matters — each module generally depends on the ones above it. Cross-cutting modules (`schema-base`, `profiles`, `i18n`, `card-networks`, `project-conventions`, `repo-architecture`, `ui-foundations`) underpin everything else.
+Build order matters — each module generally depends on the ones above it. Cross-cutting modules (`schema-base`, `profiles`, `i18n`, `card-networks`, `project-conventions`, `repo-architecture`, `ui-foundations`, `toolchain`) underpin everything else.
 
-The table below tracks **product modules** in build order. Meta capabilities — `project-conventions`, `repo-architecture`, `ui-foundations` — deliberately have no rows: they describe how the repo is worked on, architected and styled rather than a shippable slice of product, so a "Status" column is meaningless for them. Find them in `openspec/specs/` instead.
+The table below tracks **product modules** in build order. Meta capabilities — `project-conventions`, `repo-architecture`, `ui-foundations`, `toolchain` — deliberately have no rows: they describe how the repo is worked on, architected, styled and checked rather than a shippable slice of product, so a "Status" column is meaningless for them. Find them in `openspec/specs/` instead.
 
 | # | Module | Status | What it includes |
 |---|--------|--------|-------------|
