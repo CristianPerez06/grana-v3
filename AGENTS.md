@@ -202,6 +202,20 @@ Consequences:
 - Any new package must be added both to `transpilePackages` in `apps/web/next.config.ts` and to `paths` in `tsconfig.base.json` + `apps/web/tsconfig.json`.
 - If a future Metro/Expo setup can't resolve TS through workspaces cleanly, the fix is to add a build step to the affected package only — not a repo-wide change.
 
+## TypeScript — two compilers, on purpose
+
+The type check runs on **TypeScript 7** (the native compiler), but the package named `typescript` is **TypeScript 6**. Every workspace that type-checks declares both, the way the TS 7.0 announcement recommends:
+
+```json
+"@typescript/native": "npm:typescript@^7.0.2",
+"typescript": "npm:@typescript/typescript6@^6.0.2"
+```
+
+- `tsc` (what `pnpm typecheck`, `pnpm typecheck:mobile` and CI run) is TS 7. TS 6 installs its binary as `tsc6`, so the two never collide.
+- `require('typescript')` is TS 6, because TS 7.0 ships **no JavaScript API** and these tools need one: the `typescript-eslint` parser (peer range `<6.1`), `next build`'s own type check (Next 16.2 has no way to call the `tsc` CLI), Storybook's prop docs and Expo's TS config loader. Pointing `typescript` at 7.0 breaks lint and the web build.
+- Do NOT "fix" the alias. Revisit when TS 7.1 ships its new API and those tools support it — then the alias goes and `typescript` becomes plain TS 7.
+- `tsconfig` options TS 7 rejects stay out: **no `baseUrl`** (`paths` resolve relative to the file that declares them), and side-effect imports are checked (`noUncheckedSideEffectImports`), so a stylesheet import needs a `declare module '*.css'` (mobile has it in `global.d.ts`; web gets it from Next).
+
 ## Specs — cross-platform convention
 
 When a behavior exists on multiple platforms, write **one capability per business behavior** with a platform-neutral name (`auth`, `dashboard`, …). Inside it:

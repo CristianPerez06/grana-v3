@@ -4,7 +4,6 @@
     "expo/tsconfig.base"
   ],
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@grana/validation": [
         "../../packages/validation/src/index.ts"
