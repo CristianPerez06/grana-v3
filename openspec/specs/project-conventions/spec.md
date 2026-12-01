@@ -5,7 +5,9 @@
 Spec meta del proyecto: agrupa las convenciones de **trabajo sobre el repo** Grana V3 — cómo se escribe, se nombra, se commitea, se especifica y se mergea — y nada más. Incluye el principio "el repo es la memoria del producto" (la app debe poder continuarse sin contexto de chat), el bilingüismo (documentación en español, código en inglés, incluidos commits y nombres de branch), el formato canónico de nombres de branches, el prerequisito de pnpm en el README, la convención de autoría de specs cross-platform (una capability por comportamiento de negocio con scenarios tagueados por plataforma), y el workflow obligatorio de OpenSpec: archive en la branch antes del merge, checklist post-archivado, `pnpm openspec:check` como gate y merge a `main` vía squash-and-merge sobre historia lineal.
 
 Un colaborador nuevo la lee entera y sabe cómo trabajar en este repo, sin necesitar contabilidad ni design system. El carveado del repo vive en `repo-architecture`; el design system, en `ui-foundations`; las reglas de dominio, en la capability que gobierna cada una.
+
 ## Requirements
+
 ### Requirement: La V3 debe sostenerse desde el repo, no desde contexto de chat
 
 Grana V3 SHALL tratar al repositorio como la memoria principal del producto. La V3 no es una reescritura por si misma: es una reconstruccion cuyo objetivo es que la app sea funcionalmente explicita, tecnicamente confiable y documentada al nivel de que una conversacion nueva con un LLM pueda continuar el trabajo sin depender de contexto oculto.
@@ -388,13 +390,14 @@ La historia previa de `main` (incluidos los merge commits y fast-forwards anteri
 
 ### Requirement: Una capability meta sólo admite requirements cuyo sujeto es el suyo
 
-Grana tiene **capabilities meta**: las que aplican a todo el repo en vez de a un módulo de producto o a una plataforma. Hoy son tres, y cada una tiene un sujeto acotado:
+Grana tiene **capabilities meta**: las que aplican a todo el repo en vez de a un módulo de producto o a una plataforma. Hoy son cuatro, y cada una tiene un sujeto acotado:
 
 | Capability meta | Su sujeto | Pregunta que responde |
 | --- | --- | --- |
 | `project-conventions` | El proceso de trabajo sobre el repo: idioma, control de versiones, workflow de OpenSpec, merge | "¿Cómo se trabaja en este repo?" |
 | `repo-architecture` | El carveado del repo: layout `apps/`/`packages/`, frontera por acoplamiento a plataforma, política web↔mobile | "¿Dónde vive este módulo?" |
 | `ui-foundations` | La base del design system: capas de componentes, tokens, composición de los primitivos base | "¿Qué compongo para construir esta pantalla?" |
+| `toolchain` | Las herramientas que chequean, arman y prueban el repo, y la versión que usa cada una | "¿Con qué se chequea esto, y por qué esa versión?" |
 
 Un requirement SHALL entrar a una capability meta **sólo si su sujeto es el sujeto de esa capability**. El sujeto de un requirement es aquello de lo que la regla habla, no el ámbito sobre el que se aplica: una regla sobre aritmética decimal habla de plata aunque aplique a todo el repo, y por lo tanto NO es meta.
 
@@ -423,11 +426,10 @@ El test de admisión SHALL ser: preguntar **"¿de qué habla este requirement?"*
 
 - **WHEN** un colaborador tiene un requirement cuyo sujeto no corresponde a ninguna capability existente
 - **THEN** crea la capability de ese sujeto, con un nombre estrecho y un `Purpose` real que lo declare
-- **AND** NO lo agrega a `project-conventions`, `repo-architecture` ni `ui-foundations` por descarte
+- **AND** NO lo agrega a `project-conventions`, `repo-architecture`, `ui-foundations` ni `toolchain` por descarte
 
 #### Scenario: Una capability meta nueva declara su sujeto al nacer
 
 - **WHEN** se crea una capability meta nueva
 - **THEN** su `Purpose` declara explícitamente cuál es su sujeto y qué queda fuera
 - **AND** este requirement se actualiza para incluirla en la tabla de capabilities meta
-
