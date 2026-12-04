@@ -11,7 +11,7 @@ Cuando el resumen que se paga tiene deuda en dólares, el pago SHALL ofrecer reg
 
 El usuario SHALL poder informar **la base en pesos** de sus consumos en dólares: el importe que el banco imprime en el resumen, que corresponde a los dólares convertidos con la cotización **del cierre**. El sistema SHALL sugerir el monto de cada impuesto a partir de esa base. NO SHALL calcularlos con la cotización del día de pago.
 
-Cada monto SHALL ser editable antes de confirmar y SHALL poder ponerse en cero («no me lo cobraron»). La base SHALL ser obligatoria cuando al menos uno de estos impuestos es mayor a cero, y opcional en otro caso.
+Cada monto SHALL ser editable antes de confirmar y SHALL poder ponerse en cero («Sin cobro»). La base SHALL ser obligatoria cuando al menos uno de estos impuestos es mayor a cero, y opcional en otro caso.
 
 Cada impuesto confirmado con un monto mayor a cero SHALL registrarse como un **movimiento propio**:
 
@@ -42,7 +42,7 @@ Sin deuda en dólares en el resumen, el pago NO SHALL mostrar estos campos y NO 
 
 #### Scenario: Un impuesto en cero no se registra
 
-- **WHEN** el usuario marca «no me lo cobraron» en el IVA y confirma los demás
+- **WHEN** el usuario marca «Sin cobro» en el IVA y confirma los demás
 - **THEN** no se registra ningún movimiento de IVA
 - **AND** la tasa de IVA de la tarjeta no cambia
 
@@ -77,7 +77,7 @@ Cada tasa:
 
 La primera vez que el usuario confirma un monto mayor a cero para un impuesto de una tarjeta cuya tasa es `NULL`, el sistema SHALL derivarla como `monto ÷ base informada` y guardarla. Una corrección posterior del monto NO SHALL reescribir una tasa ya conocida.
 
-Mientras una tasa sea `NULL`, el sistema SHALL ofrecer montos sugeridos con las tasas habituales de ese impuesto, la opción de escribir otro monto y la opción «no me lo cobraron», sin mostrar porcentajes. Con la tasa conocida, el monto SHALL venir precargado con `base × tasa`, redondeado a centavos.
+Mientras una tasa sea `NULL`, el sistema SHALL ofrecer montos sugeridos con las tasas habituales de ese impuesto, la opción de escribir otro monto y la opción «Sin cobro», sin mostrar porcentajes. Con la tasa conocida, el monto SHALL venir precargado con `base × tasa`, redondeado a centavos.
 
 Deshacer un pago NO SHALL modificar estas tasas.
 
@@ -272,7 +272,7 @@ La app mobile SHALL exponer una pantalla nativa `/cards/[id]/periods/[periodId]/
 La **Sección 1 (datos del pago)** SHALL exponer, en este orden:
 
 1. **Cotización FX**: solo cuando `pendingAmountUSD > 0`; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
-2. **Impuestos sobre consumos en dólares**: solo cuando `pendingAmountUSD > 0`. Incluye la base en pesos y el sello sobre dólares, la RG 5617, el IVA servicios digitales y el IIBB, cada uno con sugerencias y «no me lo cobraron». Recalcula el monto.
+2. **Impuestos sobre consumos en dólares**: solo cuando `pendingAmountUSD > 0`. Incluye la base en pesos y el sello sobre dólares, la RG 5617, el IVA servicios digitales y el IIBB, cada uno con sugerencias y «Sin cobro». Recalcula el monto.
 3. **Impuesto de sellos**: chips de sugerencia, "Sin sello" y la alerta de alícuota aprendida o el hint de primera vez. Recalcula el monto.
 4. **Monto a pagar**: por defecto `pendingAmountARS + impuestos`, o el total con USD; editable para pago parcial; con caja de desglose cuando hay USD.
 5. **Cuenta de débito**: `AccountSelectField`; por defecto la cuenta ARS del mismo banco de la tarjeta o la primera elegible; solo cash/bank; con aviso suave de saldo negativo.

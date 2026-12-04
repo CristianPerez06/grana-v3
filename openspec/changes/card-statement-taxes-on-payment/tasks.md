@@ -43,12 +43,18 @@
   - El total y la caja de desglose suman todos los impuestos.
   - El submit manda `charges` y `usd_tax_base`.
 
+  - Disposición compacta (acordada con el usuario sobre el bosquejo):
+    - la base en pesos se escribe en la misma línea que su etiqueta;
+    - cada impuesto muestra su monto editable a la derecha del nombre;
+    - los chips de sugerencia y «Sin cobro» van en una sola fila, con scroll horizontal si no entran;
+    - el sello sobre pesos sigue el mismo formato.
+
   Verificar en el navegador, a 1280px y a 390px, el caso BBVA hasta el total $45.368,36.
 - [ ] 3.2 Diálogo «Deshacer pago»: con un solo impuesto, dice cuál; con varios, «se eliminan los N impuestos del resumen». Verificar en el navegador.
 
 ## 4. Mobile
 
-- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: el mismo bloque, orden, cálculos y validación que web, usando `suggestStatementTaxes`. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base.
+- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: el mismo bloque, disposición compacta, orden, cálculos y validación que web, usando `suggestStatementTaxes`. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base.
 - [ ] 4.2 Diálogo de deshacer pago nativo con el mismo texto que web. Verificar con `grep` de las claves i18n que las dos apps usan las mismas.
 
 ## 5. Cierre
