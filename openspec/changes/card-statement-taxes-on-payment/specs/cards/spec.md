@@ -117,6 +117,8 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares.
 6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos.
 
+**El ciclo en curso.** Sobre las fechas de cierre y vencimiento SHALL haber un único texto de una línea, que nombra el cierre del resumen pagado: «Confirmalas con las de tu resumen del {fecha}». Reemplaza los dos textos de hoy.
+
 **El bloque de impuestos sobre dólares.**
 
 - Cada impuesto ocupa una fila baja, con el nombre a la izquierda y el monto editable a la derecha.

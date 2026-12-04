@@ -31,6 +31,7 @@
 - [ ] 2.5 `@grana/i18n-messages` (es y en):
   - el bloque «Impuestos sobre tus consumos en dólares»: base con su ejemplo, cuatro impuestos, hint «Copialos de tu resumen…» y nota de la RG 5617 «a cuenta de Ganancias»;
   - «Fecha del pago» con «Hoy» y «Ayer» (reusar las claves del formulario de movimientos si ya existen);
+  - ciclo en curso: un solo texto, «Confirmalas con las de tu resumen del {date}», que reemplaza `labels.next_period_helper` y `payment.next_period_context` en la pantalla de pago (borrar las claves si nadie más las usa);
   - errores nuevos;
   - efecto del deshacer con N impuestos;
   - las tres subcategorías.
