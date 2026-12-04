@@ -16,26 +16,25 @@ Las percepciones se calculan sobre una base en pesos que el banco imprime en el 
 
 ## What Changes
 
-- **Un bloque «Impuestos sobre tus consumos en dólares»** en la pantalla de pago, solo cuando el resumen tiene deuda en dólares. Contiene:
-  - un dato nuevo, **la base en pesos** que figura en el resumen;
+- **Un bloque «Impuestos sobre tus consumos en dólares»** en la pantalla de pago, solo cuando el resumen tiene deuda en dólares **y el usuario elige pagarlos en pesos**. Si los paga con dólares, el banco no cobra estos impuestos y la pantalla queda como hoy, con el sello sobre pesos como único impuesto. El bloque contiene:
+  - primero, un dato nuevo: **la base en pesos** que figura en el resumen, con un ícono de información que muestra un ejemplo de dónde encontrarla;
   - **el sello sobre dólares**, separado del sello sobre pesos que ya existe;
-  - **las tres percepciones**: RG 5617, IVA servicios digitales e IIBB.
+  - **las tres percepciones**: IIBB, IVA servicios digitales y RG 5617.
 
-  Cada monto se sugiere solo a partir de la base, se puede editar y tiene un «Sin cobro».
+  Cada monto se sugiere solo a partir de la base y se puede editar.
 - **La app aprende cada tasa por tarjeta** la primera vez que el usuario confirma un monto, igual que hoy con el sello en pesos. Los meses siguientes lo sugiere sola. El usuario nunca ve porcentajes.
 - **Cada impuesto queda como su propio movimiento** de la tarjeta dentro del resumen pagado, en pesos, en la categoría Impuestos. La RG 5617 tiene una subcategoría propia, «Percepción a cuenta de Ganancias», para que se pueda ver cuánto hay para recuperar.
-- **El sello sobre pesos se calcula sobre la deuda en pesos incluidas las percepciones**, que es lo que hace el banco: $33.759,51 × 0,1% = $33,76.
+- **El sello sobre pesos se calcula sobre la deuda en pesos incluidas las percepciones**, que es lo que hace el banco: $33.759,51 × 0,1% = $33,76. Pagando los dólares con dólares no hay percepciones y el sello sale como hoy: $27.856,20 × 0,1% = $27,86.
 - **Deshacer el pago borra todos los impuestos** que registró ese pago, y el diálogo de confirmación lo dice.
-- **La pantalla de pago se compacta** para que entre sin scroll en web:
-  - en escritorio, dos columnas: a la izquierda qué se paga (dólares, cotización, impuestos); a la derecha débito, fecha, total, ciclo en curso y «Confirmar pago»;
-  - las opciones de cada pregunta van a la derecha de la pregunta, en la misma línea;
-  - cada impuesto ocupa una línea con sus montos sugeridos y su monto editable;
-  - las explicaciones pasan a un ícono de información;
-  - se achican los espacios entre secciones.
+- **La pantalla de pago conserva el diseño actual**, en una sola columna, con estos cambios:
+  - **«¿Cómo pagás los dólares del resumen?» va primero**, con sus opciones en la misma línea, porque la respuesta decide qué hay que completar;
+  - los impuestos sobre dólares aparecen directamente debajo de la cotización, sin abrir otro panel, en filas bajas;
+  - el sello sobre pesos mantiene sus chips de montos sugeridos;
+  - el total va a la derecha del título «Monto a pagar»;
+  - la fecha va a la derecha del título «Fecha del pago», con el calendario y los chips «Hoy» y «Ayer», como en el alta de movimientos.
 
-  En el teléfono, web y app nativa usan una sola columna con la misma disposición compacta.
+  Es la misma pantalla en web de escritorio, web en el celular y app nativa.
 - **Se saca el aviso «Lo aprendimos de tus pagos…»** del sello sobre pesos.
-- Web y app nativa, con la misma pantalla y las mismas reglas.
 
 **No se hace:**
 
@@ -56,7 +55,7 @@ _Ninguna._
 
 ### Modified Capabilities
 
-- `cards`: el pago de un resumen registra el sello sobre dólares y las percepciones sobre consumos en dólares, aprende sus tasas por tarjeta y las incluye al deshacer. Cambian la base del sello en pesos, el vínculo pago↔impuestos, la reversión, el diálogo de deshacer y la pantalla nativa de pago.
+- `cards`: al pesificar los dólares de un resumen, el pago registra el sello sobre dólares y las percepciones sobre esos consumos, aprende sus tasas por tarjeta y las incluye al deshacer. Cambian la base del sello en pesos, el vínculo pago↔impuestos, la reversión, el diálogo de deshacer y la pantalla nativa de pago.
 
 El catálogo de categorías suma tres subcategorías de sistema bajo `impuestos`. La regla de enriquecimiento aditivo de `categories` ya lo cubre, así que esa capability no cambia.
 

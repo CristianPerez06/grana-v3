@@ -39,6 +39,8 @@ Este cambio generaliza ese circuito de un impuesto a cinco, sin cambiar cómo se
 
 El RPC rechaza un `kind` desconocido, un `kind` repetido o un monto que no sea positivo. Un impuesto en cero no viaja.
 
+También rechaza cualquier `kind` sobre dólares (`stamp_usd`, `perception_*`, `vat_*`) cuando alguna pata del pago es en USD: si los dólares se pagan con dólares, el banco no cobra esos impuestos. El formulario ya no los muestra en ese caso; la regla en el RPC evita que un cliente desactualizado o con un bug los registre igual.
+
 Cada `kind` se traduce dentro del RPC a su subcategoría y a su descripción. El cliente no elige categoría: si la elige, un cliente desactualizado puede escribir en otra.
 
 **La firma vieja se conserva** como un wrapper de una línea que llama a la nueva con `[{ kind: 'stamp_ars', amount: p_stamp_tax_amount }]`. Una versión nativa ya instalada sigue llamando a `p_stamp_tax_amount`. Si la firma vieja se borra, esos usuarios no pueden pagar hasta actualizar la app. PostgREST elige la sobrecarga por el nombre de los argumentos, así que las dos conviven.
@@ -56,7 +58,7 @@ Es lo que hace el banco. En el caso real, $33.759,51 × 0,001 = $33,76 exacto so
 
 ### 3. La base en pesos de los dólares viaja en el input de la app, no en el RPC
 
-`payCardPeriodSchema` suma `usd_tax_base` (número positivo, opcional). La validación lo exige si hay algún impuesto sobre dólares mayor a cero.
+`payCardPeriodSchema` suma `usd_tax_base` (número positivo, opcional). La validación lo exige si hay algún impuesto sobre dólares mayor a cero, y rechaza impuestos sobre dólares cuando los dólares se pagan con dólares.
 
 `payCardPeriod` lo usa solo para aprender tasas, después del RPC. Eso replica cómo ya se aprende la alícuota del sello en pesos.
 
@@ -101,20 +103,27 @@ El payload de retorno conserva `stamp_tax` y suma `charges_deleted` (int). El di
 
 ### 7. Sugerencias en `@grana/money-logic`, una sola función para las dos apps
 
-Se agrega un mapa `STATEMENT_TAX_COMMON_RATES` por `kind`:
+Se agrega `suggestStatementTaxes({ base, rates })`. Devuelve, por `kind`, el monto precargado cuando la tasa es conocida y `null` cuando no. Reusa `suggestStampTaxAmount`, que ya redondea con `Money`.
 
-| `kind` | Tasas habituales |
-|---|---|
-| `stamp_usd` | las mismas que `COMMON_STAMP_TAX_RATES` |
-| `perception_income_tax` | 0,30 |
-| `vat_digital_services` | 0,21 |
-| `perception_gross_income` | 0,03 y 0,02 |
-
-También se agrega `suggestStatementTaxes({ base, rates })`. Devuelve, por `kind`, el monto precargado (cuando la tasa es conocida) y los chips. Reusa `suggestStampTaxAmount`, que ya redondea con `Money`.
+Los impuestos sobre dólares no tienen chips de tasas habituales, a diferencia del sello sobre pesos. La primera vez se copian del resumen, que el usuario tiene a mano porque de ahí sale la base. Unos chips con tasas genéricas, como el IIBB, que cambia por provincia, sugerirían montos que no coinciden con el resumen.
 
 Web y mobile llaman a la misma función. Ninguna pantalla multiplica montos.
 
-### 8. Subcategorías y migración
+### 8. La pantalla conserva el diseño actual, en una columna
+
+Se probaron dos columnas en escritorio y un panel aparte para los impuestos. Se descartaron: el usuario prefiere el largo de la página al ancho, y abrir un panel es un paso de más cuando los impuestos siempre hay que cargarlos al pesificar.
+
+La pantalla actual se mantiene y cambia en cinco puntos:
+
+- la pregunta de cómo se pagan los dólares va primero;
+- el bloque de impuestos va inline, en filas bajas, solo con «En pesos»;
+- el sello sobre pesos mantiene sus chips;
+- el total y la fecha van a la derecha de sus títulos;
+- la fecha usa el ícono de calendario y los chips «Hoy»/«Ayer» del formulario de movimientos.
+
+En la app nativa, el ícono de calendario abre el selector del sistema; es la única diferencia que pone la plataforma.
+
+### 9. Subcategorías y migración
 
 La migración `0079` (la más alta en `main` es `0078`) agrega con `ON CONFLICT DO NOTHING` tres subcategorías de sistema bajo `impuestos`:
 

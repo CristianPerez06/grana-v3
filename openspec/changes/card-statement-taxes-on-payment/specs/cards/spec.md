@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
-### Requirement: El pago de un resumen con deuda en dólares registra los impuestos sobre esos consumos
+### Requirement: Pesificar los dólares de un resumen registra los impuestos sobre esos consumos
 
-Cuando el resumen que se paga tiene deuda en dólares, el pago SHALL ofrecer registrar los impuestos que el banco cobra sobre esos consumos. Es una lista cerrada:
+Cuando el resumen que se paga tiene deuda en dólares y el usuario elige pagar esos dólares **en pesos**, el pago SHALL ofrecer registrar los impuestos que el banco cobra sobre esos consumos. Es una lista cerrada:
 
 - **Sello sobre dólares**: impuesto de sellos sobre la porción en dólares, distinto del sello sobre pesos.
 - **Percepción RG 5617**: percepción a cuenta de Ganancias.
@@ -11,7 +11,7 @@ Cuando el resumen que se paga tiene deuda en dólares, el pago SHALL ofrecer reg
 
 El usuario SHALL poder informar **la base en pesos** de sus consumos en dólares: el importe que el banco imprime en el resumen, que corresponde a los dólares convertidos con la cotización **del cierre**. El sistema SHALL sugerir el monto de cada impuesto a partir de esa base. NO SHALL calcularlos con la cotización del día de pago.
 
-Cada monto SHALL ser editable antes de confirmar y SHALL poder ponerse en cero («Sin cobro»). La base SHALL ser obligatoria cuando al menos uno de estos impuestos es mayor a cero, y opcional en otro caso.
+Cada monto SHALL ser editable antes de confirmar y SHALL poder dejarse en cero o vacío, y entonces no se registra. La base SHALL ser obligatoria cuando al menos uno de estos impuestos es mayor a cero, y opcional en otro caso.
 
 Cada impuesto confirmado con un monto mayor a cero SHALL registrarse como un **movimiento propio**:
 
@@ -23,9 +23,9 @@ Cada impuesto confirmado con un monto mayor a cero SHALL registrarse como un **m
   - `iva-servicios-digitales` para el IVA;
   - `percepcion-iibb` para Ingresos Brutos.
 
-Estos movimientos SHALL formar parte del resumen pagado y SHALL sumarse a la deuda en pesos que la operación tiene que cubrir. Igual que el sello sobre pesos, SHALL registrarse solo en el primer pago del resumen, siempre en ARS, y SHALL salir de un débito en pesos aunque la porción en dólares se pague con dólares.
+Estos movimientos SHALL formar parte del resumen pagado y SHALL sumarse a la deuda en pesos que cubre el único débito en pesos. Igual que el sello sobre pesos, SHALL registrarse solo en el primer pago del resumen y siempre en ARS.
 
-Sin deuda en dólares en el resumen, el pago NO SHALL mostrar estos campos y NO SHALL registrar ninguno de estos impuestos.
+Si el resumen no tiene deuda en dólares, o el usuario paga los dólares **con dólares**, el banco no cobra estos impuestos: el pago NO SHALL mostrar estos campos y NO SHALL registrar ninguno de ellos. Ese camino queda exactamente como hoy, con el sello sobre pesos como único impuesto. El sistema SHALL rechazar un pago que registre alguno de estos impuestos y a la vez pague los dólares con dólares.
 
 #### Scenario: Caso real — resumen BBVA con un consumo en dólares
 
@@ -42,7 +42,7 @@ Sin deuda en dólares en el resumen, el pago NO SHALL mostrar estos campos y NO 
 
 #### Scenario: Un impuesto en cero no se registra
 
-- **WHEN** el usuario marca «Sin cobro» en el IVA y confirma los demás
+- **WHEN** el usuario deja el IVA en cero y confirma los demás
 - **THEN** no se registra ningún movimiento de IVA
 - **AND** la tasa de IVA de la tarjeta no cambia
 
@@ -57,11 +57,17 @@ Sin deuda en dólares en el resumen, el pago NO SHALL mostrar estos campos y NO 
 - **THEN** la pantalla muestra solo el sello sobre pesos, como hasta ahora
 - **AND** no pide base en pesos ni ofrece percepciones
 
-#### Scenario: Pagar los dólares con dólares no saca los impuestos de los pesos
+#### Scenario: Pagar los dólares con dólares no registra impuestos sobre dólares
 
-- **WHEN** un resumen debe solo US$ 300, el usuario confirma una RG 5617 de $140.000 y paga los dólares desde su cuenta en dólares
-- **THEN** la operación registra además un débito en pesos por $140.000 que cubre ese impuesto
-- **AND** ningún impuesto sale de la cuenta en dólares
+- **WHEN** el usuario paga el resumen BBVA eligiendo «En dólares», con el sello sobre pesos sugerido
+- **THEN** la pantalla no muestra la base ni los impuestos sobre dólares
+- **AND** el sello sobre pesos es $27,86, calculado sobre los $27.856,20 de deuda en pesos
+- **AND** se debitan $27.884,06 de la cuenta en pesos y US$ 7,01 de la cuenta en dólares
+
+#### Scenario: Un pago en dólares con impuestos sobre dólares se rechaza
+
+- **WHEN** llega un pago que cancela los dólares con una cuenta en dólares y además incluye una RG 5617
+- **THEN** el sistema lo rechaza sin registrar nada
 
 ---
 
@@ -77,7 +83,7 @@ Cada tasa:
 
 La primera vez que el usuario confirma un monto mayor a cero para un impuesto de una tarjeta cuya tasa es `NULL`, el sistema SHALL derivarla como `monto ÷ base informada` y guardarla. Una corrección posterior del monto NO SHALL reescribir una tasa ya conocida.
 
-Mientras una tasa sea `NULL`, el sistema SHALL ofrecer montos sugeridos con las tasas habituales de ese impuesto, la opción de escribir otro monto y la opción «Sin cobro», sin mostrar porcentajes. Con la tasa conocida, el monto SHALL venir precargado con `base × tasa`, redondeado a centavos.
+Mientras una tasa sea `NULL`, el campo de ese impuesto SHALL venir vacío, y la pantalla SHALL indicar que se copia del resumen y que desde el próximo pago se calcula solo con la base. Con la tasa conocida, el monto SHALL venir precargado con `base × tasa`, redondeado a centavos. En ningún caso se muestran porcentajes.
 
 Deshacer un pago NO SHALL modificar estas tasas.
 
@@ -98,43 +104,51 @@ Deshacer un pago NO SHALL modificar estas tasas.
 - **WHEN** se intenta guardar una tasa de impuestos sobre dólares en una cuenta cuyo `type` no es `credit`
 - **THEN** la base de datos rechaza la operación
 
-### Requirement: La pantalla de pago de un resumen es compacta y en web aprovecha el ancho
+### Requirement: La pantalla de pago de un resumen es una sola columna, en el orden en que se responde
 
-La pantalla de pago SHALL priorizar que el formulario entero se vea sin desplazarse.
+La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las mismas tarjetas, etiquetas, campos y caja de desglose. Esto vale para web de escritorio, web en el celular y la app nativa. Los cambios SHALL limitarse a los siguientes.
 
-En **web de escritorio** SHALL organizarse en dos columnas:
+**Orden de los campos.** La pantalla SHALL mostrarlos en este orden:
 
-- **Izquierda, qué se paga:** cómo se pagan los dólares, la cotización, los impuestos sobre dólares y el sello sobre pesos.
-- **Derecha, de dónde sale y cuándo:** la cuenta de débito, la fecha, el desglose con el total, el ciclo en curso y el botón de confirmar.
+1. «¿Cómo pagás los dólares del resumen?», con las opciones «En dólares» / «En pesos» en la misma línea que la pregunta. Es lo primero, porque de la respuesta depende qué se completa después.
+2. Solo con «En pesos»: la cotización del día y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
+3. El impuesto de sellos sobre pesos: el monto en la misma línea que su etiqueta, y debajo los chips de montos sugeridos y «No me cobraron sellos», como en la pantalla actual.
+4. La cuenta de débito. Con «En dólares» también la cuenta en dólares.
+5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares.
+6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos.
 
-Con un resumen como el caso BBVA, la pantalla SHALL verse completa sin scroll en una ventana de 1366×768.
+**El bloque de impuestos sobre dólares.**
 
-En **ancho de teléfono**, tanto la web como la app nativa SHALL usar una sola columna con la misma disposición compacta.
+- Cada impuesto ocupa una fila baja, con el nombre a la izquierda y el monto editable a la derecha.
+- La base en pesos tiene un ícono de información. Al pasar el mouse en web, o al tocarlo en el celular, SHALL mostrar un ejemplo de dónde aparece la base en el resumen: el número entre paréntesis junto a las percepciones.
 
-En las dos plataformas:
+**Lo que sale.** La pantalla NO SHALL mostrar:
 
-- las opciones de una pregunta («En dólares» / «En pesos») van en la misma línea que la pregunta;
-- la base en pesos se escribe en la misma línea que su etiqueta;
-- cada impuesto muestra su monto editable junto al nombre, y sus montos sugeridos con «Sin cobro» en una sola fila;
-- las explicaciones de cada campo van detrás de un ícono de información, no como texto fijo.
+- el aviso «Lo aprendimos de tus pagos…» del sello sobre pesos;
+- ningún control para verificar el total contra el saldo del resumen.
 
-La pantalla NO SHALL mostrar el aviso de que el sello sobre pesos fue aprendido de pagos anteriores.
+#### Scenario: Elegir «En dólares» deja la pantalla como hoy
 
-#### Scenario: Web de escritorio sin scroll
+- **WHEN** el usuario abre el pago de un resumen con dólares y elige «En dólares»
+- **THEN** no ve la cotización ni el bloque de impuestos sobre dólares
+- **AND** ve el sello sobre pesos con sus chips, las dos cuentas, el monto a pagar con los dos débitos y la fecha
 
-- **WHEN** el usuario abre en web, en una ventana de 1366×768, el pago del resumen BBVA con dólares pesificados
-- **THEN** ve en dos columnas todos los campos, el total y el botón «Confirmar pago» sin desplazarse
+#### Scenario: Elegir «En pesos» muestra los impuestos sin pasos extra
 
-#### Scenario: Teléfono en una columna
+- **WHEN** el usuario elige «En pesos» en un resumen con dólares
+- **THEN** ve la cotización y, debajo, el bloque de impuestos con la base primero, sin tocar nada más ni abrir otro panel
 
-- **WHEN** el usuario abre el mismo pago en la app nativa o en web a 390px de ancho
-- **THEN** ve una sola columna, con cada pregunta, sus opciones, cada impuesto y su monto en el mismo orden que en escritorio
+#### Scenario: La fecha del pago se elige con un toque
 
-#### Scenario: Las explicaciones se piden, no ocupan lugar
+- **WHEN** el usuario toca «Ayer» junto a «Fecha del pago»
+- **THEN** la fecha del pago pasa a ser la de ayer en su zona horaria financiera
+- **AND** el ícono de calendario sigue abriendo el selector para cualquier otra fecha
 
-- **WHEN** el usuario toca el ícono de información de la RG 5617
-- **THEN** ve que es a cuenta de Ganancias y que se puede recuperar
-- **AND** sin tocarlo, ese texto no ocupa lugar en la pantalla
+#### Scenario: El ejemplo de la base se pide, no ocupa lugar
+
+- **WHEN** el usuario toca el ícono de información de la base en pesos
+- **THEN** ve un ejemplo del renglón del resumen donde aparece la base
+- **AND** sin tocarlo, el ejemplo no ocupa lugar en la pantalla
 
 ## MODIFIED Requirements
 
@@ -142,7 +156,7 @@ La pantalla NO SHALL mostrar el aviso de que el sello sobre pesos fue aprendido 
 
 Al pagar un resumen, el sistema SHALL ofrecer registrar el impuesto de sellos y, si el usuario confirma un monto mayor a cero, incluirlo en el monto total pagado. El monto del sello SHALL ser siempre editable antes de confirmar el pago.
 
-La base de cálculo SHALL ser el total ARS del resumen —consumos `pending` en ARS menos reintegros—, **más las percepciones sobre consumos en dólares que se registran en el mismo pago**. Es lo que hace el banco: el sello en pesos alcanza también a esas percepciones. La base SHALL determinarse **antes** de registrar cualquier movimiento de sello, de modo que ninguno de los dos sellos, el de pesos ni el de dólares, entre en esa base.
+La base de cálculo SHALL ser el total ARS del resumen —consumos `pending` en ARS menos reintegros—, **más las percepciones sobre consumos en dólares que se registran en el mismo pago**, si las hay. Es lo que hace el banco: el sello en pesos alcanza también a esas percepciones. Cuando los dólares se pagan con dólares no hay percepciones, y la base es la de hoy. La base SHALL determinarse **antes** de registrar cualquier movimiento de sello, de modo que ninguno de los dos sellos, el de pesos ni el de dólares, entre en esa base.
 
 #### Scenario: Primera vez — selector de monto sin mencionar el porcentaje
 
@@ -309,19 +323,20 @@ La app mobile SHALL exponer una pantalla nativa `/cards/[id]/periods/[periodId]/
 
 La **Sección 1 (datos del pago)** SHALL exponer, en este orden:
 
-1. **Cotización FX**: solo cuando `pendingAmountUSD > 0`; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
-2. **Impuestos sobre consumos en dólares**: solo cuando `pendingAmountUSD > 0`. Incluye la base en pesos y el sello sobre dólares, la RG 5617, el IVA servicios digitales y el IIBB, cada uno con sugerencias y «Sin cobro». Recalcula el monto.
-3. **Impuesto de sellos sobre pesos**: chips de sugerencia y «Sin cobro», sin el aviso de alícuota aprendida. El hint de primera vez queda en un ícono de información. Recalcula el monto.
-4. **Monto a pagar**: por defecto `pendingAmountARS + impuestos`, o el total con USD; editable para pago parcial; con caja de desglose cuando hay USD.
-5. **Cuenta de débito**: `AccountSelectField`; por defecto la cuenta ARS del mismo banco de la tarjeta o la primera elegible; solo cash/bank; con aviso suave de saldo negativo.
-6. **Fecha de pago**: por defecto hoy.
+1. **Cómo se pagan los dólares**: solo cuando `pendingAmountUSD > 0`; «En dólares» / «En pesos» en la misma línea que la pregunta.
+2. **Cotización FX**: solo cuando los dólares se pagan en pesos; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
+3. **Impuestos sobre consumos en dólares**: solo cuando los dólares se pagan en pesos. Empieza por la base en pesos, con su ícono de información y el ejemplo, y sigue con el sello sobre dólares, el IIBB, el IVA servicios digitales y la RG 5617, cada uno en una fila baja con su monto editable. Recalcula el monto.
+4. **Impuesto de sellos sobre pesos**: monto en la línea de la etiqueta, y debajo los chips de sugerencia y «No me cobraron sellos», sin el aviso de alícuota aprendida. Recalcula el monto.
+5. **Cuenta de débito**: `AccountSelectField`; por defecto la cuenta ARS del mismo banco de la tarjeta o la primera elegible; solo cash/bank; con aviso suave de saldo negativo. Con los dólares pagados en dólares, también la cuenta en dólares.
+6. **Monto a pagar**: el total a la derecha del título, por defecto `pendingAmountARS + impuestos` o el total con USD; con la caja de desglose debajo cuando se pesifican dólares, y con los dos débitos cuando se pagan en dólares.
+7. **Fecha de pago**: a la derecha del título, el ícono que abre el selector del sistema, la fecha y los chips «Hoy» y «Ayer»; por defecto hoy.
 
 La **Sección 2 (próximo resumen)** SHALL pedir la confirmación de `next_end_date` y `next_due_date`. Vienen pre-llenadas con las fechas del período en curso (min = cierre del período pagado / próximo cierre), con el copy de contexto que nombra el cierre del período pagado como ancla y la marca "estimada" cuando corresponde.
 
 La validación client-side SHALL espejar web exactamente:
 
 - monto > 0;
-- FX requerido si hay deuda USD;
+- FX requerido si los dólares se pagan en pesos;
 - base en pesos requerida si algún impuesto sobre dólares es mayor a cero;
 - cuenta, fecha y fechas próximas requeridas;
 - `next_end_date` posterior al cierre pagado;
@@ -337,14 +352,15 @@ El submit SHALL llamar `payCardPeriod` con el `PayCardPeriodInput` completo y, e
 
 #### Scenario: Pagar un resumen con deuda USD exige la cotización
 
-- **WHEN** el resumen tiene `pendingAmountUSD > 0`
+- **WHEN** el resumen tiene `pendingAmountUSD > 0` y el usuario elige «En pesos»
 - **THEN** la pantalla muestra el campo de cotización FX (requerido) y la caja de desglose ARS + USD×TC + impuestos = total
 - **AND** el submit falla con error localizado si la cotización está vacía o no es positiva
 
-#### Scenario: Pagar un resumen con deuda USD ofrece los impuestos sobre dólares
+#### Scenario: Pesificar los dólares ofrece los impuestos sobre dólares
 
-- **WHEN** el resumen tiene `pendingAmountUSD > 0`
+- **WHEN** el resumen tiene `pendingAmountUSD > 0` y el usuario elige «En pesos»
 - **THEN** la pantalla muestra el campo de base en pesos y los cuatro impuestos sobre dólares, con las mismas sugerencias y validaciones que web
+- **AND** al elegir «En dólares» esos campos desaparecen y no viajan en el pago
 
 #### Scenario: El próximo resumen se pre-llena y se confirma
 

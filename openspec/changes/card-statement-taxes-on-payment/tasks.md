@@ -5,7 +5,7 @@
 - [ ] 1.3 Misma migración, sección subcategorías: las tres de sistema bajo `impuestos` (`percepcion-ganancias`, `iva-servicios-digitales`, `percepcion-iibb`) con `ON CONFLICT DO NOTHING`. Verificar que correr la migración dos veces no duplica filas.
 - [ ] 1.4 Misma migración, sección vínculo: tabla `period_payment_charges` (`transaction_id` UNIQUE con FK `ON DELETE CASCADE`), RLS solo `SELECT` del dueño y sin políticas de escritura. Verificar con PGlite que un `INSERT` directo como `authenticated` es rechazado y que borrar el movimiento borra el vínculo.
 - [ ] 1.5 Misma migración: nueva sobrecarga `pay_card_period_legs(p_period_id, p_payments, p_today, p_charges jsonb)`.
-  - Valida `kind` (lista cerrada, sin repetidos, monto > 0).
+  - Valida `kind` (lista cerrada, sin repetidos, monto > 0) y rechaza impuestos sobre dólares si alguna pata es en USD.
   - Inserta percepciones, congela la base del sello en pesos, inserta los sellos y vincula todo en `period_payment_charges`.
   - No escribe `stamp_tax_transaction_id`.
   - La firma vieja queda como wrapper que llama a la nueva con `stamp_ars`.
@@ -19,8 +19,8 @@
 
 ## 2. Lógica compartida
 
-- [ ] 2.1 En `@grana/money-logic`: tipo `StatementTaxKind`, `STATEMENT_TAX_COMMON_RATES` y `suggestStatementTaxes({ base, rates })`, que devuelve monto precargado y chips por `kind`. Test: con base 10.932,09 y RG 5617 0,30 sugiere 3.279,63, y sin tasa ofrece los chips de las tasas habituales.
-- [ ] 2.2 En `@grana/validation`: `payCardPeriodSchema` reemplaza `stamp_tax_amount` por `charges: [{ kind, amount }]` y suma `usd_tax_base`, exigido si hay un impuesto sobre dólares > 0. Tests del schema para `kind` repetido, monto ≤ 0 y falta de base.
+- [ ] 2.1 En `@grana/money-logic`: tipo `StatementTaxKind` y `suggestStatementTaxes({ base, rates })`, que devuelve el monto precargado por `kind`, o `null` sin tasa. Test: con base 10.932,09 y RG 5617 0,30 sugiere 3.279,63, y sin tasa devuelve `null`.
+- [ ] 2.2 En `@grana/validation`: `payCardPeriodSchema` reemplaza `stamp_tax_amount` por `charges: [{ kind, amount }]` y suma `usd_tax_base`, exigido si hay un impuesto sobre dólares > 0. Rechaza impuestos sobre dólares cuando los dólares se pagan con dólares. Tests del schema para `kind` repetido, monto ≤ 0, falta de base e impuestos sobre dólares con pago en dólares.
 - [ ] 2.3 En `@grana/cards`:
   - `payCardPeriod` llama a la sobrecarga nueva con `p_charges`;
   - aprende la tasa de sellos con `stamp_tax_base_ars` y las otras cuatro con `usd_tax_base`, cada una solo si era `NULL`;
@@ -29,7 +29,8 @@
   Tests en `mutations.test.ts`: primera vez aprende las cinco tasas, la segunda vez no reescribe ninguna.
 - [ ] 2.4 En `@grana/cards`, lecturas: `getCardPeriodDetail` y el detalle de tarjeta devuelven las cuatro tasas nuevas y `paymentChargeCount` (impuestos vinculados más el sello viejo). `revertCardPeriodPayment` expone `chargesDeleted`. Tests en `detail-vm.test.ts` y `revert-card-period-payment.test.ts`.
 - [ ] 2.5 `@grana/i18n-messages` (es y en):
-  - el bloque «Impuestos sobre tus consumos en dólares»: base, cuatro impuestos, «Sin cobro», hint del IVA «solo sobre servicios digitales» y nota de la RG 5617 «a cuenta de Ganancias»;
+  - el bloque «Impuestos sobre tus consumos en dólares»: base con su ejemplo, cuatro impuestos, hint «Copialos de tu resumen…» y nota de la RG 5617 «a cuenta de Ganancias»;
+  - «Fecha del pago» con «Hoy» y «Ayer» (reusar las claves del formulario de movimientos si ya existen);
   - errores nuevos;
   - efecto del deshacer con N impuestos;
   - las tres subcategorías.
@@ -38,25 +39,22 @@
 
 ## 3. Web
 
-- [ ] 3.1 `pay-card-period-form.tsx`: bloque de impuestos sobre dólares cuando `pendingAmountUSD > 0`, con base, los cuatro impuestos con chips y «Sin cobro».
-  - La base del sello en pesos pasa a ser pendiente ARS + percepciones confirmadas.
-  - El total y la caja de desglose suman todos los impuestos.
-  - El submit manda `charges` y `usd_tax_base`.
+- [ ] 3.1 `pay-card-period-form.tsx`, con la disposición del bosquejo v8 aprobado (una columna, diseño actual):
+  - «¿Cómo pagás los dólares del resumen?» primero, con las opciones en su línea;
+  - con «En pesos»: cotización y, debajo, el bloque de impuestos con la base primero (ícono de información con el ejemplo, hover en web y toque en el celular) y los cuatro impuestos en filas bajas;
+  - con «En dólares»: sin cotización ni bloque de impuestos, todo como hoy;
+  - sello sobre pesos con su monto en línea y los chips debajo, sin el aviso «Lo aprendimos de tus pagos…»;
+  - «Monto a pagar» con el total a la derecha (o los dos débitos) y el desglose debajo;
+  - «Fecha del pago» con calendario y chips «Hoy»/«Ayer» a la derecha, reusando lo del formulario de movimientos.
 
-  - Disposición del bosquejo acordado con el usuario:
-    - en escritorio, dos columnas: izquierda qué se paga, derecha débito, fecha, desglose, ciclo en curso y «Confirmar pago»;
-    - las opciones de cada pregunta en su misma línea;
-    - base e impuestos en una línea cada uno, con chips en una fila y monto editable;
-    - las explicaciones detrás de un ícono de información;
-    - sin el aviso «Lo aprendimos de tus pagos…»;
-    - espacios entre secciones reducidos.
+  Cálculo: la base del sello en pesos pasa a ser pendiente ARS + percepciones confirmadas; el total y el desglose suman todos los impuestos; el submit manda `charges` y `usd_tax_base`.
 
-  Verificar en el navegador que el caso BBVA se ve entero sin scroll a 1366×768, y en una columna a 390px, hasta el total $45.368,36.
+  Verificar en el navegador el caso BBVA en los dos modos: «En pesos» da $45.368,36 y «En dólares» da $27.884,06 + US$ 7,01. Revisar a 1366 de ancho y a 390.
 - [ ] 3.2 Diálogo «Deshacer pago»: con un solo impuesto, dice cuál; con varios, «se eliminan los N impuestos del resumen». Verificar en el navegador.
 
 ## 4. Mobile
 
-- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: el mismo bloque, disposición compacta de una columna (sin el aviso de alícuota aprendida, explicaciones en ícono de información), orden, cálculos y validación que web, usando `suggestStatementTaxes`. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base.
+- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: la misma disposición, orden, cálculos y validación que web, usando `suggestStatementTaxes`. La fecha abre el selector del sistema desde el ícono de calendario, con «Hoy»/«Ayer» al lado. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base, y comparar con la web a 390px en el mismo commit.
 - [ ] 4.2 Diálogo de deshacer pago nativo con el mismo texto que web. Verificar con `grep` de las claves i18n que las dos apps usan las mismas.
 
 ## 5. Cierre
