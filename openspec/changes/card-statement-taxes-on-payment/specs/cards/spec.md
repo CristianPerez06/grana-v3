@@ -113,7 +113,7 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 1. «¿Cómo pagás los dólares del resumen?», con las opciones «En dólares» / «En pesos» en la misma línea que la pregunta, también en el celular. Es lo primero, porque de la respuesta depende qué se completa después.
 2. Solo con «En pesos»: la cotización del día, con un campo chico a la derecha de su título y el cálculo `USD × TC` debajo, y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
 3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, y debajo, en una sola línea también en el celular, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»).
-4. La cuenta de débito. Con «En dólares» también la cuenta en dólares.
+4. La cuenta de débito, en una sola fila baja: ícono chico, nombre y banco, y saldo disponible a la derecha. Con «En dólares» también la cuenta en dólares, con la misma fila.
 5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares.
 6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos.
 

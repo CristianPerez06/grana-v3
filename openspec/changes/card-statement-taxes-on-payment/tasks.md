@@ -46,6 +46,7 @@
   - con «En pesos»: cotización y, debajo, el bloque de impuestos con la base primero (ícono de información con el ejemplo, hover en web y toque en el celular) y los cuatro impuestos en filas bajas;
   - con «En dólares»: sin cotización ni bloque de impuestos, todo como hoy;
   - sello sobre pesos con su monto en línea y los chips debajo, sin el aviso «Lo aprendimos de tus pagos…»;
+  - selector de cuenta en una sola fila baja (ícono chico, nombre y banco, disponible a la derecha), como variante compacta del selector, sin cambiar cómo se ve en las otras pantallas que lo usan;
   - «Monto a pagar» con el total a la derecha (o los dos débitos) y el desglose debajo;
   - «Fecha del pago» con calendario y chips «Hoy»/«Ayer» a la derecha, reusando lo del formulario de movimientos.
 
@@ -56,7 +57,7 @@
 
 ## 4. Mobile
 
-- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: la misma disposición, orden, cálculos y validación que web, usando `suggestStatementTaxes`. La fecha abre el selector del sistema desde el ícono de calendario, con «Hoy»/«Ayer» al lado. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base, y comparar con la web a 390px en el mismo commit.
+- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: la misma disposición, orden, cálculos y validación que web, usando `suggestStatementTaxes`. El selector de cuenta usa la misma fila compacta que web, como variante de `AccountSelectField`. La fecha abre el selector del sistema desde el ícono de calendario, con «Hoy»/«Ayer» al lado. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base, y comparar con la web a 390px en el mismo commit.
 - [ ] 4.2 Diálogo de deshacer pago nativo con el mismo texto que web. Verificar con `grep` de las claves i18n que las dos apps usan las mismas.
 
 ## 5. Cierre
