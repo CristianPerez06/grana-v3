@@ -364,7 +364,7 @@ export const PayCardPeriodForm = ({
       <Card>
         <div className="flex flex-col gap-4 p-4 sm:p-5">
           {/* The card's gap-4 is for fields; the section label hugs the first one. */}
-          <SectionLabel className="-mb-2">{t('payment.section_payment_data')}</SectionLabel>
+          <SectionLabel className="-mb-2!">{t('payment.section_payment_data')}</SectionLabel>
 
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
               qué sigue. Pregunta y opciones en la misma línea, también en el celular. */}
@@ -614,7 +614,7 @@ export const PayCardPeriodForm = ({
                   {debitRows.map((d) => (
                     <p
                       key={d.key}
-                      className="text-[17px] font-extrabold leading-tight tracking-tight tabular-nums text-text sm:text-xl"
+                      className="text-base font-extrabold leading-snug tracking-tight tabular-nums text-text sm:text-lg"
                     >
                       <span className="mr-1.5 text-[11.5px] font-medium text-text-muted">
                         {d.account
@@ -626,7 +626,7 @@ export const PayCardPeriodForm = ({
                   ))}
                 </div>
               ) : (
-                <output className="text-[21px] font-extrabold leading-none tracking-tight tabular-nums text-text sm:text-2xl">
+                <output className="text-lg font-extrabold leading-none tracking-tight tabular-nums text-text sm:text-xl">
                   {arsDebit !== null ? fmtARS(arsDebit) : '—'}
                 </output>
               )}

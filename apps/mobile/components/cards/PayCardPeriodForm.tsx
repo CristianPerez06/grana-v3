@@ -548,7 +548,7 @@ export function PayCardPeriodForm({
             {debitRows !== null ? (
               <View className="items-end">
                 {debitRows.map((d) => (
-                  <Text key={d.key} className="text-[17px] font-extrabold tabular-nums text-text">
+                  <Text key={d.key} className="text-base font-extrabold tabular-nums text-text">
                     <Text className="text-[11.5px] font-medium text-text-muted">
                       {d.account
                         ? t('cards.payment.debit_from_short', { account: d.account })
@@ -559,7 +559,7 @@ export function PayCardPeriodForm({
                 ))}
               </View>
             ) : (
-              <Text className="text-[21px] font-extrabold tabular-nums text-text">
+              <Text className="text-lg font-extrabold tabular-nums text-text">
                 {arsDebit !== null ? fmtARS(arsDebit) : '—'}
               </Text>
             )}

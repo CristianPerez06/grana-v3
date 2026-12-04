@@ -65,7 +65,7 @@ export const DebitAccountSelect = ({
         <button
           type="button"
           aria-label={label}
-          className={`flex w-full items-center gap-3 rounded-[10px] border bg-card px-3 text-left ${compact ? 'py-1.5' : 'py-2.5'} text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`flex w-full items-center rounded-[10px] border bg-card px-3 text-left ${compact ? '@container gap-2 py-1.5 text-[13px]' : 'gap-3 py-2.5'} text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             invalid ? 'border-error' : 'border-border'
           }`}
         >
@@ -85,8 +85,12 @@ export const DebitAccountSelect = ({
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
                   {/* The name never gives way; the bank is what truncates. */}
                   <span className="shrink-0 font-semibold text-text">{selected.name}</span>
+                  {/* The bank only shows when the row has room for it: cut to «B…» it
+                      says nothing. */}
                   {selected.subtitle && (
-                    <span className="truncate text-xs text-text-muted">{selected.subtitle}</span>
+                    <span className="hidden truncate text-xs text-text-muted @min-[320px]:inline">
+                      {selected.subtitle}
+                    </span>
                   )}
                 </span>
               ) : (
