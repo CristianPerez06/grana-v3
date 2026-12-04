@@ -9,7 +9,7 @@ Cuando el resumen que se paga tiene deuda en dólares y el usuario elige pagar e
 - **IVA servicios digitales**: IVA RG 4240.
 - **Percepción de Ingresos Brutos**: percepción provincial.
 
-El usuario SHALL poder informar **la base en pesos** de sus consumos en dólares: el importe que el banco imprime en el resumen, que corresponde a los dólares convertidos con la cotización **del cierre**. El sistema SHALL sugerir el monto de cada impuesto a partir de esa base. NO SHALL calcularlos con la cotización del día de pago.
+El usuario SHALL poder informar **la base en pesos** de sus consumos en dólares: el importe que el banco imprime en el resumen, que corresponde a los dólares convertidos con la cotización **del cierre**. Cuando la tarjeta ya conoce la tasa de un impuesto, el sistema SHALL sugerir su monto a partir de esa base; la primera vez, el usuario lo copia del resumen (ver «Cada tarjeta recuerda las tasas…»). NO SHALL calcularlos con la cotización del día de pago.
 
 Cada monto SHALL ser editable antes de confirmar y SHALL poder dejarse en cero o vacío, y entonces no se registra. La base SHALL ser obligatoria cuando al menos uno de estos impuestos es mayor a cero, y opcional en otro caso.
 
@@ -163,7 +163,7 @@ La base de cálculo SHALL ser el total ARS del resumen —consumos `pending` en 
 #### Scenario: Primera vez — selector de monto sin mencionar el porcentaje
 
 - **WHEN** el usuario va a pagar un resumen de una tarjeta cuya `stamp_tax_rate` es `NULL`
-- **THEN** el sistema muestra un selector de montos en pesos (sugerencias calculadas a partir de las alícuotas más comunes, una opción de monto libre y una opción "No me cobraron sellos")
+- **THEN** el sistema muestra un selector de montos en pesos (sugerencias calculadas a partir de las alícuotas más comunes, una opción de monto libre y una opción «Sin sellos»)
 - **AND** muestra un aviso de que el dato se pide solo esta vez y que en los próximos resúmenes se sugerirá solo
 - **AND** no se menciona ningún porcentaje al usuario
 
@@ -326,14 +326,14 @@ La app mobile SHALL exponer una pantalla nativa `/cards/[id]/periods/[periodId]/
 La **Sección 1 (datos del pago)** SHALL exponer, en este orden:
 
 1. **Cómo se pagan los dólares**: solo cuando `pendingAmountUSD > 0`; «En dólares» / «En pesos» en la misma línea que la pregunta.
-2. **Cotización FX**: solo cuando los dólares se pagan en pesos; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
+2. **Cotización FX**: solo cuando los dólares se pagan en pesos; campo chico a la derecha del título; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
 3. **Impuestos sobre consumos en dólares**: solo cuando los dólares se pagan en pesos. Empieza por la base en pesos, con su ícono de información y el ejemplo, y sigue con el sello sobre dólares, el IIBB, el IVA servicios digitales y la RG 5617, cada uno en una fila baja con su monto editable. Recalcula el monto.
 4. **Impuesto de sellos sobre pesos**: monto en la línea de la etiqueta, y debajo los chips de sugerencia y «Sin sellos» en una sola línea, sin el aviso de alícuota aprendida. Recalcula el monto.
-5. **Cuenta de débito**: `AccountSelectField`; por defecto la cuenta ARS del mismo banco de la tarjeta o la primera elegible; solo cash/bank; con aviso suave de saldo negativo. Con los dólares pagados en dólares, también la cuenta en dólares.
+5. **Cuenta de débito**: `AccountSelectField` en su fila compacta (ícono chico, nombre y banco, disponible a la derecha); por defecto la cuenta ARS del mismo banco de la tarjeta o la primera elegible; solo cash/bank; con aviso suave de saldo negativo. Con los dólares pagados en dólares, también la cuenta en dólares.
 6. **Monto a pagar**: el total a la derecha del título, por defecto `pendingAmountARS + impuestos` o el total con USD; con la caja de desglose debajo cuando se pesifican dólares, y con los dos débitos cuando se pagan en dólares.
 7. **Fecha de pago**: a la derecha del título, el ícono que abre el selector del sistema, la fecha y los chips «Hoy» y «Ayer»; por defecto hoy.
 
-La **Sección 2 (próximo resumen)** SHALL pedir la confirmación de `next_end_date` y `next_due_date`. Vienen pre-llenadas con las fechas del período en curso (min = cierre del período pagado / próximo cierre), con el copy de contexto que nombra el cierre del período pagado como ancla y la marca "estimada" cuando corresponde.
+La **Sección 2 (próximo resumen)** SHALL pedir la confirmación de `next_end_date` y `next_due_date`. Vienen pre-llenadas con las fechas del período en curso (min = cierre del período pagado / próximo cierre), con un único texto de una línea que nombra el cierre del período pagado como ancla («Confirmalas con las de tu resumen del {fecha}») y la marca "estimada" cuando corresponde.
 
 La validación client-side SHALL espejar web exactamente:
 
@@ -344,7 +344,7 @@ La validación client-side SHALL espejar web exactamente:
 - `next_end_date` posterior al cierre pagado;
 - `next_due_date` posterior a `next_end_date`.
 
-El submit SHALL llamar `payCardPeriod` con el `PayCardPeriodInput` completo y, en éxito, invalidar `cards`/`transactions`/`accounts`/`dashboard` y volver al detalle. El footer SHALL mostrar el aviso de irreversibilidad del pago.
+El submit SHALL llamar `payCardPeriod` con el `PayCardPeriodInput` completo y, en éxito, invalidar `cards`/`transactions`/`accounts`/`dashboard` y volver al detalle. El footer SHALL avisar que el pago se puede deshacer desde el resumen.
 
 #### Scenario: Pagar un resumen ARS-only
 

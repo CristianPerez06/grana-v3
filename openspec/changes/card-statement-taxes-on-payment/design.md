@@ -113,13 +113,16 @@ Web y mobile llaman a la misma función. Ninguna pantalla multiplica montos.
 
 Se probaron dos columnas en escritorio y un panel aparte para los impuestos. Se descartaron: el usuario prefiere el largo de la página al ancho, y abrir un panel es un paso de más cuando los impuestos siempre hay que cargarlos al pesificar.
 
-La pantalla actual se mantiene y cambia en cinco puntos:
+La pantalla actual se mantiene y cambia en estos puntos:
 
-- la pregunta de cómo se pagan los dólares va primero;
+- la pregunta de cómo se pagan los dólares va primero, en una línea con sus opciones;
 - el bloque de impuestos va inline, en filas bajas, solo con «En pesos»;
-- el sello sobre pesos mantiene sus chips;
-- el total y la fecha van a la derecha de sus títulos;
-- la fecha usa el ícono de calendario y los chips «Hoy»/«Ayer» del formulario de movimientos.
+- la cotización, el sello y la fecha llevan su campo a la derecha del título;
+- el sello sobre pesos mantiene sus chips, en una sola línea gracias a «Sin sellos»;
+- la cuenta de débito usa una variante compacta del selector, de una fila, solo en esta pantalla;
+- el total va a la derecha de «Monto a pagar»;
+- la fecha usa el ícono de calendario y los chips «Hoy»/«Ayer» del formulario de movimientos;
+- el ciclo en curso tiene un solo texto de una línea.
 
 En la app nativa, el ícono de calendario abre el selector del sistema; es la única diferencia que pone la plataforma.
 
@@ -140,7 +143,7 @@ Las traducciones van en `subcategories.*`. El sello sobre dólares usa la subcat
 ## Risks / Trade-offs
 
 - **[Riesgo]** La migración se pega a mano en el dashboard y la web se despliega aparte. Si la web nueva sale antes que la migración, el pago falla porque no encuentra `p_charges`. → **Mitigación:** la tarea de despliegue aplica la migración primero. La firma vieja sigue viva para el orden inverso.
-- **[Riesgo]** La tasa de IVA se aprende sobre toda la base, pero el banco la cobra solo sobre los servicios digitales. Un mes con compras en dólares que no son servicios digitales sugiere IVA de más. → **Mitigación:** siempre es editable y una corrección no reescribe lo aprendido. El hint lo dice: «solo sobre servicios digitales».
+- **[Riesgo]** La tasa de IVA se aprende sobre toda la base, pero el banco la cobra solo sobre los servicios digitales. Un mes con compras en dólares que no son servicios digitales sugiere IVA de más. → **Mitigación:** siempre es editable y una corrección no reescribe lo aprendido.
 - **[Trade-off]** El sello sobre dólares del caso real ($15,60 sobre $10.932,09) no corresponde a una alícuota redonda. La tasa aprendida reproduce ese mes exacto y los siguientes son aproximados. Se acepta porque la pantalla pide confirmar mirando el resumen.
 - **[Trade-off]** `types.ts` se escribe a mano. La firma nueva del RPC, la tabla y las columnas se copian de la SQL línea por línea, y `typecheck` solo prueba que el código coincide con ese archivo.
 

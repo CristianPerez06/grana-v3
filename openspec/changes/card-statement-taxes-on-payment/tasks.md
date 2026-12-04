@@ -10,7 +10,10 @@
   - No escribe `stamp_tax_transaction_id`.
   - La firma vieja queda como wrapper que llama a la nueva con `stamp_ars`.
 
-  Verificar con PGlite el caso real BBVA: $27.856,20 + US$ 7,01, cinco impuestos, un débito de $45.368,36 con cotización 1649, resumen saldado y `stamp_tax_base_ars = 33759.51`.
+  Verificar con PGlite:
+  - el caso real BBVA: $27.856,20 + US$ 7,01, cinco impuestos, un débito de $45.368,36 con cotización 1649, resumen saldado y `stamp_tax_base_ars = 33759.51`;
+  - el mismo resumen pagando los dólares con dólares: solo el sello sobre pesos, $27,86 sobre `stamp_tax_base_ars = 27856.20`, débitos de $27.884,06 y US$ 7,01;
+  - un pago con pata en USD y una RG 5617 se rechaza sin escribir nada.
 - [ ] 1.6 Misma migración: `revert_card_period_payment` borra los movimientos vinculados en `period_payment_charges` del grupo que revierte, antes del camino viejo del sello, y devuelve `charges_deleted`. Verificar con PGlite tres casos:
   - deshacer el pago BBVA deja la deuda en $27.856,20 y US$ 7,01, sin impuestos;
   - un pago viejo con `stamp_tax_transaction_id` se sigue revirtiendo igual;
@@ -24,7 +27,7 @@
 - [ ] 2.3 En `@grana/cards`:
   - `payCardPeriod` llama a la sobrecarga nueva con `p_charges`;
   - aprende la tasa de sellos con `stamp_tax_base_ars` y las otras cuatro con `usd_tax_base`, cada una solo si era `NULL`;
-  - `mapPaymentError` traduce los errores nuevos del RPC (`kind` inválido o repetido).
+  - `mapPaymentError` traduce los errores nuevos del RPC: `kind` inválido o repetido, e impuestos sobre dólares en un pago en dólares.
 
   Tests en `mutations.test.ts`: primera vez aprende las cinco tasas, la segunda vez no reescribe ninguna.
 - [ ] 2.4 En `@grana/cards`, lecturas: `getCardPeriodDetail` y el detalle de tarjeta devuelven las cuatro tasas nuevas y `paymentChargeCount` (impuestos vinculados más el sello viejo). `revertCardPeriodPayment` expone `chargesDeleted`. Tests en `detail-vm.test.ts` y `revert-card-period-payment.test.ts`.

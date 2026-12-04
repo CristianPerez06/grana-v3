@@ -21,7 +21,7 @@ Las percepciones se calculan sobre una base en pesos que el banco imprime en el 
   - **el sello sobre dólares**, separado del sello sobre pesos que ya existe;
   - **las tres percepciones**: IIBB, IVA servicios digitales y RG 5617.
 
-  Cada monto se sugiere solo a partir de la base y se puede editar.
+  Desde el segundo pago, cada monto se sugiere solo a partir de la base. La primera vez se copian del resumen. Siempre se pueden editar.
 - **La app aprende cada tasa por tarjeta** la primera vez que el usuario confirma un monto, igual que hoy con el sello en pesos. Los meses siguientes lo sugiere sola. El usuario nunca ve porcentajes.
 - **Cada impuesto queda como su propio movimiento** de la tarjeta dentro del resumen pagado, en pesos, en la categoría Impuestos. La RG 5617 tiene una subcategoría propia, «Percepción a cuenta de Ganancias», para que se pueda ver cuánto hay para recuperar.
 - **El sello sobre pesos se calcula sobre la deuda en pesos incluidas las percepciones**, que es lo que hace el banco: $33.759,51 × 0,1% = $33,76. Pagando los dólares con dólares no hay percepciones y el sello sale como hoy: $27.856,20 × 0,1% = $27,86.
@@ -29,9 +29,12 @@ Las percepciones se calculan sobre una base en pesos que el banco imprime en el 
 - **La pantalla de pago conserva el diseño actual**, en una sola columna, con estos cambios:
   - **«¿Cómo pagás los dólares del resumen?» va primero**, con sus opciones en la misma línea, porque la respuesta decide qué hay que completar;
   - los impuestos sobre dólares aparecen directamente debajo de la cotización, sin abrir otro panel, en filas bajas;
-  - el sello sobre pesos mantiene sus chips de montos sugeridos;
+  - la cotización del día tiene un campo chico a la derecha de su título;
+  - el sello sobre pesos se titula «Impuesto de sellos ARS» y mantiene sus chips de montos sugeridos, en una sola línea, con «Sin sellos» en lugar de «No me cobraron sellos»;
+  - la cuenta de débito ocupa una sola fila baja;
   - el total va a la derecha del título «Monto a pagar»;
-  - la fecha va a la derecha del título «Fecha del pago», con el calendario y los chips «Hoy» y «Ayer», como en el alta de movimientos.
+  - la fecha va a la derecha del título «Fecha del pago», con el calendario y los chips «Hoy» y «Ayer», como en el alta de movimientos;
+  - el ciclo en curso tiene un único texto de una línea: «Confirmalas con las de tu resumen del 19/11».
 
   Es la misma pantalla en web de escritorio, web en el celular y app nativa.
 - **Se saca el aviso «Lo aprendimos de tus pagos…»** del sello sobre pesos.
@@ -68,7 +71,7 @@ El catálogo de categorías suma tres subcategorías de sistema bajo `impuestos`
   - cambia la firma de `pay_card_period_legs`, porque recibe una lista de impuestos en vez de un monto de sello;
   - `revert_card_period_payment` borra todos los impuestos vinculados.
 - **Packages:**
-  - `@grana/money-logic`: sugerencias y tasas comunes de cada impuesto;
+  - `@grana/money-logic`: la sugerencia de cada impuesto a partir de la base y la tasa aprendida;
   - `@grana/validation`: el schema del pago reemplaza `stamp_tax_amount` por la lista de impuestos y la base;
   - `@grana/cards`: `payCardPeriod` aprende las tasas, y las lecturas del detalle y de la reversión cuentan los impuestos;
   - `@grana/supabase`: tipos escritos a mano;
