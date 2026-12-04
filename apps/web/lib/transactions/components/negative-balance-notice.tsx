@@ -9,6 +9,8 @@ type Props = {
   /** Resulting available balance after the operation (negative when shown). */
   projected: number
   currency: 'ARS' | 'USD'
+  /** One small line instead of title + body: for dense forms like the statement payment. */
+  compact?: boolean
 }
 
 /**
@@ -18,11 +20,23 @@ type Props = {
  * and the copy makes clear the movement can still be registered. This is a
  * deliberate departure from grana-v2, which hard-blocked the operation.
  */
-export const NegativeBalanceNotice = ({ projected, currency }: Props) => {
+export const NegativeBalanceNotice = ({ projected, currency, compact = false }: Props) => {
   const t = useTranslations('transactions.negative_balance_notice')
   const showCents = useShowCents()
   const abs = Math.abs(projected)
   const formatted = currency === 'ARS' ? formatARS(abs, showCents) : formatUSD(abs, showCents)
+
+  if (compact) {
+    return (
+      <p
+        role="status"
+        className="flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-900"
+      >
+        <AlertTriangle className="shrink-0" size={13} aria-hidden />
+        <span className="truncate">{t('compact', { formatted: `−${formatted}` })}</span>
+      </p>
+    )
+  }
 
   return (
     <div

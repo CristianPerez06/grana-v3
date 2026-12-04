@@ -928,7 +928,7 @@
       "header_context": "{card} · cerró el {close} · vence el {due}",
       "available_label": "disponible",
       "usd_note_prefix": "Consumos en dólares:",
-      "usd_note_description": "Este resumen tiene deuda en dólares. Podés cancelarla con dólares, desde una cuenta en dólares, o pesificarla con la cotización del día de pago.",
+      "usd_note_description": "Pagalos en dólares o en pesos.",
       "fx_label": "Cotización del día",
       "fx_placeholder": "Ej: 1230,50",
       "section_payment_data": "Datos del pago",
@@ -1442,7 +1442,8 @@
     },
     "negative_balance_notice": {
       "title": "El saldo de la cuenta quedaría en negativo",
-      "body": "El disponible en {currency} pasaría a −{formatted}. Podés registrarlo igual."
+      "body": "El disponible en {currency} pasaría a −{formatted}. Podés registrarlo igual.",
+      "compact": "El saldo quedará en negativo ({formatted})."
     },
     "exchange": {
       "no_other_currency_hint": "Esa cuenta no tiene activada otra moneda. Elegí una cuenta con {currency} para poder cambiar."

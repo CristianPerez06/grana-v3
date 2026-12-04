@@ -385,7 +385,7 @@ export const PayCardPeriodForm = ({
                     onClick={() => setPayUsdInUsd(true)}
                     disabled={usdAccounts.length === 0}
                     aria-pressed={payUsdInUsd}
-                    className={`${chipCls(payUsdInUsd)} px-2 py-1 text-xs disabled:opacity-40 sm:px-3 sm:text-[13px]`}
+                    className={`${chipCls(payUsdInUsd)} px-2 py-0.5 text-xs disabled:opacity-40 sm:px-2.5`}
                   >
                     {t('payment.usd_mode_in_usd')}
                   </button>
@@ -393,7 +393,7 @@ export const PayCardPeriodForm = ({
                     type="button"
                     onClick={() => setPayUsdInUsd(false)}
                     aria-pressed={!payUsdInUsd}
-                    className={`${chipCls(!payUsdInUsd)} px-2 py-1 text-xs sm:px-3 sm:text-[13px]`}
+                    className={`${chipCls(!payUsdInUsd)} px-2 py-0.5 text-xs sm:px-2.5`}
                   >
                     {t('payment.usd_mode_in_ars')}
                   </button>
@@ -506,51 +506,54 @@ export const PayCardPeriodForm = ({
             </div>
           )}
 
-          {/* 3 · Impuesto de sellos sobre pesos: monto en la línea de la etiqueta y,
-              debajo, chips en una sola línea. La primera vez, el aviso de que se
+          {/* 3 · Impuesto de sellos sobre pesos, en una fila: etiqueta, chips y monto.
+              En el celular no entra: los chips bajan a su propia línea, debajo. Un solo
+              render, reordenado con `order`. La primera vez, el aviso de que se
               pregunta solo esa vez. */}
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <FieldLabel>
                 {t('payment.stamp_tax_label')}{' '}
                 <span className="text-xs font-medium text-text-muted">
                   {t('payment.stamp_tax_currency')}
                 </span>
               </FieldLabel>
-              <SmallMoneyField>
-                <MoneyAmountInput
-                  value={stampText}
-                  onChange={setStampEdit}
-                  aria-label={t('payment.stamp_tax_label')}
-                  placeholder={stampTaxRate == null ? t('payment.stamp_tax_other_placeholder') : undefined}
-                  className={smallInputCls}
-                />
-              </SmallMoneyField>
+              {stampSuggestions.length > 0 && (
+                <div className="order-3 flex basis-full flex-nowrap gap-1.5 overflow-x-auto sm:order-2 sm:ml-auto sm:basis-auto">
+                  {stampSuggestions.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setStampEdit(String(amt))}
+                      aria-pressed={parsedStamp === amt}
+                      className={`${chipCls(parsedStamp === amt)} px-2 py-0.5 text-xs`}
+                    >
+                      {fmtARS(amt)}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setStampEdit('0')}
+                    aria-pressed={parsedStamp === 0 && stampText !== ''}
+                    className={`${chipCls(parsedStamp === 0 && stampText !== '', true)} px-2 py-0.5 text-xs`}
+                  >
+                    {t('payment.stamp_tax_none')}
+                  </button>
+                </div>
+              )}
+              <div className="order-2 ml-auto sm:order-3 sm:ml-0">
+                <SmallMoneyField>
+                  <MoneyAmountInput
+                    value={stampText}
+                    onChange={setStampEdit}
+                    aria-label={t('payment.stamp_tax_label')}
+                    placeholder={stampTaxRate == null ? t('payment.stamp_tax_other_placeholder') : undefined}
+                    className={smallInputCls}
+                  />
+                </SmallMoneyField>
+              </div>
             </div>
             {stampTaxRate == null && <Hint>{t('payment.stamp_tax_first_time_hint')}</Hint>}
-            {stampSuggestions.length > 0 && (
-              <div className="flex flex-nowrap gap-1.5 overflow-x-auto sm:gap-2">
-                {stampSuggestions.map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setStampEdit(String(amt))}
-                    aria-pressed={parsedStamp === amt}
-                    className={`${chipCls(parsedStamp === amt)} px-2.5 py-0.5 text-[12.5px]`}
-                  >
-                    {fmtARS(amt)}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setStampEdit('0')}
-                  aria-pressed={parsedStamp === 0 && stampText !== ''}
-                  className={`${chipCls(parsedStamp === 0 && stampText !== '', true)} px-2.5 py-0.5 text-[12.5px]`}
-                >
-                  {t('payment.stamp_tax_none')}
-                </button>
-              </div>
-            )}
           </div>
 
           <div className="h-px bg-border" />
@@ -576,7 +579,7 @@ export const PayCardPeriodForm = ({
                 />
                 {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
                 {negativeWarning?.negative && (
-                  <NegativeBalanceNotice projected={negativeWarning.projected} currency="ARS" />
+                  <NegativeBalanceNotice compact projected={negativeWarning.projected} currency="ARS" />
                 )}
               </div>
             )}
@@ -597,7 +600,7 @@ export const PayCardPeriodForm = ({
                 />
                 {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}
                 {usdNegativeWarning?.negative && (
-                  <NegativeBalanceNotice projected={usdNegativeWarning.projected} currency="USD" />
+                  <NegativeBalanceNotice compact projected={usdNegativeWarning.projected} currency="USD" />
                 )}
               </div>
             )}
@@ -704,7 +707,7 @@ export const PayCardPeriodForm = ({
       <Card>
         <div className="flex flex-col gap-3 p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
-            <SectionLabel className="mb-0">{t('payment.section_next_period')}</SectionLabel>
+            <SectionLabel className="mb-0!">{t('payment.section_next_period')}</SectionLabel>
             {runningIsEstimated && (
               <span className="rounded-full bg-slate-soft px-2 py-0.5 text-[11px] font-semibold text-slate">
                 {t('payment.estimated_badge')}
@@ -713,27 +716,55 @@ export const PayCardPeriodForm = ({
           </div>
           <Hint>{t('payment.next_period_confirm', { date: formatDayMonth(paidPeriodEndDate) })}</Hint>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel>{t('labels.close_date')}</FieldLabel>
-              <DatePicker
-                value={nextEndDate}
-                onChange={setNextEndDate}
-                min={paidPeriodEndDate}
-                label={t('labels.close_date')}
-              />
-              {errors.nextEndDate && <FieldError>{errors.nextEndDate}</FieldError>}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel>{t('labels.due_date')}</FieldLabel>
-              <DatePicker
-                value={nextDueDate}
-                onChange={setNextDueDate}
-                min={nextEndDate || paidPeriodEndDate}
-                label={t('labels.due_date')}
-              />
-              {errors.nextDueDate && <FieldError>{errors.nextDueDate}</FieldError>}
-            </div>
+          {/* Cada fecha en una fila: etiqueta a la izquierda y, en la misma línea, el
+              ícono que abre el calendario con la fecha —igual que «Fecha del pago»—.
+              Lado a lado desde `sm`; en el celular, una debajo de la otra. */}
+          <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {(
+              [
+                {
+                  key: 'nextEnd',
+                  label: t('labels.close_date'),
+                  value: nextEndDate,
+                  onChange: setNextEndDate,
+                  min: paidPeriodEndDate,
+                  error: errors.nextEndDate,
+                },
+                {
+                  key: 'nextDue',
+                  label: t('labels.due_date'),
+                  value: nextDueDate,
+                  onChange: setNextDueDate,
+                  min: nextEndDate || paidPeriodEndDate,
+                  error: errors.nextDueDate,
+                },
+              ] as const
+            ).map((d) => (
+              <div key={d.key} className="flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-3">
+                  <FieldLabel>{d.label}</FieldLabel>
+                  <DatePicker
+                    value={d.value}
+                    onChange={d.onChange}
+                    min={d.min}
+                    align="end"
+                    trigger={
+                      <button
+                        type="button"
+                        aria-label={d.label}
+                        className="flex items-center gap-1.5 text-[13px] font-semibold text-text sm:gap-2 sm:text-[13.5px]"
+                      >
+                        <span className="flex size-6 items-center justify-center rounded-[8px] bg-page text-text-muted sm:size-8 sm:rounded-[10px]">
+                          <Calendar className="size-4" aria-hidden />
+                        </span>
+                        {formatLongDate(d.value)}
+                      </button>
+                    }
+                  />
+                </div>
+                {d.error && <FieldError>{d.error}</FieldError>}
+              </div>
+            ))}
           </div>
         </div>
       </Card>

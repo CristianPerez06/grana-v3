@@ -508,8 +508,8 @@ export function PayCardPeriodForm({
             )}
             {negativeWarning?.negative && (
               <Text className="text-xs text-warning-deep">
-                {t('transactions.form.negative_warning', {
-                  amount: `ARS ${negativeWarning.projected.toLocaleString('es-AR')}`,
+                {t('transactions.negative_balance_notice.compact', {
+                  formatted: `−${fmtARS(Math.abs(negativeWarning.projected))}`,
                 })}
               </Text>
             )}
@@ -532,8 +532,8 @@ export function PayCardPeriodForm({
             )}
             {usdNegativeWarning?.negative && (
               <Text className="text-xs text-warning-deep">
-                {t('transactions.form.negative_warning', {
-                  amount: formatUSD(usdNegativeWarning.projected, showCents),
+                {t('transactions.negative_balance_notice.compact', {
+                  formatted: `−${formatUSD(Math.abs(usdNegativeWarning.projected), showCents)}`,
                 })}
               </Text>
             )}
@@ -649,32 +649,41 @@ export function PayCardPeriodForm({
           {t('cards.payment.next_period_confirm', { date: formatDayMonth(paidPeriodEndDate) })}
         </Text>
 
-        <View className="flex-row gap-3">
-          <View className="flex-1 flex-col gap-1.5">
-            <Text className="text-xs font-medium text-text-muted">
-              {t('cards.labels.close_date')}
-            </Text>
-            <DateField
-              value={nextEndDate}
-              onChange={setNextEndDate}
-              invalid={Boolean(errors.nextEndDate)}
-              open={openPicker === 'nextEnd'}
-              onOpenChange={(o) => setOpenPicker(o ? 'nextEnd' : null)}
-            />
-            {errors.nextEndDate && <Text className="text-xs text-error">{errors.nextEndDate}</Text>}
+        {/* Cada fecha en una fila: etiqueta a la izquierda y, en la misma línea, el
+            ícono que abre el calendario con la fecha, igual que «Fecha del pago». */}
+        {(
+          [
+            {
+              key: 'nextEnd',
+              label: t('cards.labels.close_date'),
+              value: nextEndDate,
+              onChange: setNextEndDate,
+              error: errors.nextEndDate,
+            },
+            {
+              key: 'nextDue',
+              label: t('cards.labels.due_date'),
+              value: nextDueDate,
+              onChange: setNextDueDate,
+              error: errors.nextDueDate,
+            },
+          ] as const
+        ).map((d) => (
+          <View key={d.key} className="flex-col gap-1">
+            <View className="flex-row items-center justify-between gap-3">
+              <Label>{d.label}</Label>
+              <DateField
+                bare
+                value={d.value}
+                onChange={d.onChange}
+                invalid={Boolean(d.error)}
+                open={openPicker === d.key}
+                onOpenChange={(o) => setOpenPicker(o ? d.key : null)}
+              />
+            </View>
+            {d.error && <Text className="text-xs text-error">{d.error}</Text>}
           </View>
-          <View className="flex-1 flex-col gap-1.5">
-            <Text className="text-xs font-medium text-text-muted">{t('cards.labels.due_date')}</Text>
-            <DateField
-              value={nextDueDate}
-              onChange={setNextDueDate}
-              invalid={Boolean(errors.nextDueDate)}
-              open={openPicker === 'nextDue'}
-              onOpenChange={(o) => setOpenPicker(o ? 'nextDue' : null)}
-            />
-            {errors.nextDueDate && <Text className="text-xs text-error">{errors.nextDueDate}</Text>}
-          </View>
-        </View>
+        ))}
       </View>
 
       {/* El pago se puede deshacer desde el resumen. */}

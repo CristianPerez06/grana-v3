@@ -928,7 +928,7 @@
       "header_context": "{card} · closed on {close} · due {due}",
       "available_label": "available",
       "usd_note_prefix": "Dollar purchases:",
-      "usd_note_description": "This statement has USD debt. You can settle it with dollars, from a dollar account, or convert it at the payment-day rate.",
+      "usd_note_description": "Pay them in dollars or in pesos.",
       "fx_label": "Today's rate",
       "fx_placeholder": "E.g. 1230.50",
       "section_payment_data": "Payment details",
@@ -1442,7 +1442,8 @@
     },
     "negative_balance_notice": {
       "title": "The account balance would go negative",
-      "body": "Available in {currency} would drop to −{formatted}. You can still record it."
+      "body": "Available in {currency} would drop to −{formatted}. You can still record it.",
+      "compact": "The balance will go negative ({formatted})."
     },
     "exchange": {
       "no_other_currency_hint": "That account doesn't have another currency enabled. Choose an account with {currency} to exchange."
