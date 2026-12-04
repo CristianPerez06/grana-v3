@@ -61,7 +61,8 @@
 ## 4. Mobile
 
 - [x] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: la misma disposición, orden, cálculos y validación que web, usando `suggestStatementTaxes`. El selector de cuenta usa la misma fila compacta que web, como variante de `AccountSelectField`. La fecha abre el selector del sistema desde el ícono de calendario, con «Hoy»/«Ayer» al lado. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base, y comparar con la web a 390px en el mismo commit.
-- [ ] 4.2 Diálogo de deshacer pago nativo con el mismo texto que web. Verificar con `grep` de las claves i18n que las dos apps usan las mismas.
+- [x] 4.2 ~~ Diálogo de deshacer pago nativo con el mismo texto que web. Verificar con `grep` de las claves i18n que las dos apps usan las mismas.~~
+  - **Fuera de este cambio, queda pendiente** (decisión del usuario, 2026-12-04): la app nativa nunca tuvo «Deshacer pago» —solo existe en web—, así que no hay diálogo que actualizar. Construirlo es un cambio aparte. Las claves que usaría ya existen y se comparten (`cards.revert.*`) y la regla para nombrar los impuestos borrados ya es compartida (`describeRevertedCharges` en `@grana/cards`).
 
 ## 5. Cierre
 
