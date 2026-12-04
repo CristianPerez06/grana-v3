@@ -27,6 +27,7 @@ import { Button } from '../ui/Button'
 import { FormError } from '../ui/FormError'
 import { Popover } from '../ui/Popover'
 import { SelectSheet } from '../ui/SelectSheet'
+import { Segmented } from '../ui/Segmented'
 
 export type PaymentAccount = {
   id: string
@@ -303,26 +304,25 @@ export function PayCardPeriodForm({
         </Text>
 
         {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
-            qué sigue. Pregunta y opciones en la misma línea. */}
+            qué sigue. La pregunta y, debajo, el selector a lo ancho, como en el resto de
+            los formularios (igual que la web al ancho del celular). */}
         {hasUsdDebt && (
           <View className="flex-col gap-1.5">
-            <View className="flex-row items-center justify-between gap-2">
-              <Text numberOfLines={1} className="shrink text-[13px] font-extrabold text-text">
-                {t('cards.payment.usd_mode_label_short')}
-              </Text>
-              <View className="flex-row gap-1.5">
-                <Chip
-                  active={payUsdInUsd}
-                  disabled={usdAccounts.length === 0}
-                  onPress={() => setPayUsdInUsd(true)}
-                  label={t('cards.payment.usd_mode_in_usd')}
-                />
-                <Chip
-                  active={!payUsdInUsd}
-                  onPress={() => setPayUsdInUsd(false)}
-                  label={t('cards.payment.usd_mode_in_ars')}
-                />
-              </View>
+            <View className="flex-col gap-2">
+              <Label>{t('cards.payment.usd_mode_label')}</Label>
+              <Segmented
+                ariaLabel={t('cards.payment.usd_mode_label')}
+                value={payUsdInUsd ? 'usd' : 'ars'}
+                onValueChange={(v) => setPayUsdInUsd(v === 'usd')}
+                options={[
+                  {
+                    value: 'usd',
+                    label: t('cards.payment.usd_mode_in_usd'),
+                    disabled: usdAccounts.length === 0,
+                  },
+                  { value: 'ars', label: t('cards.payment.usd_mode_in_ars') },
+                ]}
+              />
             </View>
             {usdAccounts.length === 0 && (
               <Text className="text-xs text-text-muted">{t('cards.payment.usd_no_account')}</Text>
@@ -441,12 +441,12 @@ export function PayCardPeriodForm({
             solo esa vez. */}
         <View className="flex-col gap-1.5">
           <View className="flex-row items-center justify-between gap-3">
-            <Text className="text-[13.5px] font-extrabold text-text">
+            <Label>
               {t('cards.payment.stamp_tax_label')}{' '}
-              <Text className="text-xs font-medium text-text-muted">
+              <Text className="text-xs font-normal text-text-muted">
                 {t('cards.payment.stamp_tax_currency')}
               </Text>
-            </Text>
+            </Label>
             <SmallMoneyField>
               <MoneyAmountInput
                 bare
@@ -548,8 +548,8 @@ export function PayCardPeriodForm({
             {debitRows !== null ? (
               <View className="items-end">
                 {debitRows.map((d) => (
-                  <Text key={d.key} className="text-base font-extrabold tabular-nums text-text">
-                    <Text className="text-[11.5px] font-medium text-text-muted">
+                  <Text key={d.key} className="text-sm font-semibold tabular-nums text-text">
+                    <Text className="text-xs font-normal text-text-muted">
                       {d.account
                         ? t('cards.payment.debit_from_short', { account: d.account })
                         : t('cards.payment.debit_account_pending')}{' '}
@@ -559,7 +559,7 @@ export function PayCardPeriodForm({
                 ))}
               </View>
             ) : (
-              <Text className="text-lg font-extrabold tabular-nums text-text">
+              <Text className="text-base font-bold tabular-nums text-text">
                 {arsDebit !== null ? fmtARS(arsDebit) : '—'}
               </Text>
             )}
@@ -619,7 +619,7 @@ export function PayCardPeriodForm({
                     accessibilityState={{ selected: active }}
                     className={`rounded-lg px-2.5 py-1.5 ${active ? 'bg-navy' : 'border border-border'}`}
                   >
-                    <Text className={`text-xs font-bold ${active ? 'text-white' : 'text-text-muted'}`}>
+                    <Text className={`text-xs font-semibold ${active ? 'text-white' : 'text-text-muted'}`}>
                       {opt.label}
                     </Text>
                   </Pressable>
@@ -670,8 +670,11 @@ export function PayCardPeriodForm({
           ] as const
         ).map((d) => (
           <View key={d.key} className="flex-col gap-1">
-            <View className="flex-row items-center justify-between gap-3">
-              <Label>{d.label}</Label>
+            {/* La fecha va pegada a su etiqueta, no en la otra punta de la fila. */}
+            <View className="flex-row items-center gap-3">
+              <View className="w-24">
+                <Label>{d.label}</Label>
+              </View>
               <DateField
                 bare
                 value={d.value}
@@ -748,7 +751,7 @@ export function PayCardPeriodForm({
   )
 }
 
-const smallInputCls = 'flex-1 p-0 text-right text-sm font-extrabold text-text'
+const smallInputCls = 'flex-1 p-0 text-right text-sm font-semibold text-text'
 
 /** Small inline money box: sits at the right of its label, as on web. */
 function SmallMoneyField({ invalid = false, children }: { invalid?: boolean; children: ReactNode }) {
@@ -790,12 +793,8 @@ function Chip({
     >
       <Text
         numberOfLines={1}
-        className={`text-[12.5px] tabular-nums ${
-          active
-            ? 'font-semibold text-emerald-deep'
-            : ghost
-              ? 'font-medium text-text-soft'
-              : 'font-semibold text-text-muted'
+        className={`text-xs font-medium tabular-nums ${
+          active ? 'text-emerald-deep' : ghost ? 'text-text-soft' : 'text-text-muted'
         }`}
       >
         {label}
@@ -831,7 +830,7 @@ function AccountRow({
       {account ? (
         <>
           <View className="flex-1 flex-row items-baseline gap-1.5">
-            <Text numberOfLines={1} className="shrink text-sm font-semibold text-text">
+            <Text numberOfLines={1} className="shrink text-sm font-medium text-text">
               {account.name}
             </Text>
             {account.subtitle && (

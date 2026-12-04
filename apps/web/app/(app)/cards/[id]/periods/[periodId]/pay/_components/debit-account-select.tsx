@@ -84,7 +84,7 @@ export const DebitAccountSelect = ({
               {compact ? (
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
                   {/* The name never gives way; the bank is what truncates. */}
-                  <span className="shrink-0 font-semibold text-text">{selected.name}</span>
+                  <span className="shrink-0 font-medium text-text">{selected.name}</span>
                   {/* The bank only shows when the row has room for it: cut to «B…» it
                       says nothing. */}
                   {selected.subtitle && (

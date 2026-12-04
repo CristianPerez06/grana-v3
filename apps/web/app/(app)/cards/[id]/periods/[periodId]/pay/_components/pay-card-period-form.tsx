@@ -26,6 +26,8 @@ import { Card } from '@/components/ui/card'
 import { Popover } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import { SectionLabel } from '@/components/ui/form-primitives'
+import { Label } from '@/components/ui/label'
+import { Segmented } from '@/components/ui/segmented'
 import { checkNegativeBalance } from '@/lib/transactions/negative-balance-warning'
 import { NegativeBalanceNotice } from '@/lib/transactions/components/negative-balance-notice'
 import { DebitAccountSelect, type DebitAccount } from './debit-account-select'
@@ -59,7 +61,7 @@ const SmallMoneyField = ({
 )
 
 const smallInputCls =
-  'w-full min-w-0 border-none bg-transparent p-0 text-right text-sm font-extrabold tabular-nums text-text outline-none placeholder:font-normal placeholder:text-text-soft'
+  'w-full min-w-0 border-none bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-text outline-none placeholder:font-normal placeholder:text-text-soft'
 
 const BreakdownRow = ({ label, value }: { label: string; value: string }) => (
   <div className="flex min-h-8 items-center justify-between gap-3 border-border text-text-muted [&+&]:border-t">
@@ -100,7 +102,7 @@ type Props = {
 }
 
 const FieldLabel = ({ children }: { children: React.ReactNode }) => (
-  <label className="text-[13.5px] font-extrabold tracking-tight text-text">{children}</label>
+  <Label>{children}</Label>
 )
 
 const Hint = ({ children }: { children: React.ReactNode }) => (
@@ -339,10 +341,10 @@ export const PayCardPeriodForm = ({
   }
 
   const chipCls = (active: boolean, ghost = false) =>
-    `shrink-0 whitespace-nowrap rounded-full border font-semibold tabular-nums transition-colors ${
+    `shrink-0 whitespace-nowrap rounded-full border font-medium tabular-nums transition-colors ${
       active
         ? 'border-emerald bg-emerald-soft text-emerald-deep'
-        : `border-border bg-card hover:bg-page ${ghost ? 'font-medium text-text-soft' : 'text-text-muted'}`
+        : `border-border bg-card hover:bg-page ${ghost ? 'text-text-soft' : 'text-text-muted'}`
     }`
 
   const usdTaxLabel = (kind: UsdStatementTaxKind) =>
@@ -367,37 +369,22 @@ export const PayCardPeriodForm = ({
           <SectionLabel className="-mb-2!">{t('payment.section_payment_data')}</SectionLabel>
 
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
-              qué sigue. Pregunta y opciones en la misma línea, también en el celular. */}
+              qué sigue. Pregunta y opciones en la misma línea desde `sm`; en el celular el
+              selector va debajo, a lo ancho, como en el resto de los formularios. */}
           {hasUsdDebt && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <FieldLabel>
-                    <span className="block truncate text-[12.5px] sm:hidden">
-                      {t('payment.usd_mode_label_short')}
-                    </span>
-                    <span className="hidden sm:inline">{t('payment.usd_mode_label')}</span>
-                  </FieldLabel>
-                </div>
-                <div className="flex shrink-0 gap-1 sm:gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPayUsdInUsd(true)}
-                    disabled={usdAccounts.length === 0}
-                    aria-pressed={payUsdInUsd}
-                    className={`${chipCls(payUsdInUsd)} px-2 py-0.5 text-xs disabled:opacity-40 sm:px-2.5`}
-                  >
-                    {t('payment.usd_mode_in_usd')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPayUsdInUsd(false)}
-                    aria-pressed={!payUsdInUsd}
-                    className={`${chipCls(!payUsdInUsd)} px-2 py-0.5 text-xs sm:px-2.5`}
-                  >
-                    {t('payment.usd_mode_in_ars')}
-                  </button>
-                </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <FieldLabel>{t('payment.usd_mode_label')}</FieldLabel>
+                <Segmented
+                  ariaLabel={t('payment.usd_mode_label')}
+                  value={payUsdInUsd ? 'usd' : 'ars'}
+                  onValueChange={(v) => setPayUsdInUsd(v === 'usd')}
+                  options={[
+                    { value: 'usd', label: t('payment.usd_mode_in_usd'), disabled: usdAccounts.length === 0 },
+                    { value: 'ars', label: t('payment.usd_mode_in_ars') },
+                  ]}
+                  className="sm:w-auto sm:shrink-0 [&>button]:whitespace-nowrap"
+                />
               </div>
               {usdAccounts.length === 0 && <Hint>{t('payment.usd_no_account')}</Hint>}
             </div>
@@ -409,7 +396,7 @@ export const PayCardPeriodForm = ({
               <div className="flex items-center justify-between gap-3">
                 <FieldLabel>
                   {t('payment.fx_label')}{' '}
-                  <span className="hidden text-xs font-medium text-text-muted sm:inline">
+                  <span className="hidden text-xs font-normal text-text-muted sm:inline">
                     {t('payment.fx_unit')}
                   </span>
                 </FieldLabel>
@@ -514,7 +501,7 @@ export const PayCardPeriodForm = ({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <FieldLabel>
                 {t('payment.stamp_tax_label')}{' '}
-                <span className="text-xs font-medium text-text-muted">
+                <span className="text-xs font-normal text-text-muted">
                   {t('payment.stamp_tax_currency')}
                 </span>
               </FieldLabel>
@@ -617,9 +604,9 @@ export const PayCardPeriodForm = ({
                   {debitRows.map((d) => (
                     <p
                       key={d.key}
-                      className="text-base font-extrabold leading-snug tracking-tight tabular-nums text-text sm:text-lg"
+                      className="text-sm font-semibold leading-snug tabular-nums text-text"
                     >
-                      <span className="mr-1.5 text-[11.5px] font-medium text-text-muted">
+                      <span className="mr-1.5 text-xs font-normal text-text-muted">
                         {d.account
                           ? t('payment.debit_from_short', { account: d.account })
                           : t('payment.debit_account_pending')}
@@ -629,7 +616,7 @@ export const PayCardPeriodForm = ({
                   ))}
                 </div>
               ) : (
-                <output className="text-lg font-extrabold leading-none tracking-tight tabular-nums text-text sm:text-xl">
+                <output className="text-base font-bold leading-none tabular-nums text-text">
                   {arsDebit !== null ? fmtARS(arsDebit) : '—'}
                 </output>
               )}
@@ -667,9 +654,9 @@ export const PayCardPeriodForm = ({
                     <button
                       type="button"
                       aria-label={t('labels.payment_date')}
-                      className="flex items-center gap-1.5 text-[13px] font-semibold text-text sm:gap-2 sm:text-[13.5px]"
+                      className="flex items-center gap-1 text-sm font-medium tabular-nums text-text sm:gap-2"
                     >
-                      <span className="flex size-6 items-center justify-center rounded-[8px] bg-page text-text-muted sm:size-8 sm:rounded-[10px]">
+                      <span className="flex size-6 items-center justify-center rounded-md bg-page text-text-muted sm:size-7">
                         <Calendar className="size-4" aria-hidden />
                       </span>
                       {formatLongDate(paymentDate)}
@@ -687,7 +674,7 @@ export const PayCardPeriodForm = ({
                     type="button"
                     onClick={() => setPaymentDate(o.value)}
                     aria-pressed={paymentDate === o.value}
-                    className={`rounded-[8px] px-2 py-1.5 text-xs font-bold transition-colors sm:px-2.5 ${
+                    className={`rounded-md px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2.5 ${
                       paymentDate === o.value
                         ? 'bg-navy text-white'
                         : 'border border-border text-text-muted'
@@ -741,20 +728,22 @@ export const PayCardPeriodForm = ({
               ] as const
             ).map((d) => (
               <div key={d.key} className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-3">
-                  <FieldLabel>{d.label}</FieldLabel>
+                <div className="flex items-center gap-3">
+                  <span className="w-24 shrink-0 sm:w-auto">
+                    <FieldLabel>{d.label}</FieldLabel>
+                  </span>
                   <DatePicker
                     value={d.value}
                     onChange={d.onChange}
                     min={d.min}
-                    align="end"
+                    align="start"
                     trigger={
                       <button
                         type="button"
                         aria-label={d.label}
-                        className="flex items-center gap-1.5 text-[13px] font-semibold text-text sm:gap-2 sm:text-[13.5px]"
+                        className="flex items-center gap-1 text-sm font-medium tabular-nums text-text sm:gap-2"
                       >
-                        <span className="flex size-6 items-center justify-center rounded-[8px] bg-page text-text-muted sm:size-8 sm:rounded-[10px]">
+                        <span className="flex size-6 items-center justify-center rounded-md bg-page text-text-muted sm:size-7">
                           <Calendar className="size-4" aria-hidden />
                         </span>
                         {formatLongDate(d.value)}
