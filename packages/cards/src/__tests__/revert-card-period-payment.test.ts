@@ -41,9 +41,25 @@ describe('revertCardPeriodPayment', () => {
         reverted: [{ amount: 120000, currencyCode: 'ARS', accountName: 'Banco Galicia' }],
         movementsReverted: 4,
         stampTax: 'deleted',
+        chargesDeleted: 0,
         fullyReverted: true,
       },
     })
+  })
+
+  it('cuenta los impuestos que borró el deshacer (0079)', async () => {
+    const { supabase } = makeSupabase({
+      data: {
+        reverted: [{ amount: '45368.36', currency_code: 'ARS', account_name: 'CA/CC' }],
+        movements_reverted: 2,
+        stamp_tax: 'deleted',
+        charges_deleted: 5,
+        fully_reverted: true,
+      },
+      error: null,
+    })
+    const result = await revertCardPeriodPayment({ supabase, periodId: PERIOD })
+    expect(result.summary?.chargesDeleted).toBe(5)
   })
 
   it('devuelve un débito por cuenta y moneda — nunca los suma', async () => {

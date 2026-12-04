@@ -1,4 +1,10 @@
-import { Money } from '@grana/validation'
+import {
+  Money,
+  STATEMENT_CHARGE_KINDS,
+  USD_STATEMENT_TAX_KINDS,
+  type StatementChargeKind,
+  type UsdStatementTaxKind,
+} from '@grana/validation'
 
 // Minimal type used by the period-status logic. The full row in DB has more
 // columns (id, account_id, is_estimated, etc.) — the pure functions only need
@@ -500,6 +506,69 @@ export function deriveStampTaxRate(base: number, amount: number): number | null 
 export function suggestStampTaxAmount(base: number, rate: number): number {
   if (base <= 0 || rate <= 0) return 0
   return Money.toNumber(Money.multiply(Money.from(base), rate))
+}
+
+// ─── Statement taxes on dollar spending ──────────────────────────────────────
+
+export {
+  STATEMENT_CHARGE_KINDS,
+  USD_STATEMENT_TAX_KINDS,
+  type StatementChargeKind,
+  type UsdStatementTaxKind,
+} from '@grana/validation'
+
+/** Percepciones: the dollar taxes that, unlike the stamps, enter the pesos stamp base. */
+export const STATEMENT_PERCEPTION_KINDS: readonly UsdStatementTaxKind[] = [
+  'perception_income_tax',
+  'vat_digital_services',
+  'perception_gross_income',
+]
+
+export type StatementTaxRates = Record<UsdStatementTaxKind, number | null>
+
+/**
+ * Suggested amount for each dollar tax: `base × rate`, rounded to centavos, for
+ * every tax whose rate the card already learned; `null` for the others. The base
+ * is the pesos figure the bank prints next to the percepciones — dollars at the
+ * CLOSING rate, never the payment-day rate. There are no generic rates here on
+ * purpose: the first time, the user copies each amount from the statement.
+ */
+export function suggestStatementTaxes(input: {
+  base: number | null
+  rates: StatementTaxRates
+}): Record<UsdStatementTaxKind, number | null> {
+  const out = {} as Record<UsdStatementTaxKind, number | null>
+  for (const kind of USD_STATEMENT_TAX_KINDS) {
+    const rate = input.rates[kind]
+    out[kind] =
+      input.base != null && input.base > 0 && rate != null && rate > 0
+        ? suggestStampTaxAmount(input.base, rate)
+        : null
+  }
+  return out
+}
+
+/**
+ * Base of the PESOS stamp: the statement's pending pesos plus the percepciones
+ * registered in the same payment — the bank charges the stamp on those too. The
+ * stamps themselves never enter it. Mirrors what `pay_card_period_legs` freezes
+ * as `stamp_tax_base_ars`.
+ */
+export function computePesosStampBase(
+  pendingARS: number,
+  charges: Partial<Record<StatementChargeKind, number | null>>,
+): number {
+  return sumMoneyValues([
+    pendingARS,
+    ...STATEMENT_PERCEPTION_KINDS.map((kind) => Math.max(charges[kind] ?? 0, 0)),
+  ])
+}
+
+/** Total of the taxes a payment registers, all in pesos. */
+export function sumStatementCharges(
+  charges: Partial<Record<StatementChargeKind, number | null>>,
+): number {
+  return sumMoneyValues(STATEMENT_CHARGE_KINDS.map((kind) => Math.max(charges[kind] ?? 0, 0)))
 }
 
 // ─── ISO date arithmetic + AR clock helpers ──────────────────────────────────

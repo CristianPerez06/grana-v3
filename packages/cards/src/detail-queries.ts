@@ -1,5 +1,11 @@
 import type { Database, GranaSupabaseClient } from '@grana/supabase'
-import { computePeriodAmounts, derivePeriodVariant, sumMoneyValues } from '@grana/money-logic'
+import {
+  computePeriodAmounts,
+  derivePeriodVariant,
+  sumMoneyValues,
+  type StatementChargeKind,
+  type StatementTaxRates,
+} from '@grana/money-logic'
 import { getCardPeriodsWithStatus } from '@grana/transactions-mutations'
 import { derivePeriodAlert, getCreditCardDebtCheck, rollActiveCardsToToday } from './queries'
 import type {
@@ -68,6 +74,19 @@ export type CardPeriodDetail = CardPeriodWithPayment & {
    * reversión resuelve el sello por heurística (ver `revertCardPeriodPayment`).
    */
   paymentHasStampTax: boolean
+  /**
+   * Tasas aprendidas de los impuestos sobre consumos en dólares (migración 0079);
+   * null en cada una mientras la tarjeta no la conoce.
+   */
+  statementTaxRates: StatementTaxRates
+  /**
+   * Los impuestos que registró el pago, por tipo: los vinculados en
+   * `period_payment_charges` y, en pagos anteriores a 0079, el sello vinculado por
+   * la columna vieja (como `stamp_ars`). Vacío si está impago.
+   */
+  paymentChargeKinds: StatementChargeKind[]
+  /** `paymentChargeKinds.length`: cuántos impuestos se borran al deshacer el pago. */
+  paymentChargeCount: number
   paymentRecordId: string | null
   paymentExpenseId: string | null
   /** TODOS los débitos del pago, uno por transacción real. Vacío si está impago. */
@@ -179,6 +198,39 @@ export async function getCreditCardDetail(
   }
 }
 
+const RATES_SELECT =
+  'stamp_tax_rate, usd_stamp_tax_rate, income_tax_perception_rate, digital_services_vat_rate, gross_income_perception_rate'
+
+type RatesRow = Pick<
+  Tables<'accounts'>,
+  | 'usd_stamp_tax_rate'
+  | 'income_tax_perception_rate'
+  | 'digital_services_vat_rate'
+  | 'gross_income_perception_rate'
+>
+
+export function toStatementTaxRates(row: RatesRow | null | undefined): StatementTaxRates {
+  return {
+    stamp_usd: row?.usd_stamp_tax_rate ?? null,
+    perception_income_tax: row?.income_tax_perception_rate ?? null,
+    vat_digital_services: row?.digital_services_vat_rate ?? null,
+    perception_gross_income: row?.gross_income_perception_rate ?? null,
+  }
+}
+
+/**
+ * The taxes a payment registered, by kind: the 0079 links plus, for payments
+ * before 0079, the stamp linked through `stamp_tax_transaction_id`.
+ */
+export function chargeKindsOf(
+  links: Array<{ kind: string }>,
+  hasLegacyStamp: boolean,
+): StatementChargeKind[] {
+  const kinds = links.map((l) => l.kind as StatementChargeKind)
+  if (hasLegacyStamp && !kinds.includes('stamp_ars')) kinds.unshift('stamp_ars')
+  return kinds
+}
+
 // ─── getCardPeriods (historial) ────────────────────────────────────────────────
 
 export async function getCardPeriods(
@@ -189,11 +241,12 @@ export async function getCardPeriods(
   // Alícuota de sellos de la tarjeta (la misma para todos sus períodos).
   const { data: accountRow, error: accountRowError } = await supabase
     .from('accounts')
-    .select('stamp_tax_rate, is_active')
+    .select(`${RATES_SELECT}, is_active`)
     .eq('id', accountId)
     .maybeSingle()
   if (accountRowError) throw accountRowError
   const stampTaxRate = accountRow?.stamp_tax_rate ?? null
+  const statementTaxRates = toStatementTaxRates(accountRow)
 
   let periods = await getCardPeriodsWithStatus(supabase, accountId)
   // I-CRED-12 on read: same roll-forward as the detail, which may run in
@@ -237,6 +290,15 @@ export async function getCardPeriods(
     : { data: [], error: null }
 
   if (paymentError) throw paymentError
+
+  const { data: chargeRows, error: chargeError } = paidPeriodIds.length > 0
+    ? await supabase
+        .from('period_payment_charges')
+        .select('period_id, kind')
+        .in('period_id', paidPeriodIds)
+    : { data: [], error: null }
+
+  if (chargeError) throw chargeError
 
   type PaymentInfo = {
     debits: CardPeriodPaymentDebit[]
@@ -319,6 +381,12 @@ export async function getCardPeriods(
     const amounts = computePeriodAmounts(periodTxs, period.has_payment)
     const paymentInfo = paymentByPeriod.get(period.id)
     const nextInfo = nextByPeriodId.get(period.id) ?? null
+    const paymentKinds = paymentInfo
+      ? chargeKindsOf(
+          (chargeRows ?? []).filter((c) => c.period_id === period.id),
+          paymentInfo.hasStampTax,
+        )
+      : []
 
     return {
       ...period,
@@ -333,7 +401,10 @@ export async function getCardPeriods(
       paymentAmount: paymentInfo?.debits[0]?.amount ?? null,
       paymentAccountName: paymentInfo?.debits[0]?.accountName ?? null,
       paymentDebits: paymentInfo?.debits ?? [],
-      paymentHasStampTax: paymentInfo?.hasStampTax ?? false,
+      paymentHasStampTax: paymentKinds.includes('stamp_ars'),
+      statementTaxRates,
+      paymentChargeKinds: paymentKinds,
+      paymentChargeCount: paymentKinds.length,
       paymentRecordId: paymentInfo?.recordId ?? null,
       paymentExpenseId: paymentInfo?.expenseId ?? null,
       nextPeriodStart: nextInfo?.start_date ?? null,
@@ -361,7 +432,7 @@ export async function getCardPeriodDetail(
     throw periodError
   }
 
-  const [periodsWithStatus, txResult, paymentResult, accountResult] = await Promise.all([
+  const [periodsWithStatus, txResult, paymentResult, accountResult, chargeResult] = await Promise.all([
     getCardPeriodsWithStatus(supabase, period.account_id),
     supabase
       .from('transactions')
@@ -383,14 +454,16 @@ export async function getCardPeriodDetail(
       .order('id', { ascending: true }),
     supabase
       .from('accounts')
-      .select('stamp_tax_rate')
+      .select(RATES_SELECT)
       .eq('id', period.account_id)
       .maybeSingle(),
+    supabase.from('period_payment_charges').select('kind').eq('period_id', periodId),
   ])
 
   if (txResult.error) throw txResult.error
   if (paymentResult.error) throw paymentResult.error
   if (accountResult.error) throw accountResult.error
+  if (chargeResult.error) throw chargeResult.error
 
   const periodWithPayment = periodsWithStatus.find((p) => p.id === periodId)
   if (!periodWithPayment) return null
@@ -445,6 +518,13 @@ export async function getCardPeriodDetail(
   }
   const payment = paymentLegs[0] ?? null
   const firstDebit = paymentDebits[0] ?? null
+  // El sello viejo lo trae UNA pata de la operación: alcanza con que alguna lo tenga.
+  const paymentChargeKinds = paymentLegs.length > 0
+    ? chargeKindsOf(
+        chargeResult.data ?? [],
+        paymentLegs.some((l) => l.stamp_tax_transaction_id != null),
+      )
+    : []
 
   return {
     ...periodWithPayment,
@@ -459,8 +539,10 @@ export async function getCardPeriodDetail(
     paymentAmount: firstDebit?.amount ?? null,
     paymentAccountName: firstDebit?.accountName ?? null,
     paymentDebits,
-    // El sello lo trae UNA pata de la operación: alcanza con que alguna lo tenga.
-    paymentHasStampTax: paymentLegs.some((l) => l.stamp_tax_transaction_id != null),
+    paymentHasStampTax: paymentChargeKinds.includes('stamp_ars'),
+    statementTaxRates: toStatementTaxRates(accountResult.data),
+    paymentChargeKinds,
+    paymentChargeCount: paymentChargeKinds.length,
     paymentRecordId: payment?.id ?? null,
     paymentExpenseId: payment?.transaction_id ?? null,
     nextPeriodStart: nextPeriod?.start_date ?? null,

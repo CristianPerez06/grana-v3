@@ -18,19 +18,19 @@
   - deshacer el pago BBVA deja la deuda en $27.856,20 y US$ 7,01, sin impuestos;
   - un pago viejo con `stamp_tax_transaction_id` se sigue revirtiendo igual;
   - borrar a mano el IVA y después deshacer no falla.
-- [ ] 1.7 Actualizar a mano `packages/supabase/src/types.ts`: columnas nuevas de `accounts`, tabla `period_payment_charges`, las dos sobrecargas de `pay_card_period_legs` y el retorno de la reversión. Comparar línea por línea con la SQL y correr `pnpm typecheck` y `pnpm typecheck:mobile`.
+- [x] 1.7 Actualizar a mano `packages/supabase/src/types.ts`: columnas nuevas de `accounts`, tabla `period_payment_charges`, las dos sobrecargas de `pay_card_period_legs` y el retorno de la reversión. Comparar línea por línea con la SQL y correr `pnpm typecheck` y `pnpm typecheck:mobile`.
 
 ## 2. Lógica compartida
 
-- [ ] 2.1 En `@grana/money-logic`: tipo `StatementTaxKind` y `suggestStatementTaxes({ base, rates })`, que devuelve el monto precargado por `kind`, o `null` sin tasa. Test: con base 10.932,09 y RG 5617 0,30 sugiere 3.279,63, y sin tasa devuelve `null`.
-- [ ] 2.2 En `@grana/validation`: `payCardPeriodSchema` reemplaza `stamp_tax_amount` por `charges: [{ kind, amount }]` y suma `usd_tax_base`, exigido si hay un impuesto sobre dólares > 0. Rechaza impuestos sobre dólares cuando los dólares se pagan con dólares. Tests del schema para `kind` repetido, monto ≤ 0, falta de base e impuestos sobre dólares con pago en dólares.
-- [ ] 2.3 En `@grana/cards`:
+- [x] 2.1 En `@grana/money-logic`: tipo `StatementTaxKind` y `suggestStatementTaxes({ base, rates })`, que devuelve el monto precargado por `kind`, o `null` sin tasa. Test: con base 10.932,09 y RG 5617 0,30 sugiere 3.279,63, y sin tasa devuelve `null`.
+- [x] 2.2 En `@grana/validation`: `payCardPeriodSchema` reemplaza `stamp_tax_amount` por `charges: [{ kind, amount }]` y suma `usd_tax_base`, exigido si hay un impuesto sobre dólares > 0. Rechaza impuestos sobre dólares cuando los dólares se pagan con dólares. Tests del schema para `kind` repetido, monto ≤ 0, falta de base e impuestos sobre dólares con pago en dólares.
+- [x] 2.3 En `@grana/cards`:
   - `payCardPeriod` llama a la sobrecarga nueva con `p_charges`;
   - aprende la tasa de sellos con `stamp_tax_base_ars` y las otras cuatro con `usd_tax_base`, cada una solo si era `NULL`;
   - `mapPaymentError` traduce los errores nuevos del RPC: `kind` inválido o repetido, e impuestos sobre dólares en un pago en dólares.
 
   Tests en `mutations.test.ts`: primera vez aprende las cinco tasas, la segunda vez no reescribe ninguna.
-- [ ] 2.4 En `@grana/cards`, lecturas: `getCardPeriodDetail` y el detalle de tarjeta devuelven las cuatro tasas nuevas y `paymentChargeCount` (impuestos vinculados más el sello viejo). `revertCardPeriodPayment` expone `chargesDeleted`. Tests en `detail-vm.test.ts` y `revert-card-period-payment.test.ts`.
+- [x] 2.4 En `@grana/cards`, lecturas: `getCardPeriodDetail` y el detalle de tarjeta devuelven las cuatro tasas nuevas y `paymentChargeCount` (impuestos vinculados más el sello viejo). `revertCardPeriodPayment` expone `chargesDeleted`. Tests en `detail-vm.test.ts` y `revert-card-period-payment.test.ts`.
 - [ ] 2.5 `@grana/i18n-messages` (es y en):
   - el bloque «Impuestos sobre tus consumos en dólares»: base con su ejemplo, cuatro impuestos, hint «Copialos de tu resumen…» y nota de la RG 5617 «a cuenta de Ganancias»;
   - «Fecha del pago» con «Hoy» y «Ayer» (reusar las claves del formulario de movimientos si ya existen);

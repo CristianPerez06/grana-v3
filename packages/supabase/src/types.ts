@@ -168,8 +168,11 @@ export type Database = {
           color_key: string | null
           created_at: string
           credit_limit: number | null
+          digital_services_vat_rate: number | null
+          gross_income_perception_rate: number | null
           icon_key: string | null
           id: string
+          income_tax_perception_rate: number | null
           institution_id: string | null
           is_active: boolean
           name: string
@@ -177,14 +180,18 @@ export type Database = {
           other_network_name: string | null
           stamp_tax_rate: number | null
           type: Database["public"]["Enums"]["account_type"]
+          usd_stamp_tax_rate: number | null
           user_id: string
         }
         Insert: {
           color_key?: string | null
           created_at?: string
           credit_limit?: number | null
+          digital_services_vat_rate?: number | null
+          gross_income_perception_rate?: number | null
           icon_key?: string | null
           id?: string
+          income_tax_perception_rate?: number | null
           institution_id?: string | null
           is_active?: boolean
           name: string
@@ -192,14 +199,18 @@ export type Database = {
           other_network_name?: string | null
           stamp_tax_rate?: number | null
           type: Database["public"]["Enums"]["account_type"]
+          usd_stamp_tax_rate?: number | null
           user_id: string
         }
         Update: {
           color_key?: string | null
           created_at?: string
           credit_limit?: number | null
+          digital_services_vat_rate?: number | null
+          gross_income_perception_rate?: number | null
           icon_key?: string | null
           id?: string
+          income_tax_perception_rate?: number | null
           institution_id?: string | null
           is_active?: boolean
           name?: string
@@ -207,6 +218,7 @@ export type Database = {
           other_network_name?: string | null
           stamp_tax_rate?: number | null
           type?: Database["public"]["Enums"]["account_type"]
+          usd_stamp_tax_rate?: number | null
           user_id?: string
         }
         Relationships: [
@@ -488,6 +500,48 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      period_payment_charges: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          payment_group_id: string
+          period_id: string
+          transaction_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          payment_group_id: string
+          period_id: string
+          transaction_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          payment_group_id?: string
+          period_id?: string
+          transaction_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "period_payment_charges_period_id_fkey"
+            columns: ["period_id"]
+            isOneToOne: false
+            referencedRelation: "card_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "period_payment_charges_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: true
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       period_payments: {
         Row: {
@@ -1556,12 +1610,19 @@ export type Database = {
         Returns: Json
       }
       pay_card_period_legs: {
-        Args: {
-          p_period_id: string
-          p_payments: Json
-          p_today: string
-          p_stamp_tax_amount?: number
-        }
+        Args:
+          | {
+              p_period_id: string
+              p_payments: Json
+              p_today: string
+              p_charges: Json
+            }
+          | {
+              p_period_id: string
+              p_payments: Json
+              p_today: string
+              p_stamp_tax_amount?: number
+            }
         Returns: Json
       }
       revert_card_period_payment: {

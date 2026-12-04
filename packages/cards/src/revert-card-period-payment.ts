@@ -31,6 +31,11 @@ export type RevertPaymentSummary = {
   /** Charges that went back to `pending`, excluding the sello when it was deleted. */
   movementsReverted: number
   stampTax: RevertedStampTax
+  /**
+   * Impuestos vinculados al pago por `period_payment_charges` (0079) que se borraron.
+   * Un pago anterior a 0079 trae 0 aquí: su sello viaja en `stampTax`.
+   */
+  chargesDeleted: number
   /** `false` cuando solo se revirtió un grupo de pago y el resumen conserva otros. */
   fullyReverted: boolean
 }
@@ -43,6 +48,7 @@ type RpcSummary = {
   }> | null
   movements_reverted: number | null
   stamp_tax: string | null
+  charges_deleted?: number | null
   fully_reverted: boolean | null
 }
 
@@ -128,6 +134,7 @@ export async function revertCardPeriodPayment(args: {
       })),
       movementsReverted: Number(summary.movements_reverted ?? 0),
       stampTax: isRevertedStampTax(summary.stamp_tax) ? summary.stamp_tax : 'none',
+      chargesDeleted: Number(summary.charges_deleted ?? 0),
       fullyReverted: summary.fully_reverted ?? true,
     },
   }
