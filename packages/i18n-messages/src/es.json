@@ -941,6 +941,7 @@
       "warning": "Si te equivocaste, vas a poder deshacer este pago desde el resumen.",
       "usd_mode_label": "¿Cómo pagás los dólares del resumen?",
       "usd_mode_label_short": "¿Cómo pagás los USD?",
+      "usd_mode_label_amount": "¿Cómo pagás los {amount} del resumen?",
       "usd_mode_in_usd": "En dólares",
       "usd_mode_in_ars": "En pesos",
       "usd_no_account": "No tenés ninguna cuenta con dólares habilitados, así que esta parte se paga en pesos.",

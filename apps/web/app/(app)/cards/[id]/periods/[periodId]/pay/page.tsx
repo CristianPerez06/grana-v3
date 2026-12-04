@@ -134,7 +134,10 @@ const PayPeriodPage = async ({ params }: Props) => {
       </header>
 
       {period.pendingAmountUSD > 0 && (
-        <USDSubordinatedNote usdAmount={period.pendingAmountUSD} />
+        // From `sm` up the amount goes into the form's first question instead, so
+        // the screen fits without scrolling; on a phone that question is too short to
+        // carry it and the note stays.
+        <USDSubordinatedNote usdAmount={period.pendingAmountUSD} className="sm:hidden" />
       )}
 
       <PayCardPeriodForm

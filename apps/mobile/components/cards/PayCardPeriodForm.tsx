@@ -695,7 +695,7 @@ export function PayCardPeriodForm({
       </View>
 
       {/* El pago se puede deshacer desde el resumen. */}
-      <Text className="rounded-xl border border-border bg-page px-3.5 py-2.5 text-xs leading-relaxed text-text-muted">
+      <Text className="px-1 text-xs leading-relaxed text-text-muted">
         {t('cards.payment.warning')}
       </Text>
 

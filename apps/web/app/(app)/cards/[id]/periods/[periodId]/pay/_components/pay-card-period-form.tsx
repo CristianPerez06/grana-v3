@@ -376,7 +376,12 @@ export const PayCardPeriodForm = ({
               <div className="flex items-center justify-between gap-2">
                 <FieldLabel>
                   <span className="whitespace-nowrap sm:hidden">{t('payment.usd_mode_label_short')}</span>
-                  <span className="hidden sm:inline">{t('payment.usd_mode_label')}</span>
+                  {/* Desde `sm` la pregunta lleva el monto: reemplaza a la nota de arriba. */}
+                  <span className="hidden sm:inline">
+                    {t('payment.usd_mode_label_amount', {
+                      amount: formatUSD(pendingAmountUSD, showCents),
+                    })}
+                  </span>
                 </FieldLabel>
                 <Segmented
                   ariaLabel={t('payment.usd_mode_label')}
@@ -767,8 +772,8 @@ export const PayCardPeriodForm = ({
       </Card>
 
       {/* Hasta cuándo se puede deshacer: neutral, informativo. */}
-      <div className="flex gap-2.5 rounded-[14px] border border-border bg-page px-3.5 py-2.5">
-        <Undo2 className="mt-0.5 size-4 shrink-0 text-text-soft" aria-hidden />
+      <div className="flex gap-2 px-1">
+        <Undo2 className="mt-0.5 size-3.5 shrink-0 text-text-soft" aria-hidden />
         <p className="text-xs leading-relaxed text-text-muted">{t('payment.warning')}</p>
       </div>
 
