@@ -103,9 +103,9 @@ El payload de retorno conserva `stamp_tax` y suma `charges_deleted` (int). El di
 
 ### 7. Sugerencias en `@grana/money-logic`, una sola función para las dos apps
 
-Se agrega `suggestStatementTaxes({ base, rates })`. Devuelve, por `kind`, el monto precargado cuando la tasa es conocida y `null` cuando no. Reusa `suggestStampTaxAmount`, que ya redondea con `Money`.
+Se agrega `suggestStatementTaxes({ base, rates })`. Devuelve, por `kind`, el monto precargado y `null` cuando no hay nada que sugerir. Una tasa aprendida gana y se aplica con `suggestStampTaxAmount`, que redondea. Sin tasa aprendida, RG 5617 (30%) e IVA de servicios digitales (21%) usan la tasa legal (`STATUTORY_STATEMENT_TAX_RATES`) con `Money.multiplyTruncated`, que descarta la fracción de centavo como el banco: en el resumen BBVA, 3.279,627 se cobró 3.279,62 y 2.295,739 se cobró 2.295,73. Si otro banco redondeara, el monto queda un centavo abajo y el usuario lo corrige.
 
-Los impuestos sobre dólares no tienen chips de tasas habituales, a diferencia del sello sobre pesos. La primera vez se copian del resumen, que el usuario tiene a mano porque de ahí sale la base. Unos chips con tasas genéricas, como el IIBB, que cambia por provincia, sugerirían montos que no coinciden con el resumen.
+Los impuestos sobre dólares no tienen chips de tasas habituales, a diferencia del sello sobre pesos. El sello sobre dólares y el IIBB la primera vez se copian del resumen, que el usuario tiene a mano porque de ahí sale la base: dependen de la provincia y del banco, y una tasa genérica sugeriría montos que no coinciden. RG 5617 e IVA no tienen ese problema: la tasa es la misma para todos por ley (decisión del usuario durante la prueba, 2026-12-04). Cualquier impuesto se puede dejar en blanco si el resumen no lo trae.
 
 Web y mobile llaman a la misma función. Ninguna pantalla multiplica montos.
 

@@ -19,13 +19,28 @@ describe('suggestStatementTaxes', () => {
   it('suggests each learned tax on the statement base, rounded to centavos', () => {
     const suggested = suggestStatementTaxes({
       base: 10932.09,
-      rates: { ...NO_RATES, perception_income_tax: 0.3 },
+      rates: { ...NO_RATES, stamp_usd: 0.001427 },
     })
-    expect(suggested.perception_income_tax).toBe(3279.63)
+    expect(suggested.stamp_usd).toBe(15.6)
   })
 
-  it('suggests nothing for a tax the card has not learned yet', () => {
-    expect(suggestStatementTaxes({ base: 10932.09, rates: NO_RATES })).toEqual(NO_RATES)
+  it('the first time, fills RG 5617 and IVA from the law, dropping centavos as the bank does', () => {
+    // BBVA charged 3.279,62 and 2.295,73: 3.279,627 and 2.295,739 with the fraction cut.
+    expect(suggestStatementTaxes({ base: 10932.09, rates: NO_RATES })).toEqual({
+      stamp_usd: null,
+      perception_gross_income: null,
+      vat_digital_services: 2295.73,
+      perception_income_tax: 3279.62,
+    })
+  })
+
+  it('RG 5617 stays on the legal rate even if a rate was stored for it', () => {
+    // 20.000 × 0,29999 rounded would be 5.999,80; the legal 30% is 6.000.
+    const suggested = suggestStatementTaxes({
+      base: 20000,
+      rates: { ...NO_RATES, perception_income_tax: 0.29999 },
+    })
+    expect(suggested.perception_income_tax).toBe(6000)
   })
 
   it('suggests nothing without a base', () => {
@@ -34,6 +49,7 @@ describe('suggestStatementTaxes', () => {
       rates: { ...NO_RATES, vat_digital_services: 0.21 },
     })
     expect(suggested.vat_digital_services).toBeNull()
+    expect(suggested.perception_income_tax).toBeNull()
   })
 
   it('reproduces the learned month exactly', () => {

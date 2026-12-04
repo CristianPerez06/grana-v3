@@ -3,6 +3,7 @@ import {
   derivePeriodStatus,
   deriveStampTaxRate,
   planRunningCycleConfirmation,
+  STATUTORY_STATEMENT_TAX_RATES,
   suggestNextPeriodDates,
 } from '@grana/money-logic'
 import {
@@ -337,6 +338,9 @@ export async function payCardPeriod(args: {
   const learned: Partial<Record<RateColumn, number>> = {}
   for (const charge of data.charges ?? []) {
     const kind = charge.kind as StatementChargeKind
+    // A rate fixed by law is never learned: deriving it back from a truncated amount
+    // would drift a centavo away from the legal calculation the following month.
+    if (STATUTORY_STATEMENT_TAX_RATES[kind as keyof typeof STATUTORY_STATEMENT_TAX_RATES] != null) continue
     const column = RATE_COLUMN[kind]
     if (account[column] != null) continue
     const base =

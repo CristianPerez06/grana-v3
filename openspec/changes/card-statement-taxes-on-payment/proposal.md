@@ -21,7 +21,7 @@ Las percepciones se calculan sobre una base en pesos que el banco imprime en el 
   - **el sello sobre dólares**, separado del sello sobre pesos que ya existe;
   - **las tres percepciones**: IIBB, IVA servicios digitales y RG 5617.
 
-  Desde el segundo pago, cada monto se sugiere solo a partir de la base. La primera vez se copian del resumen. Siempre se pueden editar.
+  RG 5617 (30%) e IVA (21%) se calculan con la base desde el primer pago, porque su tasa es fija por ley. Sellos sobre dólares e IIBB se copian del resumen la primera vez y desde el segundo pago se sugieren solos. Siempre se pueden editar o dejar en blanco.
 - **La app aprende cada tasa por tarjeta** la primera vez que el usuario confirma un monto, igual que hoy con el sello en pesos. Los meses siguientes lo sugiere sola. El usuario nunca ve porcentajes.
 - **Cada impuesto queda como su propio movimiento** de la tarjeta dentro del resumen pagado, en pesos, en la categoría Impuestos. La RG 5617 tiene una subcategoría propia, «Percepción a cuenta de Ganancias», para que se pueda ver cuánto hay para recuperar.
 - **El sello sobre pesos se calcula sobre la deuda en pesos incluidas las percepciones**, que es lo que hace el banco: $33.759,51 × 0,1% = $33,76. Pagando los dólares con dólares no hay percepciones y el sello sale como hoy: $27.856,20 × 0,1% = $27,86.

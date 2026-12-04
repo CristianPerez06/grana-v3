@@ -29,7 +29,7 @@
   - aprende la tasa de sellos con `stamp_tax_base_ars` y las otras cuatro con `usd_tax_base`, cada una solo si era `NULL`;
   - `mapPaymentError` traduce los errores nuevos del RPC: `kind` inválido o repetido, e impuestos sobre dólares en un pago en dólares.
 
-  Tests en `mutations.test.ts`: primera vez aprende las cinco tasas, la segunda vez no reescribe ninguna.
+  Tests en `mutations.test.ts`: primera vez aprende las tres tasas que dependen del banco (sello en pesos, sello sobre dólares, IIBB) —RG 5617 e IVA usan la tasa legal y no se aprenden—, la segunda vez no reescribe ninguna.
 - [x] 2.4 En `@grana/cards`, lecturas: `getCardPeriodDetail` y el detalle de tarjeta devuelven las cuatro tasas nuevas y `paymentChargeCount` (impuestos vinculados más el sello viejo). `revertCardPeriodPayment` expone `chargesDeleted`. Tests en `detail-vm.test.ts` y `revert-card-period-payment.test.ts`.
 - [x] 2.5 `@grana/i18n-messages` (es y en):
   - el bloque «Impuestos sobre tus consumos en dólares»: base con su ejemplo, cuatro impuestos, hint «Copialos de tu resumen…» y nota de la RG 5617 «a cuenta de Ganancias»;

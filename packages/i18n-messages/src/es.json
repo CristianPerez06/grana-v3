@@ -949,7 +949,7 @@
       "fx_unit": "ARS por 1 USD",
       "fx_calc": "{usd} × {rate} =",
       "usd_taxes_title": "Impuestos sobre tus consumos en dólares",
-      "usd_taxes_first_time_hint": "Copialos de tu resumen. Desde el próximo, con la base los calculamos solos.",
+      "usd_taxes_first_time_hint": "RG 5617 e IVA salen de la base. Sellos e IIBB copialos de tu resumen: desde el próximo los calculamos solos.",
       "usd_taxes_known_hint": "Los calculamos con la base y lo que te cobró tu banco la vez anterior. Confirmalos con tu resumen.",
       "usd_tax_base_label": "Base en pesos",
       "usd_tax_base_info": "Es el número entre paréntesis al lado de las percepciones. Copialo tal cual.",

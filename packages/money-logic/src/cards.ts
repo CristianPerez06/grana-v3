@@ -527,23 +527,45 @@ export const STATEMENT_PERCEPTION_KINDS: readonly UsdStatementTaxKind[] = [
 export type StatementTaxRates = Record<UsdStatementTaxKind, number | null>
 
 /**
- * Suggested amount for each dollar tax: `base × rate`, rounded to centavos, for
- * every tax whose rate the card already learned; `null` for the others. The base
- * is the pesos figure the bank prints next to the percepciones — dollars at the
- * CLOSING rate, never the payment-day rate. There are no generic rates here on
- * purpose: the first time, the user copies each amount from the statement.
+ * Rates fixed by law, the same for every bank: the percepción a cuenta de
+ * Ganancias (RG 5617, 30%) and the IVA on digital services (RG 4240, 21%). The bank
+ * prints both next to the base. The stamp on dollars and the IIBB perception
+ * depend on province and bank, so they have no statutory rate here.
+ */
+export const STATUTORY_STATEMENT_TAX_RATES: Partial<Record<UsdStatementTaxKind, number>> = {
+  perception_income_tax: 0.3,
+  vat_digital_services: 0.21,
+}
+
+/**
+ * Suggested amount for each dollar tax on the statement base, or `null` when
+ * there is nothing to suggest yet. The base is the pesos figure the bank prints
+ * next to the percepciones — dollars at the CLOSING rate, never the payment-day
+ * rate.
+ *
+ * - RG 5617 and IVA always use the statutory rate, with the centavo fraction
+ *   DROPPED as the bank charges it (10.932,09 × 30% = 3.279,627 → 3.279,62). They
+ *   are never learned: a rate derived back from a truncated amount would drift.
+ * - The others use the rate the card learned, rounded, reproducing that bank.
+ * - The stamp on dollars and the IIBB perception have no statutory rate: the first
+ *   time, the user copies them from the statement.
  */
 export function suggestStatementTaxes(input: {
   base: number | null
   rates: StatementTaxRates
 }): Record<UsdStatementTaxKind, number | null> {
   const out = {} as Record<UsdStatementTaxKind, number | null>
+  const hasBase = input.base != null && input.base > 0
   for (const kind of USD_STATEMENT_TAX_KINDS) {
-    const rate = input.rates[kind]
-    out[kind] =
-      input.base != null && input.base > 0 && rate != null && rate > 0
-        ? suggestStampTaxAmount(input.base, rate)
-        : null
+    const learned = input.rates[kind]
+    const statutory = STATUTORY_STATEMENT_TAX_RATES[kind]
+    out[kind] = !hasBase
+      ? null
+      : statutory != null
+        ? Money.toNumber(Money.multiplyTruncated(Money.from(input.base as number), statutory))
+        : learned != null && learned > 0
+          ? suggestStampTaxAmount(input.base as number, learned)
+          : null
   }
   return out
 }

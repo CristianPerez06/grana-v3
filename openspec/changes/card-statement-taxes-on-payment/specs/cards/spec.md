@@ -9,7 +9,7 @@ Cuando el resumen que se paga tiene deuda en dólares y el usuario elige pagar e
 - **IVA servicios digitales**: IVA RG 4240.
 - **Percepción de Ingresos Brutos**: percepción provincial.
 
-El usuario SHALL poder informar **la base en pesos** de sus consumos en dólares: el importe que el banco imprime en el resumen, que corresponde a los dólares convertidos con la cotización **del cierre**. Cuando la tarjeta ya conoce la tasa de un impuesto, el sistema SHALL sugerir su monto a partir de esa base; la primera vez, el usuario lo copia del resumen (ver «Cada tarjeta recuerda las tasas…»). NO SHALL calcularlos con la cotización del día de pago.
+El usuario SHALL poder informar **la base en pesos** de sus consumos en dólares: el importe que el banco imprime en el resumen, que corresponde a los dólares convertidos con la cotización **del cierre**. Cuando la tarjeta ya conoce la tasa de un impuesto, el sistema SHALL sugerir su monto a partir de esa base. La percepción RG 5617 (30%) y el IVA de servicios digitales (21%) tienen tasa fija por ley y se sugieren desde el primer pago; el sello sobre dólares y la percepción de IIBB dependen del banco y la provincia, y la primera vez el usuario los copia del resumen (ver «Cada tarjeta recuerda las tasas…»). NO SHALL calcularlos con la cotización del día de pago.
 
 Cada monto SHALL ser editable antes de confirmar y SHALL poder dejarse en cero o vacío, y entonces no se registra. La base SHALL ser obligatoria cuando al menos uno de estos impuestos es mayor a cero, y opcional en otro caso.
 
@@ -81,9 +81,14 @@ Cada tasa:
 - solo puede tener valor en cuentas de tipo crédito;
 - es un número entre 0 y 1, sin incluir ninguno de los dos.
 
-La primera vez que el usuario confirma un monto mayor a cero para un impuesto de una tarjeta cuya tasa es `NULL`, el sistema SHALL derivarla como `monto ÷ base informada` y guardarla. Una corrección posterior del monto NO SHALL reescribir una tasa ya conocida.
+La primera vez que el usuario confirma un monto mayor a cero para un impuesto de una tarjeta cuya tasa es `NULL`, el sistema SHALL derivarla como `monto ÷ base informada` y guardarla. Las tasas fijadas por ley (RG 5617 e IVA de servicios digitales) NO SHALL aprenderse: su sugerencia SHALL usar siempre la tasa legal, porque una tasa derivada de un monto con centavos descartados se correría un centavo en otros meses. Una corrección posterior del monto NO SHALL reescribir una tasa ya conocida.
 
-Mientras una tasa sea `NULL`, el campo de ese impuesto SHALL venir vacío, y la pantalla SHALL indicar que se copia del resumen y que desde el próximo pago se calcula solo con la base. Con la tasa conocida, el monto SHALL venir precargado con `base × tasa`, redondeado a centavos. En ningún caso se muestran porcentajes.
+Con la tasa aprendida, el monto SHALL venir precargado con `base × tasa`, redondeado a centavos. Además:
+
+- la percepción RG 5617 y el IVA de servicios digitales SHALL venir siempre precargados con la tasa legal (30% y 21%) aplicada a la base, **descartando la fracción de centavo** como hace el banco (10.932,09 × 30% = 3.279,627 → $3.279,62);
+- mientras su tasa sea `NULL`, el sello sobre dólares y la percepción de IIBB SHALL venir vacíos, y la pantalla SHALL indicar que se copian del resumen y que desde el próximo pago se calculan solos con la base.
+
+Todo monto precargado SHALL ser editable, y cualquier impuesto SHALL poder dejarse en blanco: un campo en blanco no registra ese impuesto ni aprende su tasa. En ningún caso se muestran porcentajes.
 
 Deshacer un pago NO SHALL modificar estas tasas.
 
@@ -92,6 +97,18 @@ Deshacer un pago NO SHALL modificar estas tasas.
 - **WHEN** el usuario paga el primer resumen con dólares de una tarjeta, informa la base $10.932,09 y confirma IIBB $327,96
 - **THEN** la tarjeta guarda una tasa de IIBB de 327,96 ÷ 10.932,09
 - **AND** el próximo resumen con dólares sugiere el IIBB con esa tasa
+
+#### Scenario: RG 5617 e IVA se calculan desde el primer pago
+
+- **WHEN** el usuario paga el primer resumen con dólares de una tarjeta e informa la base $10.932,09
+- **THEN** la percepción RG 5617 viene precargada con $3.279,62 y el IVA de servicios digitales con $2.295,73
+- **AND** el sello sobre dólares y la percepción de IIBB vienen vacíos
+
+#### Scenario: Un impuesto que el resumen no trae se deja en blanco
+
+- **WHEN** el resumen no cobra percepción de IIBB y el usuario deja ese campo en blanco
+- **THEN** el pago se registra sin movimiento de IIBB
+- **AND** la tarjeta no aprende tasa de IIBB
 
 #### Scenario: Una corrección puntual no cambia lo aprendido
 

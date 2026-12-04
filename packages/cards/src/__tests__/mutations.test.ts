@@ -735,7 +735,7 @@ describe('payCardPeriod › happy path + alícuota del sello', () => {
     { kind: 'perception_gross_income', amount: 327.96 },
   ]
 
-  it('la primera vez aprende las cinco tasas: el sello en pesos sobre la base del RPC, el resto sobre la del resumen', async () => {
+  it('la primera vez aprende las tres tasas que dependen del banco; RG 5617 e IVA son de ley y no se aprenden', async () => {
     const { supabase, calls } = makeSupabase(baseHandler(), rpcOk(33759.51))
     const result = await payCardPeriod({
       supabase,
@@ -750,8 +750,8 @@ describe('payCardPeriod › happy path + alícuota del sello', () => {
     const payload = rateUpdates[0]!.payload as Record<string, number>
     expect(payload.stamp_tax_rate).toBeCloseTo(33.76 / 33759.51, 10)
     expect(payload.usd_stamp_tax_rate).toBeCloseTo(15.6 / 10932.09, 10)
-    expect(payload.income_tax_perception_rate).toBeCloseTo(3279.62 / 10932.09, 10)
-    expect(payload.digital_services_vat_rate).toBeCloseTo(2295.73 / 10932.09, 10)
+    expect(payload).not.toHaveProperty('income_tax_perception_rate')
+    expect(payload).not.toHaveProperty('digital_services_vat_rate')
     expect(payload.gross_income_perception_rate).toBeCloseTo(327.96 / 10932.09, 10)
   })
 

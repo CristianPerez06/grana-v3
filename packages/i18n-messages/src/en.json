@@ -949,7 +949,7 @@
       "fx_unit": "ARS per 1 USD",
       "fx_calc": "{usd} × {rate} =",
       "usd_taxes_title": "Taxes on your dollar spending",
-      "usd_taxes_first_time_hint": "Copy them from your statement. From the next one on, we work them out from the base.",
+      "usd_taxes_first_time_hint": "RG 5617 and VAT come from the base. Copy the stamp and gross income tax from your statement: from the next one on, we work them out.",
       "usd_taxes_known_hint": "Worked out from the base and what your bank charged last time. Check them against your statement.",
       "usd_tax_base_label": "Base in pesos",
       "usd_tax_base_info": "It's the number in brackets next to the perceptions. Copy it as is.",
