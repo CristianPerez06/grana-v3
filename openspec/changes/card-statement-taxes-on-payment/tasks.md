@@ -29,7 +29,7 @@
   Tests en `mutations.test.ts`: primera vez aprende las cinco tasas, la segunda vez no reescribe ninguna.
 - [ ] 2.4 En `@grana/cards`, lecturas: `getCardPeriodDetail` y el detalle de tarjeta devuelven las cuatro tasas nuevas y `paymentChargeCount` (impuestos vinculados más el sello viejo). `revertCardPeriodPayment` expone `chargesDeleted`. Tests en `detail-vm.test.ts` y `revert-card-period-payment.test.ts`.
 - [ ] 2.5 `@grana/i18n-messages` (es y en):
-  - el bloque «Impuestos sobre tus consumos en dólares»: base, cuatro impuestos, «no me lo cobraron», hint del IVA «solo sobre servicios digitales» y nota de la RG 5617 «a cuenta de Ganancias»;
+  - el bloque «Impuestos sobre tus consumos en dólares»: base, cuatro impuestos, «Sin cobro», hint del IVA «solo sobre servicios digitales» y nota de la RG 5617 «a cuenta de Ganancias»;
   - errores nuevos;
   - efecto del deshacer con N impuestos;
   - las tres subcategorías.
