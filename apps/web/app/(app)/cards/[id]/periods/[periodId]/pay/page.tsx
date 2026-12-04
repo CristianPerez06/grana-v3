@@ -117,15 +117,19 @@ const PayPeriodPage = async ({ params }: Props) => {
           >
             {monogram}
           </span>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('payment.title')}</h1>
+          {/* The statement context sits next to the title from `sm` up; on a phone
+              it wraps below, where it fits. */}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h1 className="text-2xl font-semibold tracking-tight">{t('payment.title')}</h1>
+            <p className="text-sm text-muted-foreground">
+              {t('payment.header_context', {
+                card: cardDetail.name,
+                close: formatDayMonth(period.end_date),
+                due: formatDayMonth(period.due_date),
+              })}
+            </p>
+          </div>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {t('payment.header_context', {
-            card: cardDetail.name,
-            close: formatDayMonth(period.end_date),
-            due: formatDayMonth(period.due_date),
-          })}
-        </p>
       </header>
 
       {period.pendingAmountUSD > 0 && (

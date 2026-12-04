@@ -363,26 +363,29 @@ export const PayCardPeriodForm = ({
       {/* Una sola columna, en el orden en que se responde (spec `cards`). */}
       <Card>
         <div className="flex flex-col gap-4 p-4 sm:p-5">
-          <SectionLabel className="mb-0">{t('payment.section_payment_data')}</SectionLabel>
+          {/* The card's gap-4 is for fields; the section label hugs the first one. */}
+          <SectionLabel className="-mb-2">{t('payment.section_payment_data')}</SectionLabel>
 
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
               qué sigue. Pregunta y opciones en la misma línea, también en el celular. */}
           {hasUsdDebt && (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <FieldLabel>
-                  <span className="whitespace-nowrap text-[13px] sm:hidden">
-                    {t('payment.usd_mode_label_short')}
-                  </span>
-                  <span className="hidden sm:inline">{t('payment.usd_mode_label')}</span>
-                </FieldLabel>
-                <div className="flex shrink-0 gap-1.5 sm:gap-2">
+                <div className="min-w-0">
+                  <FieldLabel>
+                    <span className="block truncate text-[12.5px] sm:hidden">
+                      {t('payment.usd_mode_label_short')}
+                    </span>
+                    <span className="hidden sm:inline">{t('payment.usd_mode_label')}</span>
+                  </FieldLabel>
+                </div>
+                <div className="flex shrink-0 gap-1 sm:gap-2">
                   <button
                     type="button"
                     onClick={() => setPayUsdInUsd(true)}
                     disabled={usdAccounts.length === 0}
                     aria-pressed={payUsdInUsd}
-                    className={`${chipCls(payUsdInUsd)} px-2.5 py-1 text-[12.5px] disabled:opacity-40 sm:px-3 sm:py-1.5 sm:text-sm`}
+                    className={`${chipCls(payUsdInUsd)} px-2 py-1 text-xs disabled:opacity-40 sm:px-3 sm:text-[13px]`}
                   >
                     {t('payment.usd_mode_in_usd')}
                   </button>
@@ -390,7 +393,7 @@ export const PayCardPeriodForm = ({
                     type="button"
                     onClick={() => setPayUsdInUsd(false)}
                     aria-pressed={!payUsdInUsd}
-                    className={`${chipCls(!payUsdInUsd)} px-2.5 py-1 text-[12.5px] sm:px-3 sm:py-1.5 sm:text-sm`}
+                    className={`${chipCls(!payUsdInUsd)} px-2 py-1 text-xs sm:px-3 sm:text-[13px]`}
                   >
                     {t('payment.usd_mode_in_ars')}
                   </button>
@@ -533,7 +536,7 @@ export const PayCardPeriodForm = ({
                     type="button"
                     onClick={() => setStampEdit(String(amt))}
                     aria-pressed={parsedStamp === amt}
-                    className={`${chipCls(parsedStamp === amt)} px-2.5 py-0.5 text-[12.5px] sm:px-3 sm:py-1 sm:text-[13.5px]`}
+                    className={`${chipCls(parsedStamp === amt)} px-2.5 py-0.5 text-[12.5px]`}
                   >
                     {fmtARS(amt)}
                   </button>
@@ -542,7 +545,7 @@ export const PayCardPeriodForm = ({
                   type="button"
                   onClick={() => setStampEdit('0')}
                   aria-pressed={parsedStamp === 0 && stampText !== ''}
-                  className={`${chipCls(parsedStamp === 0 && stampText !== '', true)} px-2.5 py-0.5 text-[12.5px] sm:px-3 sm:py-1 sm:text-[13.5px]`}
+                  className={`${chipCls(parsedStamp === 0 && stampText !== '', true)} px-2.5 py-0.5 text-[12.5px]`}
                 >
                   {t('payment.stamp_tax_none')}
                 </button>
@@ -552,47 +555,54 @@ export const PayCardPeriodForm = ({
 
           <div className="h-px bg-border" />
 
-          {/* 4 · Cuenta de débito, en una fila baja. */}
-          {arsToSettle > 0 && (
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel>{t('labels.debit_account')}</FieldLabel>
-              <DebitAccountSelect
-                compact
-                accounts={paymentAccounts}
-                value={paymentAccountId}
-                onChange={setPaymentAccountId}
-                label={t('labels.debit_account')}
-                placeholder={t('errors.account_required')}
-                availableLabel={t('payment.available_label')}
-                invalid={Boolean(errors.paymentAccountId)}
-              />
-              {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
-              {negativeWarning?.negative && (
-                <NegativeBalanceNotice projected={negativeWarning.projected} currency="ARS" />
-              )}
-            </div>
-          )}
+          {/* 4 · Cuenta de débito, en una fila baja. Pagando dólares con dólares, la de
+              pesos y la de dólares van lado a lado desde `sm`: son las dos patas de la
+              misma decisión. En el celular, una debajo de la otra. */}
+          <div
+            className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${arsToSettle > 0 && payUsdInUsd ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}
+          >
+            {arsToSettle > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>{t('labels.debit_account')}</FieldLabel>
+                <DebitAccountSelect
+                  compact
+                  accounts={paymentAccounts}
+                  value={paymentAccountId}
+                  onChange={setPaymentAccountId}
+                  label={t('labels.debit_account')}
+                  placeholder={t('errors.account_required')}
+                  availableLabel={t('payment.available_label')}
+                  invalid={Boolean(errors.paymentAccountId)}
+                />
+                {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
+                {negativeWarning?.negative && (
+                  <NegativeBalanceNotice projected={negativeWarning.projected} currency="ARS" />
+                )}
+              </div>
+            )}
 
-          {payUsdInUsd && (
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel>{t('payment.usd_account_label')}</FieldLabel>
-              <DebitAccountSelect
-                compact
-                accounts={usdAccounts}
-                currency="USD"
-                value={usdAccountId}
-                onChange={setUsdAccountId}
-                label={t('payment.usd_account_label')}
-                placeholder={t('errors.account_required')}
-                availableLabel={t('payment.available_label')}
-                invalid={Boolean(errors.usdAccountId)}
-              />
-              {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}
-              {usdNegativeWarning?.negative && (
-                <NegativeBalanceNotice projected={usdNegativeWarning.projected} currency="USD" />
-              )}
-            </div>
-          )}
+            {payUsdInUsd && (
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>{t('payment.usd_account_label')}</FieldLabel>
+                <DebitAccountSelect
+                  compact
+                  accounts={usdAccounts}
+                  currency="USD"
+                  value={usdAccountId}
+                  onChange={setUsdAccountId}
+                  label={t('payment.usd_account_label')}
+                  placeholder={t('errors.account_required')}
+                  availableLabel={t('payment.available_label')}
+                  invalid={Boolean(errors.usdAccountId)}
+                />
+                {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}
+                {usdNegativeWarning?.negative && (
+                  <NegativeBalanceNotice projected={usdNegativeWarning.projected} currency="USD" />
+                )}
+              </div>
+            )}
+
+          </div>
 
           {/* 5 · Monto a pagar: DERIVADO de lo que se cancela, nunca un campo libre.
               Con dólares pagados con dólares van los dos débitos, sin sumarse. */}
