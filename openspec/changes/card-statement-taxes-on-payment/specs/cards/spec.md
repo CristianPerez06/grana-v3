@@ -110,8 +110,8 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 **Orden de los campos.** La pantalla SHALL mostrarlos en este orden:
 
-1. «¿Cómo pagás los dólares del resumen?», con las opciones «En dólares» / «En pesos» en la misma línea que la pregunta. Es lo primero, porque de la respuesta depende qué se completa después.
-2. Solo con «En pesos»: la cotización del día y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
+1. «¿Cómo pagás los dólares del resumen?», con las opciones «En dólares» / «En pesos» en la misma línea que la pregunta, también en el celular. Es lo primero, porque de la respuesta depende qué se completa después.
+2. Solo con «En pesos»: la cotización del día, con un campo chico a la derecha de su título y el cálculo `USD × TC` debajo, y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
 3. El impuesto de sellos sobre pesos: el monto en la misma línea que su etiqueta, y debajo los chips de montos sugeridos y «No me cobraron sellos», como en la pantalla actual.
 4. La cuenta de débito. Con «En dólares» también la cuenta en dólares.
 5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares.
