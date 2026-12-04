@@ -1,10 +1,10 @@
 ## 1. Base de datos
 
-- [ ] 1.1 Confirmar contra `origin/main` que el número `0079` sigue libre (`git ls-tree --name-only origin/main supabase/migrations/`). Si no, tomar el siguiente.
-- [ ] 1.2 Escribir `supabase/migrations/0079_card_statement_taxes.sql`, sección columnas: las cuatro tasas en `accounts`, cada una con su `CHECK (NULL OR 0 < x < 1)`, y sumarlas a `chk_credit_columns_only_for_credit`. Verificar con un test PGlite que una cuenta `bank` con `income_tax_perception_rate` es rechazada.
-- [ ] 1.3 Misma migración, sección subcategorías: las tres de sistema bajo `impuestos` (`percepcion-ganancias`, `iva-servicios-digitales`, `percepcion-iibb`) con `ON CONFLICT DO NOTHING`. Verificar que correr la migración dos veces no duplica filas.
-- [ ] 1.4 Misma migración, sección vínculo: tabla `period_payment_charges` (`transaction_id` UNIQUE con FK `ON DELETE CASCADE`), RLS solo `SELECT` del dueño y sin políticas de escritura. Verificar con PGlite que un `INSERT` directo como `authenticated` es rechazado y que borrar el movimiento borra el vínculo.
-- [ ] 1.5 Misma migración: nueva sobrecarga `pay_card_period_legs(p_period_id, p_payments, p_today, p_charges jsonb)`.
+- [x] 1.1 Confirmar contra `origin/main` que el número `0079` sigue libre (`git ls-tree --name-only origin/main supabase/migrations/`). Si no, tomar el siguiente.
+- [x] 1.2 Escribir `supabase/migrations/0079_card_statement_taxes.sql`, sección columnas: las cuatro tasas en `accounts`, cada una con su `CHECK (NULL OR 0 < x < 1)`, y sumarlas a `chk_credit_columns_only_for_credit`. Verificar con un test PGlite que una cuenta `bank` con `income_tax_perception_rate` es rechazada.
+- [x] 1.3 Misma migración, sección subcategorías: las tres de sistema bajo `impuestos` (`percepcion-ganancias`, `iva-servicios-digitales`, `percepcion-iibb`) con `ON CONFLICT DO NOTHING`. Verificar que correr la migración dos veces no duplica filas.
+- [x] 1.4 Misma migración, sección vínculo: tabla `period_payment_charges` (`transaction_id` UNIQUE con FK `ON DELETE CASCADE`), RLS solo `SELECT` del dueño y sin políticas de escritura. Verificar con PGlite que un `INSERT` directo como `authenticated` es rechazado y que borrar el movimiento borra el vínculo.
+- [x] 1.5 Misma migración: nueva sobrecarga `pay_card_period_legs(p_period_id, p_payments, p_today, p_charges jsonb)`.
   - Valida `kind` (lista cerrada, sin repetidos, monto > 0) y rechaza impuestos sobre dólares si alguna pata es en USD.
   - Inserta percepciones, congela la base del sello en pesos, inserta los sellos y vincula todo en `period_payment_charges`.
   - No escribe `stamp_tax_transaction_id`.
@@ -14,7 +14,7 @@
   - el caso real BBVA: $27.856,20 + US$ 7,01, cinco impuestos, un débito de $45.368,36 con cotización 1649, resumen saldado y `stamp_tax_base_ars = 33759.51`;
   - el mismo resumen pagando los dólares con dólares: solo el sello sobre pesos, $27,86 sobre `stamp_tax_base_ars = 27856.20`, débitos de $27.884,06 y US$ 7,01;
   - un pago con pata en USD y una RG 5617 se rechaza sin escribir nada.
-- [ ] 1.6 Misma migración: `revert_card_period_payment` borra los movimientos vinculados en `period_payment_charges` del grupo que revierte, antes del camino viejo del sello, y devuelve `charges_deleted`. Verificar con PGlite tres casos:
+- [x] 1.6 Misma migración: `revert_card_period_payment` borra los movimientos vinculados en `period_payment_charges` del grupo que revierte, antes del camino viejo del sello, y devuelve `charges_deleted`. Verificar con PGlite tres casos:
   - deshacer el pago BBVA deja la deuda en $27.856,20 y US$ 7,01, sin impuestos;
   - un pago viejo con `stamp_tax_transaction_id` se sigue revirtiendo igual;
   - borrar a mano el IVA y después deshacer no falla.
