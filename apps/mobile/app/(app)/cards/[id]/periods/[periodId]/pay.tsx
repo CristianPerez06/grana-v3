@@ -104,6 +104,7 @@ export default function PayStatementScreen() {
       runningIsEstimated,
       paidPeriodEndDate: period.end_date,
       stampTaxRate: period.stampTaxRate,
+      statementTaxRates: period.statementTaxRates,
       paymentAccounts,
       defaultPaymentAccountId,
       usdAccounts,

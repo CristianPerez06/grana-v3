@@ -142,6 +142,7 @@ const PayPeriodPage = async ({ params }: Props) => {
         runningIsEstimated={runningIsEstimated}
         paidPeriodEndDate={period.end_date}
         stampTaxRate={period.stampTaxRate}
+        statementTaxRates={period.statementTaxRates}
         paymentAccounts={paymentAccounts}
         defaultPaymentAccountId={defaultPaymentAccountId}
         usdAccounts={usdAccounts}

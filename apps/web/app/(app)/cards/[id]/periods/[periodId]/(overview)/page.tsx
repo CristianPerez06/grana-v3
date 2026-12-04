@@ -170,12 +170,12 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                 accountName: d.accountName,
               }))}
               // Los movimientos que vuelven a pendiente son los `paid` del resumen; si
-              // el pago registró un sello, ese se elimina y se enuncia aparte.
+              // el pago registró impuestos, esos se eliminan y se enuncian aparte.
               movementCount={
                 period.transactions.filter((tx) => tx.status === 'paid').length -
-                (period.paymentHasStampTax ? 1 : 0)
+                period.paymentChargeCount
               }
-              hasStampTax={period.paymentHasStampTax}
+              chargeKinds={period.paymentChargeKinds}
               showCents={showCents}
             />
           </div>

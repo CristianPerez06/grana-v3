@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { GranaSupabaseClient } from '@grana/supabase'
-import { revertCardPeriodPayment } from '../revert-card-period-payment'
+import { describeRevertedCharges, revertCardPeriodPayment } from '../revert-card-period-payment'
 
 // The mutation is a thin wrapper over one RPC (all the work happens in a single
 // transaction server-side), so the fake only needs `rpc`.
@@ -182,5 +182,34 @@ describe('revertCardPeriodPayment', () => {
     const result = await revertCardPeriodPayment({ supabase, periodId: PERIOD })
 
     expect(result).toEqual({ ok: false, messageKey: 'cards.errors.revert_failed' })
+  })
+})
+
+describe('describeRevertedCharges', () => {
+  it('says nothing when the payment registered no tax', () => {
+    expect(describeRevertedCharges([])).toBeNull()
+  })
+
+  it('keeps the stamp sentence for a payment with only the pesos stamp', () => {
+    expect(describeRevertedCharges(['stamp_ars'])).toEqual({ messageKey: 'revert.effect_stamp_tax' })
+  })
+
+  it('names a single dollar tax', () => {
+    expect(describeRevertedCharges(['perception_income_tax'])).toEqual({
+      messageKey: 'revert.effect_charge_single',
+      taxLabelKey: 'payment.tax_perception_income_tax',
+    })
+  })
+
+  it('counts several taxes', () => {
+    expect(
+      describeRevertedCharges([
+        'stamp_ars',
+        'stamp_usd',
+        'perception_income_tax',
+        'vat_digital_services',
+        'perception_gross_income',
+      ]),
+    ).toEqual({ messageKey: 'revert.effect_charges', count: 5 })
   })
 })

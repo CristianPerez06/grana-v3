@@ -143,3 +143,20 @@ export async function revertCardPeriodPayment(args: {
 function isRevertedStampTax(value: string | null): value is RevertedStampTax {
   return value === 'deleted' || value === 'none' || value === 'ambiguous'
 }
+
+/**
+ * How the undo dialog names the taxes a payment registered, shared by web and
+ * native so both say the same thing. One tax is named; several are counted. Keys
+ * are relative to the `cards` namespace.
+ */
+export type RevertChargesEffect =
+  | { messageKey: 'revert.effect_stamp_tax' }
+  | { messageKey: 'revert.effect_charge_single'; taxLabelKey: string }
+  | { messageKey: 'revert.effect_charges'; count: number }
+
+export function describeRevertedCharges(kinds: readonly string[]): RevertChargesEffect | null {
+  if (kinds.length === 0) return null
+  if (kinds.length > 1) return { messageKey: 'revert.effect_charges', count: kinds.length }
+  if (kinds[0] === 'stamp_ars') return { messageKey: 'revert.effect_stamp_tax' }
+  return { messageKey: 'revert.effect_charge_single', taxLabelKey: `payment.tax_${kinds[0]}` }
+}

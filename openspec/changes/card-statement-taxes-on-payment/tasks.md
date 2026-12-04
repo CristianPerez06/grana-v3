@@ -31,7 +31,7 @@
 
   Tests en `mutations.test.ts`: primera vez aprende las cinco tasas, la segunda vez no reescribe ninguna.
 - [x] 2.4 En `@grana/cards`, lecturas: `getCardPeriodDetail` y el detalle de tarjeta devuelven las cuatro tasas nuevas y `paymentChargeCount` (impuestos vinculados más el sello viejo). `revertCardPeriodPayment` expone `chargesDeleted`. Tests en `detail-vm.test.ts` y `revert-card-period-payment.test.ts`.
-- [ ] 2.5 `@grana/i18n-messages` (es y en):
+- [x] 2.5 `@grana/i18n-messages` (es y en):
   - el bloque «Impuestos sobre tus consumos en dólares»: base con su ejemplo, cuatro impuestos, hint «Copialos de tu resumen…» y nota de la RG 5617 «a cuenta de Ganancias»;
   - «Fecha del pago» con «Hoy» y «Ayer» (reusar las claves del formulario de movimientos si ya existen);
   - `stamp_tax_none` pasa de «No me cobraron sellos» a «Sin sellos» (y «No stamp tax» en inglés), para que los chips entren en una línea;
@@ -44,7 +44,7 @@
 
 ## 3. Web
 
-- [ ] 3.1 `pay-card-period-form.tsx`, con la disposición del bosquejo v8 aprobado (una columna, diseño actual):
+- [x] 3.1 `pay-card-period-form.tsx`, con la disposición del bosquejo v8 aprobado (una columna, diseño actual):
   - «¿Cómo pagás los dólares del resumen?» primero, con las opciones en su línea;
   - con «En pesos»: cotización y, debajo, el bloque de impuestos con la base primero (ícono de información con el ejemplo, hover en web y toque en el celular) y los cuatro impuestos en filas bajas;
   - con «En dólares»: sin cotización ni bloque de impuestos, todo como hoy;
@@ -56,11 +56,11 @@
   Cálculo: la base del sello en pesos pasa a ser pendiente ARS + percepciones confirmadas; el total y el desglose suman todos los impuestos; el submit manda `charges` y `usd_tax_base`.
 
   Verificar en el navegador el caso BBVA en los dos modos: «En pesos» da $45.368,36 y «En dólares» da $27.884,06 + US$ 7,01. Revisar a 1366 de ancho y a 390.
-- [ ] 3.2 Diálogo «Deshacer pago»: con un solo impuesto, dice cuál; con varios, «se eliminan los N impuestos del resumen». Verificar en el navegador.
+- [x] 3.2 Diálogo «Deshacer pago»: con un solo impuesto, dice cuál; con varios, «se eliminan los N impuestos del resumen». Verificar en el navegador.
 
 ## 4. Mobile
 
-- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: la misma disposición, orden, cálculos y validación que web, usando `suggestStatementTaxes`. El selector de cuenta usa la misma fila compacta que web, como variante de `AccountSelectField`. La fecha abre el selector del sistema desde el ícono de calendario, con «Hoy»/«Ayer» al lado. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base, y comparar con la web a 390px en el mismo commit.
+- [x] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: la misma disposición, orden, cálculos y validación que web, usando `suggestStatementTaxes`. El selector de cuenta usa la misma fila compacta que web, como variante de `AccountSelectField`. La fecha abre el selector del sistema desde el ícono de calendario, con «Hoy»/«Ayer» al lado. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base, y comparar con la web a 390px en el mismo commit.
 - [ ] 4.2 Diálogo de deshacer pago nativo con el mismo texto que web. Verificar con `grep` de las claves i18n que las dos apps usan las mismas.
 
 ## 5. Cierre

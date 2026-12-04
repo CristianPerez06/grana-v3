@@ -17,6 +17,8 @@ export { payCardPeriod } from './pay-card-period'
 
 export {
   revertCardPeriodPayment,
+  describeRevertedCharges,
+  type RevertChargesEffect,
   type RevertPaymentSummary,
   type RevertedStampTax,
 } from './revert-card-period-payment'

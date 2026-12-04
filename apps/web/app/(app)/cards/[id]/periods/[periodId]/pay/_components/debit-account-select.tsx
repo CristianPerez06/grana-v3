@@ -36,6 +36,7 @@ export const DebitAccountSelect = ({
   placeholder,
   availableLabel,
   invalid = false,
+  compact = false,
 }: {
   accounts: DebitAccount[]
   /** Moneda del débito: decide cómo se formatea el saldo, nunca lo convierte. */
@@ -46,6 +47,11 @@ export const DebitAccountSelect = ({
   placeholder: string
   availableLabel: string
   invalid?: boolean
+  /**
+   * One low row: name and bank on one line, balance and «disponible» on the right.
+   * The statement payment uses it so the account doesn't take two lines of height.
+   */
+  compact?: boolean
 }) => {
   const showCents = useShowCents()
   // Bimoneda: el saldo se muestra en SU moneda. Nunca se convierte para compararlo.
@@ -59,7 +65,7 @@ export const DebitAccountSelect = ({
         <button
           type="button"
           aria-label={label}
-          className={`flex w-full items-center gap-3 rounded-[10px] border bg-card px-3 py-2.5 text-left text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`flex w-full items-center gap-3 rounded-[10px] border bg-card px-3 text-left ${compact ? 'py-1.5' : 'py-2.5'} text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             invalid ? 'border-error' : 'border-border'
           }`}
         >
@@ -75,13 +81,23 @@ export const DebitAccountSelect = ({
           )}
           {selected ? (
             <>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-text">{selected.name}</span>
-                {selected.subtitle && (
-                  <span className="block truncate text-xs text-text-muted">{selected.subtitle}</span>
-                )}
-              </span>
-              <span className="shrink-0 text-right">
+              {compact ? (
+                <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                  {/* The name never gives way; the bank is what truncates. */}
+                  <span className="shrink-0 font-semibold text-text">{selected.name}</span>
+                  {selected.subtitle && (
+                    <span className="truncate text-xs text-text-muted">{selected.subtitle}</span>
+                  )}
+                </span>
+              ) : (
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-text">{selected.name}</span>
+                  {selected.subtitle && (
+                    <span className="block truncate text-xs text-text-muted">{selected.subtitle}</span>
+                  )}
+                </span>
+              )}
+              <span className={`shrink-0 text-right ${compact ? 'flex items-baseline gap-1' : ''}`}>
                 <span className="block font-semibold tabular-nums text-text">
                   {fmt(selected.balance)}
                 </span>

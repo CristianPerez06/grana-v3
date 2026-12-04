@@ -571,6 +571,87 @@ export function sumStatementCharges(
   return sumMoneyValues(STATEMENT_CHARGE_KINDS.map((kind) => Math.max(charges[kind] ?? 0, 0)))
 }
 
+/**
+ * Amounts offered as one-tap chips for the PESOS stamp: the card's learned
+ * amount first (when there is one) and each common provincial rate applied to
+ * the base, deduplicated, largest first. The user never sees a percentage.
+ */
+export function stampTaxChipAmounts(base: number, learnedRate: number | null): number[] {
+  const learned = learnedRate != null ? suggestStampTaxAmount(base, learnedRate) : 0
+  return Array.from(
+    new Set(
+      [
+        ...(learned > 0 ? [learned] : []),
+        ...COMMON_STAMP_TAX_RATES.map((rate) => suggestStampTaxAmount(base, rate)),
+      ].filter((amt) => amt > 0),
+    ),
+  ).sort((a, b) => b - a)
+}
+
+export type StatementPaymentDraftInput = {
+  pendingARS: number
+  pendingUSD: number
+  /** The dollar part is paid in pesos at the payment-day rate. */
+  pesifyUsd: boolean
+  fxRate: number | null
+  /** Pesos stamp, 0 when the bank charged none. */
+  stampARS: number
+  /** Taxes on dollar spending. Ignored unless `pesifyUsd`: paying dollars with dollars has none. */
+  usdTaxes: Partial<Record<UsdStatementTaxKind, number | null>>
+}
+
+export type StatementPaymentDraft = {
+  /** Dollars converted at the payment-day rate; null when not pesifying or no rate yet. */
+  usdConvertedARS: number | null
+  usdTaxesTotal: number
+  /** Base the pesos stamp is suggested on: pending pesos + percepciones. */
+  stampBase: number
+  /** The taxes the payment registers, ready for `PayCardPeriodInput.charges`. */
+  charges: Array<{ kind: StatementChargeKind; amount: number }>
+  /** What the pesos debit cancels as ARS: pending pesos plus every tax. */
+  arsToSettle: number
+  /** The single pesos debit; null while a pesified payment has no rate. */
+  arsDebit: number | null
+}
+
+/**
+ * Everything the statement-payment screen derives from what the user typed, in
+ * one place so web and native show the same numbers. Taxes are always charged in
+ * pesos from the pesos account; pesifying adds the converted dollars to that
+ * same debit (one debit, never two).
+ */
+export function computeStatementPaymentDraft(input: StatementPaymentDraftInput): StatementPaymentDraft {
+  const pesify = input.pesifyUsd && input.pendingUSD > 0
+  const usdTaxes = pesify ? input.usdTaxes : {}
+  const charges: StatementPaymentDraft['charges'] = []
+  if (input.stampARS > 0) charges.push({ kind: 'stamp_ars', amount: input.stampARS })
+  for (const kind of USD_STATEMENT_TAX_KINDS) {
+    const amount = usdTaxes[kind]
+    if (amount != null && amount > 0) charges.push({ kind, amount })
+  }
+  const usdTaxesTotal = sumMoneyValues(
+    charges.filter((c) => c.kind !== 'stamp_ars').map((c) => c.amount),
+  )
+  const total = pesify
+    ? computeStatementPaymentTotal(input.pendingARS, input.pendingUSD, input.fxRate)
+    : null
+  const usdConvertedARS = total != null ? subtractMoneyValues(total, input.pendingARS) : null
+  const arsToSettle = sumMoneyValues([input.pendingARS, ...charges.map((c) => c.amount)])
+  const arsDebit = pesify
+    ? usdConvertedARS != null
+      ? sumMoneyValues([arsToSettle, usdConvertedARS])
+      : null
+    : arsToSettle
+  return {
+    usdConvertedARS,
+    usdTaxesTotal,
+    stampBase: computePesosStampBase(input.pendingARS, usdTaxes),
+    charges,
+    arsToSettle,
+    arsDebit,
+  }
+}
+
 // ─── ISO date arithmetic + AR clock helpers ──────────────────────────────────
 
 const AR_TIMEZONE = 'America/Argentina/Buenos_Aires'

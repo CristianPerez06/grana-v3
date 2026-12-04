@@ -6,6 +6,7 @@ import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { Undo2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
+import { describeRevertedCharges } from '@grana/cards'
 import { revertCardPeriodPayment } from '@/app/_actions/credit-cards'
 
 type Props = {
@@ -19,10 +20,10 @@ type Props = {
    */
   debits: Array<{ amount: number; currencyCode: string; accountName: string | null }>
   /** Cuenta a la que vuelve la plata. */
-  /** Movimientos del resumen que vuelven a pendiente (sin contar el sello). */
+  /** Movimientos del resumen que vuelven a pendiente (sin contar los impuestos). */
   movementCount: number
-  /** El pago registró un sello vinculado — se elimina con la reversión. */
-  hasStampTax: boolean
+  /** Los impuestos que registró el pago, por tipo — se eliminan con la reversión. */
+  chargeKinds: readonly string[]
   showCents: boolean
 }
 
@@ -40,7 +41,7 @@ export const RevertPaymentAction = ({
   periodId,
   debits,
   movementCount,
-  hasStampTax,
+  chargeKinds,
   showCents,
 }: Props) => {
   const t = useTranslations('cards')
@@ -50,6 +51,7 @@ export const RevertPaymentAction = ({
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
+  const chargesEffect = describeRevertedCharges(chargeKinds)
 
   const handleRevert = () => {
     setError(null)
@@ -111,7 +113,19 @@ export const RevertPaymentAction = ({
                 )
               })}
               <li>{t('revert.effect_movements', { count: movementCount })}</li>
-              {hasStampTax && <li>{t('revert.effect_stamp_tax')}</li>}
+              {chargesEffect?.messageKey === 'revert.effect_stamp_tax' && (
+                <li>{t('revert.effect_stamp_tax')}</li>
+              )}
+              {chargesEffect?.messageKey === 'revert.effect_charge_single' && (
+                <li>
+                  {t('revert.effect_charge_single', {
+                    tax: t(chargesEffect.taxLabelKey as 'payment.tax_stamp_usd'),
+                  })}
+                </li>
+              )}
+              {chargesEffect?.messageKey === 'revert.effect_charges' && (
+                <li>{t('revert.effect_charges', { count: chargesEffect.count })}</li>
+              )}
             </ul>
 
             <p className="mt-3 text-[12.5px] leading-relaxed text-text-muted">
