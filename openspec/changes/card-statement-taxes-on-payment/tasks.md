@@ -38,23 +38,25 @@
 
 ## 3. Web
 
-- [ ] 3.1 `pay-card-period-form.tsx`: bloque de impuestos sobre dólares cuando `pendingAmountUSD > 0`, con base, los cuatro impuestos con chips y «no me lo cobraron».
+- [ ] 3.1 `pay-card-period-form.tsx`: bloque de impuestos sobre dólares cuando `pendingAmountUSD > 0`, con base, los cuatro impuestos con chips y «Sin cobro».
   - La base del sello en pesos pasa a ser pendiente ARS + percepciones confirmadas.
   - El total y la caja de desglose suman todos los impuestos.
   - El submit manda `charges` y `usd_tax_base`.
 
-  - Disposición compacta (acordada con el usuario sobre el bosquejo):
-    - la base en pesos se escribe en la misma línea que su etiqueta;
-    - cada impuesto muestra su monto editable a la derecha del nombre;
-    - los chips de sugerencia y «Sin cobro» van en una sola fila, con scroll horizontal si no entran;
-    - el sello sobre pesos sigue el mismo formato.
+  - Disposición del bosquejo acordado con el usuario:
+    - en escritorio, dos columnas: izquierda qué se paga, derecha débito, fecha, desglose, ciclo en curso y «Confirmar pago»;
+    - las opciones de cada pregunta en su misma línea;
+    - base e impuestos en una línea cada uno, con chips en una fila y monto editable;
+    - las explicaciones detrás de un ícono de información;
+    - sin el aviso «Lo aprendimos de tus pagos…»;
+    - espacios entre secciones reducidos.
 
-  Verificar en el navegador, a 1280px y a 390px, el caso BBVA hasta el total $45.368,36.
+  Verificar en el navegador que el caso BBVA se ve entero sin scroll a 1366×768, y en una columna a 390px, hasta el total $45.368,36.
 - [ ] 3.2 Diálogo «Deshacer pago»: con un solo impuesto, dice cuál; con varios, «se eliminan los N impuestos del resumen». Verificar en el navegador.
 
 ## 4. Mobile
 
-- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: el mismo bloque, disposición compacta, orden, cálculos y validación que web, usando `suggestStatementTaxes`. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base.
+- [ ] 4.1 `apps/mobile/components/cards/PayCardPeriodForm.tsx`: el mismo bloque, disposición compacta de una columna (sin el aviso de alícuota aprendida, explicaciones en ícono de información), orden, cálculos y validación que web, usando `suggestStatementTaxes`. Los campos van dentro del scroller de `FormScreen`. Verificar que el teclado no tapa el campo de base.
 - [ ] 4.2 Diálogo de deshacer pago nativo con el mismo texto que web. Verificar con `grep` de las claves i18n que las dos apps usan las mismas.
 
 ## 5. Cierre

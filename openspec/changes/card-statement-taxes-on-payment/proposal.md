@@ -26,6 +26,15 @@ Las percepciones se calculan sobre una base en pesos que el banco imprime en el 
 - **Cada impuesto queda como su propio movimiento** de la tarjeta dentro del resumen pagado, en pesos, en la categoría Impuestos. La RG 5617 tiene una subcategoría propia, «Percepción a cuenta de Ganancias», para que se pueda ver cuánto hay para recuperar.
 - **El sello sobre pesos se calcula sobre la deuda en pesos incluidas las percepciones**, que es lo que hace el banco: $33.759,51 × 0,1% = $33,76.
 - **Deshacer el pago borra todos los impuestos** que registró ese pago, y el diálogo de confirmación lo dice.
+- **La pantalla de pago se compacta** para que entre sin scroll en web:
+  - en escritorio, dos columnas: a la izquierda qué se paga (dólares, cotización, impuestos); a la derecha débito, fecha, total, ciclo en curso y «Confirmar pago»;
+  - las opciones de cada pregunta van a la derecha de la pregunta, en la misma línea;
+  - cada impuesto ocupa una línea con sus montos sugeridos y su monto editable;
+  - las explicaciones pasan a un ícono de información;
+  - se achican los espacios entre secciones.
+
+  En el teléfono, web y app nativa usan una sola columna con la misma disposición compacta.
+- **Se saca el aviso «Lo aprendimos de tus pagos…»** del sello sobre pesos.
 - Web y app nativa, con la misma pantalla y las mismas reglas.
 
 **No se hace:**
@@ -34,6 +43,10 @@ Las percepciones se calculan sobre una base en pesos que el banco imprime en el 
 - **No hay impuestos sobre consumos en pesos** más allá del sello que ya existe.
 - **La RG 5617 no se trata como crédito fiscal recuperable** en los totales: cuenta como gasto en Impuestos, igual que el resto. Solo se la distingue por subcategoría.
 - **No hay cuotificación, intereses ni comisiones** en este bloque.
+
+**Pendiente para más adelante:**
+
+- Volver a decir que un monto viene de lo aprendido en pagos anteriores, con un símbolo de información junto al monto en lugar del aviso que hoy ocupa una fila entera.
 
 ## Capabilities
 

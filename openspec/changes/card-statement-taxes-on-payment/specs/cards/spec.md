@@ -98,6 +98,44 @@ Deshacer un pago NO SHALL modificar estas tasas.
 - **WHEN** se intenta guardar una tasa de impuestos sobre dólares en una cuenta cuyo `type` no es `credit`
 - **THEN** la base de datos rechaza la operación
 
+### Requirement: La pantalla de pago de un resumen es compacta y en web aprovecha el ancho
+
+La pantalla de pago SHALL priorizar que el formulario entero se vea sin desplazarse.
+
+En **web de escritorio** SHALL organizarse en dos columnas:
+
+- **Izquierda, qué se paga:** cómo se pagan los dólares, la cotización, los impuestos sobre dólares y el sello sobre pesos.
+- **Derecha, de dónde sale y cuándo:** la cuenta de débito, la fecha, el desglose con el total, el ciclo en curso y el botón de confirmar.
+
+Con un resumen como el caso BBVA, la pantalla SHALL verse completa sin scroll en una ventana de 1366×768.
+
+En **ancho de teléfono**, tanto la web como la app nativa SHALL usar una sola columna con la misma disposición compacta.
+
+En las dos plataformas:
+
+- las opciones de una pregunta («En dólares» / «En pesos») van en la misma línea que la pregunta;
+- la base en pesos se escribe en la misma línea que su etiqueta;
+- cada impuesto muestra su monto editable junto al nombre, y sus montos sugeridos con «Sin cobro» en una sola fila;
+- las explicaciones de cada campo van detrás de un ícono de información, no como texto fijo.
+
+La pantalla NO SHALL mostrar el aviso de que el sello sobre pesos fue aprendido de pagos anteriores.
+
+#### Scenario: Web de escritorio sin scroll
+
+- **WHEN** el usuario abre en web, en una ventana de 1366×768, el pago del resumen BBVA con dólares pesificados
+- **THEN** ve en dos columnas todos los campos, el total y el botón «Confirmar pago» sin desplazarse
+
+#### Scenario: Teléfono en una columna
+
+- **WHEN** el usuario abre el mismo pago en la app nativa o en web a 390px de ancho
+- **THEN** ve una sola columna, con cada pregunta, sus opciones, cada impuesto y su monto en el mismo orden que en escritorio
+
+#### Scenario: Las explicaciones se piden, no ocupan lugar
+
+- **WHEN** el usuario toca el ícono de información de la RG 5617
+- **THEN** ve que es a cuenta de Ganancias y que se puede recuperar
+- **AND** sin tocarlo, ese texto no ocupa lugar en la pantalla
+
 ## MODIFIED Requirements
 
 ### Requirement: El pago de un resumen incorpora el impuesto de sellos
@@ -273,7 +311,7 @@ La **Sección 1 (datos del pago)** SHALL exponer, en este orden:
 
 1. **Cotización FX**: solo cuando `pendingAmountUSD > 0`; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
 2. **Impuestos sobre consumos en dólares**: solo cuando `pendingAmountUSD > 0`. Incluye la base en pesos y el sello sobre dólares, la RG 5617, el IVA servicios digitales y el IIBB, cada uno con sugerencias y «Sin cobro». Recalcula el monto.
-3. **Impuesto de sellos**: chips de sugerencia, "Sin sello" y la alerta de alícuota aprendida o el hint de primera vez. Recalcula el monto.
+3. **Impuesto de sellos sobre pesos**: chips de sugerencia y «Sin cobro», sin el aviso de alícuota aprendida. El hint de primera vez queda en un ícono de información. Recalcula el monto.
 4. **Monto a pagar**: por defecto `pendingAmountARS + impuestos`, o el total con USD; editable para pago parcial; con caja de desglose cuando hay USD.
 5. **Cuenta de débito**: `AccountSelectField`; por defecto la cuenta ARS del mismo banco de la tarjeta o la primera elegible; solo cash/bank; con aviso suave de saldo negativo.
 6. **Fecha de pago**: por defecto hoy.
