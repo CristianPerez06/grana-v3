@@ -364,17 +364,20 @@ export const PayCardPeriodForm = ({
     <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
       {/* Una sola columna, en el orden en que se responde (spec `cards`). */}
       <Card>
-        <div className="flex flex-col gap-4 p-4 sm:p-5">
-          {/* The card's gap-4 is for fields; the section label hugs the first one. */}
-          <SectionLabel className="-mb-2!">{t('payment.section_payment_data')}</SectionLabel>
+        <div className="flex flex-col gap-3 p-4 sm:p-5">
+          {/* The card's gap-3 is for fields; the section label hugs the first one. */}
+          <SectionLabel className="-mb-1!">{t('payment.section_payment_data')}</SectionLabel>
 
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
-              qué sigue. Pregunta y opciones en la misma línea desde `sm`; en el celular el
-              selector va debajo, a lo ancho, como en el resto de los formularios. */}
+              qué sigue. Pregunta y selector chico (a la medida del texto del título) en la
+              misma línea; en el celular, con la pregunta corta para que entre. */}
           {hasUsdDebt && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <FieldLabel>{t('payment.usd_mode_label')}</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel>
+                  <span className="whitespace-nowrap sm:hidden">{t('payment.usd_mode_label_short')}</span>
+                  <span className="hidden sm:inline">{t('payment.usd_mode_label')}</span>
+                </FieldLabel>
                 <Segmented
                   ariaLabel={t('payment.usd_mode_label')}
                   value={payUsdInUsd ? 'usd' : 'ars'}
@@ -383,7 +386,8 @@ export const PayCardPeriodForm = ({
                     { value: 'usd', label: t('payment.usd_mode_in_usd'), disabled: usdAccounts.length === 0 },
                     { value: 'ars', label: t('payment.usd_mode_in_ars') },
                   ]}
-                  className="sm:w-auto sm:shrink-0 [&>button]:whitespace-nowrap"
+                  size="sm"
+                  className="w-auto shrink-0"
                 />
               </div>
               {usdAccounts.length === 0 && <Hint>{t('payment.usd_no_account')}</Hint>}
@@ -693,15 +697,19 @@ export const PayCardPeriodForm = ({
       {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. */}
       <Card>
         <div className="flex flex-col gap-3 p-4 sm:p-5">
-          <div className="flex flex-wrap items-center gap-2">
+          {/* El pedido de confirmar va en la línea del título, a la derecha. En el
+              celular no entra: baja a su propia línea. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <SectionLabel className="mb-0!">{t('payment.section_next_period')}</SectionLabel>
             {runningIsEstimated && (
               <span className="rounded-full bg-slate-soft px-2 py-0.5 text-[11px] font-semibold text-slate">
                 {t('payment.estimated_badge')}
               </span>
             )}
+            <p className="basis-full text-xs text-text-muted sm:ml-auto sm:basis-auto">
+              {t('payment.next_period_confirm', { date: formatDayMonth(paidPeriodEndDate) })}
+            </p>
           </div>
-          <Hint>{t('payment.next_period_confirm', { date: formatDayMonth(paidPeriodEndDate) })}</Hint>
 
           {/* Cada fecha en una fila: etiqueta a la izquierda y, en la misma línea, el
               ícono que abre el calendario con la fecha —igual que «Fecha del pago»—.

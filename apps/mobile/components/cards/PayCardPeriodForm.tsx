@@ -298,31 +298,36 @@ export function PayCardPeriodForm({
 
   return (
     <View className="flex-col gap-3">
-      <View className="flex-col gap-4 rounded-2xl border border-border bg-card p-4">
+      <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
           {t('cards.payment.section_payment_data')}
         </Text>
 
         {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
-            qué sigue. La pregunta y, debajo, el selector a lo ancho, como en el resto de
-            los formularios (igual que la web al ancho del celular). */}
+            qué sigue. Pregunta corta y selector chico (a la medida del texto del título)
+            en la misma línea, igual que la web al ancho del celular. */}
         {hasUsdDebt && (
           <View className="flex-col gap-1.5">
-            <View className="flex-col gap-2">
-              <Label>{t('cards.payment.usd_mode_label')}</Label>
-              <Segmented
-                ariaLabel={t('cards.payment.usd_mode_label')}
-                value={payUsdInUsd ? 'usd' : 'ars'}
-                onValueChange={(v) => setPayUsdInUsd(v === 'usd')}
-                options={[
-                  {
-                    value: 'usd',
-                    label: t('cards.payment.usd_mode_in_usd'),
-                    disabled: usdAccounts.length === 0,
-                  },
-                  { value: 'ars', label: t('cards.payment.usd_mode_in_ars') },
-                ]}
-              />
+            <View className="flex-row items-center justify-between gap-2">
+              <Label numberOfLines={1} className="shrink">
+                {t('cards.payment.usd_mode_label_short')}
+              </Label>
+              <View>
+                <Segmented
+                  size="sm"
+                  ariaLabel={t('cards.payment.usd_mode_label')}
+                  value={payUsdInUsd ? 'usd' : 'ars'}
+                  onValueChange={(v) => setPayUsdInUsd(v === 'usd')}
+                  options={[
+                    {
+                      value: 'usd',
+                      label: t('cards.payment.usd_mode_in_usd'),
+                      disabled: usdAccounts.length === 0,
+                    },
+                    { value: 'ars', label: t('cards.payment.usd_mode_in_ars') },
+                  ]}
+                />
+              </View>
             </View>
             {usdAccounts.length === 0 && (
               <Text className="text-xs text-text-muted">{t('cards.payment.usd_no_account')}</Text>

@@ -99,7 +99,8 @@ const PayPeriodPage = async ({ params }: Props) => {
   const monogram = cardMonogram(cardDetail.name)
 
   return (
-    <>
+    // Gap propio, más corto que el del layout: la pantalla tiene que entrar sin scroll.
+    <div className="flex flex-col gap-3">
       {/* Rich header: card identity (mark) + statement context, per the handoff. */}
       <header className="flex flex-col gap-3">
         <Link
@@ -152,7 +153,7 @@ const PayPeriodPage = async ({ params }: Props) => {
         usdAccounts={usdAccounts}
         defaultUsdAccountId={defaultUsdAccountId}
       />
-    </>
+    </div>
   )
 }
 

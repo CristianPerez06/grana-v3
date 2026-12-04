@@ -597,6 +597,11 @@ export type SegmentedProps = {
   onValueChange: (value: string) => void
   /** Accessible name for the group (radiogroup). */
   ariaLabel: string
+  /**
+   * `md` (default) is the full-width control of the forms. `sm` is the compact
+   * one that sits on the same line as a field label, sized to that label's text.
+   */
+  size?: 'sm' | 'md'
   className?: string
 }
 

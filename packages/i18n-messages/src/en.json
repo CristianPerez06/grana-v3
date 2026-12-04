@@ -940,6 +940,7 @@
       "stamp_tax_none": "No stamp tax",
       "warning": "If you made a mistake, you can undo this payment from the statement.",
       "usd_mode_label": "How are you paying the statement's dollars?",
+      "usd_mode_label_short": "How do you pay USD?",
       "usd_mode_in_usd": "In dollars",
       "usd_mode_in_ars": "In pesos",
       "usd_no_account": "You have no account with dollars enabled, so this part is paid in pesos.",
