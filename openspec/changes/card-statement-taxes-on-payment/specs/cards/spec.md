@@ -112,7 +112,7 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 1. «¿Cómo pagás los dólares del resumen?», con las opciones «En dólares» / «En pesos» en la misma línea que la pregunta, también en el celular. Es lo primero, porque de la respuesta depende qué se completa después.
 2. Solo con «En pesos»: la cotización del día, con un campo chico a la derecha de su título y el cálculo `USD × TC` debajo, y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
-3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, y debajo los chips de montos sugeridos y «No me cobraron sellos», como en la pantalla actual.
+3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, y debajo, en una sola línea también en el celular, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»).
 4. La cuenta de débito. Con «En dólares» también la cuenta en dólares.
 5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares.
 6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos.
@@ -328,7 +328,7 @@ La **Sección 1 (datos del pago)** SHALL exponer, en este orden:
 1. **Cómo se pagan los dólares**: solo cuando `pendingAmountUSD > 0`; «En dólares» / «En pesos» en la misma línea que la pregunta.
 2. **Cotización FX**: solo cuando los dólares se pagan en pesos; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
 3. **Impuestos sobre consumos en dólares**: solo cuando los dólares se pagan en pesos. Empieza por la base en pesos, con su ícono de información y el ejemplo, y sigue con el sello sobre dólares, el IIBB, el IVA servicios digitales y la RG 5617, cada uno en una fila baja con su monto editable. Recalcula el monto.
-4. **Impuesto de sellos sobre pesos**: monto en la línea de la etiqueta, y debajo los chips de sugerencia y «No me cobraron sellos», sin el aviso de alícuota aprendida. Recalcula el monto.
+4. **Impuesto de sellos sobre pesos**: monto en la línea de la etiqueta, y debajo los chips de sugerencia y «Sin sellos» en una sola línea, sin el aviso de alícuota aprendida. Recalcula el monto.
 5. **Cuenta de débito**: `AccountSelectField`; por defecto la cuenta ARS del mismo banco de la tarjeta o la primera elegible; solo cash/bank; con aviso suave de saldo negativo. Con los dólares pagados en dólares, también la cuenta en dólares.
 6. **Monto a pagar**: el total a la derecha del título, por defecto `pendingAmountARS + impuestos` o el total con USD; con la caja de desglose debajo cuando se pesifican dólares, y con los dos débitos cuando se pagan en dólares.
 7. **Fecha de pago**: a la derecha del título, el ícono que abre el selector del sistema, la fecha y los chips «Hoy» y «Ayer»; por defecto hoy.
