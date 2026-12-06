@@ -564,8 +564,13 @@ export function PayCardPeriodForm({
                 ))}
               </View>
             ) : (
-              <Text className="text-base font-bold tabular-nums text-text">
-                {arsDebit !== null ? fmtARS(arsDebit) : '—'}
+              // Sin cotización no hay total: se dice qué falta, no una raya muda.
+              <Text
+                className={`tabular-nums ${
+                  arsDebit !== null ? 'text-base font-bold text-text' : 'text-sm text-text-soft'
+                }`}
+              >
+                {arsDebit !== null ? fmtARS(arsDebit) : t('cards.payment.fx_missing')}
               </Text>
             )}
           </View>
@@ -581,7 +586,7 @@ export function PayCardPeriodForm({
                 label={`${formatUSD(pendingAmountUSD, true)}${
                   parsedFx !== null && parsedFx > 0 ? ` × ${fxRate}` : ''
                 }`}
-                value={usdConvertedARS !== null ? fmtARS(usdConvertedARS) : '—'}
+                value={usdConvertedARS !== null ? fmtARS(usdConvertedARS) : t('cards.payment.fx_missing')}
               />
               {draft.usdTaxesTotal > 0 && (
                 <BreakdownRow

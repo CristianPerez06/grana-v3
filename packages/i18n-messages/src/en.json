@@ -930,6 +930,7 @@
       "usd_note_prefix": "Dollar purchases:",
       "usd_note_description": "Pay them in dollars or in pesos.",
       "fx_label": "Today's rate",
+      "fx_missing": "Enter the rate first",
       "fx_placeholder": "E.g. 1230.50",
       "section_payment_data": "Payment details",
       "section_next_period": "Running cycle",

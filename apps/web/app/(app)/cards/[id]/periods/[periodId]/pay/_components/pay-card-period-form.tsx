@@ -60,8 +60,10 @@ const SmallMoneyField = ({
   </div>
 )
 
+// The box (`SmallMoneyField`) draws the focus ring; the input's own ring and fixed
+// height are switched off so a focused field is not taller than the rest.
 const smallInputCls =
-  'w-full min-w-0 border-none bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-text outline-none placeholder:font-normal placeholder:text-text-soft'
+  'h-auto w-full min-w-0 border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-text outline-none placeholder:font-normal placeholder:text-text-soft'
 
 const BreakdownRow = ({ label, value }: { label: string; value: string }) => (
   <div className="flex min-h-8 items-center justify-between gap-3 border-border text-text-muted [&+&]:border-t">
@@ -625,8 +627,13 @@ export const PayCardPeriodForm = ({
                   ))}
                 </div>
               ) : (
-                <output className="text-base font-bold leading-none tabular-nums text-text">
-                  {arsDebit !== null ? fmtARS(arsDebit) : '—'}
+                // Sin cotización no hay total: se dice qué falta, no una raya muda.
+                <output
+                  className={`leading-none tabular-nums ${
+                    arsDebit !== null ? 'text-base font-bold text-text' : 'text-sm text-text-soft'
+                  }`}
+                >
+                  {arsDebit !== null ? fmtARS(arsDebit) : t('payment.fx_missing')}
                 </output>
               )}
             </div>
@@ -636,7 +643,7 @@ export const PayCardPeriodForm = ({
                 <BreakdownRow label={t('payment.breakdown_ars_consumos')} value={fmtARS(pendingAmountARS)} />
                 <BreakdownRow
                   label={`${formatUSD(pendingAmountUSD, true)}${parsedFx !== null && parsedFx > 0 ? ` × ${fxRate}` : ''}`}
-                  value={usdConvertedARS !== null ? fmtARS(usdConvertedARS) : '—'}
+                  value={usdConvertedARS !== null ? fmtARS(usdConvertedARS) : t('payment.fx_missing')}
                 />
                 {draft.usdTaxesTotal > 0 && (
                   <BreakdownRow label={t('payment.breakdown_usd_taxes')} value={fmtARS(draft.usdTaxesTotal)} />

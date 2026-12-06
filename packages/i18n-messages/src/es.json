@@ -931,6 +931,7 @@
       "usd_note_description": "Pagalos en dólares o en pesos.",
       "fx_label": "Cotización del día",
       "fx_placeholder": "Ej: 1230,50",
+      "fx_missing": "Falta la cotización",
       "section_payment_data": "Datos del pago",
       "section_next_period": "Ciclo en curso",
       "estimated_badge": "fechas estimadas",
