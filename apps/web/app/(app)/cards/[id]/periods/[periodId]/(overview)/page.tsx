@@ -283,9 +283,9 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          {/* Pagado es un tilde al lado del monto, no una línea más: «Pagado»
-                              al pasar el mouse y para lectores de pantalla. Pendiente no lleva
-                              marca: es el estado de todo resumen impago, y la cabecera ya lo dice. */}
+                          {/* Paid is a check beside the amount, not one more line: «Pagado» on
+                              hover and for screen readers. Pending carries no mark: every unpaid
+                              statement is pending and the header already says so. */}
                           <p
                             className={`flex items-center justify-end gap-1 text-sm font-medium ${isReimbursement ? 'text-green-600' : ''}`}
                           >
