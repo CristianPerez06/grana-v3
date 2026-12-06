@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native'
 import {
   AlertTriangle,
   ArrowDownLeft,
+  CheckCircle2,
   ArrowLeftRight,
   Coins,
   CreditCard,
@@ -75,6 +76,8 @@ type Props = {
   perspective: MovementPerspective
   /** Installment chip label (e.g. "Cuota 2 de 6"); rendered below the subtitle (card statement). */
   installmentChip?: string | null
+  /** Card statement: the row's charge is already paid — a check beside the amount. */
+  paid?: boolean
   /** Show the owning account in the subtitle — the global feed spans accounts. */
   showAccount?: boolean
   /** Show the feed-only badges ("Revisar" for review flags, "Compartido" for shared). */
@@ -107,6 +110,7 @@ export function MovementRow({
   movement,
   perspective,
   installmentChip = null,
+  paid = false,
   showAccount = false,
   showFeedBadges = false,
   onPress,
@@ -261,10 +265,20 @@ export function MovementRow({
       </View>
 
       <View className="items-end">
-        <Text className={`text-[14px] font-extrabold tabular-nums ${toneClass}`}>
-          {view.sign}
-          {formatAmount(view.amount, view.currencyCode, showCents)}
-        </Text>
+        {/* Paid is a check beside the amount, not one more line — same as web.
+            Pending carries no mark: every unpaid statement is pending and the
+            header already says so. */}
+        <View className="flex-row items-center gap-1">
+          <Text className={`text-[14px] font-extrabold tabular-nums ${toneClass}`}>
+            {view.sign}
+            {formatAmount(view.amount, view.currencyCode, showCents)}
+          </Text>
+          {paid && (
+            <View accessible accessibilityRole="image" accessibilityLabel={t('cards.period.paid')}>
+              <CheckCircle2 size={14} color={colors.emeraldDeep} />
+            </View>
+          )}
+        </View>
         {/* Same-account exchange without a lens: the leg that came back in. */}
         {view.receivedLeg && (
           <Text className={`text-[13px] font-extrabold tabular-nums ${toneClass}`}>

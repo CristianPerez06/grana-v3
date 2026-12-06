@@ -52,6 +52,8 @@ type Props = {
   todayISO: string
   /** Per-movement installment chip labels (e.g. "Cuota 2 de 6"), keyed by id. */
   installmentChips?: Map<string, string>
+  /** Card statement: ids of the charges already paid (check beside the amount). */
+  paidIds?: Set<string>
   /** Group rows under date headers (Hoy / Ayer / weekday). On by default. */
   groupByDate?: boolean
   /** Empty-state copy. Absent ⇒ nothing rendered when there are no movements. */
@@ -79,6 +81,7 @@ export function MovementList({
   perspective,
   todayISO,
   installmentChips,
+  paidIds,
   groupByDate = true,
   emptyState,
   showAccount = false,
@@ -129,6 +132,7 @@ export function MovementList({
         movement={movement}
         perspective={perspective}
         installmentChip={installmentChips?.get(movement.id) ?? null}
+        paid={paidIds?.has(movement.id) ?? false}
         showAccount={showAccount}
         showFeedBadges={showFeedBadges}
         onPress={onPressMovement ? () => onPressMovement(movement) : undefined}

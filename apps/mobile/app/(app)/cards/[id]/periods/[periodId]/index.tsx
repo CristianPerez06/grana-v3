@@ -63,8 +63,10 @@ export default function StatementDetailScreen() {
 
   const movements = period ? period.transactions.map(cardPeriodTransactionToMovement) : []
   const chips = new Map<string, string>()
+  const paidIds = new Set<string>()
   if (period) {
     for (const tx of period.transactions) {
+      if (tx.type !== 'reimbursement' && tx.status === 'paid') paidIds.add(tx.id)
       const chip = installmentChip(tx, (n, total) =>
         t('cards.detail.installment_chip', { n, total }),
       )
@@ -194,6 +196,7 @@ export default function StatementDetailScreen() {
                     perspective={{ kind: 'account', accountId: id }}
                     todayISO={todayISO}
                     installmentChips={chips}
+                    paidIds={paidIds}
                     groupByDate
                     onPressMovement={goMovement}
                   />
