@@ -283,19 +283,24 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          <p className={`text-sm font-medium ${isReimbursement ? 'text-green-600' : ''}`}>
+                          {/* Paid is a check beside the amount, not one more line: «Pagado» on
+                              hover and for screen readers. Pending carries no mark: every unpaid
+                              statement is pending and the header already says so. */}
+                          <p
+                            className={`flex items-center justify-end gap-1 text-sm font-medium ${isReimbursement ? 'text-green-600' : ''}`}
+                          >
                             {isReimbursement ? '−' : ''}
                             {tx.currency_code === 'ARS'
                               ? formatARS(Number(tx.amount), showCents)
                               : formatUSD(Number(tx.amount), showCents)}
+                            {!isReimbursement && tx.status === 'paid' && (
+                              <span title={t('period.paid')} role="img" aria-label={t('period.paid')}>
+                                <CheckCircle2 className="size-3.5 text-emerald-deep" aria-hidden />
+                              </span>
+                            )}
                           </p>
                           {tx.currency_code !== 'ARS' && tx.fx_rate_to_ars && (
                             <p className="text-xs text-muted-foreground">TC {tx.fx_rate_to_ars}</p>
-                          )}
-                          {!isReimbursement && (
-                            <span className={`text-xs ${tx.status === 'paid' ? 'text-green-600' : 'text-muted-foreground'}`}>
-                              {tx.status === 'paid' ? t('period.paid') : t('period.pending_short')}
-                            </span>
                           )}
                         </div>
                       </Link>

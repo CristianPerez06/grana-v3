@@ -605,6 +605,8 @@ El **monto total** del resumen SHALL netear los reintegros "en resumen" recibido
 
 La información de pago SHALL listar **todos los débitos** del pago —fecha, cuenta, monto en la moneda de la que salió el dinero y, cuando hubo conversión, la cotización usada—, no solo el primero: un resumen mixto pagado en dos monedas tiene dos.
 
+Cada consumo **pagado** de la lista SHALL mostrar un tilde verde dentro de un círculo pegado a su monto, que se nombra «Pagado» (al pasar el mouse en web y para lectores de pantalla en web y nativo). Un consumo pendiente NO SHALL llevar marca ni una línea de estado: todos los consumos de un resumen comparten estado y la cabecera ya lo dice. Un reintegro NO SHALL llevar el tilde. La app nativa SHALL mostrar el mismo tilde en su lista de movimientos del resumen.
+
 #### Scenario: Detalle de período pagado muestra info del pago
 
 - **WHEN** el usuario abre un período pagado el `2026-05-15` desde la cuenta "Banco Galicia"
@@ -625,6 +627,22 @@ La información de pago SHALL listar **todos los débitos** del pago —fecha, c
 
 - **WHEN** el usuario abre un período `open` con cero transacciones imputadas
 - **THEN** la pantalla muestra el link "Editar fechas" activo
+
+#### Scenario: Un consumo pagado lleva el tilde junto al monto
+
+- **WHEN** el usuario abre un resumen pagado
+- **THEN** cada consumo muestra un tilde verde al lado de su monto, que se anuncia como «Pagado»
+- **AND** la fila no tiene una línea extra con la palabra «Pagado»
+
+#### Scenario: Un consumo pendiente no lleva marca
+
+- **WHEN** el usuario abre un resumen impago
+- **THEN** los consumos muestran solo su monto, sin tilde ni la palabra «Pendiente»
+
+#### Scenario: La app nativa muestra el mismo tilde (mobile)
+
+- **WHEN** el usuario abre un resumen pagado en la app nativa
+- **THEN** cada consumo muestra el tilde verde junto al monto, con la etiqueta accesible «Pagado»
 
 ---
 
