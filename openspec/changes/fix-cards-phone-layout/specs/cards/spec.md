@@ -30,7 +30,7 @@ El sistema SHALL renderizar el listado de tarjetas de crédito (`/cards`) como u
    - **Auto-colapso inicial.** Un grupo SHALL arrancar **colapsado solo si todas sus tarjetas están al día y en $0** (sin deuda, sin saldo en ninguna moneda, sin alert de vencimiento). Cualquier grupo con al menos una tarjeta vencida, por vencer, o con saldo > 0 SHALL arrancar **expandido**.
    - **2 filas por tarjeta.** Cada tarjeta se renderiza en dos filas: **fila 1** = monograma de red + nombre | monto del resumen vigente | indicador de estado; **fila 2** = tres etiquetas micro apiladas **Cierre**, **Vence** y **Uso** (label en mayúscula + valor debajo). El valor de Uso es el **porcentaje del resumen vigente** sobre el límite (o el texto **"Sin límite"** cuando no hay límite).
    - **Web `md+`**: filas dentro de los grupos desplegables (no una tabla rígida de una sola fila por tarjeta), con el indicador de estado como **pill con texto** ("A pagar", "Sin consumos", …).
-   - **Celular (nativo y web bajo `md`)**: lista densa equivalente (filas de ~2 líneas) agrupada por banco, sin tabla horizontal. Las fechas van debajo del nombre, el monto a la derecha y el indicador de estado es un **punto de color** del tono, no un pill con texto: el pill le quitaba al nombre el ancho que necesita. El nombre de la tarjeta SHALL truncar solo cuando de verdad no entra; el monto y el punto NO SHALL dejarlo reducido a una o dos letras en un teléfono de 360px.
+   - **Celular (nativo y web bajo `md`)**: lista densa equivalente (filas de ~2 líneas) agrupada por banco, sin tabla horizontal. La fila NO SHALL llevar el monograma de red (el cuadrado con la inicial): dentro de un grupo el banco ya está en el encabezado y la red suele estar en el nombre, y ese ancho lo necesitan el nombre y el monto. En su lugar, a la izquierda va el indicador de estado como **punto de color** del tono (no un pill con texto), de modo que la columna izquierda se lea de un vistazo como «qué tarjeta urge». Las fechas van debajo del nombre y el monto a la derecha. En un teléfono de 360px la fila SHALL tener lugar para un monto ARS de **hasta 7 cifras enteras** (p. ej. `$ 1.181.538,83`), con el USD subordinado debajo cuando existe, sin que el monto se superponga al nombre ni lo deje reducido a una o dos letras; el nombre SHALL truncar con «…» solo cuando de verdad no entra.
 5. **Sección "Archivadas"** colapsable debajo, cerrada por defecto, solo cuando existe ≥1 tarjeta archivada, con encabezado "Archivadas (N)" y enlace al detalle de cada una. Web usa `<details>` nativo; mobile usa `Pressable` + `useState`.
 
 **Estado por fila (vinculante).** Cada fila SHALL exponer SIEMPRE un indicador de estado (pill en web `md+`, punto en celular) derivado de `pillTone(activePeriod.alert, activePeriod.variant)` (a pagar / por vencer / al día / sin consumos). El indicador SHALL permanecer visible en cualquier orden o agrupado, de modo que una deuda no quede escondida; combinado con el badge de urgencia del encabezado y la regla de auto-colapso, un grupo con deuda nunca queda oculto sin señal. "Visible" es literal: los cuatro tonos SHALL pintarse con **tokens existentes del design system de la plataforma**. Una clase de color que el sistema de estilos no resuelve (p. ej. un color inexistente en `@grana/ui-tokens`) deja el indicador transparente y viola este requirement, aunque el elemento esté en el árbol.
@@ -154,15 +154,21 @@ La navegación de una fila (click web / tap mobile) SHALL ir a `/cards/[id]`. La
 
 - **WHEN** el usuario abre `/cards` en web en un viewport de 360px, con el grupo "Santander" ($112.825,80 a pagar, vence 04/12) que contiene "Visa Santander" (A pagar) y "Amex Santander" (Sin consumos)
 - **THEN** el encabezado del grupo muestra "Santander" completo en la primera línea, con el total a la derecha
-- **AND** cada fila muestra el nombre de la tarjeta completo, el monto a la derecha y un punto de color en lugar del pill "A pagar" / "Sin consumos"
-- **AND** al ensanchar la ventana a `md` o más, el encabezado vuelve a una línea y la fila vuelve a mostrar el pill con texto
+- **AND** cada fila muestra a la izquierda un punto de color en lugar del monograma y del pill "A pagar" / "Sin consumos", el nombre de la tarjeta completo y el monto a la derecha
+- **AND** al ensanchar la ventana a `md` o más, el encabezado vuelve a una línea y la fila vuelve a mostrar el monograma y el pill con texto
+
+#### Scenario: Un monto de 7 cifras entra sin pisar el nombre en el celular
+
+- **WHEN** la tarjeta "Mastercard Comafi" tiene `$ 1.181.538,83` y `US$ 120,00` a pagar y el usuario abre `/cards` en un teléfono de 360px (web o app nativa)
+- **THEN** la fila muestra "Mastercard Comafi" completo y, a la derecha, `$ 1.181.538,83` con `US$ 120,00` debajo
+- **AND** ningún texto se superpone a otro
 
 ### Requirement: El detalle de tarjeta muestra el resumen actual, próximo, y acciones primarias
 
 El sistema SHALL renderizar el detalle de una tarjeta (`/cards/[id]`) organizado alrededor del **ciclo de vida del resumen**, derivado con `classifyPeriodsLifecycle(periods, today)` en `{ apagar?, curso, prox }`. NO mezcla los resúmenes: el "a pagar" (cerró y no venció), el "en curso" (abierto) y el "próximo" se muestran como entidades distintas. La estructura, de arriba hacia abajo:
 
 1. **Back link** "‹ Tarjetas".
-2. **Header de identidad**: avatar de marca (acento de la tarjeta), nombre, pill de estado, y subtítulo banco/emisor. En web `md+` las acciones (Registrar consumo, editar, archivar/eliminar) van a la derecha del header. En **celular** (web bajo `md`) el nombre y el banco SHALL usar todo el ancho que deja el avatar, con el pill debajo del nombre; los íconos de editar y archivar/eliminar SHALL ir a la derecha de la línea del back link, y «Registrar consumo» NO SHALL estar en el header (en ese ancho es el «+» flotante, ver spec `transactions`). Ningún texto del header SHALL partirse letra por letra ni quedar tapado por una acción. En la app nativa el header es el `PageHeader` navy y no cambia.
+2. **Header de identidad**: avatar de marca (acento de la tarjeta), nombre, pill de estado, y subtítulo banco/emisor. En web `md+` las acciones (Registrar consumo, editar, archivar/eliminar) van a la derecha del header. En **celular** (web bajo `md`) el nombre y el banco SHALL usar todo el ancho que deja el avatar y el header NO SHALL mostrar el pill de estado: el paso resaltado del timeline y la card del resumen que sigue ya dicen en qué estado está la tarjeta; los íconos de editar y archivar/eliminar SHALL ir a la derecha de la línea del back link, y «Registrar consumo» NO SHALL estar en el header (en ese ancho es el «+» flotante, ver spec `transactions`). Ningún texto del header SHALL partirse letra por letra ni quedar tapado por una acción. En la **app nativa** el header es el `PageHeader` navy con el nombre como título y el banco como subtítulo; NO SHALL mostrar el pill de estado ni la palabra «Editar»: editar se ofrece como un **ícono de lápiz** en el slot de acciones del header (con etiqueta accesible «Editar»), el mismo ícono que usa la web.
 3. **Timeline de ciclo de vida** horizontal: pasos `Pagado → [A pagar] → En curso → Próximo`, cada uno con dot de color (verde=pagado, terracota=a pagar, acento=en curso, gris=próximo), label y fecha ("vence DD/MM" / "cierra DD/MM"). El paso "A pagar" SHALL aparecer solo si existe ese resumen. Los pasos (excepto "Pagado") SHALL ser clickeables y seleccionar el período que se muestra abajo. En **celular** (app nativa y web bajo `md`) el timeline SHALL ser también horizontal y **compacto**: una sola franja con los pasos repartidos en el ancho, sin scroll lateral, cada paso con su dot, label y fecha (y la marca de fecha estimada cuando corresponde), y el paso seleccionado resaltado. NO SHALL volver a la lista vertical de un paso por fila: el objetivo es que la card del resumen a pagar (o la de en curso, si no hay a pagar) empiece dentro de la primera pantalla de un teléfono.
 4. **Zona de resúmenes**, con la jerarquía puesta en lo que hay que pagar:
    - **Si hay "a pagar"**: una card hero terracota con eyebrow "RESUMEN A PAGAR", monto grande (ARS + USD aparte, nunca sumados), "Cerró el X · vence el Y", una cuenta regresiva ("N días para el vencimiento") y un CTA "Registrar pago" que navega a `/cards/[id]/periods/[periodId]/pay`. Debajo, la card "En curso" subordinada.
@@ -232,7 +238,7 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 #### Scenario: El header del detalle se lee completo en un teléfono (web)
 
 - **WHEN** el usuario abre en web, en un viewport de 360px, el detalle de la tarjeta "Visa Comafi" del banco "Comafi" con un resumen a pagar
-- **THEN** "Visa Comafi" y "Comafi" se leen completos y en horizontal, con el pill "A pagar" debajo del nombre
+- **THEN** "Visa Comafi" y "Comafi" se leen completos y en horizontal, sin pill de estado en el header
 - **AND** los íconos de editar y archivar están a la derecha de "← Tarjetas"
 - **AND** el header NO muestra el botón «Registrar consumo»; en su lugar está el «+» flotante abajo a la derecha
 
@@ -248,3 +254,10 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 - **THEN** los cuatro pasos se ven en una sola franja horizontal, sin scroll lateral, con su fecha y la marca de estimado
 - **AND** tocar "En curso" selecciona ese resumen y lo resalta
 - **AND** la card "RESUMEN A PAGAR" empieza dentro de la primera pantalla, sin scrollear
+
+#### Scenario: El header nativo del detalle muestra solo nombre, banco y lápiz
+
+- **WHEN** el usuario abre en la app nativa el detalle de "Visa Comafi" con un resumen a pagar
+- **THEN** el header navy muestra "Visa Comafi", "Comafi" y un ícono de lápiz
+- **AND** NO muestra el pill "A pagar" ni el texto «Editar»
+- **AND** tocar el lápiz abre la edición de la tarjeta

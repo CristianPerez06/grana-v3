@@ -4,8 +4,9 @@ En el celular, las pantallas de Tarjetas se ven rotas en el navegador: en el det
 
 ## What Changes
 
-- **Lista de tarjetas en el celular (web)**: el encabezado de cada banco pasa a dos líneas, igual que en la app nativa (banco y total a pagar arriba; «N tarjetas · M en uso» y el aviso de vencimiento abajo). El aviso solo aparece cuando hay urgencia. En cada tarjeta, la etiqueta «A pagar / Sin consumos» se reemplaza por un punto de color, como en la app, para que el nombre entre completo. En computadora no cambia nada.
-- **Encabezado del detalle en el celular (web)**: nombre y banco usan todo el ancho, con la etiqueta de estado debajo del nombre; editar y archivar quedan como íconos en la línea de «← Tarjetas». En computadora no cambia.
+- **Lista de tarjetas en el celular (web)**: el encabezado de cada banco pasa a dos líneas, igual que en la app nativa (banco y total a pagar arriba; «N tarjetas · M en uso» y el aviso de vencimiento abajo). El aviso solo aparece cuando hay urgencia. En cada tarjeta se saca el cuadrado con la inicial de la red (no dice mucho: el banco ya está en el encabezado y la red en el nombre) y la etiqueta «A pagar / Sin consumos» pasa a ser un punto de color a la izquierda, que se lee de un vistazo. Con ese ancho el nombre entra completo y el monto tiene lugar para una cifra más (`$ 1.181.538,83`). Vale igual en la app. En computadora no cambia nada.
+- **Encabezado del detalle en el celular (web)**: nombre y banco usan todo el ancho y se saca la etiqueta «A pagar» (el ciclo y la tarjeta del resumen, justo debajo, ya lo dicen); editar y archivar quedan como íconos en la línea de «← Tarjetas». En computadora no cambia.
+- **Encabezado del detalle en la app nativa**: se sacan la etiqueta «A pagar» y la palabra «Editar»; editar queda como un ícono de lápiz, el mismo que en la web.
 - **«Registrar consumo» en el celular** pasa a ser el «+» flotante, con la tarjeta ya elegida en el formulario — el mismo patrón que el detalle de una cuenta. En web y en la app nativa. En computadora sigue el botón con texto en el encabezado.
 - **Ciclo del resumen compacto en el celular** (web y app): de una lista vertical de 4 filas pasa a una barra horizontal de una sola franja (Pagado → A pagar → En curso → Próximo), con los pasos tocables y la marca de fecha estimada. Así el monto a pagar entra en la primera pantalla.
 
@@ -25,5 +26,5 @@ _Ninguna._
 ## Impact
 
 - Web: `apps/web/app/(app)/cards/_components/` (`cards-compact-view`, `card-detail-header`, `lifecycle-timeline`), `apps/web/app/(app)/cards/[id]/` (página y `card-header-actions`), comentario de `components/ui/fab.tsx`.
-- Nativo: `apps/mobile/components/cards/detail/LifecycleTimeline.tsx` y la pantalla `apps/mobile/app/(app)/cards/[id]/index.tsx` (FAB + espacio al final). La lista nativa ya cumple; solo se verifica.
+- Nativo: `components/cards/Wallet.tsx` (fila sin monograma), `components/cards/detail/CardDetailHeader.tsx` (sin pill, lápiz), `components/cards/detail/LifecycleTimeline.tsx` y la pantalla `app/(app)/cards/[id]/index.tsx` (FAB + espacio al final).
 - Sin cambios de datos, migraciones ni paquetes compartidos.
