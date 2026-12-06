@@ -10,7 +10,7 @@ En el celular, las pantallas de Tarjetas se ven rotas en el navegador: en el det
 - **Encabezado del detalle en la app nativa**: se sacan la etiqueta «A pagar» y la palabra «Editar»; editar queda como un ícono de lápiz, el mismo que en la web.
 - **«Registrar consumo» en el celular** pasa a ser el «+» flotante, con la tarjeta ya elegida en el formulario — el mismo patrón que el detalle de una cuenta. En web y en la app nativa. En computadora sigue el botón con texto en el encabezado.
 - **Ciclo del resumen compacto en el celular** (web y app): de una lista vertical de 4 filas pasa a una barra horizontal de una sola franja (A pagar → En curso → Próximo), con los pasos tocables y la marca de fecha estimada. Así el monto a pagar entra en la primera pantalla.
-- **Menos repeticiones en el detalle** (web y app, todos los anchos): el ciclo pierde el paso «Pagado» (sin fecha, no se podía tocar); la tarjeta «Resumen en curso» deja de mostrar «N movimientos»; y la lista se titula «Resumen a pagar (6)» en lugar de «Movimientos · Resumen a pagar» + «6 movimientos».
+- **Menos repeticiones en el detalle** (web y app, todos los anchos): el ciclo pierde el paso «Pagado» (sin fecha, no se podía tocar); la tarjeta «Resumen en curso» deja de mostrar «N movimientos»; y la lista se titula «Resumen a pagar (6)» en lugar de «Movimientos · Resumen a pagar» + «6 movimientos». El recuadro con el aro «9/11» de esa tarjeta se reemplaza por una línea: «Cierra ~08/12 (estimado) · en 2 días».
 
 No se toca: los números, qué cuenta como «a pagar» o «en curso», el hero de `/cards`, los filtros, ni la vista de computadora salvo la etiqueta del encabezado del detalle.
 

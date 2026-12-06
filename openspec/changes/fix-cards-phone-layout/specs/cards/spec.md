@@ -173,7 +173,7 @@ El sistema SHALL renderizar el detalle de una tarjeta (`/cards/[id]`) organizado
 4. **Zona de resúmenes**, con la jerarquía puesta en lo que hay que pagar:
    - **Si hay "a pagar"**: una card hero terracota con eyebrow "RESUMEN A PAGAR", monto grande (ARS + USD aparte, nunca sumados), "Cerró el X · vence el Y", una cuenta regresiva ("N días para el vencimiento") y un CTA "Registrar pago" que navega a `/cards/[id]/periods/[periodId]/pay`. Debajo, la card "En curso" subordinada.
    - **Si NO hay "a pagar"**: la card "En curso" pasa a ser el hero (con ring de acento).
-   - **Card "En curso"**: eyebrow "RESUMEN EN CURSO" + badge "Sumando consumos" (dot verde con pulso), monto acumulado hasta hoy (incluye las cuotas que caen en ese ciclo), el monto **en cuotas del ciclo** solo cuando lo hay, y un panel. La card NO SHALL mostrar la cantidad de movimientos: la lista de movimientos del período, más abajo, ya la muestra en su título de ciclo ("CIERRA", fecha, "en N días", barra de progreso del ciclo, "Día X de N").
+   - **Card "En curso"**: eyebrow "RESUMEN EN CURSO" + badge "Sumando consumos" (dot verde con pulso), monto acumulado hasta hoy (incluye las cuotas que caen en ese ciclo), el monto **en cuotas del ciclo** solo cuando lo hay, y **una sola línea** con el cierre: «Cierra DD/MM · en N días» (con «~» y «(estimado)» cuando la fecha es estimada, y «en N días» en el color de la tarjeta). La card NO SHALL mostrar la cantidad de movimientos (la lista del período, más abajo, ya la muestra en su título) ni un panel de ciclo con aro o barra de progreso y «día X de N»: se leía como un acertijo, y lo que la persona necesita —cuándo cierra y cuánto falta— ya está en esa línea.
    - **Mini "Próximo"**: fila con borde punteado "PRÓXIMO · cierra X · ya comprometido en cuotas" + monto + chevron, clickeable. Solo en web `md+`: en **celular** (web bajo `md` y app nativa) NO SHALL renderizarse, porque el paso "Próximo" del timeline compacto, a la vista justo arriba, ya da la fecha de cierre y lleva a ese resumen con un toque.
 5. **Panel de límite (opcional)**:
    - Si `credit_limit` está cargado: "Límite usado $X de $Y" + "%" + barra (teñida con acento) + "Disponible $Z". El cálculo es ARS-only (Bimoneda + `I-CRED-9`).
@@ -204,7 +204,8 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 #### Scenario: La card "En curso" muestra el panel de ciclo
 
 - **WHEN** el período en curso cierra el `28/06`, faltan 12 días, y va por el día 18 de un ciclo de 30
-- **THEN** la card "En curso" muestra "CIERRA 28/06", "en 12 días", una barra de progreso del ciclo, y "Día 18 de 30"
+- **THEN** la card "En curso" muestra una sola línea «Cierra 28/06 · en 12 días»
+- **AND** no muestra aro ni barra de progreso del ciclo, ni «Día 18 de 30"
 - **AND** el badge "Sumando consumos" tiene un dot verde con pulso
 
 #### Scenario: ARS y USD se muestran separados en el detalle
