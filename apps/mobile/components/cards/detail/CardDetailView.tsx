@@ -8,7 +8,6 @@ import { Segmented } from '../../ui/Segmented'
 import { LifecycleTimeline } from './LifecycleTimeline'
 import { PayHeroCard } from './PayHeroCard'
 import { EnCursoCard } from './EnCursoCard'
-import { ProximoMiniRow } from './ProximoMiniRow'
 import { CardLimitPanel } from './CardLimitPanel'
 import { CuotasEnCursoPane } from './CuotasEnCursoPane'
 import { PeriodMovementsPane } from './PeriodMovementsPane'
@@ -115,15 +114,9 @@ export const CardDetailView = ({
           />
         )}
 
-        {vm.prox && (
-          <ProximoMiniRow
-            period={vm.prox}
-            selected={active === 'prox'}
-            accent={vm.accent}
-            showCents={showCents}
-            onSelect={() => selectPeriod('prox')}
-          />
-        )}
+        {/* No próximo mini row here: the timeline's "Próximo" step, just above,
+            already gives the close date and selects that statement (the web
+            keeps the row only from md up, where there is room for it). */}
       </View>
 
       <CardLimitPanel

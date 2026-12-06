@@ -5,12 +5,13 @@ En el celular, las pantallas de Tarjetas se ven rotas en el navegador: en el det
 ## What Changes
 
 - **Lista de tarjetas en el celular (web)**: el encabezado de cada banco pasa a dos líneas, igual que en la app nativa (banco y total a pagar arriba; «N tarjetas · M en uso» y el aviso de vencimiento abajo). El aviso solo aparece cuando hay urgencia. En cada tarjeta se saca el cuadrado con la inicial de la red (no dice mucho: el banco ya está en el encabezado y la red en el nombre) y la etiqueta «A pagar / Sin consumos» pasa a ser un punto de color a la izquierda, que se lee de un vistazo. Con ese ancho el nombre entra completo y el monto tiene lugar para una cifra más (`$ 1.181.538,83`). Vale igual en la app. En computadora no cambia nada.
-- **Encabezado del detalle en el celular (web)**: nombre y banco usan todo el ancho y se saca la etiqueta «A pagar» (el ciclo y la tarjeta del resumen, justo debajo, ya lo dicen); editar y archivar quedan como íconos en la línea de «← Tarjetas». En computadora no cambia.
+- **Encabezado del detalle (web)**: se saca la etiqueta «A pagar» en todos los anchos, computadora incluida (el ciclo y la tarjeta del resumen, justo debajo, ya lo dicen). En el celular, además, nombre y banco usan todo el ancho y editar y archivar quedan como íconos en la línea de «← Tarjetas».
+- **Fila punteada «Próximo · cierra …»** deja de mostrarse en el celular (web y app): repite el paso «Próximo» del ciclo, que queda a la vista y lleva a ese resumen con un toque. En computadora sigue.
 - **Encabezado del detalle en la app nativa**: se sacan la etiqueta «A pagar» y la palabra «Editar»; editar queda como un ícono de lápiz, el mismo que en la web.
 - **«Registrar consumo» en el celular** pasa a ser el «+» flotante, con la tarjeta ya elegida en el formulario — el mismo patrón que el detalle de una cuenta. En web y en la app nativa. En computadora sigue el botón con texto en el encabezado.
 - **Ciclo del resumen compacto en el celular** (web y app): de una lista vertical de 4 filas pasa a una barra horizontal de una sola franja (Pagado → A pagar → En curso → Próximo), con los pasos tocables y la marca de fecha estimada. Así el monto a pagar entra en la primera pantalla.
 
-No se toca: los números, qué cuenta como «a pagar» o «en curso», el hero de `/cards`, los filtros, ni la vista de computadora.
+No se toca: los números, qué cuenta como «a pagar» o «en curso», el hero de `/cards`, los filtros, ni la vista de computadora salvo la etiqueta del encabezado del detalle.
 
 ## Capabilities
 

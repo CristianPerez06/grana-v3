@@ -27,9 +27,10 @@ type Step = {
 }
 
 /**
- * Native statement-lifecycle rail: Pagado → [A pagar] → En curso → Próximo, as a
- * vertical stepper inside a "Ciclo del resumen" card (mirrors the web narrow-width
- * variant). Every step except "Pagado" selects the statement shown below.
+ * Native statement-lifecycle strip: Pagado → [A pagar] → En curso → Próximo, as
+ * one compact horizontal row where the steps share the width (mirrors the web
+ * phone-width variant), so the statement card below starts on the first screen.
+ * Every step except "Pagado" selects the statement shown below.
  */
 export const LifecycleTimeline = ({
   hasApagar,
@@ -88,63 +89,63 @@ export const LifecycleTimeline = ({
   }
 
   return (
-    <View className="rounded-2xl border border-border-soft bg-card p-4">
-      <Text className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-text-soft">
-        {t('cards.detail.timeline_rail_title')}
-      </Text>
-      <View className="flex-col">
-        {steps.map((step, i) => {
-          const isActive = step.key === active
-          const isLast = i === steps.length - 1
+    <View
+      className="flex-row rounded-2xl border border-border-soft bg-card px-2 py-3"
+      accessibilityLabel={t('cards.detail.timeline_rail_title')}
+    >
+      {steps.map((step, i) => {
+        const isActive = step.key === active
+        const isLast = i === steps.length - 1
 
-          const inner = (
-            <View
-              className={`flex-1 flex-row items-start justify-between gap-3 rounded-xl px-2 py-1.5 ${
-                isActive ? 'bg-terracotta-soft' : ''
-              }`}
-            >
-              <Text className="text-sm font-bold" style={{ color: step.color }}>
-                {step.label}
+        const inner = (
+          <View className={`items-center rounded-xl px-0.5 py-1.5 ${isActive ? 'bg-terracotta-soft' : ''}`}>
+            <View className="w-full items-center">
+              <View className="h-3 w-3 rounded-full" style={{ backgroundColor: step.color }} />
+              {/* Connector to the next step: from this dot's right edge to the
+                  next dot's left edge (each step is an equal flex-1 column). */}
+              {!isLast && (
+                <View
+                  className="absolute top-[5px] h-0.5 rounded-full"
+                  style={{
+                    left: '50%',
+                    right: '-50%',
+                    marginLeft: 10,
+                    marginRight: 10,
+                    backgroundColor: i === 0 && hasPaid ? detailColors.emerald : detailColors.border,
+                  }}
+                />
+              )}
+            </View>
+            <Text className="mt-1.5 text-center text-[11.5px] font-extrabold" style={{ color: step.color }}>
+              {step.label}
+            </Text>
+            {!!step.date && (
+              <Text className="mt-0.5 text-center text-[10.5px] text-text-muted">{step.date}</Text>
+            )}
+            {step.estimated && (
+              <Text className="text-center text-[9.5px] font-semibold italic text-text-soft">
+                ({t('cards.detail.timeline_estimated_tag')})
               </Text>
-              {!!step.date && (
-                <View className="shrink-0 items-end">
-                  <Text className="text-xs text-text-muted">{step.date}</Text>
-                  {step.estimated && (
-                    <Text className="text-[10px] font-semibold italic text-text-soft">
-                      ({t('cards.detail.timeline_estimated_tag')})
-                    </Text>
-                  )}
-                </View>
-              )}
-            </View>
-          )
+            )}
+          </View>
+        )
 
-          return (
-            <View key={step.key} className="flex-row items-stretch gap-2.5">
-              <View className="items-center pt-2">
-                <View className="h-3 w-3 rounded-full" style={{ backgroundColor: step.color }} />
-                {!isLast && (
-                  <View
-                    className="my-1 w-0.5 flex-1 rounded-full"
-                    style={{ backgroundColor: detailColors.border }}
-                  />
-                )}
-              </View>
-              {step.selectable ? (
-                <Pressable
-                  onPress={() => onSelect(step.key as PeriodKey)}
-                  accessibilityRole="button"
-                  className="flex-1 pb-1"
-                >
-                  {inner}
-                </Pressable>
-              ) : (
-                <View className="flex-1 pb-1">{inner}</View>
-              )}
-            </View>
-          )
-        })}
-      </View>
+        return step.selectable ? (
+          <Pressable
+            key={step.key}
+            onPress={() => onSelect(step.key as PeriodKey)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
+            className="min-w-0 flex-1"
+          >
+            {inner}
+          </Pressable>
+        ) : (
+          <View key={step.key} className="min-w-0 flex-1">
+            {inner}
+          </View>
+        )
+      })}
     </View>
   )
 }

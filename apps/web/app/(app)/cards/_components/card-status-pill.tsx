@@ -21,7 +21,9 @@ const TONE_CLASS: Record<CardPillTone, string> = {
   empty: 'bg-border-soft text-text-muted',
 }
 
-const DOT_CLASS: Record<CardPillTone, string> = {
+/** Tone → dot fill. Shared with the phone-width wallet row, whose status
+ * indicator is the bare dot (no label) so the card name keeps its width. */
+export const CARD_TONE_DOT_CLASS: Record<CardPillTone, string> = {
   due: 'bg-terracotta',
   soon: 'bg-warning',
   ok: 'bg-emerald',
@@ -41,7 +43,7 @@ export const CardStatusPill = ({ tone, className = '' }: Props) => {
     <span
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${TONE_CLASS[tone]} ${className}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${DOT_CLASS[tone]}`} aria-hidden />
+      <span className={`h-1.5 w-1.5 rounded-full ${CARD_TONE_DOT_CLASS[tone]}`} aria-hidden />
       {label}
     </span>
   )

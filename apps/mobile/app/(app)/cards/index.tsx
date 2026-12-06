@@ -8,7 +8,7 @@ import { ArchivedCardsSection } from '../../../components/cards/ArchivedCardsSec
 import { CardsMonthHeroSkeleton } from '../../../components/cards/CardsMonthHeroSkeleton'
 import { WalletSkeleton } from '../../../components/cards/WalletSkeleton'
 import { SectionFallback } from '../../../components/dashboard/SectionFallback'
-import { getCardNetworks, getCardsMonthSummary, getCreditCards } from '../../../lib/cards/queries'
+import { getCardsMonthSummary, getCreditCards } from '../../../lib/cards/queries'
 import { useT } from '../../../lib/locale-context'
 
 export default function TarjetasScreen() {
@@ -48,10 +48,6 @@ const WalletSection = () => {
     queryKey: ['cards'] as const,
     queryFn: () => getCreditCards({ includeArchived: false }),
   })
-  const networksQuery = useQuery({
-    queryKey: ['cards', 'networks'] as const,
-    queryFn: getCardNetworks,
-  })
 
   if (query.isPending) return <WalletSkeleton />
   if (query.isError)
@@ -69,10 +65,6 @@ const WalletSection = () => {
     )
   }
 
-  const networkNames: Record<string, string> = Object.fromEntries(
-    (networksQuery.data ?? []).map((n) => [n.id, n.name]),
-  )
-
   return (
     <View className="flex-col gap-3">
       <View className="flex-col gap-1 px-0.5">
@@ -81,7 +73,7 @@ const WalletSection = () => {
         </Text>
         <Text className="text-xs text-text-muted">{t('cards.wallet.section_hint')}</Text>
       </View>
-      <Wallet cards={query.data} networkNames={networkNames} />
+      <Wallet cards={query.data} />
     </View>
   )
 }
