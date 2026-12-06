@@ -55,7 +55,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
       <div className="flex min-w-0 flex-col gap-5">
         <LifecycleTimeline
           hasApagar={vm.apagar !== null}
-          hasPaid={vm.hasPaid}
           cursoCloseDate={vm.curso.end_date}
           cursoIsEstimated={vm.curso.is_estimated}
           apagarDueDate={vm.apagar?.due_date ?? null}
@@ -83,10 +82,7 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
                 isHero={false}
                 selected={effectivePeriod === 'curso'}
                 accent={vm.accent}
-                cycleDay={vm.cursoCycleDay}
-                cycleTotal={vm.cursoCycleTotal}
                 daysToClose={vm.cursoDaysToClose}
-                movementsCount={vm.curso.transactions.length}
                 installmentsARS={vm.cursoInstallmentsARS}
                 showCents={showCents}
                 onSelect={() => selectPeriod('curso')}
@@ -98,21 +94,19 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
               isHero
               selected={effectivePeriod === 'curso'}
               accent={vm.accent}
-              cycleDay={vm.cursoCycleDay}
-              cycleTotal={vm.cursoCycleTotal}
               daysToClose={vm.cursoDaysToClose}
-              movementsCount={vm.curso.transactions.length}
               installmentsARS={vm.cursoInstallmentsARS}
               showCents={showCents}
               onSelect={() => selectPeriod('curso')}
             />
           )}
 
-          {/* On narrow widths the próximo mini row stays in the main flow next to
-              the hero (mirrors the mobile mock). On lg+ it moves into the side
-              column below. */}
+          {/* Between md and lg the próximo mini row stays in the main flow next
+              to the hero; on lg+ it moves into the side column below. Below md
+              it is not rendered: the timeline's "Próximo" step, just above,
+              already gives the close date and selects that statement. */}
           {vm.prox && (
-            <div className="lg:hidden">
+            <div className="hidden md:block lg:hidden">
               <ProximoMiniRow
                 period={vm.prox}
                 selected={effectivePeriod === 'prox'}

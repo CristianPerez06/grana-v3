@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
@@ -20,6 +21,7 @@ import { RegisterFirstPurchaseButton } from './_components/register-first-purcha
 import { CardDetailHeader } from '../_components/card-detail-header'
 import { CardDetailView } from '../_components/card-detail-view'
 import { resolveCardDetailState } from '@grana/cards'
+import { QuickAddFab } from '@/lib/transactions/components/quick-add-fab'
 import { CardDetailsSection } from '../_components/card-details-section'
 
 type Props = {
@@ -64,7 +66,7 @@ const CardDetailPage = async ({ params }: Props) => {
   // Back-link to the cards list. Rendered by the page (not the layout) so it
   // doesn't leak into the nested routes (periods, statement detail, edit, pay),
   // each of which renders its own header + back-link.
-  const backLink = (
+  const backLinkAnchor = (
     <Link
       href="/cards"
       className="text-[13px] font-extrabold text-text-muted transition-colors hover:text-foreground"
@@ -72,6 +74,18 @@ const CardDetailPage = async ({ params }: Props) => {
       {`← ${t('back_label')}`}
     </Link>
   )
+  // Below md the edit/archive icons ride on the back-link row, so the header
+  // below gives the name and the bank the whole width. At md+ they stay in the
+  // header (CardDetailHeader renders its `actions` only there).
+  const backLinkRow = (phoneActions?: ReactNode) =>
+    phoneActions ? (
+      <div className="flex items-center justify-between gap-3">
+        {backLinkAnchor}
+        <div className="flex shrink-0 items-center gap-1 md:hidden">{phoneActions}</div>
+      </div>
+    ) : (
+      backLinkAnchor
+    )
 
   // ── Edit-drawer data (network is immutable; cycle shown read-only) ──────────
   const network = cardDetail.network_id
@@ -99,12 +113,11 @@ const CardDetailPage = async ({ params }: Props) => {
   if (state.kind === 'new-card') {
     return (
       <EditCardDrawerProvider card={editCardData(0)}>
-        {backLink}
+        {backLinkRow(<CardHeaderActions cardId={id} showAdd={false} />)}
         <CardDetailHeader
           name={cardDetail.name}
           bank={state.shared.institutionName}
           accent={state.shared.accent}
-          tone="ok"
           // The big "register first purchase" CTA below already covers add.
           actions={<CardHeaderActions cardId={id} showAdd={false} />}
         />
@@ -124,12 +137,11 @@ const CardDetailPage = async ({ params }: Props) => {
   if (state.kind === 'archived-empty') {
     return (
       <>
-        {backLink}
+        {backLinkRow()}
         <CardDetailHeader
           name={cardDetail.name}
           bank={state.shared.institutionName}
           accent={state.shared.accent}
-          tone="ok"
         />
         <CardActions cardId={id} isActive={false} hasMovements={state.shared.cardHasHistory} />
         <p className="py-6 text-center text-sm text-text-muted">{t('detail.archived_no_pending')}</p>
@@ -158,18 +170,28 @@ const CardDetailPage = async ({ params }: Props) => {
 
   return (
     <EditCardDrawerProvider card={editCardData(state.shared.committedARS)}>
-      {backLink}
+      {backLinkRow(
+        cardDetail.is_active ? (
+          <CardHeaderActions cardId={id} showAdd={false} hasMovements={state.shared.cardHasHistory} />
+        ) : undefined,
+      )}
       <CardDetailHeader
         name={cardDetail.name}
         bank={state.shared.institutionName}
         accent={state.shared.accent}
-        tone={state.shared.headerTone}
         actions={cardDetail.is_active ? <CardHeaderActions cardId={id} hasMovements={state.shared.cardHasHistory} /> : undefined}
       />
 
       {!cardDetail.is_active && <CardActions cardId={id} isActive={false} hasMovements={state.shared.cardHasHistory} />}
 
-      <CardDetailView vm={state.vm} todayISO={todayISO} showCents={showCents} sideExtras={sideExtras} />
+      {/* Below md, registering a purchase is the floating «+» with this card
+          preselected (same pattern as the account detail); the bottom padding
+          keeps it off the last row. At md+ the header button does it and the
+          FAB does not render. */}
+      <div className={cardDetail.is_active ? 'pb-24 md:pb-0' : undefined}>
+        <CardDetailView vm={state.vm} todayISO={todayISO} showCents={showCents} sideExtras={sideExtras} />
+      </div>
+      {cardDetail.is_active && <QuickAddFab accountId={id} />}
     </EditCardDrawerProvider>
   )
 }

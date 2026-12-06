@@ -49,12 +49,11 @@ export const PeriodMovementsPane = ({ cardId, period, periodKey, todayISO }: Pro
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">{t('detail.movements_heading', { period: periodLabel })}</h2>
-        <span className="text-xs text-text-muted">
-          {t('detail.movements_count', { count: movements.length })}
-        </span>
-      </div>
+      {/* The tab above already says "Movimientos": the title only has to say
+          WHICH statement these are (it changes with the timeline), plus the count. */}
+      <h2 className="text-lg font-bold">
+        {t('detail.movements_title', { period: periodLabel, count: movements.length })}
+      </h2>
 
       {movements.length === 0 ? (
         list

@@ -1,6 +1,5 @@
 import { classifyPeriodsLifecycle } from '@grana/money-logic'
-import { cardAccent, pillTone, resolveEditCycle } from './presentation'
-import type { CardTone } from './grouping'
+import { cardAccent, resolveEditCycle } from './presentation'
 import type {
   CardPeriodDetail,
   CreditCardDetail,
@@ -31,15 +30,10 @@ export type CardDetailViewModel = {
   /** Already-committed total in ARS (sum across visible statements), for the limit panel. */
   committedARS: number
   hasUSD: boolean
-  /** Whether at least one statement is already paid (drives the timeline "Pagado" step). */
-  hasPaid: boolean
   /** The three lifecycle statements; `apagar`/`prox` may be absent. */
   apagar: LifecyclePeriod | null
   curso: LifecyclePeriod
   prox: LifecyclePeriod | null
-  /** Day X of the current cycle and its total length, for the cycle panel. */
-  cursoCycleDay: number
-  cursoCycleTotal: number
   /** Installments committed within the current cycle (ARS), or 0. */
   cursoInstallmentsARS: number
   /** Days until the current statement closes. */
@@ -58,8 +52,6 @@ export type CardDetailShared = {
   accent: string
   /** Sum to seed the edit drawer / limit panel; 0 for the empty states. */
   committedARS: number
-  /** Header pill tone; `'ok'` for the empty states. */
-  headerTone: CardTone
   /** Read-only billing cycle for the edit drawer. */
   editCycle: ReturnType<typeof resolveEditCycle>
 }
@@ -132,7 +124,7 @@ export function resolveCardDetailState({
     return {
       kind: 'new-card',
       // Never used: its statement has no charges ("Sin consumos"), same as the wallet row.
-      shared: { ...sharedBase, committedARS: 0, headerTone: 'empty' },
+      shared: { ...sharedBase, committedARS: 0 },
     }
   }
 
@@ -144,7 +136,7 @@ export function resolveCardDetailState({
   if (!cardDetail.is_active && !hasPendings) {
     return {
       kind: 'archived-empty',
-      shared: { ...sharedBase, committedARS: 0, headerTone: 'ok' },
+      shared: { ...sharedBase, committedARS: 0 },
     }
   }
 
@@ -162,9 +154,6 @@ export function resolveCardDetailState({
   const cursoPeriod = curso ?? periods.find((p) => !p.has_payment) ?? periods[0]
   if (!cursoPeriod) return { kind: 'not-found' }
 
-  const cursoCycleTotal = Math.max(1, daysBetweenISO(cursoPeriod.start_date, cursoPeriod.end_date))
-  const cursoCycleDayRaw = daysBetweenISO(cursoPeriod.start_date, todayISO)
-  const cursoCycleDay = Math.max(0, Math.min(cursoCycleTotal, cursoCycleDayRaw))
   const cursoDaysToClose = Math.max(0, daysBetweenISO(todayISO, cursoPeriod.end_date))
 
   const apagarDaysToDue = apagar ? daysBetweenISO(todayISO, apagar.due_date) : null
@@ -183,12 +172,9 @@ export function resolveCardDetailState({
     creditLimit: cardDetail.credit_limit,
     committedARS,
     hasUSD,
-    hasPaid: cardDetail.periods.some((p) => p.has_payment),
     apagar,
     curso: cursoPeriod,
     prox,
-    cursoCycleDay,
-    cursoCycleTotal,
     cursoInstallmentsARS: installmentsARSOf(cursoPeriod),
     cursoDaysToClose,
     apagarDaysToDue,
@@ -196,14 +182,9 @@ export function resolveCardDetailState({
     installmentsTotalRemaining: installments.totalRemaining,
   }
 
-  const headerTone = pillTone(
-    apagar?.alert ?? cursoPeriod.alert,
-    apagar?.variant ?? cursoPeriod.variant,
-  )
-
   return {
     kind: 'active',
-    shared: { ...sharedBase, committedARS, headerTone },
+    shared: { ...sharedBase, committedARS },
     vm,
   }
 }

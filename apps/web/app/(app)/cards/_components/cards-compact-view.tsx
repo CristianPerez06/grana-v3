@@ -24,7 +24,7 @@ import {
   type BankGroup,
   type CardTone,
 } from '@grana/cards'
-import { CardStatusPill } from './card-status-pill'
+import { CardStatusPill, CARD_TONE_DOT_CLASS } from './card-status-pill'
 import { WalletFilterChips } from './wallet-filter-chips'
 
 type Props = {
@@ -187,25 +187,50 @@ const BankGroupCard = ({ group, networkLabel, showCents }: GroupProps) => {
           className={cn('h-4 w-4 shrink-0 text-text-soft transition-transform', collapsed && '-rotate-90')}
           aria-hidden
         />
-        <span
-          className="h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: group.brandColor ?? 'var(--account-slate)' }}
-          aria-hidden
-        />
-        <span className="min-w-0 truncate font-bold">{group.name ?? t('compact.group.no_bank')}</span>
-        <span className="hidden shrink-0 text-xs text-text-muted sm:inline">
-          {t('compact.group.summary', { count: group.count, inUse: group.inUseCount })}
-        </span>
-        <span className="flex-1" />
-        {group.toPayARS > 0 && (
-          <span className="text-right text-sm font-extrabold tabular-nums">
-            {formatARS(group.toPayARS, showCents)}
-            <span className="block text-[10px] font-semibold text-text-soft">
-              {t('compact.group.to_pay')}
+
+        {/* Phone width: two lines, like the native app. One line cannot hold
+            name + summary + total + badge at 360px without crushing the name
+            to a single letter. Both layouts are mounted and swapped by CSS so
+            the first paint is already the right one. */}
+        <span className="flex min-w-0 flex-1 flex-col gap-1 md:hidden">
+          <span className="flex items-center gap-2">
+            <GroupDot group={group} />
+            <span className="min-w-0 flex-1 truncate font-bold">
+              {group.name ?? t('compact.group.no_bank')}
             </span>
+            {group.toPayARS > 0 && (
+              <span className="shrink-0 text-sm font-extrabold tabular-nums">
+                {formatARS(group.toPayARS, showCents)}
+              </span>
+            )}
           </span>
-        )}
-        <GroupBadge group={group} />
+          <span className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-[11px] text-text-muted">
+              {t('compact.group.summary', { count: group.count, inUse: group.inUseCount })}
+            </span>
+            {/* Without urgency the badge does not earn its width here: the $0
+                and the per-row dots already say "al día" / "sin consumos". */}
+            {(group.tone === 'due' || group.tone === 'soon') && <GroupBadge group={group} />}
+          </span>
+        </span>
+
+        <span className="hidden min-w-0 flex-1 items-center gap-3 md:flex">
+          <GroupDot group={group} />
+          <span className="min-w-0 truncate font-bold">{group.name ?? t('compact.group.no_bank')}</span>
+          <span className="shrink-0 text-xs text-text-muted">
+            {t('compact.group.summary', { count: group.count, inUse: group.inUseCount })}
+          </span>
+          <span className="flex-1" />
+          {group.toPayARS > 0 && (
+            <span className="text-right text-sm font-extrabold tabular-nums">
+              {formatARS(group.toPayARS, showCents)}
+              <span className="block text-[10px] font-semibold text-text-soft">
+                {t('compact.group.to_pay')}
+              </span>
+            </span>
+          )}
+          <GroupBadge group={group} />
+        </span>
       </button>
 
       {!collapsed && (
@@ -220,6 +245,14 @@ const BankGroupCard = ({ group, networkLabel, showCents }: GroupProps) => {
     </Card>
   )
 }
+
+const GroupDot = ({ group }: { group: BankGroup }) => (
+  <span
+    className="h-2.5 w-2.5 shrink-0 rounded-full"
+    style={{ backgroundColor: group.brandColor ?? 'var(--account-slate)' }}
+    aria-hidden
+  />
+)
 
 const GroupBadge = ({ group }: { group: BankGroup }) => {
   const t = useTranslations('cards')
@@ -269,43 +302,65 @@ const CompactCardRow = ({ card, networkLabel, showCents }: RowProps) => {
   const network = networkLabel(card)
   const monogram = (network?.trim()?.[0] ?? cardMonogram(card.name)).toUpperCase()
 
+  const amount = (
+    <div className="shrink-0 text-right tabular-nums">
+      <p className={cn('whitespace-nowrap font-extrabold', pendingARS === 0 && 'text-text-soft')}>
+        {formatARS(pendingARS, showCents)}
+      </p>
+      {hasUSD && pendingUSD !== 0 && (
+        <p className="whitespace-nowrap text-xs font-bold text-text-muted">{formatUSD(pendingUSD, showCents)}</p>
+      )}
+    </div>
+  )
+
+  const dates = (
+    <div className="mt-2 flex items-end gap-4">
+      <DateStat label={t('compact.row.close_label')} value={formatDayMonth(period?.end_date ?? null)} />
+      <DateStat label={t('compact.row.due_label')} value={formatDayMonth(period?.due_date ?? null)} />
+      <DateStat
+        label={t('compact.row.uso_label')}
+        value={pct !== null ? `${pct}%` : t('compact.row.no_limit')}
+      />
+    </div>
+  )
+
   return (
     <Link
       href={`/cards/${card.id}`}
       className="flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-border-soft/40"
     >
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-sm font-extrabold text-white"
-        style={{ backgroundColor: accent }}
-        aria-hidden
-      >
-        {monogram}
-      </span>
-
-      {/* Single responsive layout: name + amount/pill on the top line, the date
-          stats on their own line below so they never get crushed on mobile. */}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 truncate font-bold leading-tight">{card.name}</p>
-          <div className="flex shrink-0 items-center gap-3">
-            <div className="text-right tabular-nums">
-              <p className={cn('font-extrabold', pendingARS === 0 && 'text-text-soft')}>
-                {formatARS(pendingARS, showCents)}
-              </p>
-              {hasUSD && pendingUSD !== 0 && (
-                <p className="text-xs font-bold text-text-muted">{formatUSD(pendingUSD, showCents)}</p>
-              )}
-            </div>
-            <CardStatusPill tone={tone} />
-          </div>
+      {/* Phone width (mirrors the native row): no network monogram and no pill.
+          The bank is already in the group header and the network is usually in
+          the card name; that width goes to the name and to a 7-digit amount.
+          The status is the bare tone dot, on the left, so the column reads at a
+          glance as "which card needs attention". */}
+      <div className="flex min-w-0 flex-1 items-center gap-3 md:hidden">
+        <span className={cn('h-3 w-3 shrink-0 rounded-full', CARD_TONE_DOT_CLASS[tone])} aria-hidden />
+        <span className="sr-only">{t(`pill.${tone}`)}</span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-bold leading-tight">{card.name}</p>
+          {dates}
         </div>
-        <div className="mt-2 flex items-end gap-4">
-          <DateStat label={t('compact.row.close_label')} value={formatDayMonth(period?.end_date ?? null)} />
-          <DateStat label={t('compact.row.due_label')} value={formatDayMonth(period?.due_date ?? null)} />
-          <DateStat
-            label={t('compact.row.uso_label')}
-            value={pct !== null ? `${pct}%` : t('compact.row.no_limit')}
-          />
+        {amount}
+      </div>
+
+      <div className="hidden min-w-0 flex-1 items-start gap-3 md:flex">
+        <span
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-sm font-extrabold text-white"
+          style={{ backgroundColor: accent }}
+          aria-hidden
+        >
+          {monogram}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <p className="min-w-0 truncate font-bold leading-tight">{card.name}</p>
+            <div className="flex shrink-0 items-center gap-3">
+              {amount}
+              <CardStatusPill tone={tone} />
+            </div>
+          </div>
+          {dates}
         </div>
       </div>
     </Link>

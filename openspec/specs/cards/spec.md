@@ -325,17 +325,17 @@ El sistema SHALL renderizar el listado de tarjetas de crédito (`/cards`) como u
 
    Como las dos composiciones proyectan el mismo estado, cruzar el breakpoint (rotar el dispositivo, redimensionar la ventana) SHALL conservar el modo y el predicado vigentes.
 4. **Vista compacta de tarjetas activas**. El componente público SHALL llamarse `Wallet` en ambas plataformas (mismo nombre que el actual), con presentación compacta agrupada por banco:
-   - **Grupos por banco desplegables (collapsible).** Cada grupo tiene un encabezado con: chevron de colapso, dot del color del banco, nombre del banco, "N tarjetas · M en uso", total a pagar del banco (si > 0) y un **badge de urgencia** con el próximo vencimiento del grupo (color heredado del peor estado del grupo: rojo > ámbar > neutro). Tap/click en el encabezado expande/colapsa el cuerpo. La **disposición** de ese contenido se resuelve por plataforma:
-     - **Web**: una sola línea, con el nombre truncado y el resto de los elementos sin encogerse.
-     - **Mobile**: **dos líneas** — línea 1 = dot + nombre del banco (una sola línea, truncado) + total a pagar alineado a la derecha; línea 2 = "N tarjetas · M en uso" + badge de urgencia alineado a la derecha. El chevron queda alineado al centro vertical de las dos líneas. El nombre del banco SHALL truncar antes que empujar el monto fuera del ancho visible.
-     - **Badge en estado neutro**: en web el badge se renderiza siempre (mostrando "Al día" cuando el grupo no tiene urgencia); en **mobile** el badge SHALL renderizarse **solo cuando el grupo tiene urgencia** (peor tono ≠ neutro), porque el ancho es escaso y el estado "al día" ya se lee de la ausencia de deuda y del indicador por fila.
+   - **Grupos por banco desplegables (collapsible).** Cada grupo tiene un encabezado con: chevron de colapso, dot del color del banco, nombre del banco, "N tarjetas · M en uso", total a pagar del banco (si > 0) y un **badge de urgencia** con el próximo vencimiento del grupo (color heredado del peor estado del grupo: rojo > ámbar > neutro). Tap/click en el encabezado expande/colapsa el cuerpo. La **disposición** de ese contenido se resuelve por **ancho disponible**, no por plataforma — «celular» es la app nativa **y** la web bajo el breakpoint `md`:
+     - **Web en `md` y hacia arriba**: una sola línea, con el nombre truncado y el resto de los elementos sin encogerse.
+     - **Celular**: **dos líneas** — línea 1 = dot + nombre del banco (una sola línea, truncado) + total a pagar alineado a la derecha; línea 2 = "N tarjetas · M en uso" + badge de urgencia alineado a la derecha. El chevron queda alineado al centro vertical de las dos líneas. El nombre del banco SHALL truncar antes que empujar el monto fuera del ancho visible.
+     - **Badge en estado neutro**: en web `md+` el badge se renderiza siempre (mostrando "Al día" cuando el grupo no tiene urgencia); en **celular** el badge SHALL renderizarse **solo cuando el grupo tiene urgencia** (peor tono ≠ neutro), porque el ancho es escaso y el estado "al día" ya se lee de la ausencia de deuda y del indicador por fila.
    - **Auto-colapso inicial.** Un grupo SHALL arrancar **colapsado solo si todas sus tarjetas están al día y en $0** (sin deuda, sin saldo en ninguna moneda, sin alert de vencimiento). Cualquier grupo con al menos una tarjeta vencida, por vencer, o con saldo > 0 SHALL arrancar **expandido**.
    - **2 filas por tarjeta.** Cada tarjeta se renderiza en dos filas: **fila 1** = monograma de red + nombre | monto del resumen vigente | indicador de estado; **fila 2** = tres etiquetas micro apiladas **Cierre**, **Vence** y **Uso** (label en mayúscula + valor debajo). El valor de Uso es el **porcentaje del resumen vigente** sobre el límite (o el texto **"Sin límite"** cuando no hay límite).
-   - **Web**: filas dentro de los grupos desplegables (no una tabla rígida de una sola fila por tarjeta).
-   - **Mobile**: lista densa equivalente (filas de ~2 líneas) agrupada por banco, sin tabla horizontal.
+   - **Web `md+`**: filas dentro de los grupos desplegables (no una tabla rígida de una sola fila por tarjeta), con el indicador de estado como **pill con texto** ("A pagar", "Sin consumos", …).
+   - **Celular (nativo y web bajo `md`)**: lista densa equivalente (filas de ~2 líneas) agrupada por banco, sin tabla horizontal. La fila NO SHALL llevar el monograma de red (el cuadrado con la inicial): dentro de un grupo el banco ya está en el encabezado y la red suele estar en el nombre, y ese ancho lo necesitan el nombre y el monto. En su lugar, a la izquierda va el indicador de estado como **punto de color** del tono (no un pill con texto), de modo que la columna izquierda se lea de un vistazo como «qué tarjeta urge». Las fechas van debajo del nombre y el monto a la derecha. En un teléfono de 360px la fila SHALL tener lugar para un monto ARS de **hasta 7 cifras enteras** (p. ej. `$ 1.181.538,83`), con el USD subordinado debajo cuando existe, sin que el monto se superponga al nombre ni lo deje reducido a una o dos letras; el nombre SHALL truncar con «…» solo cuando de verdad no entra.
 5. **Sección "Archivadas"** colapsable debajo, cerrada por defecto, solo cuando existe ≥1 tarjeta archivada, con encabezado "Archivadas (N)" y enlace al detalle de cada una. Web usa `<details>` nativo; mobile usa `Pressable` + `useState`.
 
-**Estado por fila (vinculante).** Cada fila SHALL exponer SIEMPRE un indicador de estado derivado de `pillTone(activePeriod.alert, activePeriod.variant)` (a pagar / por vencer / al día / sin consumos). El indicador SHALL permanecer visible en cualquier orden o agrupado, de modo que una deuda no quede escondida; combinado con el badge de urgencia del encabezado y la regla de auto-colapso, un grupo con deuda nunca queda oculto sin señal. "Visible" es literal: los cuatro tonos SHALL pintarse con **tokens existentes del design system de la plataforma**. Una clase de color que el sistema de estilos no resuelve (p. ej. un color inexistente en `@grana/ui-tokens`) deja el indicador transparente y viola este requirement, aunque el elemento esté en el árbol.
+**Estado por fila (vinculante).** Cada fila SHALL exponer SIEMPRE un indicador de estado (pill en web `md+`, punto en celular) derivado de `pillTone(activePeriod.alert, activePeriod.variant)` (a pagar / por vencer / al día / sin consumos). El indicador SHALL permanecer visible en cualquier orden o agrupado, de modo que una deuda no quede escondida; combinado con el badge de urgencia del encabezado y la regla de auto-colapso, un grupo con deuda nunca queda oculto sin señal. "Visible" es literal: los cuatro tonos SHALL pintarse con **tokens existentes del design system de la plataforma**. Una clase de color que el sistema de estilos no resuelve (p. ej. un color inexistente en `@grana/ui-tokens`) deja el indicador transparente y viola este requirement, aunque el elemento esté en el árbol.
 
 **Bimoneda en el monto (vinculante).** La zona de monto del resumen SHALL respetar Bimoneda: si solo una moneda tiene saldo, ese monto; si ambas tienen saldo, ARS primario arriba y USD subordinado debajo, **nunca sumados ni convertidos**. Los montos de dinero usan los tonos editoriales (`text-income`/`text-expense`), no tokens crudos.
 
@@ -389,7 +389,7 @@ La navegación de una fila (click web / tap mobile) SHALL ir a `/cards/[id]`. La
 
 #### Scenario: El encabezado de grupo se muestra en dos líneas (mobile)
 
-- **WHEN** el usuario abre `/cards` en la app nativa y un grupo de banco tiene nombre largo ("Banco Patagonia"), 3 tarjetas, 2 en uso, `$284.500` a pagar y vencimiento el 25/06
+- **WHEN** el usuario abre `/cards` en la app nativa, o en web en un viewport de 360px, y un grupo de banco tiene nombre largo ("Banco Patagonia"), 3 tarjetas, 2 en uso, `$284.500` a pagar y vencimiento el 25/06
 - **THEN** la línea 1 del encabezado muestra el dot del banco, el nombre en una sola línea y el total a pagar alineado a la derecha
 - **AND** la línea 2 muestra "3 tarjetas · 2 en uso" y el badge "vence 25/06" alineado a la derecha
 - **AND** el nombre del banco se trunca si no entra, sin desplazar el total a pagar fuera del ancho visible ni cortar el badge
@@ -397,8 +397,8 @@ La navegación de una fila (click web / tap mobile) SHALL ir a `/cards/[id]`. La
 #### Scenario: El badge de urgencia no se renderiza en un grupo al día (mobile)
 
 - **WHEN** un grupo de banco tiene todas sus tarjetas al día (peor tono neutro)
-- **THEN** el encabezado del grupo en la app nativa NO renderiza badge de urgencia
-- **AND** el mismo grupo en web SÍ renderiza el badge con el texto "Al día"
+- **THEN** el encabezado del grupo en la app nativa y en web bajo `md` NO renderiza badge de urgencia
+- **AND** el mismo grupo en web `md+` SÍ renderiza el badge con el texto "Al día"
 
 #### Scenario: El modo de vista y el filtro son controles separados
 
@@ -452,25 +452,40 @@ La navegación de una fila (click web / tap mobile) SHALL ir a `/cards/[id]`. La
 - **AND** la tarjeta no suma en "A pagar" ni aparece en el predicado `Vencen pronto`
 - **AND** el badge de su grupo no muestra un vencimiento pasado en rojo
 
+#### Scenario: Nombres de banco y de tarjeta legibles en un teléfono (web)
+
+- **WHEN** el usuario abre `/cards` en web en un viewport de 360px, con el grupo "Santander" ($112.825,80 a pagar, vence 04/12) que contiene "Visa Santander" (A pagar) y "Amex Santander" (Sin consumos)
+- **THEN** el encabezado del grupo muestra "Santander" completo en la primera línea, con el total a la derecha
+- **AND** cada fila muestra a la izquierda un punto de color en lugar del monograma y del pill "A pagar" / "Sin consumos", el nombre de la tarjeta completo y el monto a la derecha
+- **AND** al ensanchar la ventana a `md` o más, el encabezado vuelve a una línea y la fila vuelve a mostrar el monograma y el pill con texto
+
+#### Scenario: Un monto de 7 cifras entra sin pisar el nombre en el celular
+
+- **WHEN** la tarjeta "Mastercard Comafi" tiene `$ 1.181.538,83` y `US$ 120,00` a pagar y el usuario abre `/cards` en un teléfono de 360px (web o app nativa)
+- **THEN** la fila muestra "Mastercard Comafi" completo y, a la derecha, `$ 1.181.538,83` con `US$ 120,00` debajo
+- **AND** ningún texto se superpone a otro
+
 ### Requirement: El detalle de tarjeta muestra el resumen actual, próximo, y acciones primarias
 
 El sistema SHALL renderizar el detalle de una tarjeta (`/cards/[id]`) organizado alrededor del **ciclo de vida del resumen**, derivado con `classifyPeriodsLifecycle(periods, today)` en `{ apagar?, curso, prox }`. NO mezcla los resúmenes: el "a pagar" (cerró y no venció), el "en curso" (abierto) y el "próximo" se muestran como entidades distintas. La estructura, de arriba hacia abajo:
 
 1. **Back link** "‹ Tarjetas".
-2. **Header de identidad**: avatar de marca (acento de la tarjeta), nombre, pill de estado, y subtítulo banco/emisor.
-3. **Timeline de ciclo de vida** horizontal: pasos `Pagado → [A pagar] → En curso → Próximo`, cada uno con dot de color (verde=pagado, terracota=a pagar, acento=en curso, gris=próximo), label y fecha ("vence DD/MM" / "cierra DD/MM"). El paso "A pagar" SHALL aparecer solo si existe ese resumen. Los pasos (excepto "Pagado") SHALL ser clickeables y seleccionar el período que se muestra abajo.
+2. **Header de identidad**: avatar de marca (acento de la tarjeta), nombre y subtítulo banco/emisor. El header NO SHALL mostrar un pill de estado en ningún ancho ni plataforma: el paso resaltado del timeline y la card del resumen que sigue ya dicen en qué estado está la tarjeta. En web `md+` las acciones (Registrar consumo, editar, archivar/eliminar) van a la derecha del header. En **celular** (web bajo `md`) el nombre y el banco SHALL usar todo el ancho que deja el avatar; los íconos de editar y archivar/eliminar SHALL ir a la derecha de la línea del back link, y «Registrar consumo» NO SHALL estar en el header (en ese ancho es el «+» flotante, ver spec `transactions`). Ningún texto del header SHALL partirse letra por letra ni quedar tapado por una acción. En la **app nativa** el header es el `PageHeader` navy con el nombre como título y el banco como subtítulo; NO SHALL mostrar la palabra «Editar»: editar se ofrece como un **ícono de lápiz** en el slot de acciones del header (con etiqueta accesible «Editar»), el mismo ícono que usa la web.
+3. **Timeline de ciclo de vida** horizontal: pasos `[A pagar] → En curso → Próximo`, cada uno con dot de color (terracota=a pagar, acento=en curso, gris=próximo), label y fecha ("vence DD/MM" / "cierra DD/MM"). El paso "A pagar" SHALL aparecer solo si existe ese resumen. NO SHALL haber un paso "Pagado": no tenía fecha ni se podía tocar, y solo le quitaba ancho a los pasos que importan; los resúmenes pagados se consultan en "Ver todos los resúmenes". Todos los pasos SHALL ser clickeables y seleccionar el período que se muestra abajo. En **celular** (app nativa y web bajo `md`) el timeline SHALL ser también horizontal y **compacto**: una sola franja con los pasos repartidos en el ancho, sin scroll lateral, cada paso con su dot, label y fecha (y la marca de fecha estimada cuando corresponde), y el paso seleccionado resaltado. NO SHALL volver a la lista vertical de un paso por fila: el objetivo es que la card del resumen a pagar (o la de en curso, si no hay a pagar) empiece dentro de la primera pantalla de un teléfono.
 4. **Zona de resúmenes**, con la jerarquía puesta en lo que hay que pagar:
-   - **Si hay "a pagar"**: una card hero terracota con eyebrow "RESUMEN A PAGAR", monto grande (ARS + USD aparte, nunca sumados), "Cerró el X · vence el Y", una cuenta regresiva ("N días para el vencimiento") y un CTA "Registrar pago" que navega a `/cards/[id]/periods/[periodId]/pay`. Debajo, la card "En curso" subordinada.
+   - **Si hay "a pagar"**: una card hero terracota con eyebrow "RESUMEN A PAGAR", monto grande (ARS + USD aparte, nunca sumados), **una sola línea** "Cerró el X · vence el Y · en N días" (o "· vencido hace N días" si ya venció; "vence hoy" el día del vencimiento), con la cuenta regresiva en terracota y en negrita —no un número grande aparte—, y un CTA "Registrar pago" que navega a `/cards/[id]/periods/[periodId]/pay`. Debajo, la card "En curso" subordinada.
    - **Si NO hay "a pagar"**: la card "En curso" pasa a ser el hero (con ring de acento).
-   - **Card "En curso"**: eyebrow "RESUMEN EN CURSO" + badge "Sumando consumos" (dot verde con pulso), monto acumulado hasta hoy (incluye las cuotas que caen en ese ciclo), stats (N movimientos · $ en cuotas del ciclo), y un panel de ciclo ("CIERRA", fecha, "en N días", barra de progreso del ciclo, "Día X de N").
-   - **Mini "Próximo"**: fila con borde punteado "PRÓXIMO · cierra X · ya comprometido en cuotas" + monto + chevron, clickeable.
+   - **Card "En curso"**: eyebrow "RESUMEN EN CURSO" + badge "Sumando consumos" (dot verde con pulso), monto acumulado hasta hoy (incluye las cuotas que caen en ese ciclo), el monto **en cuotas del ciclo** solo cuando lo hay, y **una sola línea** con el cierre: «Cierra DD/MM · en N días» (con «~» y «(estimado)» cuando la fecha es estimada, y «en N días» en negrita). Los textos de esta card (eyebrow y cuenta regresiva) SHALL ir en **colores neutros**, no en el color de la tarjeta: con un banco rojo se leían como una alarma, y en la app el rojo/terracota significa «hay que pagar». El color de la tarjeta queda para el borde de selección y el punto del timeline. La card NO SHALL mostrar la cantidad de movimientos (la lista del período, más abajo, ya la muestra en su título) ni un panel de ciclo con aro o barra de progreso y «día X de N»: se leía como un acertijo, y lo que la persona necesita —cuándo cierra y cuánto falta— ya está en esa línea.
+   - **Mini "Próximo"**: fila con borde punteado "PRÓXIMO · cierra X · ya comprometido en cuotas" + monto + chevron, clickeable. Solo en web `md+`: en **celular** (web bajo `md` y app nativa) NO SHALL renderizarse, porque el paso "Próximo" del timeline compacto, a la vista justo arriba, ya da la fecha de cierre y lleva a ese resumen con un toque.
 5. **Panel de límite (opcional)**:
    - Si `credit_limit` está cargado: "Límite usado $X de $Y" + "%" + barra (teñida con acento) + "Disponible $Z". El cálculo es ARS-only (Bimoneda + `I-CRED-9`).
    - Si `credit_limit` es `null`: un CTA "Cargá el límite para ver cuánto te queda disponible." + botón "Cargar límite" → `/cards/[id]/edit`.
 
 El **período por defecto** al entrar SHALL ser "A pagar" si existe; si no, "En curso" (consistente con el requirement de priorización de deuda). El termómetro de tres columnas de la versión anterior se reemplaza por esta organización por ciclo de vida.
 
-El caso `tarjeta_nueva` (sin movimientos ni pagos en ningún período) NO renderiza timeline ni zona de resúmenes: muestra un estado vacío con CTA "Registrar primer consumo".
+El caso `tarjeta_nueva` (sin movimientos ni pagos en ningún período) NO renderiza timeline ni zona de resúmenes: muestra un estado vacío con CTA "Registrar primer consumo". En ese caso, y en una tarjeta archivada, NO SHALL haber «+» flotante: el CTA grande ya cubre el alta, y una tarjeta archivada no recibe consumos desde su detalle.
+
+**Registrar consumo en celular.** En el detalle de una tarjeta **activa con historial**, en celular (web bajo `md` y app nativa), registrar un consumo SHALL ofrecerse como el «+» flotante, que abre el alta de movimiento con **esa tarjeta preseleccionada**, y el contenido SHALL dejar espacio al final para que el botón no tape la última fila. En web `md+` el acceso sigue siendo el botón «Registrar consumo» del header y el «+» NO se renderiza.
 
 El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/cards/[id]/periods` (sin links duplicados). El footer admin (Detalles, Editar, Archivar/Eliminar/Reactivar) se mantiene al pie.
 
@@ -478,7 +493,7 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 
 - **WHEN** la tarjeta tiene un período `closed` sin pago con `$340.000` ARS, que cerró el `28/05` y vence el `10/06`, y `today='2026-06-01'`
 - **THEN** se renderiza una card hero terracota "RESUMEN A PAGAR" con `$340.000`
-- **AND** muestra "Cerró el 28/05 · vence el 10/06" y una cuenta regresiva "9 días para el vencimiento"
+- **AND** muestra en una sola línea "Cerró el 28/05 · vence el 10/06 · en 9 días", con "en 9 días" en terracota
 - **AND** el CTA "Registrar pago" navega a `/cards/[id]/periods/[periodId]/pay`
 - **AND** debajo aparece la card "En curso" subordinada
 
@@ -491,7 +506,8 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 #### Scenario: La card "En curso" muestra el panel de ciclo
 
 - **WHEN** el período en curso cierra el `28/06`, faltan 12 días, y va por el día 18 de un ciclo de 30
-- **THEN** la card "En curso" muestra "CIERRA 28/06", "en 12 días", una barra de progreso del ciclo, y "Día 18 de 30"
+- **THEN** la card "En curso" muestra una sola línea «Cierra 28/06 · en 12 días»
+- **AND** no muestra aro ni barra de progreso del ciclo, ni «Día 18 de 30"
 - **AND** el badge "Sumando consumos" tiene un dot verde con pulso
 
 #### Scenario: ARS y USD se muestran separados en el detalle
@@ -522,6 +538,46 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 - **THEN** la pantalla NO renderiza timeline ni zona de resúmenes
 - **AND** muestra un estado vacío con CTA "Registrar primer consumo"
 
+#### Scenario: El header del detalle se lee completo en un teléfono (web)
+
+- **WHEN** el usuario abre en web, en un viewport de 360px, el detalle de la tarjeta "Visa Comafi" del banco "Comafi" con un resumen a pagar
+- **THEN** "Visa Comafi" y "Comafi" se leen completos y en horizontal, sin pill de estado en el header
+- **AND** los íconos de editar y archivar están a la derecha de "← Tarjetas"
+- **AND** el header NO muestra el botón «Registrar consumo»; en su lugar está el «+» flotante abajo a la derecha
+
+#### Scenario: El «+» flotante del detalle registra un consumo en esa tarjeta
+
+- **WHEN** el usuario, en el celular (web o app), toca el «+» flotante en el detalle de "Visa Comafi"
+- **THEN** se abre el alta de movimiento con "Visa Comafi" ya elegida
+- **AND** al scrollear hasta el final, la última fila del detalle no queda tapada por el botón
+
+#### Scenario: El ciclo del resumen ocupa una sola franja en el celular
+
+- **WHEN** el usuario abre en un teléfono (web a 360px o app nativa) el detalle de una tarjeta con un resumen ya pagado y los pasos A pagar (vence 09/12), En curso (cierra ~08/12, estimado) y Próximo (cierra ~31/12, estimado)
+- **THEN** los tres pasos, sin un paso "Pagado", se ven en una sola franja horizontal, sin scroll lateral, con su fecha y la marca de estimado
+- **AND** tocar "En curso" selecciona ese resumen y lo resalta
+- **AND** la card "RESUMEN A PAGAR" empieza dentro de la primera pantalla, sin scrollear
+
+#### Scenario: El header nativo del detalle muestra solo nombre, banco y lápiz
+
+- **WHEN** el usuario abre en la app nativa el detalle de "Visa Comafi" con un resumen a pagar
+- **THEN** el header navy muestra "Visa Comafi", "Comafi" y un ícono de lápiz
+- **AND** NO muestra el pill "A pagar" ni el texto «Editar»
+- **AND** tocar el lápiz abre la edición de la tarjeta
+
+#### Scenario: El header del detalle no muestra pill de estado en computadora (web)
+
+- **WHEN** el usuario abre en web, en un viewport de 1280px, el detalle de "Visa Comafi" con un resumen a pagar
+- **THEN** el header muestra avatar, "Visa Comafi", "Comafi" y las acciones, sin el pill "A pagar"
+- **AND** el estado se lee en el paso "A pagar" resaltado del timeline y en la card "RESUMEN A PAGAR"
+
+#### Scenario: El mini "Próximo" no se repite en el celular
+
+- **WHEN** el usuario abre el detalle de una tarjeta en un teléfono (web a 360px o app nativa)
+- **THEN** no se renderiza la fila punteada "PRÓXIMO · cierra X"
+- **AND** tocar el paso "Próximo" del timeline muestra ese resumen
+- **AND** en web `md+` la fila punteada sigue apareciendo
+
 ---
 
 ### Requirement: El detalle de tarjeta muestra movimientos del período y cuotas en curso en pestañas
@@ -530,7 +586,7 @@ El sistema SHALL ofrecer en el detalle de tarjeta (`/cards/[id]`) dos pestañas:
 
 **Selección de período.** El click en un paso del timeline, en la card "a pagar", en la card "en curso" o en la mini fila "próximo" SHALL cambiar el período mostrado en "Movimientos del período" y volver a esa pestaña. El elemento activo recibe un ring con el acento de la tarjeta. La transición NO usa `scrollIntoView` ni animación de entrada del pane.
 
-**Pane "Movimientos del período".** SHALL listar los movimientos imputados al período seleccionado, agrupados por fecha, reutilizando el componente de fila de movimiento del módulo de transacciones. Cada fila muestra ícono de categoría con tint, comercio/descripción, caption "Categoría › Subcategoría", chips ("Cuota X de Y" y/o "Recurrente"), y el monto (ARS gasto en terracota; USD con su símbolo `US$` delante del número, nunca convertido, sin una etiqueta "USD" extra debajo, que repetía lo que el símbolo ya dice). Cuando el período no tiene consumos, SHALL mostrar el estado vacío "Sin movimientos".
+**Pane "Movimientos del período".** SHALL listar los movimientos imputados al período seleccionado, agrupados por fecha, reutilizando el componente de fila de movimiento del módulo de transacciones. Cada fila muestra ícono de categoría con tint, comercio/descripción, caption "Categoría › Subcategoría", chips ("Cuota X de Y" y/o "Recurrente"), y el monto (ARS gasto en terracota; USD con su símbolo `US$` delante del número, nunca convertido, sin una etiqueta "USD" extra debajo, que repetía lo que el símbolo ya dice). Cuando el período no tiene consumos, SHALL mostrar el estado vacío "Sin movimientos". El pane SHALL titularse con el **nombre del resumen seleccionado y la cantidad de movimientos entre paréntesis** — «Resumen a pagar (6)», «Resumen en curso (0)», «Próximo resumen (2)» —, sin repetir la palabra «Movimientos», que ya está en la pestaña, ni una segunda línea «N movimientos».
 
 **Pane "Cuotas en curso".** SHALL mostrar una card intro con la cantidad de compras en cuotas y el total restante, y luego una card por compra con: ícono, nombre, sub ("Comprado el X · Categoría"), "cuota actual / total", una fila de dots de progreso (pagadas en acento, próxima en acento atenuado, futuras en gris), y un footer (Por cuota / Restante / Próxima cae). Cuando no hay compras en cuotas activas, SHALL mostrar el estado vacío "Sin compras en cuotas". Las cuotas son ARS-only (`I-CRED-9`).
 
@@ -567,6 +623,19 @@ El sistema SHALL ofrecer en el detalle de tarjeta (`/cards/[id]`) dos pestañas:
 
 - **WHEN** la tarjeta no tiene compras en cuotas activas
 - **THEN** la pestaña se titula "Cuotas en curso · 0" y el pane muestra "Sin compras en cuotas"
+
+#### Scenario: El título del pane dice qué resumen es y cuántos movimientos tiene
+
+- **WHEN** el resumen a pagar tiene 6 movimientos y está seleccionado en el timeline
+- **THEN** el pane se titula «Resumen a pagar (6)», sin el texto «Movimientos ·» ni «6 movimientos» aparte
+- **WHEN** el usuario toca el paso «En curso», que no tiene movimientos
+- **THEN** el título pasa a «Resumen en curso (0)» y se muestra el estado vacío
+
+#### Scenario: La card "En curso" no usa el color de la tarjeta en sus textos
+
+- **WHEN** el usuario abre el detalle de una tarjeta Santander (color de marca rojo) cuyo resumen en curso cierra en 2 días
+- **THEN** «RESUMEN EN CURSO» y «en 2 días» se muestran en colores neutros, no en rojo
+- **AND** el rojo/terracota del detalle queda solo para el resumen a pagar
 
 ### Requirement: El sistema muestra una pantalla con todos los resúmenes de una tarjeta
 

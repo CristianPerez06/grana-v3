@@ -12,10 +12,7 @@ type Props = {
   isHero: boolean
   selected: boolean
   accent: string
-  cycleDay: number
-  cycleTotal: number
   daysToClose: number
-  movementsCount: number
   installmentsARS: number
   showCents?: boolean
   onSelect: () => void
@@ -23,25 +20,21 @@ type Props = {
 
 /**
  * "En curso" statement card: live badge, accumulated amount (includes the
- * cycle's installments), movement/installment stats, and a cycle panel
- * (closes, days left, progress bar, day X of N). Becomes the hero when there
- * is no "a pagar" statement.
+ * cycle's installments), the installments figure when there is one, and one
+ * line saying when it closes and in how many days. Becomes the hero when
+ * there is no "a pagar" statement.
  */
 export const EnCursoCard = ({
   period,
   isHero,
   selected,
   accent,
-  cycleDay,
-  cycleTotal,
   daysToClose,
-  movementsCount,
   installmentsARS,
   showCents = false,
   onSelect,
 }: Props) => {
   const t = useTranslations('cards')
-  const cyclePct = cycleTotal > 0 ? Math.min(100, Math.round((cycleDay / cycleTotal) * 100)) : 0
   const hasInstallments = installmentsARS > 0
 
   return (
@@ -52,13 +45,12 @@ export const EnCursoCard = ({
       className="w-full p-5 text-left outline-none transition-shadow sm:p-7"
       style={selected || isHero ? { boxShadow: `inset 0 0 0 2px ${accent}` } : undefined}
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center lg:gap-8">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span
-              className="text-xs font-extrabold uppercase tracking-[0.12em]"
-              style={{ color: accent }}
-            >
+            {/* Neutral text, not the card's color: with a red bank the eyebrow and
+                the countdown read as an alarm, and nothing here is urgent. The
+                accent stays on the selection ring and the timeline dot. */}
+            <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-text-soft">
               {t('detail.curso_eyebrow')}
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-deep">
@@ -89,62 +81,31 @@ export const EnCursoCard = ({
               : t('detail.curso_accumulated')}
           </p>
 
-          <div className="flex gap-6 pt-1">
-            <div>
-              <p className="text-lg font-extrabold tabular-nums">{movementsCount}</p>
-              <p className="text-xs text-text-muted">{t('detail.curso_movements', { count: movementsCount })}</p>
-            </div>
-            {hasInstallments && (
-              <div>
-                <p className="text-lg font-extrabold tabular-nums">{formatARS(installmentsARS, showCents)}</p>
-                <p className="text-xs text-text-muted">{t('detail.curso_in_installments')}</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Cycle panel — a thin progress ring keeps it compact so it never
-            crowds the amount (which can carry cents and a USD line). */}
-        <div className="flex items-center gap-4 rounded-2xl bg-border-soft/60 p-4">
-          <div className="relative shrink-0">
-            <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90" aria-hidden>
-              <circle cx="18" cy="18" r="16" fill="none" className="stroke-border" strokeWidth="2.5" />
-              <circle
-                cx="18"
-                cy="18"
-                r="16"
-                fill="none"
-                stroke={accent}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                pathLength={100}
-                strokeDasharray={`${cyclePct} 100`}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-              <span className="text-sm font-extrabold tabular-nums">{cycleDay}</span>
-              <span className="text-[9px] font-semibold text-text-muted">/ {cycleTotal}</span>
-            </div>
-          </div>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
-              {t('detail.cycle_close')}
-              {period.is_estimated && (
-                <span className="ml-1 font-semibold normal-case italic tracking-normal">
-                  ({t('detail.timeline_estimated_tag')})
-                </span>
-              )}
-            </p>
-            <p className="text-lg font-extrabold tabular-nums">
+          {/* When it closes, in one line. Replaces the old cycle panel (a
+              "day 9 / 11" ring) that read as a riddle: the close date and the
+              days left are what the person needs. */}
+          <p className="text-sm text-text-muted">
+            {t('detail.cycle_close')}{' '}
+            <span className="font-bold text-text tabular-nums">
               {period.is_estimated ? '~' : ''}
               {formatDayMonth(period.end_date)}
-            </p>
-            <p className="text-[13px] font-semibold" style={{ color: accent }}>
+            </span>
+            {period.is_estimated && <span className="italic"> ({t('detail.timeline_estimated_tag')})</span>}
+            {' · '}
+            <span className="font-bold text-text">
               {t('detail.cycle_in_days', { days: daysToClose })}
-            </p>
-          </div>
+            </span>
+          </p>
+
+          {/* No movements count: the list below already shows them with their
+              number. The installments figure stays — it is nowhere else. */}
+          {hasInstallments && (
+            <div className="pt-1">
+              <p className="text-lg font-extrabold tabular-nums">{formatARS(installmentsARS, showCents)}</p>
+              <p className="text-xs text-text-muted">{t('detail.curso_in_installments')}</p>
+            </div>
+          )}
         </div>
-      </div>
     </button>
     </Card>
   )

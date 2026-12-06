@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
-import { resolveAccountAvatar } from '@grana/ui-contracts'
 import type { CreditCardSummary } from '../../lib/cards/queries'
 import {
   groupCardsByBank,
@@ -25,8 +24,6 @@ import { WalletFilterChips } from './WalletFilterChips'
 
 type Props = {
   cards: CreditCardSummary[]
-  /** Map of network id → display name, for each row's monogram + meta. */
-  networkNames: Record<string, string>
 }
 
 const MASK = '••••••'
@@ -60,15 +57,7 @@ const dayMonth = (iso: string | null): string => {
   return `${d}/${m}`
 }
 
-const cardAccentColor = (card: CreditCardSummary): string => {
-  const avatar = resolveAccountAvatar(
-    { id: card.id, name: card.name, type: 'credit', color_key: card.color_key, icon_key: card.icon_key },
-    card.institution ? { brand_color: card.institution.brand_color, icon_type: null } : null,
-  )
-  return avatar.colorKey ? accountColors[avatar.colorKey] : (avatar.colorOverride ?? accountColors.slate)
-}
-
-export const Wallet = ({ cards, networkNames }: Props) => {
+export const Wallet = ({ cards }: Props) => {
   const t = useT()
   // Two separate controls: the view mode groups or flattens, the filter narrows
   // the flat list. Keeping the filter across a round trip to "Por banco" means
@@ -86,9 +75,6 @@ export const Wallet = ({ cards, networkNames }: Props) => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (counts[filter] === 0) setFilter('all')
   }, [counts, filter])
-
-  const networkLabel = (card: CreditCardSummary): string | null =>
-    card.network_id ? (networkNames[card.network_id] ?? card.other_network_name) : card.other_network_name
 
   if (cards.length === 0) {
     return (
@@ -115,7 +101,7 @@ export const Wallet = ({ cards, networkNames }: Props) => {
       {mode === 'by-bank' ? (
         <View className="flex-col gap-3">
           {groups.map((group) => (
-            <BankGroupMobile key={group.key} group={group} networkLabel={networkLabel} />
+            <BankGroupMobile key={group.key} group={group} />
           ))}
         </View>
       ) : (
@@ -123,7 +109,7 @@ export const Wallet = ({ cards, networkNames }: Props) => {
           <WalletFilterChips value={filter} counts={counts} onValueChange={setFilter} />
           <View className="overflow-hidden rounded-xl border border-border bg-card">
             {sortCardsByDue(applyFilter(cards, filter)).map((card, i) => (
-              <CompactRowMobile key={card.id} card={card} networkLabel={networkLabel} isFirst={i === 0} />
+              <CompactRowMobile key={card.id} card={card} isFirst={i === 0} />
             ))}
           </View>
         </>
@@ -136,10 +122,9 @@ export const Wallet = ({ cards, networkNames }: Props) => {
 
 type GroupProps = {
   group: BankGroup
-  networkLabel: (card: CreditCardSummary) => string | null
 }
 
-const BankGroupMobile = ({ group, networkLabel }: GroupProps) => {
+const BankGroupMobile = ({ group }: GroupProps) => {
   const t = useT()
   const showCents = useShowCents()
   const { masked } = useEyeMask()
@@ -201,7 +186,7 @@ const BankGroupMobile = ({ group, networkLabel }: GroupProps) => {
       {!collapsed && (
         <View className="border-t border-border">
           {group.cards.map((card, i) => (
-            <CompactRowMobile key={card.id} card={card} networkLabel={networkLabel} isFirst={i === 0} />
+            <CompactRowMobile key={card.id} card={card} isFirst={i === 0} />
           ))}
         </View>
       )}
@@ -221,11 +206,10 @@ const MDateStat = ({ label, value }: { label: string; value: string }) => (
 
 type RowProps = {
   card: CreditCardSummary
-  networkLabel: (card: CreditCardSummary) => string | null
   isFirst: boolean
 }
 
-const CompactRowMobile = ({ card, networkLabel, isFirst }: RowProps) => {
+const CompactRowMobile = ({ card, isFirst }: RowProps) => {
   const t = useT()
   const router = useRouter()
   const showCents = useShowCents()
@@ -237,22 +221,19 @@ const CompactRowMobile = ({ card, networkLabel, isFirst }: RowProps) => {
   const hasUSD = card.currencies.some((c) => c.currency_code === 'USD' && c.is_active)
   const tone = cardTone(card)
   const pct = cardUsePercent(card)
-  const accent = cardAccentColor(card)
-  const network = networkLabel(card)
-  const monogram = (network?.trim()?.[0] ?? card.name.trim()?.[0] ?? '?').toUpperCase()
 
+  // No network monogram: the bank is already in the group header and the
+  // network is usually in the card name, so that width goes to the name and to
+  // a 7-digit amount. The status dot takes its place on the left, so the column
+  // reads at a glance as "which card needs attention" (same row as web).
   return (
     <Pressable
       onPress={() => router.push(`/cards/${card.id}` as never)}
       accessibilityRole="button"
+      accessibilityLabel={`${card.name}, ${t(`cards.pill.${tone}`)}`}
       className={`flex-row items-center gap-3 px-4 py-3 ${isFirst ? '' : 'border-t border-border-soft'}`}
     >
-      <View
-        className="h-8 w-8 items-center justify-center rounded-[9px]"
-        style={{ backgroundColor: accent }}
-      >
-        <Text className="text-xs font-extrabold text-white">{monogram}</Text>
-      </View>
+      <View className={`h-3 w-3 rounded-full ${DOT_CLASS[tone]}`} />
 
       <View className="min-w-0 flex-1">
         <Text numberOfLines={1} className="text-[13px] font-bold text-text">
@@ -268,18 +249,19 @@ const CompactRowMobile = ({ card, networkLabel, isFirst }: RowProps) => {
         </View>
       </View>
 
-      <View className="items-end">
-        <Text className={`text-[13px] font-extrabold ${pendingARS === 0 ? 'text-text-soft' : 'text-text'}`}>
+      <View className="shrink-0 items-end">
+        <Text
+          numberOfLines={1}
+          className={`text-[13px] font-extrabold tabular-nums ${pendingARS === 0 ? 'text-text-soft' : 'text-text'}`}
+        >
           {masked ? MASK : formatARS(pendingARS, showCents)}
         </Text>
         {hasUSD && pendingUSD !== 0 && (
-          <Text className="text-[10px] font-bold text-text-muted">
+          <Text numberOfLines={1} className="text-[10px] font-bold tabular-nums text-text-muted">
             {masked ? MASK : formatUSD(pendingUSD, showCents)}
           </Text>
         )}
       </View>
-
-      <View className={`h-2.5 w-2.5 rounded-full ${DOT_CLASS[tone]}`} />
     </Pressable>
   )
 }

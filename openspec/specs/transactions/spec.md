@@ -191,7 +191,7 @@ El sistema SHALL paginar el listado global con un tamaño inicial de página y u
 
 ### Requirement: El usuario tiene un acceso rápido flotante para registrar un movimiento
 
-En **web**, el sistema SHALL ofrecer un **acceso rápido flotante** (FAB) para registrar un movimiento, **visible solo en viewport `<md` (mobile-web, el mismo corte en el que el shell web pasa a la barra de pestañas y el dashboard esconde su botón "Nuevo movimiento")** en el listado global de Movimientos, en el dashboard y en el **detalle de una cuenta**, de modo que el usuario pueda iniciar un alta sin scrollear de vuelta al header. El FAB SHALL **abrir el drawer de creación de movimiento** (mismo provider que el resto de entry points), sin navegación. En mobile-web el FAB **reemplaza** al botón "Nuevo movimiento" del header del dashboard (el botón no se renderiza en ese viewport, ver spec de `dashboard`); el FAB es el único acceso primario para registrar desde esas pantallas. En el detalle de una cuenta el FAB SHALL abrir el drawer con **esa cuenta preseleccionada**, y reemplaza en mobile-web al CTA «+ Agregar» de la fila del título, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de cuenta, que abre el formulario con la cuenta preseleccionada (`presetAccount`). En desktop-web (viewport `≥md`) el FAB NO SHALL renderizarse: el acceso primario lo cumple el botón "Nuevo movimiento" del header del dashboard y los accesos propios de la pantalla `/transactions`.
+En **web**, el sistema SHALL ofrecer un **acceso rápido flotante** (FAB) para registrar un movimiento, **visible solo en viewport `<md` (mobile-web, el mismo corte en el que el shell web pasa a la barra de pestañas y el dashboard esconde su botón "Nuevo movimiento")** en el listado global de Movimientos, en el dashboard, en el **detalle de una cuenta** y en el **detalle de una tarjeta de crédito activa con historial**, de modo que el usuario pueda iniciar un alta sin scrollear de vuelta al header. El FAB SHALL **abrir el drawer de creación de movimiento** (mismo provider que el resto de entry points), sin navegación. En mobile-web el FAB **reemplaza** al botón "Nuevo movimiento" del header del dashboard (el botón no se renderiza en ese viewport, ver spec de `dashboard`); el FAB es el único acceso primario para registrar desde esas pantallas. En el detalle de una cuenta el FAB SHALL abrir el drawer con **esa cuenta preseleccionada**, y reemplaza en mobile-web al CTA «+ Agregar» de la fila del título, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de cuenta, que abre el formulario con la cuenta preseleccionada (`presetAccount`). En el detalle de una tarjeta el FAB SHALL abrir el alta con **esa tarjeta preseleccionada** y reemplaza en mobile-web al botón «Registrar consumo» del header, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de tarjeta (`presetAccount` con la tarjeta). En el detalle de una tarjeta sin historial o archivada el FAB NO SHALL renderizarse (ver spec `cards`). En desktop-web (viewport `≥md`) el FAB NO SHALL renderizarse: el acceso primario lo cumple el botón "Nuevo movimiento" del header del dashboard y los accesos propios de la pantalla `/transactions`.
 
 El FAB web SHALL ser un cuadrado de 64×64 px con esquinas ligeramente redondeadas (`rounded-2xl`, ≈16 px), fondo verde semántico (`bg-success` / `text-success-foreground`, mapeado al token `--success` = emerald), anclado en `bottom-10 right-10` (40 px de cada borde) con `z-index` por encima del contenido scrolleable. El label accesible SHALL leerse del catálogo i18n (`transactions.actions.register_movement`), nunca hardcodeado.
 
@@ -213,7 +213,7 @@ Mientras el `MovementDrawerProvider` no esté disponible (las queries `accounts/
 
 #### Scenario: El FAB no aparece en otras pantallas web
 
-- **WHEN** el usuario está en una pantalla web que no es Movimientos, el dashboard ni el detalle de una cuenta (cualquier viewport)
+- **WHEN** el usuario está en una pantalla web que no es Movimientos, el dashboard, el detalle de una cuenta ni el detalle de una tarjeta activa con historial (cualquier viewport)
 - **THEN** el FAB no se muestra (los accesos de esa pantalla son los suyos propios)
 
 #### Scenario: El contenido scrolleable reserva padding inferior para el FAB en mobile-web
@@ -234,6 +234,12 @@ Mientras el `MovementDrawerProvider` no esté disponible (las queries `accounts/
 - **WHEN** el usuario, en el celular (web o app), toca el «+» flotante en el detalle de la cuenta Santander
 - **THEN** se abre el formulario de alta con Santander ya elegida como cuenta
 - **AND** en desktop-web el mismo alta se ofrece con el botón «+ Agregar» al final de la fila del título, y el FAB no se renderiza
+
+#### Scenario: El FAB del detalle de tarjeta preselecciona la tarjeta
+
+- **WHEN** el usuario, en el celular (web o app), toca el «+» flotante en el detalle de la tarjeta "Visa Comafi"
+- **THEN** se abre el formulario de alta con "Visa Comafi" ya elegida
+- **AND** en desktop-web el mismo alta se ofrece con el botón «Registrar consumo» del header, y el FAB no se renderiza
 
 ### Requirement: El listado global distingue el motivo de un resultado vacío
 

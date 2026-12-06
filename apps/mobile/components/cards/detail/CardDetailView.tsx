@@ -8,7 +8,6 @@ import { Segmented } from '../../ui/Segmented'
 import { LifecycleTimeline } from './LifecycleTimeline'
 import { PayHeroCard } from './PayHeroCard'
 import { EnCursoCard } from './EnCursoCard'
-import { ProximoMiniRow } from './ProximoMiniRow'
 import { CardLimitPanel } from './CardLimitPanel'
 import { CuotasEnCursoPane } from './CuotasEnCursoPane'
 import { PeriodMovementsPane } from './PeriodMovementsPane'
@@ -63,7 +62,6 @@ export const CardDetailView = ({
     <View className="flex-col gap-5">
       <LifecycleTimeline
         hasApagar={vm.apagar !== null}
-        hasPaid={vm.hasPaid}
         cursoCloseDate={vm.curso.end_date}
         cursoIsEstimated={vm.curso.is_estimated}
         apagarDueDate={vm.apagar?.due_date ?? null}
@@ -90,10 +88,7 @@ export const CardDetailView = ({
               isHero={false}
               selected={active === 'curso'}
               accent={vm.accent}
-              cycleDay={vm.cursoCycleDay}
-              cycleTotal={vm.cursoCycleTotal}
               daysToClose={vm.cursoDaysToClose}
-              movementsCount={vm.curso.transactions.length}
               installmentsARS={vm.cursoInstallmentsARS}
               showCents={showCents}
               onSelect={() => selectPeriod('curso')}
@@ -105,25 +100,16 @@ export const CardDetailView = ({
             isHero
             selected={active === 'curso'}
             accent={vm.accent}
-            cycleDay={vm.cursoCycleDay}
-            cycleTotal={vm.cursoCycleTotal}
             daysToClose={vm.cursoDaysToClose}
-            movementsCount={vm.curso.transactions.length}
             installmentsARS={vm.cursoInstallmentsARS}
             showCents={showCents}
             onSelect={() => selectPeriod('curso')}
           />
         )}
 
-        {vm.prox && (
-          <ProximoMiniRow
-            period={vm.prox}
-            selected={active === 'prox'}
-            accent={vm.accent}
-            showCents={showCents}
-            onSelect={() => selectPeriod('prox')}
-          />
-        )}
+        {/* No próximo mini row here: the timeline's "Próximo" step, just above,
+            already gives the close date and selects that statement (the web
+            keeps the row only from md up, where there is room for it). */}
       </View>
 
       <CardLimitPanel

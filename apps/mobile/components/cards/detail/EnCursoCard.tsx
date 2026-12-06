@@ -10,10 +10,7 @@ type Props = {
   isHero: boolean
   selected: boolean
   accent: string
-  cycleDay: number
-  cycleTotal: number
   daysToClose: number
-  movementsCount: number
   installmentsARS: number
   showCents?: boolean
   onSelect: () => void
@@ -21,24 +18,20 @@ type Props = {
 
 /**
  * "En curso" statement card: live badge, accumulated amount (includes the cycle's
- * installments), movement/installment stats, and a cycle panel (progress bar, day
- * X, close date, days left). Becomes the hero when there is no "a pagar".
+ * installments), the installments figure when there is one, and one line saying
+ * when it closes and in how many days. Becomes the hero when there is no "a pagar".
  */
 export const EnCursoCard = ({
   period,
   isHero,
   selected,
   accent,
-  cycleDay,
-  cycleTotal,
   daysToClose,
-  movementsCount,
   installmentsARS,
   showCents = false,
   onSelect,
 }: Props) => {
   const t = useT()
-  const cyclePct = cycleTotal > 0 ? Math.min(100, Math.round((cycleDay / cycleTotal) * 100)) : 0
   const hasInstallments = installmentsARS > 0
   const ringed = selected || isHero
 
@@ -50,7 +43,9 @@ export const EnCursoCard = ({
       style={ringed ? { borderColor: accent, borderWidth: 2 } : undefined}
     >
       <View className="flex-row flex-wrap items-center gap-3">
-        <Text className="text-xs font-extrabold uppercase tracking-wider" style={{ color: accent }}>
+        {/* Neutral text, not the card's color: with a red bank it read as an
+            alarm. The accent stays on the selection border. */}
+        <Text className="text-xs font-extrabold uppercase tracking-wider text-text-soft">
           {t('cards.detail.curso_eyebrow')}
         </Text>
         <View className="flex-row items-center gap-1.5">
@@ -76,42 +71,29 @@ export const EnCursoCard = ({
           : t('cards.detail.curso_accumulated')}
       </Text>
 
-      <View className="mt-3 flex-row gap-6">
-        <View>
-          <Text className="text-lg font-extrabold text-text">{movementsCount}</Text>
-          <Text className="text-xs text-text-muted">
-            {t('cards.detail.curso_movements', { count: movementsCount })}
-          </Text>
-        </View>
-        {hasInstallments && (
-          <View>
-            <Text className="text-lg font-extrabold text-text">{formatARS(installmentsARS, showCents)}</Text>
-            <Text className="text-xs text-text-muted">{t('cards.detail.curso_in_installments')}</Text>
-          </View>
-        )}
-      </View>
+      {/* When it closes, in one line (replaces the "day X" cycle panel). */}
+      <Text className="mt-1.5 text-sm text-text-muted">
+        {t('cards.detail.cycle_close')}{' '}
+        <Text className="font-bold text-text">
+          {period.is_estimated ? '~' : ''}
+          {formatDayMonth(period.end_date)}
+        </Text>
+        {period.is_estimated ? <Text className="italic"> ({t('cards.detail.timeline_estimated_tag')})</Text> : null}
+        {' · '}
+        <Text className="font-bold text-text">
+          {t('cards.detail.cycle_in_days', { days: daysToClose })}
+        </Text>
+      </Text>
 
-      <View className="mt-4 flex-row items-center gap-4 rounded-2xl bg-border-soft p-4">
-        <View className="flex-1">
-          <View className="h-2 w-full overflow-hidden rounded-full bg-border">
-            <View className="h-full rounded-full" style={{ width: `${cyclePct}%`, backgroundColor: accent }} />
-          </View>
-          <Text className="mt-1.5 text-xs text-text-muted">{t('cards.detail.cycle_day', { day: cycleDay })}</Text>
+      {/* No movements count: the list below already shows them with their
+          number. The installments figure stays — it is nowhere else. */}
+      {hasInstallments && (
+        <View className="mt-3">
+          <Text className="text-lg font-extrabold text-text">{formatARS(installmentsARS, showCents)}</Text>
+          <Text className="text-xs text-text-muted">{t('cards.detail.curso_in_installments')}</Text>
         </View>
-        <View className="items-end">
-          <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
-            {t('cards.detail.cycle_close')}
-            {period.is_estimated ? ` (${t('cards.detail.timeline_estimated_tag')})` : ''}
-          </Text>
-          <Text className="text-base font-extrabold text-text">
-            {period.is_estimated ? '~' : ''}
-            {formatDayMonth(period.end_date)}
-          </Text>
-          <Text className="text-[13px] font-semibold" style={{ color: accent }}>
-            {t('cards.detail.cycle_in_days', { days: daysToClose })}
-          </Text>
-        </View>
-      </View>
+      )}
+
     </Pressable>
   )
 }

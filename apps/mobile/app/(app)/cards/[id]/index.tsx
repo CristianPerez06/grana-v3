@@ -16,6 +16,7 @@ import { Button } from '../../../../components/ui/Button'
 import { CardDetailHeader } from '../../../../components/cards/detail/CardDetailHeader'
 import { CardDetailView } from '../../../../components/cards/detail/CardDetailView'
 import { CardDetailSkeleton } from '../../../../components/cards/detail/CardDetailSkeleton'
+import { QuickAddFab } from '../../../../components/transactions/QuickAddFab'
 
 /**
  * Native card detail — the write hub. Fetches the three shared reads and derives
@@ -60,12 +61,15 @@ export default function CardDetailScreen() {
 
   const headerName = cardDetail?.name ?? null
   const bank = state && state.kind !== 'not-found' ? state.shared.institutionName : null
-  const tone = state && state.kind !== 'not-found' ? state.shared.headerTone : null
 
   const notFound =
     query.isError ||
     (!!query.data && (!cardDetail || !isCredit || state?.kind === 'not-found'))
   const canEdit = !!state && state.kind !== 'not-found'
+  // Registering a purchase is the floating «+» with this card preselected (same
+  // as the account detail) — only on an active card with history: the new-card
+  // branch has its own big CTA and an archived card takes no purchases.
+  const showFab = state?.kind === 'active' && !!cardDetail?.is_active
 
   const goEdit = () => router.push({ pathname: '/(app)/cards/[id]/edit', params: { id } })
   const goPeriods = () => router.push({ pathname: '/(app)/cards/[id]/periods', params: { id } })
@@ -91,10 +95,9 @@ export default function CardDetailScreen() {
       <CardDetailHeader
         name={headerName}
         bank={bank}
-        tone={tone}
         onEdit={canEdit ? goEdit : undefined}
       />
-      <ScrollView contentContainerClassName="gap-5 px-6 py-6">
+      <ScrollView contentContainerClassName={`gap-5 px-6 pt-6 ${showFab ? 'pb-32' : 'pb-6'}`}>
         {query.isPending ? (
           <CardDetailSkeleton />
         ) : notFound || !state || state.kind === 'not-found' ? (
@@ -126,6 +129,7 @@ export default function CardDetailScreen() {
           />
         )}
       </ScrollView>
+      {showFab && <QuickAddFab presetAccount={id} />}
     </View>
   )
 }
