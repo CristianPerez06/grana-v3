@@ -799,7 +799,6 @@
       "curso_in_installments": "en cuotas este ciclo",
       "cycle_close": "Cierra",
       "cycle_in_days": "en {days} días",
-      "cycle_day": "Día {day} del ciclo",
       "cycle_total": "{total} días",
       "prox_label": "Próximo",
       "prox_info": "cierra {date} · {note}",

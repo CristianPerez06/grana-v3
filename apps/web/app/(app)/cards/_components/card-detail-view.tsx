@@ -82,8 +82,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
                 isHero={false}
                 selected={effectivePeriod === 'curso'}
                 accent={vm.accent}
-                cycleDay={vm.cursoCycleDay}
-                cycleTotal={vm.cursoCycleTotal}
                 daysToClose={vm.cursoDaysToClose}
                 installmentsARS={vm.cursoInstallmentsARS}
                 showCents={showCents}
@@ -96,8 +94,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
               isHero
               selected={effectivePeriod === 'curso'}
               accent={vm.accent}
-              cycleDay={vm.cursoCycleDay}
-              cycleTotal={vm.cursoCycleTotal}
               daysToClose={vm.cursoDaysToClose}
               installmentsARS={vm.cursoInstallmentsARS}
               showCents={showCents}

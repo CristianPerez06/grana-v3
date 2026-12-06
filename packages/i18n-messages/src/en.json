@@ -799,7 +799,6 @@
       "curso_in_installments": "in installments this cycle",
       "cycle_close": "Closes",
       "cycle_in_days": "in {days} days",
-      "cycle_day": "Day {day} of the cycle",
       "cycle_total": "{total} days",
       "prox_label": "Next",
       "prox_info": "closes {date} · {note}",
