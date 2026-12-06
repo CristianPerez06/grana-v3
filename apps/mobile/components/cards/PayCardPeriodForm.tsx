@@ -305,13 +305,12 @@ export function PayCardPeriodForm({
 
         {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
             qué sigue. Pregunta corta y selector chico (a la medida del texto del título)
-            en la misma línea, igual que la web al ancho del celular. */}
+            en la misma línea, igual que la web al ancho del celular. En un teléfono
+            angosto el selector baja de línea: nunca se sale del borde. */}
         {hasUsdDebt && (
           <View className="flex-col gap-1.5">
-            <View className="flex-row items-center justify-between gap-2">
-              <Label numberOfLines={1} className="shrink">
-                {t('cards.payment.usd_mode_label_short')}
-              </Label>
+            <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+              <Label>{t('cards.payment.usd_mode_label_short')}</Label>
               <View>
                 <Segmented
                   size="sm"

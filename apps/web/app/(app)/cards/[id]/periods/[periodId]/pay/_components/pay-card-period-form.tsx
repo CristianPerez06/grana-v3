@@ -372,10 +372,11 @@ export const PayCardPeriodForm = ({
 
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
               qué sigue. Pregunta y selector chico (a la medida del texto del título) en la
-              misma línea; en el celular, con la pregunta corta para que entre. */}
+              misma línea; en el celular, con la pregunta corta para que entre. En un
+              teléfono angosto ni así entra: el selector baja, nunca se sale del borde. */}
           {hasUsdDebt && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                 <FieldLabel>
                   <span className="whitespace-nowrap sm:hidden">{t('payment.usd_mode_label_short')}</span>
                   {/* Desde `sm` la pregunta lleva el monto: reemplaza a la nota de arriba. */}
