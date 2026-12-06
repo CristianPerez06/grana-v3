@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
+import { AlertTriangle, ChevronDown, Undo2 } from 'lucide-react-native'
+import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import { useRouter } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -28,6 +30,8 @@ import { FormError } from '../ui/FormError'
 import { Popover } from '../ui/Popover'
 import { SelectSheet } from '../ui/SelectSheet'
 import { Segmented } from '../ui/Segmented'
+import { AccountAvatar } from '../ui/AccountAvatar'
+import { colors } from '../../lib/colors'
 
 export type PaymentAccount = {
   id: string
@@ -35,6 +39,8 @@ export type PaymentAccount = {
   subtitle: string | null
   /** Saldo disponible en la moneda del débito. */
   balance: number
+  /** Identidad visual de la cuenta, la misma que en el listado (y que en la web). */
+  avatar: ResolvedAccountAvatar
 }
 
 type Props = {
@@ -464,11 +470,6 @@ export function PayCardPeriodForm({
               />
             </SmallMoneyField>
           </View>
-          {stampTaxRate == null && (
-            <Text className="text-xs text-text-muted">
-              {t('cards.payment.stamp_tax_first_time_hint')}
-            </Text>
-          )}
           {stampSuggestions.length > 0 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View className="flex-row gap-1.5">
@@ -491,6 +492,11 @@ export function PayCardPeriodForm({
               </View>
             </ScrollView>
           )}
+          {stampTaxRate == null && (
+            <Text className="text-xs text-text-muted">
+              {t('cards.payment.stamp_tax_first_time_hint')}
+            </Text>
+          )}
         </View>
 
         <View className="h-px bg-border" />
@@ -511,11 +517,11 @@ export function PayCardPeriodForm({
               <Text className="text-xs text-error">{errors.paymentAccountId}</Text>
             )}
             {negativeWarning?.negative && (
-              <Text className="text-xs text-warning-deep">
-                {t('transactions.negative_balance_notice.compact', {
+              <NegativeNotice
+                text={t('transactions.negative_balance_notice.compact', {
                   formatted: `−${fmtARS(Math.abs(negativeWarning.projected))}`,
                 })}
-              </Text>
+              />
             )}
           </View>
         )}
@@ -535,11 +541,11 @@ export function PayCardPeriodForm({
               <Text className="text-xs text-error">{errors.usdAccountId}</Text>
             )}
             {usdNegativeWarning?.negative && (
-              <Text className="text-xs text-warning-deep">
-                {t('transactions.negative_balance_notice.compact', {
+              <NegativeNotice
+                text={t('transactions.negative_balance_notice.compact', {
                   formatted: `−${formatUSD(Math.abs(usdNegativeWarning.projected), showCents)}`,
                 })}
-              </Text>
+              />
             )}
           </View>
         )}
@@ -605,7 +611,7 @@ export function PayCardPeriodForm({
         <View className="flex-col gap-1.5">
           <View className="flex-row items-center justify-between gap-2">
             <Label>{t('cards.labels.payment_date')}</Label>
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-1">
               <DateField
                 bare
                 value={paymentDate}
@@ -626,7 +632,7 @@ export function PayCardPeriodForm({
                     onPress={() => setPaymentDate(opt.value)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    className={`rounded-lg px-2.5 py-1.5 ${active ? 'bg-navy' : 'border border-border'}`}
+                    className={`rounded-md px-1.5 py-1 ${active ? 'bg-navy' : 'border border-border'}`}
                   >
                     <Text className={`text-xs font-semibold ${active ? 'text-white' : 'text-text-muted'}`}>
                       {opt.label}
@@ -699,9 +705,12 @@ export function PayCardPeriodForm({
       </View>
 
       {/* El pago se puede deshacer desde el resumen. */}
-      <Text className="px-1 text-xs leading-relaxed text-text-muted">
-        {t('cards.payment.warning')}
-      </Text>
+      <View className="flex-row gap-2 px-1">
+        <Undo2 size={14} color={colors.textSoft} />
+        <Text className="flex-1 text-xs leading-relaxed text-text-muted">
+          {t('cards.payment.warning')}
+        </Text>
+      </View>
 
       <FormError message={formError} />
 
@@ -838,6 +847,7 @@ function AccountRow({
     >
       {account ? (
         <>
+          <AccountAvatar {...account.avatar} size="sm" />
           <View className="flex-1 flex-row items-baseline gap-1.5">
             <Text numberOfLines={1} className="shrink text-sm font-medium text-text">
               {account.name}
@@ -855,7 +865,23 @@ function AccountRow({
       ) : (
         <Text className="flex-1 text-sm text-text-soft">{placeholder}</Text>
       )}
+      <ChevronDown size={16} color={colors.textSoft} />
     </Pressable>
+  )
+}
+
+/** The compact negative-balance warning, boxed like web's `NegativeBalanceNotice compact`. */
+function NegativeNotice({ text }: { text: string }) {
+  return (
+    <View
+      accessibilityRole="alert"
+      className="flex-row items-center gap-1.5 rounded-md border border-warning/40 bg-warning-soft px-2.5 py-1"
+    >
+      <AlertTriangle size={13} color={colors.warningDeep} />
+      <Text numberOfLines={1} className="shrink text-xs text-warning-deep">
+        {text}
+      </Text>
+    </View>
   )
 }
 
