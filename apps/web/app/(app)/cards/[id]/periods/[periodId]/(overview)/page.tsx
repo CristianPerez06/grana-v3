@@ -267,7 +267,7 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                       <Link
                         key={tx.id}
                         href={`/transactions/${tx.id}?from=card:${id}`}
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
+                        className="flex items-start gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
                       >
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">
