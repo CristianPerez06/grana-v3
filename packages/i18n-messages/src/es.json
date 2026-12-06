@@ -745,6 +745,7 @@
       "close_prefix_lower": "cierra",
       "due_prefix_lower": "vence",
       "paid_on_prefix": "Pagado el",
+      "paid_includes_usd": "Incluye {usd} a {rate} ({ars})",
       "paid_prefix_short": "Pagado",
       "empty_movements": "Sin movimientos en este resumen.",
       "empty_movements_period": "Sin movimientos en este período.",

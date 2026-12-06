@@ -744,6 +744,7 @@
       "due_prefix": "Due",
       "close_prefix_lower": "closes",
       "due_prefix_lower": "due",
+      "paid_includes_usd": "Includes {usd} at {rate} ({ars})",
       "paid_on_prefix": "Paid on",
       "paid_prefix_short": "Paid",
       "empty_movements": "No transactions in this statement.",

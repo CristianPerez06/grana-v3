@@ -22,6 +22,7 @@ export {
   type RevertPaymentSummary,
   type RevertedStampTax,
 } from './revert-card-period-payment'
+export { pesifiedUsdOf, type PesifiedUsd } from './payment-debit-vm'
 
 export type {
   CreditCardSummary,
