@@ -128,7 +128,6 @@ describe('resolveCardDetailState › new-card', () => {
     if (state.kind !== 'new-card') return
     expect(state.shared.cardHasHistory).toBe(false)
     expect(state.shared.institutionName).toBe('Galicia')
-    expect(state.shared.headerTone).toBe('empty')
     expect(state.shared.committedARS).toBe(0)
     expect(typeof state.shared.accent).toBe('string')
   })
@@ -145,8 +144,6 @@ describe('resolveCardDetailState › archived-empty', () => {
       todayISO: '2026-06-15',
     })
     expect(state.kind).toBe('archived-empty')
-    if (state.kind !== 'archived-empty') return
-    expect(state.shared.headerTone).toBe('ok')
   })
 
   it('falls through to active when inactive but with pending debt', () => {
@@ -164,7 +161,7 @@ describe('resolveCardDetailState › archived-empty', () => {
 // ── active ──────────────────────────────────────────────────────────────────────
 
 describe('resolveCardDetailState › active', () => {
-  it('builds the cycle counters, committedARS and installments for the open statement', () => {
+  it('builds the days to close, committedARS and installments for the open statement', () => {
     const bare = [mkBarePeriod({ tx_count: 3 })]
     const state = resolveCardDetailState({
       cardDetail: mkDetail({ is_active: true, periods: bare, usd: true }),
@@ -175,9 +172,7 @@ describe('resolveCardDetailState › active', () => {
     expect(state.kind).toBe('active')
     if (state.kind !== 'active') return
     const { vm, shared } = state
-    // Cycle: 06-01 → 06-30 is 29 days; today 06-15 is day 14; closes in 15 days.
-    expect(vm.cursoCycleTotal).toBe(29)
-    expect(vm.cursoCycleDay).toBe(14)
+    // Cycle 06-01 → 06-30; today 06-15 closes in 15 days.
     expect(vm.cursoDaysToClose).toBe(15)
     // Only curso is present (no apagar / prox) → committed = curso pending ARS.
     expect(vm.committedARS).toBe(5000)

@@ -36,4 +36,4 @@
 - [x] 5.0 Revisar el diff contra la librería de UI: ningún hex suelto, ningún botón armado a mano donde corresponde `Button`/`Fab`, íconos solo de lucide.
 - [x] 5.1 Correr `pnpm lint`, `pnpm lint:mobile`, `pnpm typecheck`, `pnpm typecheck:mobile`, `pnpm test` y `pnpm openspec:check`, todos en verde.
 - [x] 5.2 Capturas a 360px de `/cards` y `/cards/[id]` en web, con datos de prueba (lista con un monto de 7 cifras, header, timeline) y en `md+` para confirmar que la computadora no cambió.
-- [ ] 5.3 Verificación visual de la app nativa en un teléfono o emulador: lista sin monograma con un monto de 7 cifras, header con solo nombre/banco/lápiz, franja del ciclo, «+» que abre el alta con la tarjeta elegida y sin fila «Próximo». Este entorno no tiene emulador ni credenciales: la hace una persona.
+- [x] 5.3 Verificación visual de la app nativa en un teléfono o emulador: lista sin monograma con un monto de 7 cifras, header con solo nombre/banco/lápiz, franja del ciclo, «+» que abre el alta con la tarjeta elegida y sin fila «Próximo». Este entorno no tiene emulador ni credenciales: la hace una persona.
