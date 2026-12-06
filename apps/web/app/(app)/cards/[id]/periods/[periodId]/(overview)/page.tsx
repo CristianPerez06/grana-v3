@@ -231,7 +231,8 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
             {txGroups.map(([groupDate, groupTxs], groupIndex) => (
               <section
                 key={groupDate}
-                className={groupIndex === 0 ? '' : 'border-t border-border pt-3 mt-1'}
+                // Same spacing for every day: the header's own padding is the only gap.
+                className={groupIndex === 0 ? '' : 'border-t border-border'}
               >
                 <p className="px-4 pb-2 pt-3 text-[12px] font-extrabold text-muted-foreground">
                   {formatGroupDate(groupDate)}
