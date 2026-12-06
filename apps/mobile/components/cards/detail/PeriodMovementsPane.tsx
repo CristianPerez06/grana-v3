@@ -56,14 +56,11 @@ export function PeriodMovementsPane({
 
   return (
     <View className="flex-col gap-4">
-      <View className="flex-row items-baseline justify-between gap-2">
-        <Text className="text-lg font-bold text-text">
-          {t('cards.detail.movements_heading', { period: periodLabel })}
-        </Text>
-        <Text className="text-xs text-text-muted">
-          {t('cards.detail.movements_count', { count: movements.length })}
-        </Text>
-      </View>
+      {/* The tab above already says "Movimientos": the title only has to say
+          WHICH statement these are (it changes with the timeline), plus the count. */}
+      <Text className="text-lg font-bold text-text">
+        {t('cards.detail.movements_title', { period: periodLabel, count: movements.length })}
+      </Text>
 
       {movements.length === 0 ? (
         list

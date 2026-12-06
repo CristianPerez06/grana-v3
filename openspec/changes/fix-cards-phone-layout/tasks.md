@@ -23,6 +23,12 @@
 
 - [x] 4.3 Ocultar la fila mini «Próximo» bajo `md` en web (`md:` en `card-detail-view`) y no renderizarla en nativo (`CardDetailView`); verificar que tocar «Próximo» en el timeline sigue mostrando ese resumen y que en `md+` la fila sigue.
 
+## 4b. Menos repeticiones en el detalle (web y app)
+
+- [x] 4b.1 Sacar el paso «Pagado» del timeline en web (todos los anchos) y en nativo; verificar con typecheck que `hasPaid` ya no se pasa.
+- [x] 4b.2 Sacar el stat «N movimientos» de la card «Resumen en curso» en web y nativo, conservando «$ en cuotas» cuando lo hay; verificar con typecheck y lint.
+- [x] 4b.3 Titular el pane de movimientos «{resumen} ({n})» con la nueva clave `movements_title` y los labels «Resumen en curso» / «Próximo resumen» (es y en), borrando las claves que quedan sin uso; verificar con `grep` que ninguna clave borrada se referencia y con `pnpm test`.
+
 ## 5. Cierre
 
 - [x] 5.0 Revisar el diff contra la librería de UI: ningún hex suelto, ningún botón armado a mano donde corresponde `Button`/`Fab`, íconos solo de lucide.

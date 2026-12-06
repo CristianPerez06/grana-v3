@@ -169,11 +169,11 @@ El sistema SHALL renderizar el detalle de una tarjeta (`/cards/[id]`) organizado
 
 1. **Back link** "‹ Tarjetas".
 2. **Header de identidad**: avatar de marca (acento de la tarjeta), nombre y subtítulo banco/emisor. El header NO SHALL mostrar un pill de estado en ningún ancho ni plataforma: el paso resaltado del timeline y la card del resumen que sigue ya dicen en qué estado está la tarjeta. En web `md+` las acciones (Registrar consumo, editar, archivar/eliminar) van a la derecha del header. En **celular** (web bajo `md`) el nombre y el banco SHALL usar todo el ancho que deja el avatar; los íconos de editar y archivar/eliminar SHALL ir a la derecha de la línea del back link, y «Registrar consumo» NO SHALL estar en el header (en ese ancho es el «+» flotante, ver spec `transactions`). Ningún texto del header SHALL partirse letra por letra ni quedar tapado por una acción. En la **app nativa** el header es el `PageHeader` navy con el nombre como título y el banco como subtítulo; NO SHALL mostrar la palabra «Editar»: editar se ofrece como un **ícono de lápiz** en el slot de acciones del header (con etiqueta accesible «Editar»), el mismo ícono que usa la web.
-3. **Timeline de ciclo de vida** horizontal: pasos `Pagado → [A pagar] → En curso → Próximo`, cada uno con dot de color (verde=pagado, terracota=a pagar, acento=en curso, gris=próximo), label y fecha ("vence DD/MM" / "cierra DD/MM"). El paso "A pagar" SHALL aparecer solo si existe ese resumen. Los pasos (excepto "Pagado") SHALL ser clickeables y seleccionar el período que se muestra abajo. En **celular** (app nativa y web bajo `md`) el timeline SHALL ser también horizontal y **compacto**: una sola franja con los pasos repartidos en el ancho, sin scroll lateral, cada paso con su dot, label y fecha (y la marca de fecha estimada cuando corresponde), y el paso seleccionado resaltado. NO SHALL volver a la lista vertical de un paso por fila: el objetivo es que la card del resumen a pagar (o la de en curso, si no hay a pagar) empiece dentro de la primera pantalla de un teléfono.
+3. **Timeline de ciclo de vida** horizontal: pasos `[A pagar] → En curso → Próximo`, cada uno con dot de color (terracota=a pagar, acento=en curso, gris=próximo), label y fecha ("vence DD/MM" / "cierra DD/MM"). El paso "A pagar" SHALL aparecer solo si existe ese resumen. NO SHALL haber un paso "Pagado": no tenía fecha ni se podía tocar, y solo le quitaba ancho a los pasos que importan; los resúmenes pagados se consultan en "Ver todos los resúmenes". Todos los pasos SHALL ser clickeables y seleccionar el período que se muestra abajo. En **celular** (app nativa y web bajo `md`) el timeline SHALL ser también horizontal y **compacto**: una sola franja con los pasos repartidos en el ancho, sin scroll lateral, cada paso con su dot, label y fecha (y la marca de fecha estimada cuando corresponde), y el paso seleccionado resaltado. NO SHALL volver a la lista vertical de un paso por fila: el objetivo es que la card del resumen a pagar (o la de en curso, si no hay a pagar) empiece dentro de la primera pantalla de un teléfono.
 4. **Zona de resúmenes**, con la jerarquía puesta en lo que hay que pagar:
    - **Si hay "a pagar"**: una card hero terracota con eyebrow "RESUMEN A PAGAR", monto grande (ARS + USD aparte, nunca sumados), "Cerró el X · vence el Y", una cuenta regresiva ("N días para el vencimiento") y un CTA "Registrar pago" que navega a `/cards/[id]/periods/[periodId]/pay`. Debajo, la card "En curso" subordinada.
    - **Si NO hay "a pagar"**: la card "En curso" pasa a ser el hero (con ring de acento).
-   - **Card "En curso"**: eyebrow "RESUMEN EN CURSO" + badge "Sumando consumos" (dot verde con pulso), monto acumulado hasta hoy (incluye las cuotas que caen en ese ciclo), stats (N movimientos · $ en cuotas del ciclo), y un panel de ciclo ("CIERRA", fecha, "en N días", barra de progreso del ciclo, "Día X de N").
+   - **Card "En curso"**: eyebrow "RESUMEN EN CURSO" + badge "Sumando consumos" (dot verde con pulso), monto acumulado hasta hoy (incluye las cuotas que caen en ese ciclo), el monto **en cuotas del ciclo** solo cuando lo hay, y un panel. La card NO SHALL mostrar la cantidad de movimientos: la lista de movimientos del período, más abajo, ya la muestra en su título de ciclo ("CIERRA", fecha, "en N días", barra de progreso del ciclo, "Día X de N").
    - **Mini "Próximo"**: fila con borde punteado "PRÓXIMO · cierra X · ya comprometido en cuotas" + monto + chevron, clickeable. Solo en web `md+`: en **celular** (web bajo `md` y app nativa) NO SHALL renderizarse, porque el paso "Próximo" del timeline compacto, a la vista justo arriba, ya da la fecha de cierre y lleva a ese resumen con un toque.
 5. **Panel de límite (opcional)**:
    - Si `credit_limit` está cargado: "Límite usado $X de $Y" + "%" + barra (teñida con acento) + "Disponible $Z". El cálculo es ARS-only (Bimoneda + `I-CRED-9`).
@@ -250,8 +250,8 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 
 #### Scenario: El ciclo del resumen ocupa una sola franja en el celular
 
-- **WHEN** el usuario abre en un teléfono (web a 360px o app nativa) el detalle de una tarjeta con pasos Pagado, A pagar (vence 09/12), En curso (cierra ~08/12, estimado) y Próximo (cierra ~31/12, estimado)
-- **THEN** los cuatro pasos se ven en una sola franja horizontal, sin scroll lateral, con su fecha y la marca de estimado
+- **WHEN** el usuario abre en un teléfono (web a 360px o app nativa) el detalle de una tarjeta con un resumen ya pagado y los pasos A pagar (vence 09/12), En curso (cierra ~08/12, estimado) y Próximo (cierra ~31/12, estimado)
+- **THEN** los tres pasos, sin un paso "Pagado", se ven en una sola franja horizontal, sin scroll lateral, con su fecha y la marca de estimado
 - **AND** tocar "En curso" selecciona ese resumen y lo resalta
 - **AND** la card "RESUMEN A PAGAR" empieza dentro de la primera pantalla, sin scrollear
 
@@ -274,3 +274,54 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 - **THEN** no se renderiza la fila punteada "PRÓXIMO · cierra X"
 - **AND** tocar el paso "Próximo" del timeline muestra ese resumen
 - **AND** en web `md+` la fila punteada sigue apareciendo
+
+### Requirement: El detalle de tarjeta muestra movimientos del período y cuotas en curso en pestañas
+
+El sistema SHALL ofrecer en el detalle de tarjeta (`/cards/[id]`) dos pestañas: **"Movimientos del período"** y **"Cuotas en curso · N"** (donde N es la cantidad de compras en cuotas activas de la tarjeta).
+
+**Selección de período.** El click en un paso del timeline, en la card "a pagar", en la card "en curso" o en la mini fila "próximo" SHALL cambiar el período mostrado en "Movimientos del período" y volver a esa pestaña. El elemento activo recibe un ring con el acento de la tarjeta. La transición NO usa `scrollIntoView` ni animación de entrada del pane.
+
+**Pane "Movimientos del período".** SHALL listar los movimientos imputados al período seleccionado, agrupados por fecha, reutilizando el componente de fila de movimiento del módulo de transacciones. Cada fila muestra ícono de categoría con tint, comercio/descripción, caption "Categoría › Subcategoría", chips ("Cuota X de Y" y/o "Recurrente"), y el monto (ARS gasto en terracota; USD con su símbolo `US$` delante del número, nunca convertido, sin una etiqueta "USD" extra debajo, que repetía lo que el símbolo ya dice). Cuando el período no tiene consumos, SHALL mostrar el estado vacío "Sin movimientos". El pane SHALL titularse con el **nombre del resumen seleccionado y la cantidad de movimientos entre paréntesis** — «Resumen a pagar (6)», «Resumen en curso (0)», «Próximo resumen (2)» —, sin repetir la palabra «Movimientos», que ya está en la pestaña, ni una segunda línea «N movimientos».
+
+**Pane "Cuotas en curso".** SHALL mostrar una card intro con la cantidad de compras en cuotas y el total restante, y luego una card por compra con: ícono, nombre, sub ("Comprado el X · Categoría"), "cuota actual / total", una fila de dots de progreso (pagadas en acento, próxima en acento atenuado, futuras en gris), y un footer (Por cuota / Restante / Próxima cae). Cuando no hay compras en cuotas activas, SHALL mostrar el estado vacío "Sin compras en cuotas". Las cuotas son ARS-only (`I-CRED-9`).
+
+#### Scenario: Cambiar de período actualiza los movimientos mostrados
+
+- **WHEN** el usuario está viendo los movimientos del resumen "a pagar" y hace click en el paso "En curso" del timeline
+- **THEN** el pane "Movimientos del período" pasa a mostrar los movimientos del período en curso
+- **AND** la pestaña activa vuelve a ser "Movimientos del período"
+- **AND** el paso "En curso" recibe el ring de acento
+
+#### Scenario: Movimiento en cuotas muestra el chip "Cuota X de Y"
+
+- **WHEN** el período seleccionado contiene la cuota 2 de 6 de una compra
+- **THEN** la fila del movimiento muestra el chip "Cuota 2 de 6"
+
+#### Scenario: Período sin movimientos muestra el estado vacío
+
+- **WHEN** el período seleccionado no tiene consumos imputados
+- **THEN** el pane muestra "Sin movimientos"
+
+#### Scenario: La pestaña de cuotas muestra el contador y el total restante
+
+- **WHEN** la tarjeta tiene 2 compras en cuotas activas con un total restante de `$1.160.000`
+- **THEN** la pestaña se titula "Cuotas en curso · 2"
+- **AND** el pane muestra una card intro con el total restante `$1.160.000`
+
+#### Scenario: Card de cuota muestra los dots de progreso
+
+- **WHEN** una compra va por la cuota 1 de 3
+- **THEN** su card muestra 3 dots: el primero en acento (pagada/actual), el segundo en acento atenuado (próxima), el tercero en gris (futura)
+- **AND** el footer muestra "Por cuota", "Restante" y "Próxima cae"
+
+#### Scenario: Tarjeta sin cuotas muestra el estado vacío
+
+- **WHEN** la tarjeta no tiene compras en cuotas activas
+- **THEN** la pestaña se titula "Cuotas en curso · 0" y el pane muestra "Sin compras en cuotas"
+
+#### Scenario: El título del pane dice qué resumen es y cuántos movimientos tiene
+
+- **WHEN** el resumen a pagar tiene 6 movimientos y está seleccionado en el timeline
+- **THEN** el pane se titula «Resumen a pagar (6)», sin el texto «Movimientos ·» ni «6 movimientos» aparte
+- **WHEN** el usuario toca el paso «En curso», que no tiene movimientos
+- **THEN** el título pasa a «Resumen en curso (0)» y se muestra el estado vacío

@@ -6,8 +6,6 @@ import { formatDayMonth } from '@grana/cards'
 
 type Props = {
   hasApagar: boolean
-  /** Whether at least one paid statement exists (shows the "Pagado" step). */
-  hasPaid: boolean
   cursoCloseDate: string | null
   /** Estimated periods render their close as "cierra ~DD/MM" — the real dates
    * arrive with the statement and are confirmed at payment. */
@@ -21,7 +19,7 @@ type Props = {
 }
 
 type Step = {
-  key: PeriodKey | '_pagado'
+  key: PeriodKey
   label: string
   date: string
   color: string
@@ -32,16 +30,17 @@ type Step = {
 }
 
 /**
- * Statement-lifecycle stepper: Pagado → [A pagar] → En curso → Próximo.
+ * Statement-lifecycle stepper: [A pagar] → En curso → Próximo.
  * The "A pagar" step only appears when that statement exists; every step
- * except "Pagado" selects the period shown below. Horizontal at every width:
+ * selects the period shown below. There is no "Pagado" step: it had no date,
+ * could not be tapped and only took width — paid statements live in "Ver
+ * todos los resúmenes". Horizontal at every width:
  * the md+ stepper, and below md a compact strip where the steps share the
  * width, so nobody scrolls sideways and the statement card starts on the first
  * screen. The native app renders the same strip.
  */
 export const LifecycleTimeline = ({
   hasApagar,
-  hasPaid,
   cursoCloseDate,
   cursoIsEstimated = false,
   apagarDueDate,
@@ -54,15 +53,6 @@ export const LifecycleTimeline = ({
   const t = useTranslations('cards')
 
   const steps: Step[] = []
-  if (hasPaid) {
-    steps.push({
-      key: '_pagado',
-      label: t('detail.timeline_paid'),
-      date: '',
-      color: 'var(--emerald-deep)',
-      selectable: false,
-    })
-  }
   if (hasApagar) {
     steps.push({
       key: 'apagar',
@@ -104,7 +94,7 @@ export const LifecycleTimeline = ({
       >
         {steps.map((step, i) => {
           const isActive = step.key === active
-          const dotColor = step.key === '_pagado' ? 'var(--emerald)' : step.color
+          const dotColor = step.color
           const content = (
             <div className="flex min-w-[86px] flex-col gap-1.5">
               <span
@@ -145,7 +135,7 @@ export const LifecycleTimeline = ({
                 <span
                   className="mt-1.5 h-0.5 w-10 shrink-0 rounded-full"
                   style={{
-                    backgroundColor: i === 0 && hasPaid ? 'var(--emerald)' : 'var(--border)',
+                    backgroundColor: 'var(--border)',
                   }}
                   aria-hidden
                 />
@@ -164,7 +154,7 @@ export const LifecycleTimeline = ({
       >
         {steps.map((step, i) => {
           const isActive = step.key === active
-          const dotColor = step.key === '_pagado' ? 'var(--emerald)' : step.color
+          const dotColor = step.color
           const isLast = i === steps.length - 1
           const content = (
             <>
@@ -183,7 +173,7 @@ export const LifecycleTimeline = ({
                   <span
                     className="absolute left-[calc(50%+10px)] right-[calc(-50%+10px)] top-[5px] h-0.5 rounded-full"
                     style={{
-                      backgroundColor: i === 0 && hasPaid ? 'var(--emerald)' : 'var(--border)',
+                      backgroundColor: 'var(--border)',
                     }}
                     aria-hidden
                   />

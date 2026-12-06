@@ -13,7 +13,6 @@ type Props = {
   cycleDay: number
   cycleTotal: number
   daysToClose: number
-  movementsCount: number
   installmentsARS: number
   showCents?: boolean
   onSelect: () => void
@@ -32,7 +31,6 @@ export const EnCursoCard = ({
   cycleDay,
   cycleTotal,
   daysToClose,
-  movementsCount,
   installmentsARS,
   showCents = false,
   onSelect,
@@ -76,20 +74,14 @@ export const EnCursoCard = ({
           : t('cards.detail.curso_accumulated')}
       </Text>
 
-      <View className="mt-3 flex-row gap-6">
-        <View>
-          <Text className="text-lg font-extrabold text-text">{movementsCount}</Text>
-          <Text className="text-xs text-text-muted">
-            {t('cards.detail.curso_movements', { count: movementsCount })}
-          </Text>
+      {/* No movements count: the list below already shows them with their
+          number. The installments figure stays — it is nowhere else. */}
+      {hasInstallments && (
+        <View className="mt-3">
+          <Text className="text-lg font-extrabold text-text">{formatARS(installmentsARS, showCents)}</Text>
+          <Text className="text-xs text-text-muted">{t('cards.detail.curso_in_installments')}</Text>
         </View>
-        {hasInstallments && (
-          <View>
-            <Text className="text-lg font-extrabold text-text">{formatARS(installmentsARS, showCents)}</Text>
-            <Text className="text-xs text-text-muted">{t('cards.detail.curso_in_installments')}</Text>
-          </View>
-        )}
-      </View>
+      )}
 
       <View className="mt-4 flex-row items-center gap-4 rounded-2xl bg-border-soft p-4">
         <View className="flex-1">

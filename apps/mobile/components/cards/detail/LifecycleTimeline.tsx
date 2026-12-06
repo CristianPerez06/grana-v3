@@ -6,7 +6,6 @@ import { detailColors } from './format'
 
 type Props = {
   hasApagar: boolean
-  hasPaid: boolean
   cursoCloseDate: string | null
   cursoIsEstimated?: boolean
   apagarDueDate: string | null
@@ -18,7 +17,7 @@ type Props = {
 }
 
 type Step = {
-  key: PeriodKey | '_pagado'
+  key: PeriodKey
   label: string
   date: string
   color: string
@@ -27,14 +26,14 @@ type Step = {
 }
 
 /**
- * Native statement-lifecycle strip: Pagado → [A pagar] → En curso → Próximo, as
+ * Native statement-lifecycle strip: [A pagar] → En curso → Próximo, as
  * one compact horizontal row where the steps share the width (mirrors the web
  * phone-width variant), so the statement card below starts on the first screen.
- * Every step except "Pagado" selects the statement shown below.
+ * Every step selects the statement shown below. No "Pagado" step: it had no
+ * date and could not be tapped (paid statements live in the periods list).
  */
 export const LifecycleTimeline = ({
   hasApagar,
-  hasPaid,
   cursoCloseDate,
   cursoIsEstimated = false,
   apagarDueDate,
@@ -47,15 +46,6 @@ export const LifecycleTimeline = ({
   const t = useT()
 
   const steps: Step[] = []
-  if (hasPaid) {
-    steps.push({
-      key: '_pagado',
-      label: t('cards.detail.timeline_paid'),
-      date: '',
-      color: detailColors.emerald,
-      selectable: false,
-    })
-  }
   if (hasApagar) {
     steps.push({
       key: 'apagar',
@@ -111,7 +101,7 @@ export const LifecycleTimeline = ({
                     right: '-50%',
                     marginLeft: 10,
                     marginRight: 10,
-                    backgroundColor: i === 0 && hasPaid ? detailColors.emerald : detailColors.border,
+                    backgroundColor: detailColors.border,
                   }}
                 />
               )}

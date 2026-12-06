@@ -15,7 +15,6 @@ type Props = {
   cycleDay: number
   cycleTotal: number
   daysToClose: number
-  movementsCount: number
   installmentsARS: number
   showCents?: boolean
   onSelect: () => void
@@ -35,7 +34,6 @@ export const EnCursoCard = ({
   cycleDay,
   cycleTotal,
   daysToClose,
-  movementsCount,
   installmentsARS,
   showCents = false,
   onSelect,
@@ -89,18 +87,14 @@ export const EnCursoCard = ({
               : t('detail.curso_accumulated')}
           </p>
 
-          <div className="flex gap-6 pt-1">
-            <div>
-              <p className="text-lg font-extrabold tabular-nums">{movementsCount}</p>
-              <p className="text-xs text-text-muted">{t('detail.curso_movements', { count: movementsCount })}</p>
+          {/* No movements count: the list below already shows them with their
+              number. The installments figure stays — it is nowhere else. */}
+          {hasInstallments && (
+            <div className="pt-1">
+              <p className="text-lg font-extrabold tabular-nums">{formatARS(installmentsARS, showCents)}</p>
+              <p className="text-xs text-text-muted">{t('detail.curso_in_installments')}</p>
             </div>
-            {hasInstallments && (
-              <div>
-                <p className="text-lg font-extrabold tabular-nums">{formatARS(installmentsARS, showCents)}</p>
-                <p className="text-xs text-text-muted">{t('detail.curso_in_installments')}</p>
-              </div>
-            )}
-          </div>
+          )}
         </div>
 
         {/* Cycle panel — a thin progress ring keeps it compact so it never

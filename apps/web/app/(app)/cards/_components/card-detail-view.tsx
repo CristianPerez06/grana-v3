@@ -55,7 +55,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
       <div className="flex min-w-0 flex-col gap-5">
         <LifecycleTimeline
           hasApagar={vm.apagar !== null}
-          hasPaid={vm.hasPaid}
           cursoCloseDate={vm.curso.end_date}
           cursoIsEstimated={vm.curso.is_estimated}
           apagarDueDate={vm.apagar?.due_date ?? null}
@@ -86,7 +85,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
                 cycleDay={vm.cursoCycleDay}
                 cycleTotal={vm.cursoCycleTotal}
                 daysToClose={vm.cursoDaysToClose}
-                movementsCount={vm.curso.transactions.length}
                 installmentsARS={vm.cursoInstallmentsARS}
                 showCents={showCents}
                 onSelect={() => selectPeriod('curso')}
@@ -101,7 +99,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
               cycleDay={vm.cursoCycleDay}
               cycleTotal={vm.cursoCycleTotal}
               daysToClose={vm.cursoDaysToClose}
-              movementsCount={vm.curso.transactions.length}
               installmentsARS={vm.cursoInstallmentsARS}
               showCents={showCents}
               onSelect={() => selectPeriod('curso')}
