@@ -29,6 +29,7 @@
 - [x] 4b.2 Sacar el stat «N movimientos» de la card «Resumen en curso» en web y nativo, conservando «$ en cuotas» cuando lo hay; verificar con typecheck y lint.
 - [x] 4b.3 Titular el pane de movimientos «{resumen} ({n})» con la nueva clave `movements_title` y los labels «Resumen en curso» / «Próximo resumen» (es y en), borrando las claves que quedan sin uso; verificar con `grep` que ninguna clave borrada se referencia y con `pnpm test`.
 - [x] 4b.4 Reemplazar el panel de ciclo de la card «Resumen en curso» (aro «9/11», recuadro gris) por una línea «Cierra ~DD/MM (estimado) · en N días», en web (todos los anchos) y nativo, y borrar la clave `cycle_day`; verificar con typecheck, lint y `pnpm test`.
+- [x] 4b.5 Card «Resumen a pagar»: cuenta regresiva en la misma línea que las fechas («· en 3 días» / «· vencido hace 2 días» / «· vence hoy», terracota), con claves plurales nuevas; card «Resumen en curso»: eyebrow y «en N días» en colores neutros. Web y nativo; verificar con typecheck, lint y `pnpm test`.
 
 ## 5. Cierre
 

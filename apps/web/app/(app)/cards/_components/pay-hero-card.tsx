@@ -19,7 +19,8 @@ type Props = {
 
 /**
  * Terracota hero for the statement that must be paid: big ARS amount (USD
- * subordinate and separate), close/due dates, a countdown, and the
+ * subordinate and separate), one line with close/due dates and the countdown
+ * ("en 3 días" / "vencido hace 2 días"), and the
  * "Registrar pago" CTA. The whole card selects the `apagar` period; the CTA
  * stops propagation so it navigates to the payment flow instead.
  */
@@ -57,30 +58,25 @@ export const PayHeroCard = ({
               </span>
             )}
           </div>
+          {/* Dates and countdown in one line, the same shape as the "en curso"
+              card's close line; the countdown is the one terracota bit, since
+              this is the statement that is actually urgent. */}
           <p className="text-sm text-text-muted">
             {t.rich('detail.pay_sub', {
               close: formatDayMonth(period.end_date),
               due: formatDayMonth(period.due_date),
               b: (chunks) => <b className="font-semibold text-text">{chunks}</b>,
             })}
+            {' · '}
+            <span className="whitespace-nowrap font-bold text-terracotta">
+              {overdue
+                ? t('detail.pay_overdue_since', { days: Math.abs(daysToDue) })
+                : t('detail.pay_due_in', { days: daysToDue })}
+            </span>
           </p>
         </div>
 
         <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
-          <div className="flex flex-col md:items-end">
-            {overdue ? (
-              <span className="text-sm font-bold text-terracotta">
-                {t('detail.pay_overdue', { days: Math.abs(daysToDue) })}
-              </span>
-            ) : (
-              <>
-                <span className="text-3xl font-extrabold leading-none tabular-nums text-terracotta">
-                  {daysToDue}
-                </span>
-                <span className="text-xs text-text-muted">{t('detail.pay_countdown')}</span>
-              </>
-            )}
-          </div>
           <Button
             asChild
             className="w-auto bg-terracotta px-7 hover:bg-terracotta/90 active:bg-terracotta/90"

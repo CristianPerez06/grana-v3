@@ -18,7 +18,7 @@ type Props = {
 
 /**
  * Terracota hero for the statement that must be paid: the big ARS amount (USD
- * subordinate), close/due dates and the countdown. Tapping the body selects the
+ * subordinate), close/due dates and the countdown in one line. Tapping the body selects the
  * period; the "Pagar resumen" CTA (when `onPay` is passed) opens the pay flow.
  */
 export const PayHeroCard = ({
@@ -57,6 +57,8 @@ export const PayHeroCard = ({
         )}
       </View>
 
+      {/* Dates and countdown in one line, the same shape as the "en curso"
+          card's close line; the countdown is the one terracota bit. */}
       <Text className="mt-1 text-sm text-text-muted">
         {stripBold(
           t('cards.detail.pay_sub', {
@@ -64,20 +66,13 @@ export const PayHeroCard = ({
             due: formatDayMonth(period.due_date),
           }),
         )}
+        {' · '}
+        <Text className="font-bold text-terracotta">
+          {overdue
+            ? t('cards.detail.pay_overdue_since', { days: Math.abs(daysToDue) })
+            : t('cards.detail.pay_due_in', { days: daysToDue })}
+        </Text>
       </Text>
-
-      <View className="mt-3 flex-row items-baseline gap-1.5">
-        {overdue ? (
-          <Text className="text-sm font-bold text-terracotta">
-            {t('cards.detail.pay_overdue', { days: Math.abs(daysToDue) })}
-          </Text>
-        ) : (
-          <>
-            <Text className="text-2xl font-extrabold text-terracotta">{daysToDue}</Text>
-            <Text className="text-xs text-text-muted">{t('cards.detail.pay_countdown')}</Text>
-          </>
-        )}
-      </View>
 
       {onPay && (
         <Pressable

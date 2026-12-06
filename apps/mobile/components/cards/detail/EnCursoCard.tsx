@@ -43,7 +43,9 @@ export const EnCursoCard = ({
       style={ringed ? { borderColor: accent, borderWidth: 2 } : undefined}
     >
       <View className="flex-row flex-wrap items-center gap-3">
-        <Text className="text-xs font-extrabold uppercase tracking-wider" style={{ color: accent }}>
+        {/* Neutral text, not the card's color: with a red bank it read as an
+            alarm. The accent stays on the selection border. */}
+        <Text className="text-xs font-extrabold uppercase tracking-wider text-text-soft">
           {t('cards.detail.curso_eyebrow')}
         </Text>
         <View className="flex-row items-center gap-1.5">
@@ -78,7 +80,7 @@ export const EnCursoCard = ({
         </Text>
         {period.is_estimated ? <Text className="italic"> ({t('cards.detail.timeline_estimated_tag')})</Text> : null}
         {' · '}
-        <Text className="font-semibold" style={{ color: accent }}>
+        <Text className="font-bold text-text">
           {t('cards.detail.cycle_in_days', { days: daysToClose })}
         </Text>
       </Text>

@@ -47,10 +47,10 @@ export const EnCursoCard = ({
     >
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span
-              className="text-xs font-extrabold uppercase tracking-[0.12em]"
-              style={{ color: accent }}
-            >
+            {/* Neutral text, not the card's color: with a red bank the eyebrow and
+                the countdown read as an alarm, and nothing here is urgent. The
+                accent stays on the selection ring and the timeline dot. */}
+            <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-text-soft">
               {t('detail.curso_eyebrow')}
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-deep">
@@ -92,7 +92,7 @@ export const EnCursoCard = ({
             </span>
             {period.is_estimated && <span className="italic"> ({t('detail.timeline_estimated_tag')})</span>}
             {' · '}
-            <span className="font-semibold" style={{ color: accent }}>
+            <span className="font-bold text-text">
               {t('detail.cycle_in_days', { days: daysToClose })}
             </span>
           </p>
