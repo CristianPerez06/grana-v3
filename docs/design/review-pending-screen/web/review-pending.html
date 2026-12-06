@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Por revisar — web escritorio</title>
+<link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+<div class="doc">
+  <h1>Vencimientos por revisar: web escritorio</h1>
+  <p class="lead">El bloque desplegable de "Vencimientos por revisar" deja Inicio, Movimientos y el hub. En su lugar queda un aviso de una línea que lleva a una pantalla propia. Las filas y sus acciones viven solo ahí. El contenido real de cada pantalla aparece como bloques grises: no cambia.</p>
+
+  <!-- ================= INICIO ================= -->
+  <h2 class="section-title">1. Inicio, con algo vencido</h2>
+  <p class="section-note">El aviso ocupa el lugar que hoy ocupa el bloque: después del encabezado y antes de la card de saldo. Es dorado porque al menos un vencimiento ya llegó a su fecha.</p>
+  <div class="desk">
+    <nav class="sidebar">
+      <div class="brand">grana</div>
+      <a class="on">Inicio</a><a>Movimientos</a><a>Cuentas</a><a>Tarjetas</a><a>Hogar</a><a>Ahorro e inversión</a>
+    </nav>
+    <main class="desk-main">
+      <div class="ph"><div><h2>Hola</h2><p>Diciembre 2026 ▾</p></div></div>
+
+      <a class="alert due" href="#por-revisar">
+        <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="copy">
+          <span class="l1">7 vencimientos por revisar</span>
+          
+        </span>
+        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+
+      <div class="ph-card hero">Saldo disponible total (sin cambios)<div class="bar w60"></div><div class="bar w40"></div><div class="bar w80"></div></div>
+      <div class="grid2">
+        <div class="ph-card">Cuánto gastaste<div class="bar w80"></div><div class="bar w60"></div></div>
+        <div class="ph-card">Compromisos del próximo mes<div class="bar w60"></div><div class="bar w80"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MOVIMIENTOS ================= -->
+  <h2 class="section-title">2. Movimientos, solo con vencimientos próximos</h2>
+  <p class="section-note">Variante neutra: lo que queda por revisar todavía no llegó a su fecha (por ejemplo, un vencimiento que desvinculaste). El link "Ver recurrencias" del encabezado no cambia.</p>
+  <div class="desk">
+    <nav class="sidebar">
+      <div class="brand">grana</div>
+      <a>Inicio</a><a class="on">Movimientos</a><a>Cuentas</a><a>Tarjetas</a><a>Hogar</a><a>Ahorro e inversión</a>
+    </nav>
+    <main class="desk-main">
+      <div class="ph">
+        <div><h2>Movimientos</h2><p>Diciembre 2026 · <span class="link">Ver recurrencias ›</span></p></div>
+        <button class="btn">+ Registrar movimiento</button>
+      </div>
+
+      <a class="alert" href="#por-revisar">
+        <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="copy"><span class="l1">1 vencimiento por revisar</span></span>
+        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+
+      <div class="ph-card">¿En qué se fue? (sin cambios)<div class="bar w80"></div><div class="bar w60"></div></div>
+      <div class="ph-card">Reintegros a confirmar (sin cambios)<div class="bar w40"></div></div>
+      <div class="ph-card">Historial de movimientos (sin cambios)<div class="bar w80"></div><div class="bar w80"></div><div class="bar w60"></div><div class="bar w80"></div></div>
+    </main>
+  </div>
+
+  <!-- ================= HUB ================= -->
+  <h2 class="section-title">3. Hub de recurrencias</h2>
+  <p class="section-note">El mismo aviso reemplaza al bloque que hoy abre el hub. Debajo siguen "Lo que viene" y las pestañas, sin cambios.</p>
+  <div class="desk">
+    <nav class="sidebar">
+      <div class="brand">grana</div>
+      <a>Inicio</a><a class="on">Movimientos</a><a>Cuentas</a><a>Tarjetas</a><a>Hogar</a><a>Ahorro e inversión</a>
+    </nav>
+    <main class="desk-main">
+      <div class="ph">
+        <div><span class="back">‹ Movimientos</span><h2>Recurrencias</h2><p>Tus gastos e ingresos que se repiten</p></div>
+        <button class="btn">+ Nueva recurrencia</button>
+      </div>
+
+      <a class="alert due" href="#por-revisar">
+        <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="copy">
+          <span class="l1">7 vencimientos por revisar</span>
+          
+        </span>
+        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+
+      <div class="ph-card">Lo que viene (sin cambios)<div class="bar w80"></div><div class="bar w60"></div></div>
+      <div class="ph-card">Activas · Pausadas · Finalizadas (sin cambios)<div class="bar w80"></div><div class="bar w80"></div><div class="bar w60"></div></div>
+    </main>
+  </div>
+
+  <!-- ================= POR REVISAR ================= -->
+  <h2 class="section-title" id="por-revisar">4. Pantalla nueva: Por revisar (<code>/transactions/recurring/review</code>)</h2>
+  <p class="section-note">Las filas y las acciones son las de hoy. Lo que cambia: no hay nada que plegar, no hay una línea por cada recurrencia trabada (la lista ya muestra cada vencimiento) y el aviso de éxito vive en la pantalla. "Volver" lleva a la pantalla desde la que entraste; si entraste directo por la URL, lleva a Recurrencias.</p>
+  <div class="desk">
+    <nav class="sidebar">
+      <div class="brand">grana</div>
+      <a>Inicio</a><a class="on">Movimientos</a><a>Cuentas</a><a>Tarjetas</a><a>Hogar</a><a>Ahorro e inversión</a>
+    </nav>
+    <main class="desk-main">
+      <div class="ph">
+        <div><span class="back">‹ Volver</span><h2>Vencimientos por revisar</h2><p>Todavía no sabemos si los pagaste</p></div>
+      </div>
+
+      <div class="success"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>Movimiento confirmado.</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+
+      <p class="rebuild" style="margin:0">Todavía estamos recuperando vencimientos anteriores; estos conteos pueden aumentar.</p>
+
+      <section class="card">
+        <div class="list-head"><h3>7 por revisar</h3></div>
+
+        <div class="item">
+          <div class="top">
+            <span class="cat" style="background:#3A6B8A1A">📶<span class="rep"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span></span>
+            <div><div class="name">Internet</div><div class="meta">Mensual · Banco Galicia</div></div>
+            <span class="amt">−$ 32.500</span>
+          </div>
+          <div class="under">
+            <span class="urg over">Vencido hace 86 días</span>
+            <span class="preview">Al registrarlo: gasto de $ 32.500 el 10 sep desde Banco Galicia</span>
+            <div class="actions"><button class="btn sm">Confirmar</button><button class="btn sm sec">Ya lo tengo cargado</button><button class="btn sm ghost">Omitir</button></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="top">
+            <span class="cat" style="background:#3A6B8A1A">📶<span class="rep"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span></span>
+            <div><div class="name">Internet</div><div class="meta">Mensual · Banco Galicia</div></div>
+            <span class="amt">−$ 32.500</span>
+          </div>
+          <div class="under">
+            <span class="urg over">Vencido hace 56 días</span>
+            <span class="preview">Al registrarlo: gasto de $ 32.500 el 10 oct desde Banco Galicia</span>
+            <div class="actions"><button class="btn sm">Confirmar</button><button class="btn sm sec">Ya lo tengo cargado</button><button class="btn sm ghost">Omitir</button></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="top">
+            <span class="cat" style="background:#10B9811A">💼<span class="rep"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span></span>
+            <div><div class="name">Sueldo</div><div class="meta">Mensual · Banco Galicia</div></div>
+            <span class="amt inc">+$ 1.850.000</span>
+          </div>
+          <div class="under">
+            <span class="urg over">Vence hoy</span>
+            <span class="preview">Al registrarlo: ingreso de $ 1.850.000 el 5 dic en Banco Galicia</span>
+            <div class="actions"><button class="btn sm">Confirmar</button><button class="btn sm sec">Ya lo tengo cargado</button><button class="btn sm ghost">Omitir</button></div>
+          </div>
+        </div>
+
+        <div class="item" style="color:var(--text-soft);font-size:13px;font-weight:600">… 4 filas más, iguales</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= TODO AL DÍA ================= -->
+  <h2 class="section-title">5. Por revisar, después de resolver el último</h2>
+  <p class="section-note">La pantalla no queda vacía ni te saca sola: dice "Todo al día" y ofrece volver. De vuelta en Inicio, Movimientos o el hub, el aviso ya no aparece.</p>
+  <div class="desk">
+    <nav class="sidebar">
+      <div class="brand">grana</div>
+      <a>Inicio</a><a class="on">Movimientos</a><a>Cuentas</a><a>Tarjetas</a><a>Hogar</a><a>Ahorro e inversión</a>
+    </nav>
+    <main class="desk-main">
+      <div class="ph"><div><span class="back">‹ Volver</span><h2>Vencimientos por revisar</h2><p>Todavía no sabemos si los pagaste</p></div></div>
+      <div class="success"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>Movimiento omitido.</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <section class="card">
+        <div class="allclear">
+          <span class="ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg></span>
+          <h3>Todo al día</h3>
+          <p>No tenés vencimientos por revisar.</p>
+          <button class="btn sec" style="margin-top:6px">Volver</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

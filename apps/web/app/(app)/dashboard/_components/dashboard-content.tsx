@@ -9,7 +9,7 @@ import { SharedStripContainer } from './shared-strip-container'
 import { SpentCardContainer } from './spent-card-container'
 import { SpentCardSkeleton } from './spent-card-skeleton'
 import { SaveSuggestionStrip } from '@/lib/savings/components/save-suggestion-strip'
-import { PendingRecurrencesBlockContainer } from '@/lib/recurrences/components/pending-recurrences-block-container'
+import { ReviewPendingAlert } from '@/lib/recurrences/components/review-pending-alert'
 
 // Dashboard composition (design handoff `docs/design/dashboard-home/`), four
 // blocks in fixed order: "Saldo disponible total" (full width) → "Cuánto
@@ -35,8 +35,9 @@ export const DashboardContent = async () => {
         {/* Vencimientos por revisar. Va en el INICIO porque es donde empieza la
             sesión: vivía solo en Movimientos y en el hub, así que un usuario
             podía tener vencimientos sin revisar y no enterarse nunca. Arriba de
-            todo, porque es lo único de esta pantalla que espera una decisión. */}
-        <PendingRecurrencesBlockContainer />
+            todo, porque es lo único de esta pantalla que espera una decisión.
+            Una sola línea que lleva a su pantalla: las filas ya no viven acá. */}
+        <ReviewPendingAlert origin="dashboard" />
 
         <SaveSuggestionStrip year={currentYear} month={currentMonth} />
 

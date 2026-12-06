@@ -165,7 +165,7 @@ function PendingRow({
 }
 
 // Feed block listing reimbursements awaiting confirmation, separate from the
-// history — a sibling of `PendingRecurrencesBlock`. Confirm reconciles the real
+// history — a sibling of the recurrences review list (`PendingRecurrencesList`). Confirm reconciles the real
 // amount/date and moves the reintegro into the ledger; cancel drops it. Unscoped
 // read (all accounts); the account detail uses its own scoped, read-only card.
 //

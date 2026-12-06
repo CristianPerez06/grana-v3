@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aviso de vencimientos por revisar — variantes</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 460px)); gap: 28px 32px; }
+  .cell { display: flex; flex-direction: column; gap: 8px; }
+  .cell h4 { margin: 0; font-size: 13px; font-weight: 800; }
+  .cell p { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .canvas { background: var(--page); border-radius: 16px; padding: 18px; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>El aviso: variantes</h1>
+  <p class="lead">Es una sola pieza que se usa igual en Inicio, Movimientos y el hub, en web y en nativo. Siempre es una sola línea con el conteo. Lo único que cambia es el color: dorado si algún vencimiento ya llegó a su fecha, neutro si todos son futuros. Sin nada por revisar, el aviso no aparece.</p>
+
+  <div class="grid">
+    <div class="cell">
+      <h4>A. Algo vencido</h4>
+      <div class="canvas">
+        <a class="alert due" href="#">
+          <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="copy"><span class="l1">2 vencimientos por revisar</span></span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <p>Dorado. Hay al menos un vencimiento de hoy o anterior. Da lo mismo que sean 2 o 30: es la misma línea, con otro número.</p>
+    </div>
+
+    <div class="cell">
+      <h4>B. Solo vencimientos que todavía no llegaron</h4>
+      <div class="canvas">
+        <a class="alert" href="#">
+          <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="copy"><span class="l1">1 vencimiento por revisar</span></span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <p>Neutro (slate). Pasa, por ejemplo, cuando desvinculás un pago de un vencimiento cuya fecha todavía no llegó.</p>
+    </div>
+
+    <div class="cell">
+      <h4>C. No se pudo leer</h4>
+      <div class="canvas">
+        <div class="alert" style="border-color:#F0D2CC">
+          <span class="tile" style="background:#FBECE9;color:#C54B3C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span>
+          <span class="copy"><span class="l1">No pudimos revisar tus vencimientos</span><span class="l2">Puede que tengas alguno pendiente.</span></span>
+          <button class="btn sm sec">Reintentar</button>
+        </div>
+      </div>
+      <p>Si la lectura falla, se sigue mostrando el aviso de error que existe hoy (<code>RecurrenceFailureNotice</code>), en el lugar del aviso. Que no se pueda leer no es lo mismo que no tener nada: no se oculta. El texto de este mock es ilustrativo; se usa el que ya existe.</p>
+    </div>
+
+    <div class="cell">
+      <h4>D. Mientras carga</h4>
+      <div class="canvas">
+        <div class="alert" style="pointer-events:none">
+          <span class="tile" style="background:var(--border-soft)"></span>
+          <span class="copy"><span class="bar" style="height:12px;width:55%;border-radius:6px;background:var(--border-soft)"></span></span>
+        </div>
+      </div>
+      <p>A decidir en el diseño: reservar el lugar con un esqueleto del mismo alto, para que la pantalla no salte cuando aparece, o no mostrar nada hasta tener el dato, como hoy hace el bloque.</p>
+    </div>
+
+    <div class="cell">
+      <h4>E. Nada por revisar</h4>
+      <div class="canvas" style="color:var(--text-soft);font-size:13px;font-weight:600">(el aviso no se renderiza)</div>
+      <p>No ocupa lugar ni muestra un estado vacío en Inicio, Movimientos o el hub. "Todo al día" aparece solo en la pantalla "Por revisar".</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

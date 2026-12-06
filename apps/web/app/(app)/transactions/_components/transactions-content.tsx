@@ -4,7 +4,7 @@ import { QuickAddFab } from '@/lib/transactions/components/quick-add-fab'
 import { CategorySpendingOverviewContainer } from './category-spending-overview-container'
 import { MovementFiltersContainer } from './movement-filters-container'
 import { MovementListContainer } from './movement-list-container'
-import { PendingRecurrencesBlockContainer } from '@/lib/recurrences/components/pending-recurrences-block-container'
+import { ReviewPendingAlert } from '@/lib/recurrences/components/review-pending-alert'
 import { PendingReimbursementsBlockContainer } from './pending-reimbursements-block-container'
 import { RecurrenceSuggestionBannerContainer } from './recurrence-suggestion-banner-container'
 
@@ -33,7 +33,7 @@ export function TransactionsContent() {
     <>
       <section className="flex min-w-0 flex-col gap-4">
         <RecurrenceSuggestionBannerContainer />
-        <PendingRecurrencesBlockContainer />
+        <ReviewPendingAlert origin="transactions" />
         <PendingReimbursementsBlockContainer />
         <CategorySpendingOverviewContainer />
         <section className="flex flex-col gap-3">

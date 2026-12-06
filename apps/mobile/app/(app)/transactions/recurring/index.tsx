@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react-native'
 import { duplicateRuleIds, type RecurrenceSummary } from '@grana/recurrences'
 import { PageHeader } from '../../../../components/ui/PageHeader'
+import { ReviewPendingAlert } from '../../../../components/recurrences/ReviewPendingAlert'
 import { Segmented } from '../../../../components/ui/Segmented'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
 import { RecurrenceRuleCard } from '../../../../components/recurrences/RecurrenceRuleCard'
@@ -86,6 +87,9 @@ export default function RecurringHubScreen() {
         }
       />
       <ScrollView contentContainerClassName="gap-4 px-6 py-6 pb-16">
+        {/* Same alert as web's hub: the pending occurrences are resolved on
+            their own screen. The native hub used to show nothing about them. */}
+        <ReviewPendingAlert origin="hub" />
         <Segmented
           value={tab}
           options={options}

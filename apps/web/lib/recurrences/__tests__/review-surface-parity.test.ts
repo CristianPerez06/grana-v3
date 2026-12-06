@@ -23,10 +23,25 @@ const read = (relative: string) => readFileSync(path.join(repoRoot, relative), '
 const WEB_SHELL = 'apps/web/app/(app)/_components/app-shell.tsx'
 const NATIVE_SHELL = 'apps/mobile/app/(app)/_layout.tsx'
 
-const WEB_BLOCK = 'apps/web/lib/recurrences/components/pending-recurrences-block.tsx'
-const NATIVE_BLOCK = 'apps/mobile/components/recurrences/PendingRecurrencesBlock.tsx'
+// The rows of «Vencimientos por revisar», on their own screen.
+const WEB_BLOCK = 'apps/web/lib/recurrences/components/review-pending-list.tsx'
+const NATIVE_BLOCK = 'apps/mobile/components/recurrences/PendingRecurrencesList.tsx'
 
-const WEB_FEED = 'apps/web/lib/recurrences/components/pending-recurrences-block-container.tsx'
+const WEB_FEED = 'apps/web/lib/recurrences/components/review-pending-screen.tsx'
+
+// The one-line alert that leads to that screen.
+const WEB_ALERT = 'apps/web/lib/recurrences/components/review-pending-alert.tsx'
+const NATIVE_ALERT = 'apps/mobile/components/recurrences/ReviewPendingAlert.tsx'
+
+// The surfaces that show the alert — and must not show the rows.
+const ALERT_SURFACES = [
+  ['apps/web/app/(app)/dashboard/_components/dashboard-content.tsx', 'dashboard'],
+  ['apps/web/app/(app)/transactions/_components/transactions-content.tsx', 'transactions'],
+  ['apps/web/app/(app)/transactions/recurring/page.tsx', 'hub'],
+  ['apps/mobile/app/(app)/dashboard.tsx', 'dashboard'],
+  ['apps/mobile/app/(app)/transactions/index.tsx', 'transactions'],
+  ['apps/mobile/app/(app)/transactions/recurring/index.tsx', 'hub'],
+] as const
 
 // Every surface that used to host the materialization notice, or a generation
 // trigger of its own. None of them may host one now: the notice is the shell's.
@@ -60,10 +75,8 @@ describe('both review blocks read the vencimiento, not the legacy column', () =>
     expect(read(file)).toMatch(/\.due_date\b/)
   })
 
-  it.each([WEB_BLOCK, NATIVE_BLOCK])('%s shares the urgency and collapse rules', (file) => {
-    const source = read(file)
-    expect(source).toContain('reviewUrgency')
-    expect(source).toContain('REVIEW_BLOCK_STARTS_OPEN')
+  it.each([WEB_BLOCK, NATIVE_BLOCK])('%s shares the urgency rule', (file) => {
+    expect(read(file)).toContain('reviewUrgency')
   })
 })
 
@@ -84,10 +97,12 @@ describe('both review blocks offer the same actions on a row', () => {
     expect(read(file)).not.toContain('resolveAheadMessageKeys')
   })
 
-  it.each([WEB_BLOCK, NATIVE_BLOCK])('%s keeps the stuck-rule lines outside the fold', (file) => {
-    // The block always starts collapsed; these lines are what keeps a backlog
-    // from hiding behind it. Behind `isOpen` they would vanish with the rows.
-    expect(read(file)).not.toMatch(/isOpen\s*&&\s*stuck\.length/)
+  it.each([WEB_BLOCK, NATIVE_BLOCK])('%s neither folds nor names stuck rules', (file) => {
+    // The rows live on their own screen now, all in view, and the per-rule
+    // «trabada» lines were dropped: with many rules behind they became a long
+    // list repeating what the rows already show.
+    const source = read(file)
+    expect(source).not.toMatch(/isOpen|stuck/)
   })
 })
 
@@ -117,6 +132,33 @@ describe('a failed read of the pending occurrences is visible on both platforms'
     // `data ?? []` is the shape of the defect: it turns the error into an empty
     // list, and the block then renders nothing at all.
     expect(source).not.toMatch(/data\s*\?\?\s*\[\]\s*$/m)
+  })
+})
+
+describe('the review alert is the same on both platforms', () => {
+  it.each([WEB_ALERT, NATIVE_ALERT])('%s takes its tone from the shared decision', (file) => {
+    const source = read(file)
+    expect(source).toContain('reviewAlertTone')
+    expect(source).toContain('pending.alert')
+    expect(source).toContain('reviewScreenHref(origin)')
+  })
+
+  it.each([WEB_ALERT, NATIVE_ALERT])('%s tells a failed read apart from nothing', (file) => {
+    const source = read(file)
+    expect(source).toContain('reviewFeedState')
+    expect(source).toContain('RecurrenceFailureNotice')
+  })
+
+  it.each([WEB_ALERT, NATIVE_ALERT])('%s draws the gold from the token, not a hex', (file) => {
+    const source = read(file)
+    expect(source).toContain('border-warning-border')
+    expect(source).not.toMatch(/#EAD9A8/i)
+  })
+
+  it.each(ALERT_SURFACES)('%s shows the alert, not the rows', (file, origin) => {
+    const source = read(file)
+    expect(source).toContain(`<ReviewPendingAlert origin="${origin}"`)
+    expect(source).not.toMatch(/PendingRecurrencesList|PendingRecurrencesBlock/)
   })
 })
 
@@ -197,8 +239,8 @@ describe('the pending read comes back, one way or another', () => {
   // The deadline is only half of it: one automatic retry on top of 15 seconds is
   // thirty seconds of the same silence, and the user never asked for the second
   // attempt. Native has no test runner, so this stands in for it there; web's is
-  // exercised for real in `pending-review-feed.test.tsx`.
-  it.each([WEB_FEED, NATIVE_BLOCK])('%s does not retry it behind the user', (file) => {
+  // exercised for real in `review-pending-feed.test.tsx`.
+  it.each([WEB_FEED, NATIVE_BLOCK, WEB_ALERT, NATIVE_ALERT])('%s does not retry it behind the user', (file) => {
     expect(read(file)).toContain('retry: false')
   })
 })

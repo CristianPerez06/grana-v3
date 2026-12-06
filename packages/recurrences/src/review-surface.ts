@@ -14,21 +14,6 @@ import type { PendingRecurrenceInstance, RecurrenceInstance } from './types'
  * August be sorted and displayed by the day it was paid in September.
  */
 
-/**
- * The block ALWAYS starts collapsed, whatever it holds — overdue or not.
- *
- * It used to open whenever anything was due, so that a backlog would not be
- * hidden. In daily use that pushed the rest of the screen out of view, and the
- * user decided against it (`link-from-review-block`). Nothing overdue is hidden
- * by collapsing: the header keeps the count, and the stuck-rule lines and the
- * rebuild notice stay outside the fold. Only the rows fold.
- *
- * A constant and not a function of the rows, on purpose: a function that
- * ignores its arguments would claim to decide something it does not. It lives
- * here so both platforms read the same answer, and the parity test pins that.
- */
-export const REVIEW_BLOCK_STARTS_OPEN = false
-
 export type ReviewUrgency =
   | { kind: 'overdue'; days: number }
   | { kind: 'due_today' }
@@ -132,75 +117,60 @@ export function reviewFeedState(query: {
   return query.data.length === 0 ? { kind: 'empty' } : { kind: 'list', refreshFailed: false }
 }
 
-export type StuckRule = {
-  recurrence_id: string
-  /** The vencimiento of the oldest unresolved occurrence. */
-  since: string
-  /** How many unresolved occurrences of this rule, already arrived, are THERE TO REVIEW. */
-  count: number
+export type ReviewAlertTone = 'due' | 'upcoming'
+
+/**
+ * The tone of the one-line "N vencimientos por revisar" alert.
+ *
+ * `due` when at least one unresolved occurrence has already arrived — today or
+ * before — and `upcoming` when every one of them is still in the future (the
+ * occurrence unlinking leaves behind, typically). What has not arrived is not a
+ * backlog, so it does not get the gold.
+ *
+ * It asks the same question `reviewUrgency` asks of each row, so the alert and
+ * the rows it leads to cannot disagree about whether anything is overdue.
+ */
+export function reviewAlertTone(
+  instances: Pick<PendingRecurrenceInstance, 'due_date'>[],
+  today: string,
+): ReviewAlertTone {
+  return instances.some((instance) => reviewUrgency(instance.due_date, today).kind !== 'due_in')
+    ? 'due'
+    : 'upcoming'
+}
+
+/** The surfaces that show the review alert, as carried in the screen's `from`. */
+export const REVIEW_ORIGINS = ['dashboard', 'transactions', 'hub'] as const
+
+export type ReviewOrigin = (typeof REVIEW_ORIGINS)[number]
+
+/** The review screen's route, on both platforms. */
+export const REVIEW_SCREEN_PATH = '/transactions/recurring/review'
+
+/** Where the alert on `origin` sends the user: the review screen, remembering where they were. */
+export function reviewScreenHref(origin: ReviewOrigin): string {
+  return `${REVIEW_SCREEN_PATH}?from=${origin}`
+}
+
+const ORIGIN_PATHS: Record<ReviewOrigin, string> = {
+  dashboard: '/dashboard',
+  transactions: '/transactions',
+  hub: '/transactions/recurring',
 }
 
 /**
- * WHICH RULES ARE STUCK — the thing the app used to keep to itself.
+ * Where «Volver» leads from the review screen. The surface the user tapped the
+ * alert on; the hub when they got there any other way — a typed URL, a missing
+ * or unknown `from` — because the screen hangs off the hub.
  *
- * A rule is stuck when it has piled up occurrences nobody resolved. Saying so
- * costs nothing and is what turns a three-day annoyance into something the user
- * can act on; the silence is what let #96 run for three months.
- *
- * THE THRESHOLD: two or more unresolved occurrences WHOSE DATE HAS ARRIVED.
- * Counting every row would flag a fortnightly rule that produced the month's
- * two occurrences and owes neither yet, or a rule whose only extra row is an
- * occurrence the user unlinked ahead of its date. `something is overdue` alone
- * would flag anyone who did not open the app over a weekend. Two arrived
- * occurrences describe a rule that stopped moving.
- *
- * IT IS A PROPERTY OF THE RULE, not of the block. Three rules with one overdue
- * each are not three stuck rules — that is a user who was away for a few days,
- * and calling it stuck would be alarmism. The block's list stays flat; the count
- * is per rule.
- *
- * THE COUNT IS WHAT EXISTS, NOT THE BACKLOG. Overdue occurrences materialize in
- * bounded runs (`RECONSTRUCTION_BATCH_SIZE`) and continue on the next one, so a
- * long backlog can still owe rows. Counting them is counting what is there to
- * review, which is why the copy says "para revisar" and never "en total".
- *
- * WHETHER THE REBUILD IS STILL RUNNING IS NOT ASKED HERE, and that is deliberate.
- * The only signal available is the materialization's `remaining`, which is a
- * SINGLE NUMBER FOR THE WHOLE RUN — it does not say which rule owes it, and the
- * generator only ever queries `status = 'active'` rules. Attributing it to each
- * rule would make a paused rule announce that we are still recovering "its"
- * backlog while the generator is not looking at it at all. The surface says it
- * once, globally, instead.
- *
- * A rule's `status` does not exempt it. A paused rule with occurrences piled up
- * is stuck too: pausing explains why no more arrive, not why the ones already
- * there stay unresolved.
+ * A parameter and not the history: on native the dashboard's alert pushes into
+ * the Movimientos stack, so `back()` would land on Movimientos, not where the
+ * user was. Same pattern as the rule detail's `from`.
  */
-export function stuckRules(
-  instances: Pick<PendingRecurrenceInstance, 'due_date' | 'recurrence'>[],
-  today: string,
-): StuckRule[] {
-  const byRule = new Map<string, string[]>()
-  for (const instance of instances) {
-    // ONLY WHAT HAS ALREADY ARRIVED. An unresolved occurrence dated after today
-    // — the one unlinking leaves behind, typically — is not a rule that stopped
-    // moving, so it neither makes a rule stuck nor counts on its line.
-    if (instance.due_date > today) continue
-    const dates = byRule.get(instance.recurrence.id)
-    if (dates) dates.push(instance.due_date)
-    else byRule.set(instance.recurrence.id, [instance.due_date])
-  }
-
-  const stuck: StuckRule[] = []
-  for (const [recurrence_id, dates] of byRule) {
-    if (dates.length < 2) continue
-    // Every date here has already arrived, so "the oldest is overdue" holds by
-    // construction. Reducing keeps the comparison textual on ISO dates.
-    const since = dates.reduce((oldest, date) => (date < oldest ? date : oldest))
-    stuck.push({ recurrence_id, since, count: dates.length })
-  }
-  stuck.sort((a, b) => a.since.localeCompare(b.since) || a.recurrence_id.localeCompare(b.recurrence_id))
-  return stuck
+export function reviewBackHref(from: string | null | undefined): string {
+  return (REVIEW_ORIGINS as readonly string[]).includes(from ?? '')
+    ? ORIGIN_PATHS[from as ReviewOrigin]
+    : ORIGIN_PATHS.hub
 }
 
 // ── Qué se puede hacer para deshacer una resolución ──────────────────────────
