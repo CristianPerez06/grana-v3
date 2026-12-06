@@ -133,6 +133,10 @@ module.exports = {
     "warning-bg": {
       "DEFAULT": "rgba(196, 154, 60, 0.10)"
     },
+    "warning-border": {
+      "DEFAULT": "#EAD9A8",
+      "dark": "rgba(196, 154, 60, 0.34)"
+    },
     "savings-unassigned-bg": {
       "DEFAULT": "#F8EFDA",
       "dark": "rgba(196, 154, 60, 0.12)"

@@ -110,27 +110,6 @@ filas de split, y la deuda del hogar se derive como con cualquier gasto comparti
 - **WHEN** un usuario confirma una instancia recurrente sin `household_id`
 - **THEN** el gasto se crea individual, sin marca de compartido ni filas de split
 
-### Requirement: El hub de recurrencias señala las instancias compartidas
-
-El sistema SHALL marcar visualmente las instancias compartidas pendientes con un sello
-"Compartido" en toda superficie de recurrencias que las liste para confirmar —el hub y el
-bloque «Vencimientos por revisar» de Movimientos y del inicio—, de modo que el usuario sepa
-antes de confirmar que el movimiento se va a repartir con el hogar. La acción de confirmar
-SHALL vivir en esas superficies de recurrencias y NO SHALL ofrecerse en el módulo
-Compartido, que sólo avisa y lleva al hub; el módulo Compartido refleja el gasto recién
-cuando la instancia se confirma (base caja).
-
-#### Scenario: Instancia compartida pendiente muestra el sello
-
-- **WHEN** el hub de recurrencias lista una instancia pendiente con `household_id`
-- **THEN** la fila muestra un sello "Compartido"; una instancia individual no lo muestra
-
-#### Scenario: El bloque de por revisar también muestra el sello
-
-- **WHEN** el bloque «Vencimientos por revisar» lista una instancia pendiente con `household_id`
-- **THEN** la fila muestra el sello "Compartido" y ofrece confirmarla desde ahí
-- **AND** el módulo Compartido no ofrece confirmarla: sólo avisa que hay compartidos por confirmar
-
 ### Requirement: Vincular un movimiento a una regla compartida no altera la deuda en silencio
 
 Cuando la regla es compartida, vincular un movimiento existente puede cambiar la deuda entre los
@@ -318,3 +297,25 @@ Sin ocurrencias que cuenten, el aviso NO SHALL mostrarse.
 
 - **WHEN** hoy es `2026-10-07` y hay una ocurrencia compartida sin resolver del `2026-09-30` y otra del `2026-11-23`
 - **THEN** el aviso dice que hay un gasto compartido recurrente por confirmar
+
+### Requirement: Las superficies de recurrencias señalan las instancias compartidas pendientes
+
+El sistema SHALL marcar visualmente las instancias compartidas pendientes con un sello
+"Compartido" en toda superficie de recurrencias que las liste para confirmar —el hub y la
+pantalla «Vencimientos por revisar», a la que llevan los avisos de Movimientos, del inicio y del
+hub—, de modo que el usuario sepa
+antes de confirmar que el movimiento se va a repartir con el hogar. La acción de confirmar
+SHALL vivir en esas superficies de recurrencias y NO SHALL ofrecerse en el módulo
+Compartido, que sólo avisa y lleva al hub; el módulo Compartido refleja el gasto recién
+cuando la instancia se confirma (base caja).
+
+#### Scenario: Instancia compartida pendiente muestra el sello
+
+- **WHEN** el hub de recurrencias lista una instancia pendiente con `household_id`
+- **THEN** la fila muestra un sello "Compartido"; una instancia individual no lo muestra
+
+#### Scenario: La pantalla de por revisar también muestra el sello
+
+- **WHEN** la pantalla «Vencimientos por revisar» lista una instancia pendiente con `household_id`
+- **THEN** la fila muestra el sello "Compartido" y ofrece confirmarla desde ahí
+- **AND** el módulo Compartido no ofrece confirmarla: sólo avisa que hay compartidos por confirmar

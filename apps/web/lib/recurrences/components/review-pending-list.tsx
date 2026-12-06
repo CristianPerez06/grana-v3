@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, ChevronDown, Clock, Link2, Pencil, Repeat, Users, X } from 'lucide-react'
+import { Check, ChevronDown, Link2, Pencil, Repeat, Users, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { formatDateISO, formatShortDate, getTodayAR } from '@/lib/date'
 import { getCategoryName, getSubcategoryName } from '@/lib/categories/display'
@@ -17,13 +18,11 @@ import {
   recurrenceTitle,
   resolutionPreview,
   reviewUrgency,
-  REVIEW_BLOCK_STARTS_OPEN,
-  stuckRules,
-  type StuckRule,
 } from '@grana/recurrences'
 import { useShowCents } from '@/lib/preferences-context'
 import { parseMoneyInput } from '@grana/validation'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { AccountAvatar } from '@/components/ui/account-avatar'
 import { Popover } from '@/components/ui/popover'
 import { MoneyAmountInput } from '@/components/ui/money-amount-input'
@@ -45,6 +44,8 @@ type Props = {
   accounts?: MovementFormAccount[]
   /** Current available balance per account+currency, for the soft warning. */
   availableByAccount?: Record<string, Record<'ARS' | 'USD', number>>
+  /** Where «Volver» leads once the list is empty — the surface the user came from. */
+  backHref: string
 }
 
 
@@ -56,10 +57,20 @@ const WILL_CREATE_KEY = {
   transfer: 'pending.will_create.transfer',
 } as const
 
-export const PendingRecurrencesBlock = ({
+/**
+ * The rows of «Vencimientos por revisar», on their own screen.
+ *
+ * This used to be a collapsible block mounted on the dashboard, Movimientos and
+ * the hub. With many occurrences it took half of each of those screens, so they
+ * now show a one-line alert (`ReviewPendingAlert`) and the rows live here, with
+ * nothing to fold. The per-rule «trabada» lines went with it: the list already
+ * shows every occurrence with its own urgency.
+ */
+export const PendingRecurrencesList = ({
   pending,
   accounts,
   availableByAccount,
+  backHref,
 }: Props) => {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -90,52 +101,11 @@ export const PendingRecurrencesBlock = ({
   const [activeId, setActiveId] = useState<string | null>(null)
   const [errorByInstance, setErrorByInstance] = useState<Record<string, string>>({})
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
-  // OPEN whenever anything is already due, however many there are. It used to do
-  // the opposite — collapse from two onwards — so the more the user had to
-  // review, the better it was hidden. That was one of the three symptoms behind
-  // this change: "la veo en Recurrencias pero no me aparece el aviso".
-  //
-  // Only a block made entirely of occurrences that have NOT fallen due yet stays
-  // collapsed, and it is not really this block's job to shout about those.
-  const [isOpen, setIsOpen] = useState(REVIEW_BLOCK_STARTS_OPEN)
-
-  // WHICH RULES STOPPED MOVING. Read from the same materialization context the
-  // failure notice uses, so the count can say whether it is the whole backlog or
-  // only what exists so far — the reconstruction runs in bounded batches and
-  // continues on the next one.
+  // Whether the materialization still owes occurrences. Said ONCE for the
+  // screen: `remaining` is one number for the whole run and the generator only
+  // looks at active rules, so it identifies no rule.
   const materialization = useRecurrenceMaterialization()
-  const stuck = stuckRules(pending, todayISO)
-  // Said ONCE, not per rule: `remaining` is one number for the whole run and the
-  // generator only looks at active rules, so hanging it off each line would have
-  // a paused rule claim we are recovering a backlog nobody is recovering.
   const stillRebuilding = (materialization?.remaining ?? 0) > 0
-
-  /**
-   * The rule's name AS IT IS NOW, the same way the hub derives it.
-   *
-   * NOT `instance.description` and NOT `instance.category`: those are the
-   * occurrence's own snapshot, editable one row at a time. Reading them would
-   * let a single edited pendiente rename the notice, and would keep saying
-   * "Internet" after the rule was renamed to "Fibra hogar" — on a sentence whose
-   * whole job is to name the rule.
-   *
-   * The rule carries its OWN categoría and subcategoría on this read
-   * (`attachRuleClassification`), so every step is the rule's and the notice says
-   * exactly what the hub says about the same rule. The ORDER is
-   * `recurrenceTitle`'s, shared with every other surface that names a rule.
-   */
-  const ruleTitle = (recurrenceId: string): string => {
-    const rule = pending.find((instance) => instance.recurrence.id === recurrenceId)?.recurrence
-    if (!rule) return t('pending.stuck_unnamed')
-    return (
-      recurrenceTitle({
-        description: rule.description,
-        subcategory: rule.subcategory ? getSubcategoryName(rule.subcategory, tRoot) : null,
-        category: rule.category ? getCategoryName(rule.category, tRoot) : null,
-        type: tTx(`types.${rule.movement_type}` as 'types.income'),
-      }) ?? t('pending.stuck_unnamed')
-    )
-  }
 
   // Edit mode: at most one instance edited at a time, to keep UI focused.
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -144,8 +114,6 @@ export const PendingRecurrencesBlock = ({
   const [editDescription, setEditDescription] = useState('')
   const [editAccountId, setEditAccountId] = useState('')
   const [accountPickerOpen, setAccountPickerOpen] = useState(false)
-
-  if (pending.length === 0 && !successMessage) return null
 
   // Accounts this instance can be confirmed with. The currency is fixed by the
   // instance (bimoneda: never mixed), and the movement type rules out families:
@@ -316,43 +284,9 @@ export const PendingRecurrencesBlock = ({
   }
 
   return (
-    <section
-      className="overflow-hidden rounded-[22px] border bg-card"
-      style={{ borderColor: '#EAD9A8', boxShadow: '0 0 0 4px rgba(181,138,30,0.06)' }}
-    >
-      {/* Hub header — collapsible toggle */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        aria-expanded={isOpen}
-        className="flex w-full items-center gap-3 px-4 pb-3.5 pt-4 text-left transition-colors hover:bg-page/40 sm:gap-3.5 sm:px-6 sm:pb-4 sm:pt-5"
-      >
-        <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-[13px] sm:size-11"
-          style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning)' }}
-        >
-          <Clock className="size-5 sm:size-[22px]" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-extrabold leading-tight tracking-[-0.02em] text-text sm:text-[18px]">{t('pending.title')}</h2>
-          <p className="mt-0.5 hidden text-sm font-medium text-text-muted sm:block">{t('pending.subtitle')}</p>
-        </div>
-        {pending.length > 0 && (
-          <span
-            className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold sm:px-3.5 sm:py-1.5 sm:text-[13px]"
-            style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning)' }}
-          >
-            {t('pending.count', { count: pending.length })}
-          </span>
-        )}
-        <ChevronDown
-          className={`size-5 shrink-0 text-text-muted transition-transform ${isOpen ? '' : '-rotate-90'}`}
-          aria-hidden
-        />
-      </button>
-
-      {isOpen && successMessage && (
-        <div className="mx-4 mb-3 flex items-center justify-between gap-2 rounded-[12px] border border-emerald/30 bg-[var(--emerald-soft)] px-3 py-2 text-sm font-medium text-emerald-deep sm:mx-6">
+    <div className="flex flex-col gap-4">
+      {successMessage && (
+        <div className="flex items-center justify-between gap-2 rounded-[12px] border border-emerald/30 bg-[var(--emerald-soft)] px-3 py-2 text-sm font-medium text-emerald-deep">
           <span className="flex items-center gap-2">
             <Check className="size-4" aria-hidden />
             {successMessage}
@@ -368,45 +302,34 @@ export const PendingRecurrencesBlock = ({
         </div>
       )}
 
-      {/* OUTSIDE THE FOLD. The block always starts collapsed, so these lines
-          are what keeps a backlog from hiding behind it: only the rows fold. */}
-      {stuck.length > 0 && (
-        <div className="mx-4 mb-3 flex flex-col gap-1.5 sm:mx-6">
-          {/* ONE LINE PER STUCK RULE, never a total. Two stuck rules are two
-              lines: a single "tenés 30 vencimientos trabados" would tell a story
-              that did not happen when what there is is one broken rule and two
-              waiting for a tap. The list below stays flat — grouping it by rule
-              is its own delivery. */}
-          {stuck.map((rule: StuckRule) => (
-            <p
-              key={rule.recurrence_id}
-              className="rounded-[12px] border px-3 py-2 text-[13px] font-medium leading-snug"
-              style={{ borderColor: '#EAD9A8', backgroundColor: 'var(--warning-bg)', color: 'var(--warning)' }}
-            >
-              {t('pending.stuck', {
-                rule: ruleTitle(rule.recurrence_id),
-                since: formatShortDate(rule.since),
-                count: rule.count,
-              })}
-            </p>
-          ))}
-          {stillRebuilding && (
-            <p className="text-[12px] font-medium text-text-muted">
-              {t('pending.stuck_rebuilding')}
-            </p>
-          )}
-        </div>
+      {/* ONCE, for the whole screen, and attributed to no rule. */}
+      {stillRebuilding && pending.length > 0 && (
+        <p className="text-[12px] font-medium text-text-muted">{t('pending.rebuilding')}</p>
       )}
 
-      {isOpen && (pending.length === 0 ? (
-        <div
-          className="flex items-center gap-3.5 border-t px-4 py-5 text-[15px] font-semibold text-emerald-deep sm:px-6 sm:py-6"
-          style={{ borderColor: 'var(--border-soft)' }}
-        >
-          <Check className="size-5 shrink-0" aria-hidden />
-          {t('pending.all_clear')}
+      <Card className="overflow-hidden">
+      {pending.length === 0 ? (
+        // NOT an empty screen and NOT a redirect: resolving the last one leaves
+        // the success notice above and says the user is caught up, with the way
+        // back in reach.
+        <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center">
+          <span className="flex size-[52px] items-center justify-center rounded-full bg-[var(--emerald-soft)] text-emerald-deep">
+            <Check className="size-[26px]" aria-hidden />
+          </span>
+          <h2 className="text-[17px] font-extrabold text-text">{t('pending.all_clear_title')}</h2>
+          <p className="text-sm text-text-muted">{t('pending.all_clear')}</p>
+          <Button asChild variant="secondary" size="sm" className="mt-1.5">
+            <Link href={backHref}>{t('pending.back')}</Link>
+          </Button>
         </div>
       ) : (
+      <>
+      <div className="flex items-center justify-between border-b px-4 py-3.5 sm:px-6" style={{ borderColor: 'var(--border-soft)' }}>
+        <h2 className="text-[15px] font-extrabold text-text">{t('pending.title')}</h2>
+        <span className="shrink-0 rounded-full bg-warning-bg px-2.5 py-1 text-[12px] font-bold text-warning-deep">
+          {t('pending.count', { count: pending.length })}
+        </span>
+      </div>
       <ul className="flex flex-col">
         {pending.map((instance) => {
           const amount = Number(instance.amount)
@@ -453,7 +376,7 @@ export const PendingRecurrencesBlock = ({
           return (
             <li
               key={instance.id}
-              className="flex flex-col gap-3 border-t px-4 py-4 sm:px-6"
+              className="flex flex-col gap-3 border-t px-4 py-4 first:border-t-0 sm:px-6"
               style={{ borderColor: 'var(--border-soft)' }}
             >
               <div className="flex items-center gap-3 sm:gap-4">
@@ -812,7 +735,9 @@ export const PendingRecurrencesBlock = ({
           )
         })}
       </ul>
-      ))}
-    </section>
+      </>
+      )}
+      </Card>
+    </div>
   )
 }

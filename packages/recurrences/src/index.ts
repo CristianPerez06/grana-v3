@@ -91,12 +91,16 @@ export type {
 } from './types'
 
 export {
-  REVIEW_BLOCK_STARTS_OPEN,
   reviewUrgency,
   resolutionPreview,
   materializationOutcome,
   reviewFeedState,
-  stuckRules,
+  reviewAlertTone,
+  reviewBackHref,
+  reviewScreenHref,
+  REVIEW_ORIGINS,
+  REVIEW_SCREEN_PATH,
+  type ReviewOrigin,
   canUndo,
   canUnlink,
   recurrenceLinkLabelKey,
@@ -108,7 +112,7 @@ export {
   type ResolutionPreview,
   type MaterializationOutcome,
   type ReviewFeedState,
-  type StuckRule,
+  type ReviewAlertTone,
 } from './review-surface'
 export {
   getRecurrenceLinkCandidates,

@@ -1776,9 +1776,10 @@
         "income": "Al registrarlo: ingreso de {amount} el {date} en {account}",
         "transfer": "Al registrarlo: transferencia de {amount} el {date}, de {account} a {destination}"
       },
-      "stuck": "«{rule}» está trabada desde el {since}. Hay {count} vencimientos para revisar.",
-      "stuck_unnamed": "Esta recurrencia",
-      "stuck_rebuilding": "Todavía estamos recuperando vencimientos anteriores; estos conteos pueden aumentar."
+      "rebuilding": "Todavía estamos recuperando vencimientos anteriores; la lista puede crecer.",
+      "alert": "{count, plural, one {# vencimiento por revisar} other {# vencimientos por revisar}}",
+      "all_clear_title": "Todo al día",
+      "back": "Volver"
     },
     "suggestion": {
       "title": "Parece que esto se repite",

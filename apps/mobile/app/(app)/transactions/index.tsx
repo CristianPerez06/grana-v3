@@ -21,7 +21,7 @@ import {
 import { MovementFiltersSheet } from '../../../components/movements/MovementFiltersSheet'
 import { ToolbarIconButton } from '../../../components/movements/ToolbarIconButton'
 import { QuickAddFab } from '../../../components/transactions/QuickAddFab'
-import { PendingRecurrencesBlock } from '../../../components/recurrences/PendingRecurrencesBlock'
+import { ReviewPendingAlert } from '../../../components/recurrences/ReviewPendingAlert'
 import { PendingReimbursementsBlock } from '../../../components/transactions/PendingReimbursementsBlock'
 import { CategorySpendingOverviewContainer } from '../../../components/transactions/CategorySpendingOverviewContainer'
 import { RecurrenceSuggestionBanner } from '../../../components/recurrences/RecurrenceSuggestionBanner'
@@ -432,7 +432,7 @@ export default function MovimientosScreen() {
         )}
 
         <ActiveFilterChips chips={chips} />
-        <PendingRecurrencesBlock />
+        <ReviewPendingAlert origin="transactions" />
         <PendingReimbursementsBlock todayISO={todayISO} />
         <RecurrenceSuggestionBanner />
 

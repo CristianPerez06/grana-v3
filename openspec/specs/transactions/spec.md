@@ -1889,72 +1889,6 @@ El tope existe porque la ventana de treinta días es lo que hizo largas a estas 
 - **WHEN** las ocurrencias proyectadas incluyen reglas en ARS y en USD
 - **THEN** cada fila muestra su propio monto en su moneda y el sistema no muestra ningún total combinado
 
-### Requirement: Una regla recurrente se nombra con un orden único en las superficies de recurrencias
-
-El sistema SHALL derivar el nombre visible de una regla recurrente en este orden: **descripción** →
-**subcategoría** → **categoría** → **etiqueta del tipo de movimiento**. El mismo orden SHALL aplicar
-al nombre de una ocurrencia, leído de los valores propios de esa ocurrencia.
-
-El alcance SHALL ser **las superficies de recurrencias** —el hub y sus tarjetas de lo que viene, el
-bloque de vencimientos por revisar, la ficha de la regla y el banner de sugerencia, en web y en la
-app nativa—, y todas SHALL derivar el nombre de **una misma decisión**, de modo que no puedan
-divergir entre sí.
-
-La descripción va primero porque es lo único que el usuario escribió sobre esa regla en particular.
-La subcategoría va antes que la categoría porque es la que distingue: «Internet» y «Gas» dicen qué
-es cada regla, mientras que las dos se llaman «Servicios» —tres reglas de servicios bajo el mismo
-nombre son tres filas que hay que abrir para saber cuál es cuál—. La etiqueta del tipo va última:
-no identifica nada, y por eso mismo nunca falta.
-
-Un valor **en blanco** SHALL contar como ausente: una descripción de espacios no es un nombre y el
-sistema SHALL seguir bajando por la lista en lugar de dibujar una fila sin texto.
-
-Toda superficie que nombre una regla SHALL leer los valores **de la regla**, nunca los de una de sus
-ocurrencias: la clasificación y la descripción de una ocurrencia son su propia foto, editable de a
-una fila, de modo que leerlas haría que editar una pendiente renombre una frase que habla de la
-regla, y que renombrar la regla no la cambie.
-
-La **ficha de la regla** SHALL mostrar la subcategoría cuando la tenga, junto a la categoría: sin ese
-dato el nombre que aparece arriba no tiene origen visible en la pantalla que lo explica.
-
-Estas reglas SHALL aplicar por igual en web y en la app nativa.
-
-**Los «Compromisos del próximo mes» del inicio quedan FUERA de ese alcance, y es una divergencia
-conocida.** Esa lectura arma el nombre por su cuenta: respeta el mismo orden, pero toma el nombre
-**guardado** de la categoría en lugar del traducido y no tiene última instancia. En inglés el hub
-dice «Services» y el inicio sigue diciendo «Servicios» sobre la misma regla, y una transferencia sin
-clasificación queda sin nombre. Cerrarla exige que esa lectura entregue la **clasificación** en vez
-del texto ya armado, para que cada superficie lo resuelva con su propio catálogo; es trabajo propio y
-hasta que se haga el sistema NO SHALL darse por cumplido en esa pantalla.
-
-#### Scenario: Sin descripción, la subcategoría le gana a la categoría
-
-- **WHEN** una regla sin descripción tiene categoría «Servicios» y subcategoría «Internet»
-- **THEN** las superficies que la nombran la llaman «Internet»
-- **AND** no la llaman «Servicios»
-
-#### Scenario: La descripción le gana a la clasificación
-
-- **WHEN** una regla con descripción «Fibra hogar» tiene subcategoría «Internet»
-- **THEN** se la nombra «Fibra hogar»
-
-#### Scenario: Sin descripción ni clasificación, queda la etiqueta del tipo
-
-- **WHEN** una regla de transferencia no tiene descripción ni categoría ni subcategoría
-- **THEN** se la nombra «Transferencia»
-
-#### Scenario: El aviso de regla trabada nombra la regla, no una ocurrencia
-
-- **WHEN** una regla llamada «Fibra hogar» tiene ocurrencias sin resolver cuya descripción quedó en
-  «Internet», y la regla está trabada
-- **THEN** el aviso dice «Fibra hogar»
-- **AND** las filas de esas ocurrencias siguen mostrando «Internet», que es lo que describe a cada una
-
-#### Scenario: La ficha muestra de dónde sale el nombre
-
-- **WHEN** el usuario abre una regla sin descripción, con categoría «Servicios» y subcategoría «Internet»
-- **THEN** la ficha muestra las dos, categoría y subcategoría
-
 ### Requirement: El sistema avisa cuando una regla recurrente duplica una existente
 
 Al crear una regla recurrente —desde cero o desde un movimiento— el sistema SHALL detectar si el usuario ya tiene una regla **activa** con la misma `(account_id, currency_code, movement_type)` y un monto **igual o casi igual** (diferencia relativa de hasta el 1 % del mayor de los dos, inclusive), y SHALL avisarlo antes de confirmar, identificando la regla existente por su título visible y su próxima fecha. La tolerancia existe porque el duplicado real no siempre es exacto: una cuota recalculada, un redondeo o un tipeo dejan dos montos distintos por centavos que son la misma obligación (caso real: 48.733,92 y 48.723,04 del mismo préstamo).
@@ -4234,84 +4168,6 @@ Las acciones del header SHALL ser **Editar** (abre el form de edición en un `Dr
 - **WHEN** el usuario toca Editar en el header del detalle
 - **THEN** se abre el form de edición (monto/frecuencia/fin/descripción) en un `Drawer`; al guardar, el detalle se invalida y el resumen refleja los cambios
 
-### Requirement: La app nativa muestra los pendientes recurrentes y la sugerencia en el feed
-
-El feed de Movimientos nativo SHALL mostrar un **bloque de instancias recurrentes pendientes**, separado del historial, como thin consumer de `@grana/recurrences`. Por cada instancia pendiente el bloque SHALL ofrecer **Confirmar**, **«Ya lo tengo cargado»** y **Omitir**, paridad con web. «Ya lo tengo cargado» SHALL abrir la misma hoja de candidatos que usan el hub y el detalle de la regla, con la misma pregunta de conversión a compartido, y al vincular SHALL invalidar lo mismo que vincular desde esas pantallas. Confirmar SHALL invocar `confirmRecurrenceInstance` (materializa el movimiento real vía los thin creates compartidos), invalidando el feed y el hub; Omitir SHALL invocar `skipRecurrenceInstance`. En esta slice, confirmar SHALL usar el **snapshot** de la instancia (sin edición inline de monto/fecha/descripción). Las instancias **compartidas** SHALL mostrarse con su badge y, al confirmarse, crear el gasto compartido con su split (paridad con `shared-recurrences`). El **warning de saldo negativo** al confirmar queda **diferido** (nicety read-only que requiere el read de saldos por cuenta); su ausencia no bloquea el confirmar.
-
-**Presentación.** El bloque SHALL componer el `Card` del design system nativo y SHALL exponer un header accionable con badge dorado + ícono `Clock`, título (`recurrences.pending.title`), subtítulo (`…pending.subtitle`), pill con el conteo de pendientes (`…pending.count`, oculta cuando la lista está vacía) y un chevron que indica el estado. El acento SHALL ser **dorado** (algo que vence), distinto del slate informacional del bloque de reintegros, y SHALL expresarse con los tokens de `@grana/ui-tokens` (`warning`, `warning-bg`) — NO SHALL copiarse el hex literal que la implementación web escribe inline. El halo de 4px de web SHALL traducirse a un anillo de layout alrededor de la card, porque las sombras de RN no tienen `spread`; ese anillo SHALL ser lo que carga el acento, sin pisar desde `className` el borde ni el radio propios del primitivo `Card`.
-
-El header SHALL colapsar y expandir el cuerpo del bloque. El bloque SHALL **arrancar siempre colapsado**, cualquiera sea la cantidad de pendientes y aunque haya vencidas, paridad con web, y una vez que el usuario toca el header, su elección SHALL mandar. La elección NO SHALL sincronizarse con un efecto a partir de los datos, que la pisaría en cada refetch. Colapsado, el bloque SHALL seguir mostrando el header con su pill de conteo, las líneas de reglas trabadas y el aviso de reconstrucción en curso, igual que web: lo que se pliega es la lista de filas.
-
-**Feedback después de actuar.** Confirmar u omitir con éxito SHALL dejar un **aviso de éxito persistente y descartable** dentro del bloque (`…pending.confirmed_success` / `…pending.skipped_success`, con acción de cierre etiquetada `…pending.close_notice`). El aviso NO SHALL autodescartarse por temporizador: es lo único que explica por qué la lista se vació, así que no puede irse antes de que el usuario lo mire. El aviso SHALL vivir en el **bloque** y no en la fila, porque un aviso montado en la fila se desmontaría con ella justo cuando la lista se vacía.
-
-El bloque SHALL renderizar **nada** cuando no hay instancias pendientes **y el usuario no actuó sobre ninguna en esta sesión**: entrar sin pendientes no ocupa espacio ni muestra un empty-state en el feed (mismo comportamiento que el bloque web). Mientras el aviso de éxito esté vivo el bloque SHALL seguir montado aunque la lista quede vacía, y en ese caso el cuerpo SHALL mostrar la fila "todo al día" (`…pending.all_clear`). Vaciar la lista actuando NO SHALL desmontar el bloque en silencio. El aviso SHALL ser la condición de montaje del caso vacío —un único estado, no dos que puedan desincronizarse—, de modo que cerrarlo con la lista ya vacía SHALL desmontar el bloque.
-
-Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages` (`recurrences.pending.*`).
-
-El feed SHALL mostrar además un **banner de sugerencia de recurrencia** cuando `getTopRecurrenceSuggestion` detecta un patrón repetido, con **Aceptar** (crea la regla vía `acceptRecurrenceSuggestion`) y **Descartar** (`dismissRecurrenceSuggestion`, idempotente por fingerprint). El banner SHALL ofrecer un deep-link a la regla.
-
-La afordancia de navegación al **hub de recurrencias** SHALL vivir en el `PageHeader` de la pantalla de Movimientos, y NO SHALL duplicarse dentro del bloque de pendientes ni del banner — paridad con web, cuyo bloque tampoco linkea al hub.
-
-#### Scenario: Confirmar una instancia pendiente desde el feed
-
-- **WHEN** el usuario toca Confirmar en una instancia recurrente pendiente
-- **THEN** se crea el movimiento real (vía `confirmRecurrenceInstance`), la instancia queda confirmada, y el feed + el hub se invalidan
-- **AND** confirmar usa el snapshot de la instancia (sin edición inline en esta slice)
-
-#### Scenario: Omitir una instancia pendiente
-
-- **WHEN** el usuario toca Omitir en una instancia pendiente
-- **THEN** la instancia queda `skipped` (sin crear movimiento) y la regla avanza su cursor para no re-proponer esa fecha
-
-#### Scenario: El bloque se presenta como card con header colapsable
-
-- **WHEN** el usuario ve el bloque de pendientes recurrentes en el feed
-- **THEN** el bloque es una card del design system con header de badge dorado + `Clock`, título, subtítulo, pill de count y chevron
-- **AND** el acento dorado sale de los tokens (`warning`, `warning-bg`) y se dibuja como anillo alrededor de la card, sin pisar el borde ni el radio del `Card`
-- **AND** tocar el header colapsa o expande el cuerpo
-- **AND** el bloque abre colapsado con cualquier cantidad de pendientes, hasta que el usuario lo expande
-- **AND** colapsado, las líneas de reglas trabadas siguen a la vista
-
-#### Scenario: La elección de colapso sobrevive un refetch
-
-- **WHEN** el usuario expande el bloque, sale de la pestaña Movimientos y vuelve (disparando un refetch on-focus)
-- **THEN** el bloque sigue expandido: la elección del usuario manda sobre el default derivado
-
-#### Scenario: Actuar deja un aviso de éxito descartable
-
-- **WHEN** el usuario confirma u omite una instancia con éxito y todavía quedan otras pendientes
-- **THEN** el bloque muestra un aviso con la copy de la acción (`confirmed_success` u `skipped_success`) y un control de cierre
-- **AND** el aviso sigue visible hasta que el usuario lo cierra o vuelve a actuar, sin autodescartarse por temporizador
-
-#### Scenario: Vaciar la lista actuando muestra "todo al día"
-
-- **WHEN** el usuario confirma (u omite) la última instancia pendiente
-- **THEN** el bloque NO se desmonta: sigue en pantalla con su header y su aviso de éxito
-- **AND** el cuerpo muestra la fila "todo al día" en vez de la lista, y la pill de count desaparece
-- **AND** cerrar el aviso desmonta el bloque
-
-#### Scenario: Sin instancias pendientes el bloque no se renderiza
-
-- **WHEN** el usuario abre la pestaña Movimientos sin instancias recurrentes pendientes y sin haber actuado sobre ninguna en esta sesión
-- **THEN** el bloque de pendientes recurrentes no se renderiza (no ocupa espacio ni muestra un empty-state en el feed)
-
-#### Scenario: Aceptar o descartar una sugerencia
-
-- **WHEN** el feed muestra un banner de sugerencia de recurrencia
-- **THEN** Aceptar crea la regla (`acceptRecurrenceSuggestion`) y ofrece ir a ella; Descartar la oculta de forma idempotente (`dismissRecurrenceSuggestion`)
-
-#### Scenario: El acceso al hub vive en el header de la pantalla
-
-- **WHEN** el usuario está en la pestaña Movimientos
-- **THEN** la afordancia para ir al hub de recurrencias está en el `PageHeader` de la pantalla
-- **AND** ni el bloque de pendientes ni el banner de sugerencia la duplican
-
-#### Scenario: Una instancia compartida se confirma como gasto compartido
-
-- **WHEN** el usuario confirma una instancia recurrente **compartida** (con hogar + split)
-- **THEN** se crea un gasto compartido con el split heredado de la regla
-- **AND** la instancia se muestra con su badge de compartida en el bloque de pendientes
-
 ### Requirement: La app nativa crea una regla recurrente desde cero
 
 La app nativa SHALL exponer una pantalla `/transactions/recurring/new` con un form **dedicado** (`RecurrenceForm`) que compone los primitivos de UI existentes (`Segmented`, `SelectField`/`SelectSheet`, `MoneyAmountInput`, `Switch`, `DateField`, `Input`, `AccountAvatar`) — NO SHALL reusar `MovementForm` (evita acoplar la creación de regla al hot path del alta de movimiento). El form SHALL cubrir tipo (ingreso/gasto/transferencia — sin ajuste/cambio/cuotas), cuenta (con la misma elegibilidad por tipo del alta: sólo el gasto admite tarjeta de crédito), moneda, monto, categoría+subcategoría (ingreso/gasto) o cuenta destino (transferencia, ≠ origen), descripción, **fecha de inicio** (default hoy), **frecuencia** (preset o `custom` con intervalo), **fecha de fin** opcional, **máximo de ocurrencias** opcional, y **compartir** (template de split; sólo gasto + hogar de dos miembros).
@@ -5628,169 +5484,6 @@ operaciones salvo crear y editar, de modo que el usuario no sabe qué pasó.
 - **THEN** una prueba falla si el catálogo no tiene texto para ese código en español y en inglés
 - **AND** falla también si los dos textos son iguales
 
-### Requirement: El módulo Movimientos muestra los vencimientos por revisar separados del historial
-
-El sistema SHALL mostrar las ocurrencias recurrentes sin resolver en un bloque separado del historial
-de movimientos, sin mezclarlas con las transacciones reales.
-
-El bloque SHALL estar presente también en la pantalla de inicio de la aplicación, que es donde
-empieza la sesión: hoy vive únicamente en Movimientos y en el hub, de modo que un usuario puede tener
-vencimientos sin revisar y no enterarse nunca.
-
-El bloque SHALL **arrancar siempre plegado**, cualquiera sea la cantidad de ocurrencias sin resolver
-y aunque haya vencidas. Una vez que el usuario lo despliega o lo pliega, **su elección SHALL mandar**
-mientras siga en la pantalla, también frente a una recarga de los datos. Desplegado por defecto, el
-bloque empujaba el resto de la pantalla fuera de la vista y molestaba en el uso diario.
-
-Plegar NO SHALL esconder lo atrasado. Plegado, el bloque SHALL seguir mostrando su encabezado con
-el conteo de lo que hay por revisar, las **líneas de reglas trabadas** y, si corresponde, el aviso
-de que la reconstrucción sigue en curso. Lo único que se pliega es la lista de filas.
-
-El conteo del encabezado («N por revisar») SHALL incluir **toda** ocurrencia sin resolver que el
-bloque lista, también las de fecha futura —por ejemplo, la que deja desvincular—: están en la lista
-y se pueden resolver.
-
-Cada fila SHALL ofrecer las acciones que el requirement «Qué se puede hacer sobre un vencimiento
-depende de su estado, no de la pantalla» fija para un vencimiento existente y sin resolver:
-**Confirmar** —que es registrarlo: abre el formulario con importe, cuenta y fecha—, **«Ya lo tengo
-cargado»** —vincularlo a un movimiento ya cargado, con la misma lista de candidatos y la misma
-pregunta de conversión a compartido que el resto de la aplicación— y **Omitir**. El bloque NO SHALL
-ofrecer además «Ya lo pagué»: sería la misma acción que Confirmar con otro nombre. Vincular desde el
-bloque NO SHALL crear ningún movimiento ni mover ningún saldo, y SHALL sacar la fila del bloque.
-
-El lenguaje del bloque SHALL expresar que hay **vencimientos por revisar** y NO SHALL afirmar deuda
-ni pago: una ocurrencia sin resolver puede corresponder a un pago que el usuario ya hizo y todavía no
-registró, o a uno que no hizo. El sistema NO SHALL rotular el conjunto como dinero adeudado, ni
-llamarlo "pagos" —lo que afirmaría que hubo pago, que es justamente lo que no sabe—.
-
-Cada fila SHALL indicar a qué vencimiento corresponde, y SHALL explicitar qué va a ocurrir al
-resolverla —qué movimiento se crea, con qué fecha y en qué cuenta— antes de que el usuario confirme.
-
-**El sistema SHALL avisar cuando una regla está trabada.** Una regla está trabada cuando acumula
-**dos o más ocurrencias sin resolver cuya fecha ya llegó** —vencidas o de hoy—. Una ocurrencia sin
-resolver con fecha futura NO SHALL contar para esta condición ni para su conteo: «trabada» describe
-una regla que dejó de avanzar, y un vencimiento que todavía no llegó —por ejemplo, uno desvinculado—
-no es atraso. En ese caso el bloque SHALL nombrar la situación con todas sus letras, indicando
-**desde cuándo** —la fecha de la ocurrencia sin resolver más antigua— y **cuántas** ocurrencias sin
-resolver con fecha ya llegada hay.
-
-El conteo SHALL expresarse como **lo que hay para revisar**, y NO SHALL presentarse como el total del
-atraso. La materialización de vencimientos vencidos corre por lotes acotados y continúa en corridas
-siguientes, de modo que un atraso largo puede tener todavía ocurrencias sin crear: afirmar un total
-sería afirmar un número que el sistema no tiene.
-
-Cuando queda reconstrucción pendiente, el bloque SHALL decirlo **una sola vez, para toda la
-pantalla**, y NO SHALL atribuirla a ninguna regla. Lo que falta reconstruir es un único número de la
-corrida completa y no identifica reglas; además el generador sólo consulta reglas **activas**, de
-modo que colgárselo a cada línea haría que una regla pausada afirmara que se está recuperando un
-atraso que nadie está recuperando. Las líneas por regla SHALL limitarse a nombrar la regla, su fecha
-y su conteo.
-
-El aviso NO SHALL bloquear ninguna acción, NO SHALL introducir por sí mismo ninguna acción —qué
-acciones lleva cada fila del bloque lo decide el requirement «Qué se puede hacer sobre un
-vencimiento depende de su estado, no de la pantalla», no este aviso— y NO SHALL afirmar deuda, por
-la misma razón que el resto del bloque. Una
-regla con ocurrencias acumuladas SHALL contar para este aviso **cualquiera sea su `status`**: el
-aviso describe vencimientos que quedaron sin resolver, y ninguna condición de la regla los resuelve
-por su cuenta.
-
-Estas reglas SHALL aplicar por igual en web y en la app nativa.
-
-#### Scenario: El aviso está en el inicio
-
-- **WHEN** el usuario abre la aplicación y tiene ocurrencias recurrentes sin resolver
-- **THEN** las ve desde la pantalla de inicio, sin navegar a Movimientos ni al hub
-
-#### Scenario: El bloque arranca plegado aunque haya vencidos
-
-- **WHEN** el usuario tiene tres ocurrencias sin resolver, al menos una ya vencida, y abre Movimientos o el inicio
-- **THEN** el bloque se muestra plegado, con el conteo «3 por revisar» en el encabezado
-- **AND** tocar el encabezado lo despliega y muestra las tres filas
-
-#### Scenario: Plegado, el bloque sigue nombrando las reglas trabadas
-
-- **WHEN** una regla está trabada y el bloque está plegado
-- **THEN** la línea de esa regla trabada se ve sin desplegar el bloque
-
-#### Scenario: La elección de plegar o desplegar sobrevive una recarga
-
-- **WHEN** el usuario despliega el bloque y los datos se vuelven a leer sin que salga de la pantalla
-- **THEN** el bloque sigue desplegado
-
-#### Scenario: Vincular un vencimiento vencido desde el bloque
-
-- **WHEN** una regla de sueldo tiene el vencimiento del `2026-09-25` sin resolver y el usuario ya cargó ese ingreso
-- **AND** toca «Ya lo tengo cargado» en esa fila y elige el ingreso
-- **THEN** el vencimiento queda resuelto vinculado a ese ingreso y sale del bloque
-- **AND** no se crea ningún movimiento y el saldo no cambia
-
-#### Scenario: Un vencimiento desvinculado se vuelve a vincular desde el bloque
-
-- **WHEN** el usuario desvincula el movimiento del vencimiento del `2026-11-23` y hoy es el `2026-10-07`
-- **THEN** ese vencimiento aparece en el bloque de por revisar, con fecha futura, y cuenta en el «N por revisar»
-- **AND** «Ya lo tengo cargado» en esa fila permite vincularle otro movimiento
-
-#### Scenario: El bloque no ofrece «Ya lo pagué»
-
-- **WHEN** el usuario mira una fila del bloque de vencimientos por revisar
-- **THEN** ve Confirmar, «Ya lo tengo cargado» y Omitir
-- **AND** no ve «Ya lo pagué», porque Confirmar es esa misma acción
-
-#### Scenario: El lenguaje no afirma deuda
-
-- **WHEN** el bloque agrupa tres ocurrencias sin resolver de una misma regla
-- **THEN** el rótulo las presenta como vencimientos por revisar
-- **AND** no afirma que el usuario debe esa suma
-- **AND** no afirma que esos pagos ya ocurrieron
-
-#### Scenario: Pendiente recurrente visible sobre el historial
-
-- **WHEN** existen instancias recurrentes pendientes
-- **THEN** `/transactions` muestra un bloque de pendientes con acciones de confirmar, editar, vincular a un movimiento ya cargado y omitir
-- **AND** debajo muestra el historial real de movimientos
-
-#### Scenario: Movimiento confirmado aparece en historial
-
-- **WHEN** el usuario confirma una instancia recurrente
-- **THEN** se crea una transaccion real
-- **AND** el movimiento aparece en el historial global segun su fecha contable
-
-#### Scenario: Una regla con vencimientos acumulados se nombra como trabada
-
-- **WHEN** hoy es `2026-09-15` y una regla tiene veintisiete ocurrencias sin resolver, la más vieja del `2026-06-10`, sin reconstrucción pendiente
-- **THEN** el bloque avisa que esa recurrencia está trabada desde el `2026-06-10`
-- **AND** dice que hay veintisiete ocurrencias para revisar
-- **AND** no afirma que el usuario deba esa suma
-
-#### Scenario: Con reconstrucción pendiente se dice una sola vez, y de nadie en particular
-
-- **WHEN** dos reglas están trabadas y la materialización todavía tiene ocurrencias por crear
-- **THEN** el bloque dice una sola vez que la reconstrucción sigue en curso
-- **AND** cada línea por regla dice desde cuándo está trabada y cuántos vencimientos hay para revisar
-- **AND** ninguna línea atribuye la reconstrucción a su propia regla
-
-#### Scenario: Una regla pausada no afirma que se está recuperando su atraso
-
-- **WHEN** una regla pausada y una activa están trabadas, y lo que falta reconstruir corresponde a la activa
-- **THEN** la línea de la regla pausada no afirma que se esté recuperando su atraso
-
-#### Scenario: Una sola ocurrencia vencida no es una regla trabada
-
-- **WHEN** una regla tiene exactamente una ocurrencia sin resolver, ya vencida
-- **THEN** el bloque la muestra con su urgencia habitual
-- **AND** no la nombra como trabada
-
-#### Scenario: Dos ocurrencias que todavía no vencieron no son una regla trabada
-
-- **WHEN** una regla tiene dos ocurrencias sin resolver y las dos vencen después de hoy
-- **THEN** el bloque no la nombra como trabada
-
-#### Scenario: Una vencida y una futura no son una regla trabada
-
-- **WHEN** hoy es `2026-10-07` y una regla tiene sin resolver el vencimiento del `2026-09-25` y uno desvinculado del `2026-11-23`
-- **THEN** el bloque no la nombra como trabada
-- **AND** las dos filas siguen en el bloque y las dos cuentan en el «N por revisar»
-
 ### Requirement: El usuario puede deshacer un pago registrado de una recurrencia
 
 El sistema SHALL permitir deshacer un vencimiento resuelto registrando un pago (`resolution_kind =
@@ -6208,3 +5901,343 @@ Esta regla es independiente del modelo de estado de los filtros (URL, React stat
 
 - **WHEN** el shell client de `/accounts/[id]` calcula el running balance con `computeRunningBalances` sobre el historial ascendente devuelto por la query
 - **THEN** los saldos por fila coinciden numéricamente con los que producía el cálculo server-side previo (mismas reglas: incluye ingresos, gastos, transferencias salientes/entrantes, ajustes; excluye `is_parent=true` y transacciones de tarjeta `expense` con `status='pending'`)
+
+### Requirement: Los vencimientos por revisar viven en una pantalla propia, anunciada por un aviso
+
+El sistema SHALL mostrar las ocurrencias recurrentes sin resolver separadas del historial de
+movimientos, sin mezclarlas con las transacciones reales, en una **pantalla propia**: «Vencimientos
+por revisar». Las filas y sus acciones SHALL vivir **sólo** en esa pantalla.
+
+**El aviso.** El inicio de la aplicación, Movimientos y el hub de recurrencias SHALL mostrar, en lugar
+de las filas, un **aviso de una sola línea** que dice cuántas ocurrencias hay por revisar («N
+vencimientos por revisar») y que, al tocarlo, lleva a la pantalla propia. El aviso SHALL estar en el
+inicio porque ahí empieza la sesión: cuando los vencimientos vivían sólo en Movimientos y en el hub, un
+usuario podía tenerlos sin revisar y no enterarse nunca. El aviso NO SHALL desplegar filas, NO SHALL
+ofrecer acciones sobre los vencimientos y NO SHALL nombrar reglas: todo eso está en la pantalla a la
+que lleva. Antes era un bloque con las filas adentro, y con muchas ocurrencias empujaba el resto de la
+pantalla fuera de la vista en cada visita.
+
+El conteo del aviso SHALL incluir **toda** ocurrencia sin resolver que la pantalla lista, también las
+de fecha futura —por ejemplo, la que deja desvincular—: están en la lista y se pueden resolver. El
+aviso SHALL presentarse **destacado** cuando al menos una de esas ocurrencias tiene fecha de hoy o
+anterior, y **neutro** cuando todas tienen fecha futura: lo que todavía no llegó no es atraso. Cuando
+no hay ninguna ocurrencia sin resolver, el aviso NO SHALL renderizarse ni ocupar lugar.
+
+**Una lectura fallida no es una lista vacía.** Si las ocurrencias sin resolver no se pudieron leer, el
+lugar del aviso SHALL mostrar que no se pudieron leer y SHALL ofrecer reintentar. NO SHALL ocultarse
+como si no hubiera nada por revisar.
+
+**La pantalla.** La pantalla SHALL listar todas las ocurrencias sin resolver, sin plegar nada. Cada
+fila SHALL ofrecer las acciones que el requirement «Qué se puede hacer sobre un vencimiento depende de
+su estado, no de la pantalla» fija para un vencimiento existente y sin resolver: **Confirmar** —que es
+registrarlo: abre el formulario con importe, cuenta y fecha—, **«Ya lo tengo cargado»** —vincularlo a
+un movimiento ya cargado, con la misma lista de candidatos y la misma pregunta de conversión a
+compartido que el resto de la aplicación— y **Omitir**. La pantalla NO SHALL ofrecer además «Ya lo
+pagué»: sería la misma acción que Confirmar con otro nombre. Vincular desde la pantalla NO SHALL crear
+ningún movimiento ni mover ningún saldo, y SHALL sacar la fila de la lista.
+
+Cada fila SHALL indicar a qué vencimiento corresponde y su urgencia —vencido hace cuántos días, vence
+hoy o vence en cuántos días—, y SHALL explicitar qué va a ocurrir al resolverla —qué movimiento se
+crea, con qué fecha y en qué cuenta— antes de que el usuario confirme.
+
+La pantalla NO SHALL nombrar reglas «trabadas» ni agregar una línea por regla con ocurrencias
+acumuladas. Con muchas reglas atrasadas esas líneas se volvían un listado largo que repetía lo que la
+lista ya muestra: cada ocurrencia, con su urgencia. El atraso queda a la vista por el aviso destacado
+y por la urgencia de cada fila.
+
+Cuando la materialización de vencimientos vencidos todavía tiene ocurrencias por crear, la pantalla
+SHALL decirlo **una sola vez, para toda la pantalla**, y NO SHALL atribuirlo a ninguna regla. La
+materialización corre por lotes acotados y continúa en corridas siguientes, así que la lista puede no
+estar completa todavía. Lo que falta reconstruir es un único número de la corrida completa y no
+identifica reglas.
+
+Después de que el usuario resuelve una ocurrencia, la pantalla SHALL mostrar un **aviso de éxito
+persistente y descartable**, sin temporizador. Cuando el usuario resuelve la última, la pantalla NO
+SHALL vaciarse sin explicación ni llevarlo a otra pantalla por su cuenta: SHALL mostrar que está todo
+al día y SHALL ofrecer volver.
+
+**Volver** SHALL llevar a la pantalla desde la que el usuario tocó el aviso —inicio, Movimientos o el
+hub—. Si llegó a la pantalla sin pasar por un aviso, SHALL llevar al hub de recurrencias.
+
+El lenguaje del aviso y de la pantalla SHALL expresar que hay **vencimientos por revisar** y NO SHALL
+afirmar deuda ni pago: una ocurrencia sin resolver puede corresponder a un pago que el usuario ya hizo
+y todavía no registró, o a uno que no hizo. El sistema NO SHALL rotular el conjunto como dinero
+adeudado, ni llamarlo "pagos" —lo que afirmaría que hubo pago, que es justamente lo que no sabe—.
+
+Estas reglas SHALL aplicar por igual en web y en la app nativa.
+
+#### Scenario: El aviso está en el inicio
+
+- **WHEN** el usuario abre la aplicación y tiene ocurrencias recurrentes sin resolver
+- **THEN** el inicio muestra el aviso con cuántas hay por revisar, sin navegar a Movimientos ni al hub
+- **AND** tocar el aviso abre la pantalla «Vencimientos por revisar»
+
+#### Scenario: El aviso ocupa una línea aunque haya muchas ocurrencias
+
+- **WHEN** el usuario tiene treinta ocurrencias sin resolver de seis reglas distintas y abre Movimientos
+- **THEN** ve un único aviso de una línea que dice «30 vencimientos por revisar»
+- **AND** el aviso no muestra filas, ni nombres de reglas, ni acciones
+
+#### Scenario: Con algo vencido el aviso se destaca
+
+- **WHEN** una de las ocurrencias sin resolver tiene fecha anterior a hoy
+- **THEN** el aviso se muestra destacado
+
+#### Scenario: Con todo a futuro el aviso es neutro
+
+- **WHEN** hoy es `2026-10-07` y la única ocurrencia sin resolver es una desvinculada del `2026-11-23`
+- **THEN** el aviso se muestra neutro y dice «1 vencimiento por revisar»
+
+#### Scenario: Sin nada por revisar no hay aviso
+
+- **WHEN** el usuario no tiene ocurrencias sin resolver
+- **THEN** ni el inicio, ni Movimientos, ni el hub muestran el aviso ni un estado vacío en su lugar
+
+#### Scenario: Una lectura fallida no se presenta como nada por revisar
+
+- **WHEN** la lectura de las ocurrencias sin resolver falla y no hay datos anteriores
+- **THEN** en el lugar del aviso el sistema informa que no pudo leerlas y ofrece reintentar
+
+#### Scenario: Pendiente recurrente visible sobre el historial
+
+- **WHEN** existen instancias recurrentes pendientes
+- **THEN** `/transactions` muestra el aviso arriba del historial
+- **AND** debajo muestra el historial real de movimientos, sin ninguna fila de pendientes mezclada
+
+#### Scenario: La pantalla lista todo sin plegar
+
+- **WHEN** el usuario toca el aviso con siete ocurrencias sin resolver
+- **THEN** la pantalla «Vencimientos por revisar» muestra las siete filas, cada una con su urgencia y lo
+  que va a crear al resolverla
+- **AND** no hay nada que desplegar para verlas
+
+#### Scenario: Volver lleva a donde estaba
+
+- **WHEN** el usuario toca el aviso desde el inicio y después toca volver en la pantalla
+- **THEN** vuelve al inicio
+
+#### Scenario: Sin aviso de origen, volver lleva al hub
+
+- **WHEN** el usuario abre la dirección de la pantalla directamente y toca volver
+- **THEN** llega al hub de recurrencias
+
+#### Scenario: Resolver el último deja la pantalla al día
+
+- **WHEN** el usuario confirma la última ocurrencia sin resolver
+- **THEN** la pantalla sigue abierta, con el aviso de éxito y la indicación de que está todo al día
+- **AND** ofrece volver
+- **AND** al volver, la pantalla de origen ya no muestra el aviso
+
+#### Scenario: Muchas ocurrencias de una regla no generan una línea propia
+
+- **WHEN** hoy es `2026-09-15` y una regla tiene veintisiete ocurrencias sin resolver, la más vieja del `2026-06-10`
+- **THEN** la pantalla muestra las veintisiete filas, cada una con su urgencia
+- **AND** no agrega una línea que nombre la regla como trabada
+
+#### Scenario: Con reconstrucción pendiente se dice una sola vez, y de nadie en particular
+
+- **WHEN** la materialización todavía tiene ocurrencias por crear
+- **THEN** la pantalla dice una sola vez que todavía se están recuperando vencimientos anteriores
+- **AND** no se lo atribuye a ninguna regla
+
+#### Scenario: Vincular un vencimiento vencido desde la pantalla
+
+- **WHEN** una regla de sueldo tiene el vencimiento del `2026-09-25` sin resolver y el usuario ya cargó ese ingreso
+- **AND** toca «Ya lo tengo cargado» en esa fila y elige el ingreso
+- **THEN** el vencimiento queda resuelto vinculado a ese ingreso y sale de la lista
+- **AND** no se crea ningún movimiento y el saldo no cambia
+
+#### Scenario: Un vencimiento desvinculado se vuelve a vincular desde la pantalla
+
+- **WHEN** el usuario desvincula el movimiento del vencimiento del `2026-11-23` y hoy es el `2026-10-07`
+- **THEN** ese vencimiento aparece en la pantalla de por revisar, con fecha futura, y cuenta en el aviso
+- **AND** «Ya lo tengo cargado» en esa fila permite vincularle otro movimiento
+
+#### Scenario: La pantalla no ofrece «Ya lo pagué»
+
+- **WHEN** el usuario mira una fila de la pantalla de vencimientos por revisar
+- **THEN** ve Confirmar, «Ya lo tengo cargado» y Omitir
+- **AND** no ve «Ya lo pagué», porque Confirmar es esa misma acción
+
+#### Scenario: El lenguaje no afirma deuda
+
+- **WHEN** la pantalla lista tres ocurrencias sin resolver de una misma regla
+- **THEN** el aviso y la pantalla las presentan como vencimientos por revisar
+- **AND** no afirman que el usuario debe esa suma
+- **AND** no afirman que esos pagos ya ocurrieron
+
+#### Scenario: Movimiento confirmado aparece en historial
+
+- **WHEN** el usuario confirma una instancia recurrente
+- **THEN** se crea una transaccion real
+- **AND** el movimiento aparece en el historial global segun su fecha contable
+
+### Requirement: La app nativa muestra el aviso de vencimientos por revisar, su pantalla y la sugerencia en el feed
+
+El inicio, el feed de Movimientos y el hub de recurrencias nativos SHALL mostrar el **aviso de
+vencimientos por revisar** que define el requirement «Los vencimientos por revisar viven en una
+pantalla propia, anunciada por un aviso», y tocarlo SHALL abrir la pantalla nativa «Vencimientos por
+revisar», en la misma ruta que en web (`/transactions/recurring/review`). La pantalla es un thin
+consumer de `@grana/recurrences`.
+
+Por cada instancia pendiente, la pantalla SHALL ofrecer **Confirmar**, **«Ya lo tengo cargado»** y
+**Omitir**, con paridad con web. «Ya lo tengo cargado» SHALL abrir la misma hoja de candidatos que
+usan el hub y el detalle de la regla, con la misma pregunta de conversión a compartido, y al vincular
+SHALL invalidar lo mismo que vincular desde esas pantallas. Confirmar SHALL invocar
+`confirmRecurrenceInstance` (materializa el movimiento real vía los thin creates compartidos),
+invalidando el aviso, la pantalla y el hub. Omitir SHALL invocar `skipRecurrenceInstance`. En esta
+slice, confirmar SHALL usar el **snapshot** de la instancia (sin edición inline de monto, fecha o
+descripción). Las instancias **compartidas** SHALL mostrarse con su badge y, al confirmarse, crear el
+gasto compartido con su split (paridad con `shared-recurrences`). El **warning de saldo negativo** al
+confirmar queda **diferido** (nicety read-only que requiere el read de saldos por cuenta). Su ausencia
+no bloquea el confirmar.
+
+**Presentación.** El aviso y la pantalla SHALL componer los primitivos del design system nativo y
+SHALL expresar sus colores con los tokens de `@grana/ui-tokens`. El destacado del aviso SHALL ser
+**dorado** (`warning`, `warning-bg`): algo que vence, distinto del slate informacional del bloque de
+reintegros. El aviso neutro SHALL usar slate. NO SHALL copiarse el hex literal que la implementación
+web escribe inline. El aviso SHALL tener un área táctil de al menos 44px: toda la fila es
+tocable.
+
+**Feedback después de actuar.** Confirmar u omitir con éxito SHALL dejar en la pantalla un **aviso de
+éxito persistente y descartable** (`…pending.confirmed_success` / `…pending.skipped_success`, con
+acción de cierre etiquetada `…pending.close_notice`). El aviso NO SHALL autodescartarse por
+temporizador: es lo único que explica por qué la lista se vació, así que no puede irse antes de que el
+usuario lo mire. El aviso SHALL vivir en la **pantalla** y no en la fila, porque un aviso montado en la
+fila se desmontaría con ella justo cuando la lista se vacía. Con la lista vacía, la pantalla SHALL
+mostrar que está todo al día y ofrecer volver.
+
+Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages` (`recurrences.pending.*`).
+
+El feed SHALL mostrar además un **banner de sugerencia de recurrencia** cuando `getTopRecurrenceSuggestion` detecta un patrón repetido, con **Aceptar** (crea la regla vía `acceptRecurrenceSuggestion`) y **Descartar** (`dismissRecurrenceSuggestion`, idempotente por fingerprint). El banner SHALL ofrecer un deep-link a la regla.
+
+La afordancia de navegación al **hub de recurrencias** SHALL vivir en el `PageHeader` de la pantalla
+de Movimientos, y NO SHALL duplicarse en el aviso ni en el banner: el aviso lleva a los vencimientos
+por revisar, no al hub.
+
+#### Scenario: Tocar el aviso abre la pantalla nativa
+
+- **WHEN** el usuario tiene ocurrencias sin resolver y toca el aviso en el inicio, en Movimientos o en el hub
+- **THEN** se abre la pantalla nativa «Vencimientos por revisar» con todas las filas
+
+#### Scenario: El hub nativo muestra el aviso
+
+- **WHEN** el usuario abre el hub de recurrencias en la app nativa y tiene ocurrencias sin resolver
+- **THEN** el hub muestra el aviso arriba de su contenido, igual que en web
+
+#### Scenario: Confirmar una instancia pendiente desde la pantalla
+
+- **WHEN** el usuario toca Confirmar en una instancia recurrente pendiente
+- **THEN** se crea el movimiento real (vía `confirmRecurrenceInstance`), la instancia queda confirmada, y el aviso, la pantalla y el hub se invalidan
+- **AND** confirmar usa el snapshot de la instancia (sin edición inline en esta slice)
+
+#### Scenario: Omitir una instancia pendiente
+
+- **WHEN** el usuario toca Omitir en una instancia pendiente
+- **THEN** la instancia queda `skipped` (sin crear movimiento) y la regla avanza su cursor para no re-proponer esa fecha
+
+#### Scenario: El aviso usa los tokens del design system
+
+- **WHEN** el aviso se muestra destacado
+- **THEN** su acento dorado sale de los tokens (`warning`, `warning-bg`), no de un hex literal
+
+#### Scenario: Actuar deja un aviso de éxito descartable
+
+- **WHEN** el usuario confirma u omite una instancia con éxito y todavía quedan otras pendientes
+- **THEN** la pantalla muestra un aviso con la copy de la acción (`confirmed_success` u `skipped_success`) y un control de cierre
+- **AND** el aviso sigue visible hasta que el usuario lo cierra o vuelve a actuar, sin autodescartarse por temporizador
+
+#### Scenario: Vaciar la lista actuando muestra "todo al día"
+
+- **WHEN** el usuario confirma (u omite) la última instancia pendiente
+- **THEN** la pantalla sigue abierta, con su aviso de éxito y la indicación de que está todo al día
+- **AND** ofrece volver a la pantalla de origen
+
+#### Scenario: Sin instancias pendientes no hay aviso
+
+- **WHEN** el usuario abre la pestaña Movimientos sin instancias recurrentes pendientes
+- **THEN** el aviso no se renderiza (no ocupa espacio ni muestra un empty-state en el feed)
+
+#### Scenario: Aceptar o descartar una sugerencia
+
+- **WHEN** el feed muestra un banner de sugerencia de recurrencia
+- **THEN** Aceptar crea la regla (`acceptRecurrenceSuggestion`) y ofrece ir a ella; Descartar la oculta de forma idempotente (`dismissRecurrenceSuggestion`)
+
+#### Scenario: El acceso al hub vive en el header de la pantalla
+
+- **WHEN** el usuario está en la pestaña Movimientos
+- **THEN** la afordancia para ir al hub de recurrencias está en el `PageHeader` de la pantalla
+- **AND** ni el aviso ni el banner de sugerencia la duplican
+
+#### Scenario: Una instancia compartida se confirma como gasto compartido
+
+- **WHEN** el usuario confirma una instancia recurrente **compartida** (con hogar + split)
+- **THEN** se crea un gasto compartido con el split heredado de la regla
+- **AND** la instancia se muestra con su badge de compartida en la pantalla de por revisar
+
+### Requirement: Las superficies de recurrencias nombran una regla con un orden único
+
+El sistema SHALL derivar el nombre visible de una regla recurrente en este orden: **descripción** →
+**subcategoría** → **categoría** → **etiqueta del tipo de movimiento**. El mismo orden SHALL aplicar
+al nombre de una ocurrencia, leído de los valores propios de esa ocurrencia.
+
+El alcance SHALL ser **las superficies de recurrencias** —el hub y sus tarjetas de lo que viene, la
+pantalla «Vencimientos por revisar», la ficha de la regla y el banner de sugerencia, en web y en la
+app nativa—, y todas SHALL derivar el nombre de **una misma decisión**, de modo que no puedan
+divergir entre sí.
+
+La descripción va primero porque es lo único que el usuario escribió sobre esa regla en particular.
+La subcategoría va antes que la categoría porque es la que distingue: «Internet» y «Gas» dicen qué
+es cada regla, mientras que las dos se llaman «Servicios» —tres reglas de servicios bajo el mismo
+nombre son tres filas que hay que abrir para saber cuál es cuál—. La etiqueta del tipo va última:
+no identifica nada, y por eso mismo nunca falta.
+
+Un valor **en blanco** SHALL contar como ausente: una descripción de espacios no es un nombre y el
+sistema SHALL seguir bajando por la lista en lugar de dibujar una fila sin texto.
+
+Toda superficie que nombre una regla SHALL leer los valores **de la regla**, nunca los de una de sus
+ocurrencias: la clasificación y la descripción de una ocurrencia son su propia foto, editable de a
+una fila, de modo que leerlas haría que editar una pendiente renombre una frase que habla de la
+regla, y que renombrar la regla no la cambie.
+
+La **ficha de la regla** SHALL mostrar la subcategoría cuando la tenga, junto a la categoría: sin ese
+dato el nombre que aparece arriba no tiene origen visible en la pantalla que lo explica.
+
+Estas reglas SHALL aplicar por igual en web y en la app nativa.
+
+**Los «Compromisos del próximo mes» del inicio quedan FUERA de ese alcance, y es una divergencia
+conocida.** Esa lectura arma el nombre por su cuenta: respeta el mismo orden, pero toma el nombre
+**guardado** de la categoría en lugar del traducido y no tiene última instancia. En inglés el hub
+dice «Services» y el inicio sigue diciendo «Servicios» sobre la misma regla, y una transferencia sin
+clasificación queda sin nombre. Cerrarla exige que esa lectura entregue la **clasificación** en vez
+del texto ya armado, para que cada superficie lo resuelva con su propio catálogo; es trabajo propio y
+hasta que se haga el sistema NO SHALL darse por cumplido en esa pantalla.
+
+#### Scenario: Sin descripción, la subcategoría le gana a la categoría
+
+- **WHEN** una regla sin descripción tiene categoría «Servicios» y subcategoría «Internet»
+- **THEN** las superficies que la nombran la llaman «Internet»
+- **AND** no la llaman «Servicios»
+
+#### Scenario: La descripción le gana a la clasificación
+
+- **WHEN** una regla con descripción «Fibra hogar» tiene subcategoría «Internet»
+- **THEN** se la nombra «Fibra hogar»
+
+#### Scenario: Sin descripción ni clasificación, queda la etiqueta del tipo
+
+- **WHEN** una regla de transferencia no tiene descripción ni categoría ni subcategoría
+- **THEN** se la nombra «Transferencia»
+
+#### Scenario: Una fila por revisar nombra su ocurrencia, no la regla
+
+- **WHEN** una regla llamada «Fibra hogar» tiene una ocurrencia sin resolver cuya descripción quedó en
+  «Internet»
+- **THEN** la fila de esa ocurrencia en «Vencimientos por revisar» muestra «Internet», que es lo que
+  describe a esa ocurrencia
+- **AND** la ficha de la regla y el hub la siguen llamando «Fibra hogar»
+
+#### Scenario: La ficha muestra de dónde sale el nombre
+
+- **WHEN** el usuario abre una regla sin descripción, con categoría «Servicios» y subcategoría «Internet»
+- **THEN** la ficha muestra las dos, categoría y subcategoría

@@ -1776,9 +1776,10 @@
         "income": "On registering: an income of {amount} on {date} into {account}",
         "transfer": "On registering: a transfer of {amount} on {date}, from {account} to {destination}"
       },
-      "stuck": "“{rule}” has been stuck since {since}. There are {count} due dates to review.",
-      "stuck_unnamed": "This recurrence",
-      "stuck_rebuilding": "We are still recovering earlier due dates; these counts may grow."
+      "rebuilding": "We are still recovering earlier due dates; this list may grow.",
+      "alert": "{count, plural, one {# occurrence to review} other {# occurrences to review}}",
+      "all_clear_title": "All caught up",
+      "back": "Back"
     },
     "suggestion": {
       "title": "Looks like this is recurring",

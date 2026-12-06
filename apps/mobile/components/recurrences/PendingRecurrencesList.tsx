@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { Alert, Pressable, Text, View } from 'react-native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, ChevronDown, ChevronRight, Clock, X } from 'lucide-react-native'
+import { Check, X } from 'lucide-react-native'
 import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import {
   recurrenceTitle,
   resolutionPreview,
   reviewFeedState,
   reviewUrgency,
-  REVIEW_BLOCK_STARTS_OPEN,
-  stuckRules,
 } from '@grana/recurrences'
 import type { PendingRecurrenceInstance } from '@grana/recurrences'
 import { getPendingRecurrences } from '../../lib/recurrences/queries'
@@ -25,6 +23,7 @@ import { fmtMoney, formatShortDate } from '../transactions/detail/format'
 import { amountSign, amountToneClass, categoryName, movementLabel, subcategoryName } from './format'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
+import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { RecurrenceFailureNotice } from './MaterializationNotice'
 import { AlreadyLoadedAction } from './AlreadyLoadedAction'
 import { useRecurrenceMaterialization } from '../../lib/recurrences/materialization-context'
@@ -182,20 +181,22 @@ function PendingRow({
   )
 }
 
-// Feed block listing recurrence instances awaiting confirmation, separate from
-// the history — a sibling of `PendingReimbursementsBlock`. Confirm materializes
-// the real movement (invalidating the feed + hub); skip omits it. In this slice,
-// confirm uses the instance snapshot — no inline amount/date override.
+// The rows of «Vencimientos por revisar», on their own screen
+// (`transactions/recurring/review`). They used to live in a collapsible block on
+// the dashboard and Movimientos; with many occurrences that block took half of
+// each screen, so those now show a one-line alert (`ReviewPendingAlert`) and the
+// rows live here, all in view. The per-rule «trabada» lines went with the block:
+// the list already shows every occurrence with its own urgency.
 //
-// The success notice doubles as the "acted in this session" flag — one piece of
-// state, so the two can't drift apart. It is what keeps the block mounted after
-// the last pending instance is resolved: without it, confirming made the whole
-// block vanish, which from the screen is indistinguishable from a silent
-// failure. Entering with an empty list still renders nothing (parity with web).
+// Confirm materializes the real movement (invalidating the alert, this list and
+// the hub); skip omits it. In this slice, confirm uses the instance snapshot — no
+// inline amount/date override.
 //
-// The gold accent is deliberate and does NOT match the reimbursements block:
-// this one talks about something that comes DUE, that one is informational.
-export function PendingRecurrencesBlock() {
+// The success notice lives HERE, not in the row: a notice in the row would
+// unmount with it exactly when the list empties — the moment it exists to
+// explain. With the list empty the screen says the user is caught up and offers
+// the way back; it never empties silently nor leaves on its own.
+export function PendingRecurrencesList({ onBack }: { onBack: () => void }) {
   const t = useT()
   const queryClient = useQueryClient()
 
@@ -210,10 +211,6 @@ export function PendingRecurrencesBlock() {
   })
 
   const [notice, setNotice] = useState<string | null>(null)
-  // The block always starts collapsed (`REVIEW_BLOCK_STARTS_OPEN`, shared with
-  // web) and the user's choice wins from then on. Never synced from the data by
-  // an effect: that would stomp the choice on every refetch-on-focus.
-  const [openOverride, setOpenOverride] = useState<boolean | null>(null)
 
   // A FAILED READ IS NOT AN EMPTY LIST. `query.data ?? []` made the block
   // disappear on error, which tells the user they have nothing to review when
@@ -223,35 +220,11 @@ export function PendingRecurrencesBlock() {
   const feed = reviewFeedState(query)
   const instances = feed.kind === 'list' ? (query.data ?? []) : []
   const todayISO = formatDateISO(getTodayAR())
-  const isOpen = openOverride ?? REVIEW_BLOCK_STARTS_OPEN
 
-  // WHICH RULES STOPPED MOVING — same decision as web, from the same module, so
-  // the two platforms cannot answer it differently. The materialization context
-  // says whether the backlog is still being rebuilt, which is what turns the
-  // count from "this is all of it" into "this is what there is so far".
-  const locale = useLocale()
+  // Whether the materialization still owes occurrences: said ONCE for the
+  // screen, attributed to no rule — it is one number for the whole run.
   const materialization = useRecurrenceMaterialization()
-  const stuck = stuckRules(instances, todayISO)
-  // Said ONCE, not per rule — see the web block and `stuckRules` for why: it is a
-  // single number for the whole run, and the generator only looks at active rules.
   const stillRebuilding = (materialization?.remaining ?? 0) > 0
-
-  // The rule's name AS IT IS NOW, same derivation as web and as the hub: the
-  // shared `recurrenceTitle` order, read off the RULE's own fields. Never the
-  // occurrence's snapshot — editing one pendiente must not rename the notice,
-  // and renaming the rule must.
-  const ruleTitle = (recurrenceId: string): string => {
-    const rule = instances.find((instance) => instance.recurrence.id === recurrenceId)?.recurrence
-    if (!rule) return t('recurrences.pending.stuck_unnamed')
-    return (
-      recurrenceTitle({
-        description: rule.description,
-        subcategory: subcategoryName(rule.subcategory, t),
-        category: categoryName(rule.category, t),
-        type: movementLabel(rule.movement_type, t),
-      }) ?? t('recurrences.pending.stuck_unnamed')
-    )
-  }
 
   if (feed.kind === 'unreadable') {
     return (
@@ -264,7 +237,14 @@ export function PendingRecurrencesBlock() {
     )
   }
 
-  if (instances.length === 0 && !notice) return null
+  if (feed.kind === 'loading') {
+    return (
+      <View className="gap-3">
+        <SkeletonBlock className="h-32 w-full rounded-2xl" />
+        <SkeletonBlock className="h-32 w-full rounded-2xl" />
+      </View>
+    )
+  }
 
   // Rows are already on screen and a refresh failed. They stay: making
   // vencimientos the user was looking at vanish over a transient failure is a
@@ -296,120 +276,72 @@ export function PendingRecurrencesBlock() {
     if (action !== 'linked') invalidateAfterRecurrenceResolution(queryClient)
   }
 
-  // RN has no `spread` on shadows, so web's 4px gold halo becomes a real ring:
-  // an outer view painted `warning-bg` with the card inset by 1. The ring is
-  // also what carries the gold accent — overriding the `Card`'s own border
-  // color from `className` would be a coin flip, since two `border-*`
-  // utilities resolve by their order in Tailwind's output, not in the string.
   return (
-    <>
+    <View className="gap-4">
       {staleNotice}
-      <View className="rounded-2xl bg-warning-bg p-1">
-        <Card className="overflow-hidden">
+
+      {notice ? (
+        <View className="flex-row items-center justify-between gap-2 rounded-xl border border-emerald/30 bg-emerald-soft px-3 py-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-2">
+            <Check size={16} color={colors.emeraldDeep} />
+            <Text className="min-w-0 flex-1 text-[13px] font-medium text-emerald-deep">
+              {notice}
+            </Text>
+          </View>
           <Pressable
-            onPress={() => setOpenOverride(!isOpen)}
+            onPress={() => setNotice(null)}
             accessibilityRole="button"
-            accessibilityState={{ expanded: isOpen }}
-            className="flex-row items-center gap-3 px-4 py-4 active:bg-page"
+            accessibilityLabel={t('recurrences.pending.close_notice')}
+            hitSlop={10}
           >
-            <View className="h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-warning-bg">
-              <Clock size={20} color={colors.warning} />
+            <X size={14} color={colors.emeraldDeep} />
+          </Pressable>
+        </View>
+      ) : null}
+
+      {/* ONCE, for the whole screen, and attributed to no rule. */}
+      {stillRebuilding && instances.length > 0 ? (
+        <Text className="text-[12px] font-medium text-text-muted">
+          {t('recurrences.pending.rebuilding')}
+        </Text>
+      ) : null}
+
+      <Card className="overflow-hidden">
+        {instances.length === 0 ? (
+          <View className="items-center gap-2.5 px-6 py-10">
+            <View className="h-[52px] w-[52px] items-center justify-center rounded-full bg-emerald-soft">
+              <Check size={26} color={colors.emeraldDeep} />
             </View>
-            <View className="min-w-0 flex-1">
+            <Text className="text-[17px] font-extrabold text-text">
+              {t('recurrences.pending.all_clear_title')}
+            </Text>
+            <Text className="text-center text-sm text-text-muted">
+              {t('recurrences.pending.all_clear')}
+            </Text>
+            <View className="mt-1.5">
+              <Button variant="secondary" size="sm" onPress={onBack}>
+                {t('recurrences.pending.back')}
+              </Button>
+            </View>
+          </View>
+        ) : (
+          <>
+            <View className="flex-row items-center justify-between px-4 py-3">
               <Text className="text-[15px] font-extrabold text-text">
                 {t('recurrences.pending.title')}
               </Text>
-              <Text className="mt-0.5 text-[12px] font-medium text-text-muted">
-                {t('recurrences.pending.subtitle')}
-              </Text>
-            </View>
-            {/* The pill is `shrink-0`, so whatever it says it takes from the
-                title column first. With the old sentence in it — "2 vencimientos
-                por revisar", the whole phrase — the column was left so narrow on
-                a phone that the title broke one word per line. It says the count
-                and nothing else now, like the reimbursements block beside it; the
-                title next to it already names what is being counted. */}
-            {instances.length > 0 ? (
-              <Text className="shrink-0 overflow-hidden rounded-full bg-warning-bg px-2.5 py-1 text-[12px] font-bold text-warning">
+              <Text className="overflow-hidden rounded-full bg-warning-bg px-2.5 py-1 text-[12px] font-bold text-warning-deep">
                 {t('recurrences.pending.count', { count: instances.length })}
               </Text>
-            ) : null}
-            {/* Two icons, not one rotated. A `transform` rotation on the SVG
-                icon left the collapsed state with no chevron at all on iOS —
-                unnoticed while the block rarely started collapsed. */}
-            {isOpen ? (
-              <ChevronDown size={20} color={colors.textMuted} />
-            ) : (
-              <ChevronRight size={20} color={colors.textMuted} />
-            )}
-          </Pressable>
-
-          {isOpen && notice ? (
-            <View className="mx-4 mb-3 flex-row items-center justify-between gap-2 rounded-xl border border-emerald/30 bg-emerald-soft px-3 py-2">
-              <View className="min-w-0 flex-1 flex-row items-center gap-2">
-                <Check size={16} color={colors.emeraldDeep} />
-                <Text className="min-w-0 flex-1 text-[13px] font-medium text-emerald-deep">
-                  {notice}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setNotice(null)}
-                accessibilityRole="button"
-                accessibilityLabel={t('recurrences.pending.close_notice')}
-                hitSlop={10}
-              >
-                <X size={14} color={colors.emeraldDeep} />
-              </Pressable>
             </View>
-          ) : null}
-
-          {/* OUTSIDE THE FOLD, like web. The block always starts collapsed, so
-              these lines are what keeps a backlog from hiding behind it. */}
-          {stuck.length > 0 ? (
-            <View className="mx-4 mb-3 gap-1.5">
-              {/* ONE LINE PER STUCK RULE, never a total — same rule as web. The
-                  list below stays flat; grouping it by rule is its own
-                  delivery. */}
-              {stuck.map((rule) => (
-                <View
-                  key={rule.recurrence_id}
-                  className="rounded-xl border border-warning/30 bg-warning-bg px-3 py-2"
-                >
-                  <Text className="text-[13px] font-medium leading-snug text-warning">
-                    {t('recurrences.pending.stuck', {
-                      rule: ruleTitle(rule.recurrence_id),
-                      since: formatShortDate(rule.since, locale),
-                      count: rule.count,
-                    })}
-                  </Text>
-                </View>
-              ))}
-              {stillRebuilding ? (
-                <Text className="text-[12px] font-medium text-text-muted">
-                  {t('recurrences.pending.stuck_rebuilding')}
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
-
-          {isOpen ? (
-            instances.length === 0 ? (
-              <View className="flex-row items-center gap-3 border-t border-border-soft px-4 py-5">
-                <Check size={20} color={colors.emeraldDeep} />
-                <Text className="min-w-0 flex-1 text-[14px] font-semibold text-emerald-deep">
-                  {t('recurrences.pending.all_clear')}
-                </Text>
+            {instances.map((instance) => (
+              <View key={instance.id} className="border-t border-border-soft">
+                <PendingRow instance={instance} today={todayISO} onDone={onDone} />
               </View>
-            ) : (
-              instances.map((instance) => (
-                <View key={instance.id} className="border-t border-border-soft">
-                  <PendingRow instance={instance} today={todayISO} onDone={onDone} />
-                </View>
-              ))
-            )
-          ) : null}
-        </Card>
-      </View>
-    </>
+            ))}
+          </>
+        )}
+      </Card>
+    </View>
   )
 }
