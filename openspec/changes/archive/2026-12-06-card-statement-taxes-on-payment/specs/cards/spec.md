@@ -127,14 +127,16 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 **Orden de los campos.** La pantalla SHALL mostrarlos en este orden:
 
-1. «¿Cómo pagás los dólares del resumen?» —en el celular, «¿Cómo pagás los USD?», para que entre—, con las opciones «En dólares» / «En pesos» en la misma línea que la pregunta. Es lo primero, porque de la respuesta depende qué se completa después.
+1. La pregunta de cómo se pagan los dólares, con las opciones «En dólares» / «En pesos» en un selector segmentado chico (`Segmented` `size="sm"`) en la misma línea. Es lo primero, porque de la respuesta depende qué se completa después. En la web ancha la pregunta lleva el monto —«¿Cómo pagás los US$ 7,01 del resumen?»— y reemplaza a la nota de dólares de arriba, que no se muestra. En el celular (web y app) la pregunta va corta, «¿Cómo pagás los USD?», y el monto lo dice la nota de una línea arriba del formulario, «Consumos en dólares: US$ 7,01.». Si el selector no entra al lado de la pregunta, baja a la línea siguiente: nunca se sale del borde.
 2. Solo con «En pesos»: la cotización del día, con un campo chico a la derecha de su título y el cálculo `USD × TC` debajo, y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
 3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, y debajo, en una sola línea también en el celular, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»).
 4. La cuenta de débito, en una sola fila baja: ícono chico, nombre y banco, y saldo disponible a la derecha. Con «En dólares» también la cuenta en dólares, con la misma fila; en la web ancha las dos van lado a lado, y en el celular una debajo de la otra.
-5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares.
+5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares. Mientras falte la cotización no hay total: en su lugar, y en la fila de los dólares del desglose, SHALL decir «Falta la cotización», nunca una raya sin explicación.
 6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos.
 
-**El ciclo en curso.** Sobre las fechas de cierre y vencimiento SHALL haber un único texto de una línea, que nombra el cierre del resumen pagado: «Confirmalas con las de tu resumen del {fecha}». Reemplaza los dos textos de hoy.
+**El ciclo en curso.** Sobre las fechas de cierre y vencimiento SHALL haber un único texto de una línea, que nombra el cierre del resumen pagado: «Confirmalas con las de tu resumen del {fecha}». Reemplaza los dos textos de hoy. En la web ancha va en la línea del título de la sección, alineado a la derecha; en el celular, debajo. Cada fecha va pegada a su etiqueta («Cierre», «Vencimiento»), no en la otra punta de la fila.
+
+**Estilo.** Las etiquetas, montos y chips SHALL usar la tipografía de los formularios de Grana (el `Label` del sistema y su escala), no tamaños ni pesos propios de esta pantalla. La pantalla SHALL buscar entrar sin scroll en una pantalla de escritorio.
 
 **El bloque de impuestos sobre dólares.**
 
@@ -162,6 +164,12 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 - **WHEN** el usuario toca «Ayer» junto a «Fecha del pago»
 - **THEN** la fecha del pago pasa a ser la de ayer en su zona horaria financiera
 - **AND** el ícono de calendario sigue abriendo el selector para cualquier otra fecha
+
+#### Scenario: Sin cotización, el monto dice qué falta
+
+- **WHEN** el usuario elige «En pesos» y todavía no cargó la cotización del día
+- **THEN** en lugar del monto a pagar ve «Falta la cotización»
+- **AND** si confirma igual, el formulario pide la cotización y no envía el pago
 
 #### Scenario: El ejemplo de la base se pide, no ocupa lugar
 
@@ -312,7 +320,9 @@ El diálogo de confirmación SHALL enumerar los efectos con los números reales 
 
 SHALL además aclarar que las fechas confirmadas del ciclo en curso se mantienen.
 
-En un período impago la acción NO SHALL renderizarse.
+En un período impago la acción NO SHALL renderizarse. En la web ancha la acción va a la derecha de los montos del resumen; en el celular, debajo.
+
+La información del pago SHALL mostrar un renglón por débito real. Cuando un débito en pesos canceló también los dólares del resumen, SHALL decir debajo cuántos dólares, a qué cotización y cuánto fueron en pesos, para que el débito cierre contra el total del resumen. Los totales del resumen se siguen mostrando por moneda, sin convertir.
 
 #### Scenario: Confirmación enumera los efectos reales
 
@@ -324,6 +334,12 @@ En un período impago la acción NO SHALL renderizarse.
 
 - **WHEN** el usuario toca "Deshacer pago" en el resumen BBVA pagado con los dos sellos y las tres percepciones
 - **THEN** el diálogo indica que se eliminan los cinco impuestos registrados con el pago
+
+#### Scenario: El pago en pesos explica los dólares que pesificó
+
+- **WHEN** el usuario abre el resumen BBVA pagado en pesos con cotización `1649`
+- **THEN** el resumen muestra $33.808,87 y US$ 7,01
+- **AND** el renglón del pago dice «Pagado el … · CA/CC · $45.368,36» y debajo «Incluye US$ 7,01 a $ 1.649 ($ 11.559,49)»
 
 #### Scenario: Período impago no ofrece la acción
 
@@ -342,7 +358,7 @@ La app mobile SHALL exponer una pantalla nativa `/cards/[id]/periods/[periodId]/
 
 La **Sección 1 (datos del pago)** SHALL exponer, en este orden:
 
-1. **Cómo se pagan los dólares**: solo cuando `pendingAmountUSD > 0`; «En dólares» / «En pesos» en la misma línea que la pregunta.
+1. **Cómo se pagan los dólares**: solo cuando `pendingAmountUSD > 0`; la pregunta corta con «En dólares» / «En pesos» en el `Segmented` chico, en la misma línea si entra. Arriba del formulario, la nota «Consumos en dólares: US$ …», y en el encabezado la tarjeta y las fechas de cierre y vencimiento, como la web en el celular.
 2. **Cotización FX**: solo cuando los dólares se pagan en pesos; campo chico a la derecha del título; 6 decimales sin agrupado; requerida; recalcula el monto; muestra `USD × TC = $ARS`.
 3. **Impuestos sobre consumos en dólares**: solo cuando los dólares se pagan en pesos. Empieza por la base en pesos, con su ícono de información y el ejemplo, y sigue con el sello sobre dólares, el IIBB, el IVA servicios digitales y la RG 5617, cada uno en una fila baja con su monto editable. Recalcula el monto.
 4. **Impuesto de sellos sobre pesos**: monto en la línea de la etiqueta, y debajo los chips de sugerencia y «Sin sellos» en una sola línea, sin el aviso de alícuota aprendida. Recalcula el monto.

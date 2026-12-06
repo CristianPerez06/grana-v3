@@ -66,6 +66,7 @@
 
 ## 5. Cierre
 
-- [ ] 5.1 `pnpm verify` en verde.
-- [ ] 5.2 Pegar `0079` en el SQL Editor de Supabase. Es un paso del usuario, y va antes de desplegar la web.
-- [ ] 5.3 Prueba con el caso real: el usuario paga el resumen BBVA del cierre 19/11/26 desde la app y confirma que la cuenta baja $45.368,36 y que el resumen muestra los cinco impuestos.
+- [x] 5.1 `pnpm verify` en verde.
+- [x] 5.2 Pegar `0079` en el SQL Editor de Supabase. Es un paso del usuario, y va antes de desplegar la web.
+- [x] 5.3 Prueba con el caso real: el usuario paga el resumen BBVA del cierre 19/11/26 desde la app y confirma que la cuenta baja $45.368,36 y que el resumen muestra los cinco impuestos.
+  - Hecha en la **web** (2026-12-06): pago en pesos con cotización 1649 → débito $45.368,36 y cinco impuestos; «Deshacer pago» devolvió el saldo y el resumen a impago; el segundo pago sugirió solos los cuatro impuestos sobre dólares. La app nativa no se pudo ver en un dispositivo desde esta sesión: queda por mirar en el teléfono.
