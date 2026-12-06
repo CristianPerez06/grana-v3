@@ -137,7 +137,7 @@ describe('payCardPeriod — el payload', () => {
 describe('payCardPeriod — el sello y el orden de las operaciones', () => {
   it('el sello viaja al RPC y la alícuota se deriva de la base que devuelve', async () => {
     const { result, rpcCalls, updates } = await run(
-      { ...BASE, payments: [arsPayment(101200)], stamp_tax_amount: 1200 },
+      { ...BASE, payments: [arsPayment(101200)], charges: [{ kind: 'stamp_ars', amount: 1200 }] },
       {
         payResult: {
           payment_group_id: 'group-1',
@@ -151,7 +151,7 @@ describe('payCardPeriod — el sello y el orden de las operaciones', () => {
     )
 
     expect(result.ok).toBe(true)
-    expect(payArgs(rpcCalls)?.p_stamp_tax_amount).toBe(1200)
+    expect(payArgs(rpcCalls)?.p_charges).toEqual([{ kind: 'stamp_ars', amount: 1200 }])
     // 1200 / 100000 = 0,012 — la alícuota aprendida, derivada FUERA de la transacción.
     expect(updates).toEqual([{ table: 'accounts', values: { stamp_tax_rate: 0.012 } }])
   })

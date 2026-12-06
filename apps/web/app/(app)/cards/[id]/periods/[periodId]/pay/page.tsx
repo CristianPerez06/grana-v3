@@ -99,7 +99,8 @@ const PayPeriodPage = async ({ params }: Props) => {
   const monogram = cardMonogram(cardDetail.name)
 
   return (
-    <>
+    // Gap propio, más corto que el del layout: la pantalla tiene que entrar sin scroll.
+    <div className="flex flex-col gap-3">
       {/* Rich header: card identity (mark) + statement context, per the handoff. */}
       <header className="flex flex-col gap-3">
         <Link
@@ -117,19 +118,26 @@ const PayPeriodPage = async ({ params }: Props) => {
           >
             {monogram}
           </span>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('payment.title')}</h1>
+          {/* The statement context sits next to the title from `sm` up; on a phone
+              it wraps below, where it fits. */}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h1 className="text-2xl font-semibold tracking-tight">{t('payment.title')}</h1>
+            <p className="text-sm text-muted-foreground">
+              {t('payment.header_context', {
+                card: cardDetail.name,
+                close: formatDayMonth(period.end_date),
+                due: formatDayMonth(period.due_date),
+              })}
+            </p>
+          </div>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {t('payment.header_context', {
-            card: cardDetail.name,
-            close: formatDayMonth(period.end_date),
-            due: formatDayMonth(period.due_date),
-          })}
-        </p>
       </header>
 
       {period.pendingAmountUSD > 0 && (
-        <USDSubordinatedNote usdAmount={period.pendingAmountUSD} />
+        // From `sm` up the amount goes into the form's first question instead, so
+        // the screen fits without scrolling; on a phone that question is too short to
+        // carry it and the note stays.
+        <USDSubordinatedNote usdAmount={period.pendingAmountUSD} className="sm:hidden" />
       )}
 
       <PayCardPeriodForm
@@ -142,12 +150,13 @@ const PayPeriodPage = async ({ params }: Props) => {
         runningIsEstimated={runningIsEstimated}
         paidPeriodEndDate={period.end_date}
         stampTaxRate={period.stampTaxRate}
+        statementTaxRates={period.statementTaxRates}
         paymentAccounts={paymentAccounts}
         defaultPaymentAccountId={defaultPaymentAccountId}
         usdAccounts={usdAccounts}
         defaultUsdAccountId={defaultUsdAccountId}
       />
-    </>
+    </div>
   )
 }
 

@@ -1,4 +1,10 @@
-import { Money } from '@grana/validation'
+import {
+  Money,
+  STATEMENT_CHARGE_KINDS,
+  USD_STATEMENT_TAX_KINDS,
+  type StatementChargeKind,
+  type UsdStatementTaxKind,
+} from '@grana/validation'
 
 // Minimal type used by the period-status logic. The full row in DB has more
 // columns (id, account_id, is_estimated, etc.) — the pure functions only need
@@ -500,6 +506,172 @@ export function deriveStampTaxRate(base: number, amount: number): number | null 
 export function suggestStampTaxAmount(base: number, rate: number): number {
   if (base <= 0 || rate <= 0) return 0
   return Money.toNumber(Money.multiply(Money.from(base), rate))
+}
+
+// ─── Statement taxes on dollar spending ──────────────────────────────────────
+
+export {
+  STATEMENT_CHARGE_KINDS,
+  USD_STATEMENT_TAX_KINDS,
+  type StatementChargeKind,
+  type UsdStatementTaxKind,
+} from '@grana/validation'
+
+/** Percepciones: the dollar taxes that, unlike the stamps, enter the pesos stamp base. */
+export const STATEMENT_PERCEPTION_KINDS: readonly UsdStatementTaxKind[] = [
+  'perception_income_tax',
+  'vat_digital_services',
+  'perception_gross_income',
+]
+
+export type StatementTaxRates = Record<UsdStatementTaxKind, number | null>
+
+/**
+ * Rates fixed by law, the same for every bank: the percepción a cuenta de
+ * Ganancias (RG 5617, 30%) and the IVA on digital services (RG 4240, 21%). The bank
+ * prints both next to the base. The stamp on dollars and the IIBB perception
+ * depend on province and bank, so they have no statutory rate here.
+ */
+export const STATUTORY_STATEMENT_TAX_RATES: Partial<Record<UsdStatementTaxKind, number>> = {
+  perception_income_tax: 0.3,
+  vat_digital_services: 0.21,
+}
+
+/**
+ * Suggested amount for each dollar tax on the statement base, or `null` when
+ * there is nothing to suggest yet. The base is the pesos figure the bank prints
+ * next to the percepciones — dollars at the CLOSING rate, never the payment-day
+ * rate.
+ *
+ * - RG 5617 and IVA always use the statutory rate, with the centavo fraction
+ *   DROPPED as the bank charges it (10.932,09 × 30% = 3.279,627 → 3.279,62). They
+ *   are never learned: a rate derived back from a truncated amount would drift.
+ * - The others use the rate the card learned, rounded, reproducing that bank.
+ * - The stamp on dollars and the IIBB perception have no statutory rate: the first
+ *   time, the user copies them from the statement.
+ */
+export function suggestStatementTaxes(input: {
+  base: number | null
+  rates: StatementTaxRates
+}): Record<UsdStatementTaxKind, number | null> {
+  const out = {} as Record<UsdStatementTaxKind, number | null>
+  const hasBase = input.base != null && input.base > 0
+  for (const kind of USD_STATEMENT_TAX_KINDS) {
+    const learned = input.rates[kind]
+    const statutory = STATUTORY_STATEMENT_TAX_RATES[kind]
+    out[kind] = !hasBase
+      ? null
+      : statutory != null
+        ? Money.toNumber(Money.multiplyTruncated(Money.from(input.base as number), statutory))
+        : learned != null && learned > 0
+          ? suggestStampTaxAmount(input.base as number, learned)
+          : null
+  }
+  return out
+}
+
+/**
+ * Base of the PESOS stamp: the statement's pending pesos plus the percepciones
+ * registered in the same payment — the bank charges the stamp on those too. The
+ * stamps themselves never enter it. Mirrors what `pay_card_period_legs` freezes
+ * as `stamp_tax_base_ars`.
+ */
+export function computePesosStampBase(
+  pendingARS: number,
+  charges: Partial<Record<StatementChargeKind, number | null>>,
+): number {
+  return sumMoneyValues([
+    pendingARS,
+    ...STATEMENT_PERCEPTION_KINDS.map((kind) => Math.max(charges[kind] ?? 0, 0)),
+  ])
+}
+
+/** Total of the taxes a payment registers, all in pesos. */
+export function sumStatementCharges(
+  charges: Partial<Record<StatementChargeKind, number | null>>,
+): number {
+  return sumMoneyValues(STATEMENT_CHARGE_KINDS.map((kind) => Math.max(charges[kind] ?? 0, 0)))
+}
+
+/**
+ * Amounts offered as one-tap chips for the PESOS stamp: the card's learned
+ * amount first (when there is one) and each common provincial rate applied to
+ * the base, deduplicated, largest first. The user never sees a percentage.
+ */
+export function stampTaxChipAmounts(base: number, learnedRate: number | null): number[] {
+  const learned = learnedRate != null ? suggestStampTaxAmount(base, learnedRate) : 0
+  return Array.from(
+    new Set(
+      [
+        ...(learned > 0 ? [learned] : []),
+        ...COMMON_STAMP_TAX_RATES.map((rate) => suggestStampTaxAmount(base, rate)),
+      ].filter((amt) => amt > 0),
+    ),
+  ).sort((a, b) => b - a)
+}
+
+export type StatementPaymentDraftInput = {
+  pendingARS: number
+  pendingUSD: number
+  /** The dollar part is paid in pesos at the payment-day rate. */
+  pesifyUsd: boolean
+  fxRate: number | null
+  /** Pesos stamp, 0 when the bank charged none. */
+  stampARS: number
+  /** Taxes on dollar spending. Ignored unless `pesifyUsd`: paying dollars with dollars has none. */
+  usdTaxes: Partial<Record<UsdStatementTaxKind, number | null>>
+}
+
+export type StatementPaymentDraft = {
+  /** Dollars converted at the payment-day rate; null when not pesifying or no rate yet. */
+  usdConvertedARS: number | null
+  usdTaxesTotal: number
+  /** Base the pesos stamp is suggested on: pending pesos + percepciones. */
+  stampBase: number
+  /** The taxes the payment registers, ready for `PayCardPeriodInput.charges`. */
+  charges: Array<{ kind: StatementChargeKind; amount: number }>
+  /** What the pesos debit cancels as ARS: pending pesos plus every tax. */
+  arsToSettle: number
+  /** The single pesos debit; null while a pesified payment has no rate. */
+  arsDebit: number | null
+}
+
+/**
+ * Everything the statement-payment screen derives from what the user typed, in
+ * one place so web and native show the same numbers. Taxes are always charged in
+ * pesos from the pesos account; pesifying adds the converted dollars to that
+ * same debit (one debit, never two).
+ */
+export function computeStatementPaymentDraft(input: StatementPaymentDraftInput): StatementPaymentDraft {
+  const pesify = input.pesifyUsd && input.pendingUSD > 0
+  const usdTaxes = pesify ? input.usdTaxes : {}
+  const charges: StatementPaymentDraft['charges'] = []
+  if (input.stampARS > 0) charges.push({ kind: 'stamp_ars', amount: input.stampARS })
+  for (const kind of USD_STATEMENT_TAX_KINDS) {
+    const amount = usdTaxes[kind]
+    if (amount != null && amount > 0) charges.push({ kind, amount })
+  }
+  const usdTaxesTotal = sumMoneyValues(
+    charges.filter((c) => c.kind !== 'stamp_ars').map((c) => c.amount),
+  )
+  const total = pesify
+    ? computeStatementPaymentTotal(input.pendingARS, input.pendingUSD, input.fxRate)
+    : null
+  const usdConvertedARS = total != null ? subtractMoneyValues(total, input.pendingARS) : null
+  const arsToSettle = sumMoneyValues([input.pendingARS, ...charges.map((c) => c.amount)])
+  const arsDebit = pesify
+    ? usdConvertedARS != null
+      ? sumMoneyValues([arsToSettle, usdConvertedARS])
+      : null
+    : arsToSettle
+  return {
+    usdConvertedARS,
+    usdTaxesTotal,
+    stampBase: computePesosStampBase(input.pendingARS, usdTaxes),
+    charges,
+    arsToSettle,
+    arsDebit,
+  }
 }
 
 // ─── ISO date arithmetic + AR clock helpers ──────────────────────────────────

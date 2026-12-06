@@ -11,12 +11,14 @@ export function Segmented({
   options,
   onValueChange,
   ariaLabel,
+  size = 'md',
 }: SegmentedProps) {
+  const sm = size === 'sm'
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={ariaLabel}
-      className="flex-row items-center gap-1 rounded-xl bg-border-soft p-1"
+      className={`flex-row items-center rounded-xl bg-border-soft ${sm ? 'gap-0.5 p-0.5' : 'gap-1 p-1'}`}
     >
       {options.map((option) => {
         const active = option.value === value
@@ -29,9 +31,9 @@ export function Segmented({
             }}
             accessibilityRole="radio"
             accessibilityState={{ selected: active, disabled: option.disabled }}
-            className={`flex-1 items-center rounded-lg px-3 py-1.5 ${active ? 'bg-card' : ''} ${option.disabled ? 'opacity-40' : ''}`}
+            className={`flex-1 items-center ${sm ? 'rounded-md px-2.5 py-0.5' : 'rounded-lg px-3 py-1.5'} ${active ? 'bg-card' : ''} ${option.disabled ? 'opacity-40' : ''}`}
           >
-            <Text className={`text-sm font-bold ${active ? 'text-text' : 'text-text-muted'}`}>
+            <Text className={`${sm ? 'text-xs font-semibold' : 'text-sm font-bold'} ${active ? 'text-text' : 'text-text-muted'}`}>
               {option.label}
             </Text>
           </Pressable>

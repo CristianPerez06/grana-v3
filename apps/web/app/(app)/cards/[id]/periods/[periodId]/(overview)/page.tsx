@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { getCreditCardDetail, getCardPeriodDetail } from '@/lib/cards/queries'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
+import { pesifiedUsdOf } from '@grana/cards'
 import { getShowCents } from '@/lib/preferences'
 import { getTodayAR, formatDateISO } from '@/lib/date'
 import { translateCategoryLabel, translateSubcategoryLabel } from '@/lib/categories/display'
@@ -92,7 +93,7 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
   return (
     <>
       {justPaid && (
-        <div className="flex items-start gap-2.5 rounded-[13px] border border-emerald/30 bg-emerald-soft px-4 py-3 text-sm text-emerald-deep">
+        <div className="flex items-start gap-2.5 rounded-[13px] border border-emerald/30 bg-emerald-soft px-4 py-2 text-sm text-emerald-deep">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{t('period.just_paid')}</span>
         </div>
@@ -136,32 +137,51 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
       </div>
 
       {/* Amount summary — paid periods show what WAS paid, per currency. */}
-      <div className="rounded-lg border border-border bg-card p-4 flex flex-col gap-1">
-        <p className="text-3xl font-bold">{formatARS(totalAmount, showCents)}</p>
-        {hasUSD && (
-          <p className="text-sm text-muted-foreground">
-            {formatUSD(
-              period.has_payment ? period.paidAmountUSD : period.pendingAmountUSD,
-              showCents,
-            )}{' '}
-            USD
-          </p>
-        )}
-        {/* Un renglón por DÉBITO real: la lista se parece a lo que muestra el banco.
-            Un pago en pesos que cancela pesos y dólares pesificados es un solo débito;
-            pagar cada moneda por su cuenta son dos. */}
-        {period.has_payment &&
-          period.paymentDebits.map((d) => (
-            <p key={d.transactionId} className="text-xs text-green-700 mt-1">
-              {t('period.paid_on_prefix')} {d.date ? formatDate(d.date) : '—'}
-              {d.accountName ? ` · ${d.accountName}` : ''} ·{' '}
-              {d.currencyCode === 'USD'
-                ? formatUSD(d.amount, showCents)
-                : formatARS(d.amount, showCents)}
+      {/* Desde `sm`, «Deshacer pago» va a la derecha de los montos: una fila menos. En
+          el celular no entra al lado del total y queda debajo. */}
+      <div className="rounded-lg border border-border bg-card p-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="text-3xl font-bold">{formatARS(totalAmount, showCents)}</p>
+          {hasUSD && (
+            <p className="text-sm text-muted-foreground">
+              {formatUSD(
+                period.has_payment ? period.paidAmountUSD : period.pendingAmountUSD,
+                showCents,
+              )}
             </p>
-          ))}
+          )}
+          {/* Un renglón por DÉBITO real: la lista se parece a lo que muestra el banco.
+              Un pago en pesos que cancela pesos y dólares pesificados es un solo débito;
+              pagar cada moneda por su cuenta son dos. */}
+          {period.has_payment &&
+            period.paymentDebits.map((d) => {
+              // A pesos debit that also cancelled the dollars is bigger than the pesos
+              // total above: the line under it says how many dollars, at what rate.
+              const pesified = pesifiedUsdOf(d)
+              return (
+                <div key={d.transactionId} className="mt-1 text-xs">
+                  <p className="text-green-700">
+                    {t('period.paid_on_prefix')} {d.date ? formatDate(d.date) : '—'}
+                    {d.accountName ? ` · ${d.accountName}` : ''} ·{' '}
+                    {d.currencyCode === 'USD'
+                      ? formatUSD(d.amount, showCents)
+                      : formatARS(d.amount, showCents)}
+                  </p>
+                  {pesified && (
+                    <p className="text-muted-foreground">
+                      {t('period.paid_includes_usd', {
+                        usd: formatUSD(pesified.usd, true),
+                        rate: formatARS(pesified.rate, !Number.isInteger(pesified.rate)),
+                        ars: formatARS(pesified.ars, true),
+                      })}
+                    </p>
+                  )}
+                </div>
+              )
+            })}
+        </div>
         {period.has_payment && (
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="shrink-0">
             <RevertPaymentAction
               periodId={period.id}
               debits={period.paymentDebits.map((d) => ({
@@ -170,12 +190,12 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                 accountName: d.accountName,
               }))}
               // Los movimientos que vuelven a pendiente son los `paid` del resumen; si
-              // el pago registró un sello, ese se elimina y se enuncia aparte.
+              // el pago registró impuestos, esos se eliminan y se enuncian aparte.
               movementCount={
                 period.transactions.filter((tx) => tx.status === 'paid').length -
-                (period.paymentHasStampTax ? 1 : 0)
+                period.paymentChargeCount
               }
-              hasStampTax={period.paymentHasStampTax}
+              chargeKinds={period.paymentChargeKinds}
               showCents={showCents}
             />
           </div>
@@ -211,7 +231,8 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
             {txGroups.map(([groupDate, groupTxs], groupIndex) => (
               <section
                 key={groupDate}
-                className={groupIndex === 0 ? '' : 'border-t border-border pt-3 mt-1'}
+                // Same spacing for every day: the header's own padding is the only gap.
+                className={groupIndex === 0 ? '' : 'border-t border-border'}
               >
                 <p className="px-4 pb-2 pt-3 text-[12px] font-extrabold text-muted-foreground">
                   {formatGroupDate(groupDate)}
@@ -246,7 +267,7 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                       <Link
                         key={tx.id}
                         href={`/transactions/${tx.id}?from=card:${id}`}
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
+                        className="flex items-start gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
                       >
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">

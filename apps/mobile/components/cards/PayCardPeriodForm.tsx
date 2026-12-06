@@ -1,14 +1,22 @@
-import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { useState, type ReactNode } from 'react'
+import { Pressable, ScrollView, Text, View } from 'react-native'
+import { AlertTriangle, ChevronDown, Undo2 } from 'lucide-react-native'
+import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import { useRouter } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  computeStatementPaymentTotal,
-  suggestStampTaxAmount,
-  COMMON_STAMP_TAX_RATES,
+  addDaysToISO,
   checkNegativeBalance,
+  computeStatementPaymentDraft,
+  stampTaxChipAmounts,
+  suggestStampTaxAmount,
+  suggestStatementTaxes,
+  USD_STATEMENT_TAX_KINDS,
+  type StatementTaxRates,
+  type UsdStatementTaxKind,
 } from '@grana/money-logic'
-import { Money, parseMoneyInput } from '@grana/validation'
+import { formatDayMonth } from '@grana/cards'
+import { parseMoneyInput } from '@grana/validation'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { getTodayAR, formatDateISO } from '../../lib/date'
 import { payCardPeriod } from '../../lib/cards/mutations'
@@ -19,7 +27,11 @@ import { MoneyAmountInput } from '../ui/MoneyAmountInput'
 import { DateField } from '../ui/DateField'
 import { Button } from '../ui/Button'
 import { FormError } from '../ui/FormError'
+import { Popover } from '../ui/Popover'
 import { SelectSheet } from '../ui/SelectSheet'
+import { Segmented } from '../ui/Segmented'
+import { AccountAvatar } from '../ui/AccountAvatar'
+import { colors } from '../../lib/colors'
 
 export type PaymentAccount = {
   id: string
@@ -27,6 +39,8 @@ export type PaymentAccount = {
   subtitle: string | null
   /** Saldo disponible en la moneda del débito. */
   balance: number
+  /** Identidad visual de la cuenta, la misma que en el listado (y que en la web). */
+  avatar: ResolvedAccountAvatar
 }
 
 type Props = {
@@ -43,6 +57,8 @@ type Props = {
   paidPeriodEndDate: string
   /** Alícuota de sellos recordada; null = primera vez (se pregunta). */
   stampTaxRate: number | null
+  /** Tasas aprendidas de los impuestos sobre dólares; null en cada una = no la conoce. */
+  statementTaxRates: StatementTaxRates
   paymentAccounts: PaymentAccount[]
   /** Cuentas con USD activo: la deuda en dólares se puede cancelar CON dólares. */
   usdAccounts: PaymentAccount[]
@@ -54,10 +70,10 @@ type Props = {
 const formatShortDate = (iso: string) => iso.split('-').reverse().join('/')
 
 /**
- * Native pay-statement form (mirror of web's pay-card-period-form). Single
- * scrollable form, two sections. It ONLY assembles the `PayCardPeriodInput` and
- * reproduces web's client-side defaults + validation — all tax/FX/next-period
- * logic lives server-side in the shared `payCardPeriod`.
+ * Native pay-statement form, mirror of web's pay-card-period-form: one column, in
+ * the order the user answers it (spec `cards`). Every number on screen comes from
+ * `computeStatementPaymentDraft` (@grana/money-logic), the same calculation web
+ * uses; this file only holds what the user typed and assembles the input.
  */
 export function PayCardPeriodForm({
   periodId,
@@ -69,6 +85,7 @@ export function PayCardPeriodForm({
   runningIsEstimated,
   paidPeriodEndDate,
   stampTaxRate,
+  statementTaxRates,
   paymentAccounts,
   defaultPaymentAccountId,
   usdAccounts,
@@ -84,19 +101,14 @@ export function PayCardPeriodForm({
   const [formError, setFormError] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [accountSheet, setAccountSheet] = useState(false)
+  const [usdAccountSheet, setUsdAccountSheet] = useState(false)
+  const [baseInfoOpen, setBaseInfoOpen] = useState(false)
   const [openPicker, setOpenPicker] = useState<'payment' | 'nextEnd' | 'nextDue' | null>(null)
 
   const hasUsdDebt = pendingAmountUSD > 0
+  const todayStr = formatDateISO(getTodayAR())
+  const yesterdayStr = addDaysToISO(todayStr, -1)
 
-  // Base del impuesto de sellos = total ARS del resumen. Si la tarjeta ya tiene
-  // alícuota, se sugiere el monto; si no, el usuario elige (primera vez).
-  const stampBase = pendingAmountARS
-  const stampKnown = stampTaxRate != null
-  const initialStamp = stampTaxRate != null ? suggestStampTaxAmount(stampBase, stampTaxRate) : 0
-
-  const sumARS = (a: number, b: number) => Money.toNumber(Money.add(Money.from(a), Money.from(b)))
-
-  const [stampTax, setStampTax] = useState(initialStamp > 0 ? String(initialStamp) : '')
   const [fxRate, setFxRate] = useState('')
   const [paymentAccountId, setPaymentAccountId] = useState(
     defaultPaymentAccountId || paymentAccounts[0]?.id || '',
@@ -104,42 +116,52 @@ export function PayCardPeriodForm({
   // Espejo del web: los dólares se cancelan CON dólares por defecto cuando hay cuenta.
   const [payUsdInUsd, setPayUsdInUsd] = useState(hasUsdDebt && usdAccounts.length > 0)
   const [usdAccountId, setUsdAccountId] = useState(defaultUsdAccountId)
-  const [usdAccountSheet, setUsdAccountSheet] = useState(false)
-  const [paymentDate, setPaymentDate] = useState(formatDateISO(getTodayAR()))
+  const [paymentDate, setPaymentDate] = useState(todayStr)
   const [nextEndDate, setNextEndDate] = useState(runningEndDate)
   const [nextDueDate, setNextDueDate] = useState(runningDueDate)
 
-  const parsedFx = fxRate ? parseMoneyInput(fxRate, { decimalPlaces: 6 }) : null
-  const parsedStamp = parseMoneyInput(stampTax) ?? 0
-  /** ¿La porción en dólares se pesifica? Solo entonces hace falta la cotización. */
+  // Impuestos sobre dólares: la base primero. Un monto que el usuario no tocó sigue a
+  // la sugerencia (tasa aprendida × base); uno que tocó queda como lo escribió.
+  const [usdTaxBase, setUsdTaxBase] = useState('')
+  const [usdTaxEdits, setUsdTaxEdits] = useState<Partial<Record<UsdStatementTaxKind, string>>>({})
+  // Sello sobre pesos: null = sigue la sugerencia; string = lo que eligió o escribió.
+  const [stampEdit, setStampEdit] = useState<string | null>(null)
+
+  /** ¿La porción en dólares se pesifica? Solo entonces hay cotización e impuestos. */
   const pesifyUsd = hasUsdDebt && !payUsdInUsd
-  const computedTotal = pesifyUsd
-    ? computeStatementPaymentTotal(pendingAmountARS, pendingAmountUSD, parsedFx)
-    : null
-  const usdConvertedARS =
-    computedTotal !== null ? Math.round((computedTotal - pendingAmountARS) * 100) / 100 : null
+  const parsedFx = fxRate ? parseMoneyInput(fxRate, { decimalPlaces: 6 }) : null
+  const parsedBase = usdTaxBase ? parseMoneyInput(usdTaxBase) : null
+  const suggestedUsdTaxes = suggestStatementTaxes({ base: parsedBase, rates: statementTaxRates })
+  const usdTaxesKnown = USD_STATEMENT_TAX_KINDS.some((k) => statementTaxRates[k] != null)
+  const usdTaxText = (kind: UsdStatementTaxKind) =>
+    usdTaxEdits[kind] ?? (suggestedUsdTaxes[kind] != null ? String(suggestedUsdTaxes[kind]) : '')
+  const usdTaxAmounts = Object.fromEntries(
+    USD_STATEMENT_TAX_KINDS.map((k) => [k, parseMoneyInput(usdTaxText(k)) ?? null]),
+  ) as Record<UsdStatementTaxKind, number | null>
 
-  // Los montos de los débitos son DERIVADOS de lo que se cancela, no estado editable.
-  const arsToSettle = sumARS(pendingAmountARS, parsedStamp)
-  const arsDebit = pesifyUsd
-    ? usdConvertedARS !== null
-      ? sumARS(arsToSettle, usdConvertedARS)
-      : null
-    : arsToSettle
-  const suggestedTotal = arsDebit
+  // La base del sello depende de las percepciones, y la sugerencia del sello de la base.
+  const stampBase = computeStatementPaymentDraft({
+    pendingARS: pendingAmountARS,
+    pendingUSD: pendingAmountUSD,
+    pesifyUsd,
+    fxRate: parsedFx,
+    stampARS: 0,
+    usdTaxes: usdTaxAmounts,
+  }).stampBase
+  const suggestedStamp = stampTaxRate != null ? suggestStampTaxAmount(stampBase, stampTaxRate) : 0
+  const stampText = stampEdit ?? (suggestedStamp > 0 ? String(suggestedStamp) : '')
+  const parsedStamp = parseMoneyInput(stampText) ?? 0
+  const stampSuggestions = stampTaxChipAmounts(stampBase, stampTaxRate)
 
-  const handleStampChange = (value: string) => setStampTax(value)
-
-  // Chips de monto (sin mostrar el %): cada alícuota común aplicada a la base + el
-  // monto aprendido/sugerido, deduplicados.
-  const stampSuggestions = Array.from(
-    new Set(
-      [
-        ...(initialStamp > 0 ? [initialStamp] : []),
-        ...COMMON_STAMP_TAX_RATES.map((rate) => suggestStampTaxAmount(stampBase, rate)),
-      ].filter((amt) => amt > 0),
-    ),
-  ).sort((a, b) => b - a)
+  const draft = computeStatementPaymentDraft({
+    pendingARS: pendingAmountARS,
+    pendingUSD: pendingAmountUSD,
+    pesifyUsd,
+    fxRate: parsedFx,
+    stampARS: parsedStamp,
+    usdTaxes: usdTaxAmounts,
+  })
+  const { usdConvertedARS, arsToSettle, arsDebit } = draft
 
   const selectedAccount = paymentAccounts.find((a) => a.id === paymentAccountId)
   const selectedUsdAccount = usdAccounts.find((a) => a.id === usdAccountId)
@@ -173,16 +195,20 @@ export function PayCardPeriodForm({
           },
         ]
       : null
-  const parsedPaymentAmount = arsDebit
   const negativeWarning =
-    selectedAccount && parsedPaymentAmount !== null && parsedPaymentAmount > 0
-      ? checkNegativeBalance(selectedAccount.balance, parsedPaymentAmount)
+    selectedAccount && arsDebit !== null && arsDebit > 0
+      ? checkNegativeBalance(selectedAccount.balance, arsDebit)
       : null
 
   const validate = () => {
     const errs: Record<string, string> = {}
     // La cotización se exige SOLO al pesificar: pagar dólares con dólares no convierte.
     if (pesifyUsd && (parsedFx === null || parsedFx <= 0)) errs.fxRate = t('cards.errors.fx_required')
+    // La base se pide solo si hay algún impuesto sobre dólares: con ella se aprenden
+    // las tasas para el próximo resumen.
+    if (pesifyUsd && draft.usdTaxesTotal > 0 && (parsedBase === null || parsedBase <= 0)) {
+      errs.usdTaxBase = t('cards.errors.usd_tax_base_required')
+    }
     if (payUsdInUsd && !usdAccountId) errs.usdAccountId = t('cards.errors.account_required')
     if (arsToSettle > 0 && !paymentAccountId) {
       errs.paymentAccountId = t('cards.errors.account_required')
@@ -247,7 +273,8 @@ export function PayCardPeriodForm({
       payments,
       next_end_date: nextEndDate,
       next_due_date: nextDueDate,
-      stamp_tax_amount: parsedStamp,
+      charges: draft.charges,
+      usd_tax_base: pesifyUsd && draft.usdTaxesTotal > 0 ? parsedBase : null,
     })
     setSubmitting(false)
     if (!result.ok) {
@@ -263,48 +290,49 @@ export function PayCardPeriodForm({
     })
   }
 
+  const usdTaxLabel = (kind: UsdStatementTaxKind) =>
+    kind === 'perception_income_tax' ? (
+      <Text className="flex-1 text-[13px] text-text-muted">
+        {t('cards.payment.tax_perception_income_tax')}{' '}
+        <Text className="text-[11.5px] text-text-soft">
+          · {t('cards.payment.tax_perception_income_tax_note')}
+        </Text>
+      </Text>
+    ) : (
+      <Text className="flex-1 text-[13px] text-text-muted">{t(`cards.payment.tax_${kind}`)}</Text>
+    )
+
   return (
-    <View className="flex-col gap-4">
-      {/* Section 1: Payment data */}
-      <View className="flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+    <View className="flex-col gap-3">
+      <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
           {t('cards.payment.section_payment_data')}
         </Text>
 
-        {/* Porción en dólares: primero CÓMO se paga. La cotización aparece solo si se
-            pesifica — pagar dólares con dólares no convierte nada. */}
+        {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
+            qué sigue. Pregunta corta y selector chico (a la medida del texto del título)
+            en la misma línea, igual que la web al ancho del celular. En un teléfono
+            angosto el selector baja de línea: nunca se sale del borde. */}
         {hasUsdDebt && (
-          <View className="flex-col gap-2.5">
-            <Label>{t('cards.payment.usd_mode_label')}</Label>
-            <View className="flex-row flex-wrap gap-2">
-              <Pressable
-                onPress={() => usdAccounts.length > 0 && setPayUsdInUsd(true)}
-                className={`rounded-full border px-3 py-1.5 ${
-                  payUsdInUsd ? 'border-emerald bg-emerald-soft' : 'border-border bg-card'
-                } ${usdAccounts.length === 0 ? 'opacity-40' : ''}`}
-              >
-                <Text
-                  className={`text-sm font-semibold ${
-                    payUsdInUsd ? 'text-emerald-deep' : 'text-text-muted'
-                  }`}
-                >
-                  {t('cards.payment.usd_mode_in_usd')}
-                </Text>
-              </Pressable>
-              <Pressable
-                onPress={() => setPayUsdInUsd(false)}
-                className={`rounded-full border px-3 py-1.5 ${
-                  !payUsdInUsd ? 'border-emerald bg-emerald-soft' : 'border-border bg-card'
-                }`}
-              >
-                <Text
-                  className={`text-sm font-semibold ${
-                    !payUsdInUsd ? 'text-emerald-deep' : 'text-text-muted'
-                  }`}
-                >
-                  {t('cards.payment.usd_mode_in_ars')}
-                </Text>
-              </Pressable>
+          <View className="flex-col gap-1.5">
+            <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+              <Label>{t('cards.payment.usd_mode_label_short')}</Label>
+              <View>
+                <Segmented
+                  size="sm"
+                  ariaLabel={t('cards.payment.usd_mode_label')}
+                  value={payUsdInUsd ? 'usd' : 'ars'}
+                  onValueChange={(v) => setPayUsdInUsd(v === 'usd')}
+                  options={[
+                    {
+                      value: 'usd',
+                      label: t('cards.payment.usd_mode_in_usd'),
+                      disabled: usdAccounts.length === 0,
+                    },
+                    { value: 'ars', label: t('cards.payment.usd_mode_in_ars') },
+                  ]}
+                />
+              </View>
             </View>
             {usdAccounts.length === 0 && (
               <Text className="text-xs text-text-muted">{t('cards.payment.usd_no_account')}</Text>
@@ -312,240 +340,314 @@ export function PayCardPeriodForm({
           </View>
         )}
 
+        {/* 2 · Solo pesificando: cotización del día e impuestos sobre dólares. */}
         {pesifyUsd && (
           <View className="flex-col gap-1.5">
-            <Label>{t('cards.payment.fx_label')}</Label>
-            <Text className="text-xs text-text-muted">{t('cards.payment.fx_helper')}</Text>
-            <MoneyAmountInput
-              value={fxRate}
-              onChangeText={setFxRate}
-              placeholder={t('cards.payment.fx_placeholder')}
-              invalid={Boolean(errors.fxRate)}
-            />
+            <View className="flex-row items-center justify-between gap-3">
+              <Label>{t('cards.payment.fx_label')}</Label>
+              <SmallMoneyField invalid={Boolean(errors.fxRate)}>
+                <MoneyAmountInput
+                  bare
+                  groupThousands={false}
+                  value={fxRate}
+                  onChangeText={setFxRate}
+                  placeholder={t('cards.payment.fx_placeholder')}
+                  accessibilityLabel={t('cards.payment.fx_label')}
+                  className={smallInputCls}
+                />
+              </SmallMoneyField>
+            </View>
             {errors.fxRate && <Text className="text-xs text-error">{errors.fxRate}</Text>}
             {usdConvertedARS !== null && (
               <Text className="text-xs tabular-nums text-text-muted">
-                {t('cards.payment.breakdown_usd', { usd: pendingAmountUSD })}
-                {parsedFx !== null && parsedFx > 0 ? ` × ${fxRate}` : ''} ={' '}
+                {t('cards.payment.fx_calc', {
+                  usd: formatUSD(pendingAmountUSD, true),
+                  rate: fxRate,
+                })}{' '}
                 <Text className="font-semibold text-text">{fmtARS(usdConvertedARS)}</Text>
               </Text>
             )}
           </View>
         )}
 
-        {/* Impuesto de sellos */}
-        <View className="flex-col gap-1.5">
-          <Label>{t('cards.payment.stamp_tax_label')}</Label>
-          {stampKnown ? (
+        {pesifyUsd && (
+          <View className="flex-col gap-1.5">
+            <Label>{t('cards.payment.usd_taxes_title')}</Label>
             <Text className="text-xs text-text-muted">
-              {t('cards.payment.stamp_tax_learned_alert', { amount: fmtARS(initialStamp) })}
+              {usdTaxesKnown
+                ? t('cards.payment.usd_taxes_known_hint')
+                : t('cards.payment.usd_taxes_first_time_hint')}
             </Text>
-          ) : (
+            <View className="rounded-xl border border-border bg-page px-3">
+              <View className="min-h-[40px] flex-row items-center justify-between gap-2 py-1">
+                <View className="flex-1 flex-row items-center gap-1.5">
+                  <Text className="text-[13px] font-semibold text-text">
+                    {t('cards.payment.usd_tax_base_label')}
+                  </Text>
+                  <Popover
+                    open={baseInfoOpen}
+                    onOpenChange={setBaseInfoOpen}
+                    trigger={
+                      // 44px touch target via hitSlop: the visible ⓘ is 16px.
+                      <View
+                        hitSlop={14}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('cards.payment.usd_tax_base_info')}
+                        className="size-4 items-center justify-center rounded-full border border-text-soft"
+                      >
+                        <Text className="text-[10px] font-extrabold text-text-muted">i</Text>
+                      </View>
+                    }
+                  >
+                    {/* El ejemplo se ve como el renglón del resumen: el número a copiar
+                        es el que está entre paréntesis. */}
+                    <View className="flex-col gap-3 px-5 pb-6 pt-2">
+                      <Text className="text-sm text-text">{t('cards.payment.usd_tax_base_info')}</Text>
+                      <View className="rounded-lg bg-page px-3 py-2">
+                        <Text className="font-mono text-xs text-text">
+                          {t('cards.payment.usd_tax_base_example_vat', { base: '10932,09' })}
+                        </Text>
+                        <Text className="font-mono text-xs text-text">
+                          {t('cards.payment.usd_tax_base_example_income', { base: '10932,09' })}
+                        </Text>
+                      </View>
+                    </View>
+                  </Popover>
+                </View>
+                <SmallMoneyField invalid={Boolean(errors.usdTaxBase)}>
+                  <MoneyAmountInput
+                    bare
+                    value={usdTaxBase}
+                    onChangeText={setUsdTaxBase}
+                    accessibilityLabel={t('cards.payment.usd_tax_base_label')}
+                    className={smallInputCls}
+                  />
+                </SmallMoneyField>
+              </View>
+              {USD_STATEMENT_TAX_KINDS.map((kind) => (
+                <View
+                  key={kind}
+                  className="min-h-[40px] flex-row items-center justify-between gap-2 border-t border-border py-1"
+                >
+                  {usdTaxLabel(kind)}
+                  <SmallMoneyField>
+                    <MoneyAmountInput
+                      bare
+                      value={usdTaxText(kind)}
+                      onChangeText={(v) => setUsdTaxEdits((prev) => ({ ...prev, [kind]: v }))}
+                      accessibilityLabel={t(`cards.payment.tax_${kind}`)}
+                      className={smallInputCls}
+                    />
+                  </SmallMoneyField>
+                </View>
+              ))}
+            </View>
+            {errors.usdTaxBase && <Text className="text-xs text-error">{errors.usdTaxBase}</Text>}
+          </View>
+        )}
+
+        {/* 3 · Impuesto de sellos sobre pesos: monto en la línea de la etiqueta y,
+            debajo, chips en una sola línea. La primera vez, el aviso de que se pregunta
+            solo esa vez. */}
+        <View className="flex-col gap-1.5">
+          <View className="flex-row items-center justify-between gap-3">
+            <Label>
+              {t('cards.payment.stamp_tax_label')}{' '}
+              <Text className="text-xs font-normal text-text-muted">
+                {t('cards.payment.stamp_tax_currency')}
+              </Text>
+            </Label>
+            <SmallMoneyField>
+              <MoneyAmountInput
+                bare
+                value={stampText}
+                onChangeText={setStampEdit}
+                accessibilityLabel={t('cards.payment.stamp_tax_label')}
+                placeholder={
+                  stampTaxRate == null ? t('cards.payment.stamp_tax_other_placeholder') : undefined
+                }
+                className={smallInputCls}
+              />
+            </SmallMoneyField>
+          </View>
+          {stampSuggestions.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View className="flex-row gap-1.5">
+                {stampSuggestions.map((amt) => (
+                  <Chip
+                    key={amt}
+                    small
+                    active={parsedStamp === amt}
+                    onPress={() => setStampEdit(String(amt))}
+                    label={fmtARS(amt)}
+                  />
+                ))}
+                <Chip
+                  small
+                  ghost
+                  active={parsedStamp === 0 && stampText !== ''}
+                  onPress={() => setStampEdit('0')}
+                  label={t('cards.payment.stamp_tax_none')}
+                />
+              </View>
+            </ScrollView>
+          )}
+          {stampTaxRate == null && (
             <Text className="text-xs text-text-muted">
               {t('cards.payment.stamp_tax_first_time_hint')}
             </Text>
           )}
-          {stampSuggestions.length > 0 && (
-            <View className="flex-row flex-wrap gap-2">
-              {stampSuggestions.map((amt) => {
-                const active = parsedStamp === amt
-                return (
-                  <Pressable
-                    key={amt}
-                    onPress={() => handleStampChange(String(amt))}
-                    className={`rounded-full border px-3 py-1 ${
-                      active ? 'border-emerald bg-emerald-soft' : 'border-border bg-card'
-                    }`}
-                  >
-                    <Text
-                      className={`text-sm font-semibold tabular-nums ${
-                        active ? 'text-emerald-deep' : 'text-text-muted'
-                      }`}
-                    >
-                      {fmtARS(amt)}
-                    </Text>
-                  </Pressable>
-                )
-              })}
-              <Pressable
-                onPress={() => handleStampChange('0')}
-                className={`rounded-full border px-3 py-1 ${
-                  parsedStamp === 0 && stampTax !== ''
-                    ? 'border-emerald bg-emerald-soft'
-                    : 'border-border bg-card'
-                }`}
-              >
-                <Text
-                  className={`text-sm font-medium ${
-                    parsedStamp === 0 && stampTax !== '' ? 'text-emerald-deep' : 'text-text-soft'
-                  }`}
-                >
-                  {t('cards.payment.stamp_tax_none')}
-                </Text>
-              </Pressable>
-            </View>
-          )}
-          <MoneyAmountInput
-            value={stampTax}
-            onChangeText={handleStampChange}
-            placeholder={!stampKnown ? t('cards.payment.stamp_tax_other_placeholder') : undefined}
-          />
         </View>
 
         <View className="h-px bg-border" />
 
-        {/* Cuenta de débito */}
+        {/* 4 · Cuenta de débito, en una fila baja. */}
         {arsToSettle > 0 && (
           <View className="flex-col gap-1.5">
             <Label>{t('cards.labels.debit_account')}</Label>
-            <Pressable
+            <AccountRow
+              account={selectedAccount}
+              balance={selectedAccount ? fmtARS(selectedAccount.balance) : null}
+              placeholder={t('cards.errors.account_required')}
+              availableLabel={t('cards.payment.available_label')}
+              invalid={Boolean(errors.paymentAccountId)}
               onPress={() => setAccountSheet(true)}
-              className={`h-11 flex-row items-center justify-between rounded-lg border bg-card px-3 ${
-                errors.paymentAccountId ? 'border-error' : 'border-border'
-              }`}
-            >
-              <Text className={`text-sm ${selectedAccount ? 'text-text' : 'text-text-soft'}`}>
-                {selectedAccount ? selectedAccount.name : t('cards.errors.account_required')}
-              </Text>
-              {selectedAccount && (
-                <Text className="text-xs tabular-nums text-text-muted">
-                  {fmtARS(selectedAccount.balance)}
-                </Text>
-              )}
-            </Pressable>
+            />
             {errors.paymentAccountId && (
               <Text className="text-xs text-error">{errors.paymentAccountId}</Text>
             )}
             {negativeWarning?.negative && (
-              <Text className="text-xs text-warning-deep">
-                {t('transactions.form.negative_warning', {
-                  amount: `ARS ${negativeWarning.projected.toLocaleString('es-AR')}`,
+              <NegativeNotice
+                text={t('transactions.negative_balance_notice.compact', {
+                  formatted: `−${fmtARS(Math.abs(negativeWarning.projected))}`,
                 })}
-              </Text>
+              />
             )}
           </View>
         )}
 
-        {/* Cuenta en dólares: al lado de la de pesos, porque son las dos patas de
-            la misma decisión. Separadas, la pantalla pedía cuentas en dos momentos
-            distintos. */}
         {payUsdInUsd && (
           <View className="flex-col gap-1.5">
             <Label>{t('cards.payment.usd_account_label')}</Label>
-            <Pressable
+            <AccountRow
+              account={selectedUsdAccount}
+              balance={selectedUsdAccount ? formatUSD(selectedUsdAccount.balance, showCents) : null}
+              placeholder={t('cards.errors.account_required')}
+              availableLabel={t('cards.payment.available_label')}
+              invalid={Boolean(errors.usdAccountId)}
               onPress={() => setUsdAccountSheet(true)}
-              className={`h-11 flex-row items-center justify-between rounded-lg border bg-card px-3 ${
-                errors.usdAccountId ? 'border-error' : 'border-border'
-              }`}
-            >
-              <Text
-                className={`text-sm ${selectedUsdAccount ? 'text-text' : 'text-text-soft'}`}
-              >
-                {selectedUsdAccount
-                  ? selectedUsdAccount.name
-                  : t('cards.errors.account_required')}
-              </Text>
-              {selectedUsdAccount && (
-                <Text className="text-xs tabular-nums text-text-muted">
-                  {formatUSD(selectedUsdAccount.balance, showCents)}
-                </Text>
-              )}
-            </Pressable>
+            />
             {errors.usdAccountId && (
               <Text className="text-xs text-error">{errors.usdAccountId}</Text>
             )}
             {usdNegativeWarning?.negative && (
-              <Text className="text-xs text-warning-deep">
-                {t('transactions.form.negative_warning', {
-                  amount: formatUSD(usdNegativeWarning.projected, showCents),
+              <NegativeNotice
+                text={t('transactions.negative_balance_notice.compact', {
+                  formatted: `−${formatUSD(Math.abs(usdNegativeWarning.projected), showCents)}`,
                 })}
-              </Text>
+              />
             )}
           </View>
         )}
 
-        {/* Monto a pagar */}
+        {/* 5 · Monto a pagar: DERIVADO de lo que se cancela, nunca un campo libre. Con
+            dólares pagados con dólares van los dos débitos, sin sumarse. */}
         <View className="flex-col gap-1.5">
-          <Label>{t('cards.labels.amount_to_pay')}</Label>
-          <Text className="text-xs text-text-muted">
-            {debitRows === null
-              ? t('cards.labels.amount_to_pay_helper')
-              : debitRows.length > 1
-                ? t('cards.payment.debits_helper')
-                : t('cards.labels.amount_to_pay_helper_usd')}
-          </Text>
-          {/* Derivado de lo que se cancela, no un campo libre: un importe editable podía
-              no corresponder a ninguna deuda y el resumen quedaba marcado como pagado
-              igual. Pagar de menos es un pago parcial, que hoy no está soportado. */}
-          {/* Pagando los dólares con dólares NO hay un "monto a pagar": hay un monto por
-              moneda, y no se suman. Van los dos, cada uno con su cuenta. */}
-          {debitRows !== null ? (
-            <View className="flex-col gap-2">
-              {debitRows.map((d) => (
-                <View
-                  key={d.key}
-                  className="flex-row items-baseline justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3"
-                >
-                  <Text className="text-[13px] text-text-muted">
-                    {/* Sin cuenta elegida, el placeholder del selector se leía como si
-                        FUERA el nombre de la cuenta. */}
-                    {d.account
-                      ? t('cards.payment.debit_from', { account: d.account })
-                      : t('cards.payment.debit_account_pending')}
+          <View className="flex-row items-start justify-between gap-3">
+            <Label>{t('cards.labels.amount_to_pay')}</Label>
+            {debitRows !== null ? (
+              <View className="items-end">
+                {debitRows.map((d) => (
+                  <Text key={d.key} className="text-sm font-semibold tabular-nums text-text">
+                    <Text className="text-xs font-normal text-text-muted">
+                      {d.account
+                        ? t('cards.payment.debit_from_short', { account: d.account })
+                        : t('cards.payment.debit_account_pending')}{' '}
+                    </Text>
+                    {d.value}
                   </Text>
-                  <Text className="text-xl font-extrabold tabular-nums text-text">{d.value}</Text>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <MoneyAmountInput
-              value={arsDebit !== null ? fmtARS(arsDebit).replace(/^\$\s?/, '') : ''}
-              onChangeText={() => {}}
-              editable={false}
-            />
-          )}
+                ))}
+              </View>
+            ) : (
+              // Sin cotización no hay total: se dice qué falta, no una raya muda.
+              <Text
+                className={`tabular-nums ${
+                  arsDebit !== null ? 'text-base font-bold text-text' : 'text-sm text-text-soft'
+                }`}
+              >
+                {arsDebit !== null ? fmtARS(arsDebit) : t('cards.payment.fx_missing')}
+              </Text>
+            )}
+          </View>
 
-          {/* Al pesificar: desglose de cómo se arma el total en ARS. */}
           {pesifyUsd && (
-            <View className="mt-2 rounded-xl border border-border bg-page px-4">
+            <View className="rounded-xl border border-border bg-page px-3">
               <BreakdownRow
-                label={t('cards.payment.breakdown_ars')}
-                value={fmtARS(pendingAmountARS)}
                 first
+                label={t('cards.payment.breakdown_ars_consumos')}
+                value={fmtARS(pendingAmountARS)}
               />
               <BreakdownRow
-                label={`${t('cards.payment.breakdown_usd', { usd: pendingAmountUSD })}${
+                label={`${formatUSD(pendingAmountUSD, true)}${
                   parsedFx !== null && parsedFx > 0 ? ` × ${fxRate}` : ''
                 }`}
-                value={usdConvertedARS !== null ? fmtARS(usdConvertedARS) : '—'}
+                value={usdConvertedARS !== null ? fmtARS(usdConvertedARS) : t('cards.payment.fx_missing')}
               />
+              {draft.usdTaxesTotal > 0 && (
+                <BreakdownRow
+                  label={t('cards.payment.breakdown_usd_taxes')}
+                  value={fmtARS(draft.usdTaxesTotal)}
+                />
+              )}
               {parsedStamp > 0 && (
                 <BreakdownRow label={t('cards.payment.stamp_tax_label')} value={fmtARS(parsedStamp)} />
               )}
-              <BreakdownRow
-                label={t('cards.payment.breakdown_total')}
-                value={suggestedTotal !== null ? fmtARS(suggestedTotal) : '—'}
-                bold
-              />
             </View>
           )}
         </View>
 
-        {/* Fecha de pago */}
+        {/* 6 · Fecha del pago, con Hoy / Ayer como en el alta de movimientos. El
+            calendario es el del sistema (divergencia de plataforma). */}
         <View className="flex-col gap-1.5">
-          <Label>{t('cards.labels.payment_date')}</Label>
-          <DateField
-            value={paymentDate}
-            onChange={setPaymentDate}
-            open={openPicker === 'payment'}
-            onOpenChange={(o) => setOpenPicker(o ? 'payment' : null)}
-          />
+          <View className="flex-row items-center justify-between gap-2">
+            <Label>{t('cards.labels.payment_date')}</Label>
+            <View className="flex-row items-center gap-1">
+              <DateField
+                bare
+                value={paymentDate}
+                onChange={setPaymentDate}
+                open={openPicker === 'payment'}
+                onOpenChange={(o) => setOpenPicker(o ? 'payment' : null)}
+              />
+              {(
+                [
+                  { key: 'today', label: t('transactions.form.date_today'), value: todayStr },
+                  { key: 'yesterday', label: t('transactions.form.date_yesterday'), value: yesterdayStr },
+                ] as const
+              ).map((opt) => {
+                const active = paymentDate === opt.value
+                return (
+                  <Pressable
+                    key={opt.key}
+                    onPress={() => setPaymentDate(opt.value)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    className={`rounded-md px-1.5 py-1 ${active ? 'bg-navy' : 'border border-border'}`}
+                  >
+                    <Text className={`text-xs font-semibold ${active ? 'text-white' : 'text-text-muted'}`}>
+                      {opt.label}
+                    </Text>
+                  </Pressable>
+                )
+              })}
+            </View>
+          </View>
           {errors.paymentDate && <Text className="text-xs text-error">{errors.paymentDate}</Text>}
         </View>
       </View>
 
-      {/* Section 2: next period */}
-      <View className="flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. */}
+      <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         <View className="flex-row flex-wrap items-center gap-2">
           <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
             {t('cards.payment.section_next_period')}
@@ -558,44 +660,57 @@ export function PayCardPeriodForm({
             </View>
           )}
         </View>
-        <Text className="text-xs text-text-muted">{t('cards.labels.next_period_helper')}</Text>
-        <Text className="rounded-lg bg-page px-3 py-2.5 text-xs text-text-muted">
-          {t('cards.payment.next_period_context', { date: formatShortDate(paidPeriodEndDate) })}
+        <Text numberOfLines={1} className="text-xs text-text-muted">
+          {t('cards.payment.next_period_confirm', { date: formatDayMonth(paidPeriodEndDate) })}
         </Text>
 
-        <View className="flex-row gap-3">
-          <View className="flex-1 flex-col gap-1.5">
-            <Text className="text-xs font-medium text-text-muted">
-              {t('cards.labels.close_date')}
-            </Text>
-            <DateField
-              value={nextEndDate}
-              onChange={setNextEndDate}
-              invalid={Boolean(errors.nextEndDate)}
-              open={openPicker === 'nextEnd'}
-              onOpenChange={(o) => setOpenPicker(o ? 'nextEnd' : null)}
-            />
-            {errors.nextEndDate && <Text className="text-xs text-error">{errors.nextEndDate}</Text>}
+        {/* Cada fecha en una fila: etiqueta a la izquierda y, en la misma línea, el
+            ícono que abre el calendario con la fecha, igual que «Fecha del pago». */}
+        {(
+          [
+            {
+              key: 'nextEnd',
+              label: t('cards.labels.close_date'),
+              value: nextEndDate,
+              onChange: setNextEndDate,
+              error: errors.nextEndDate,
+            },
+            {
+              key: 'nextDue',
+              label: t('cards.labels.due_date'),
+              value: nextDueDate,
+              onChange: setNextDueDate,
+              error: errors.nextDueDate,
+            },
+          ] as const
+        ).map((d) => (
+          <View key={d.key} className="flex-col gap-1">
+            {/* La fecha va pegada a su etiqueta, no en la otra punta de la fila. */}
+            <View className="flex-row items-center gap-3">
+              <View className="w-24">
+                <Label>{d.label}</Label>
+              </View>
+              <DateField
+                bare
+                value={d.value}
+                onChange={d.onChange}
+                invalid={Boolean(d.error)}
+                open={openPicker === d.key}
+                onOpenChange={(o) => setOpenPicker(o ? d.key : null)}
+              />
+            </View>
+            {d.error && <Text className="text-xs text-error">{d.error}</Text>}
           </View>
-          <View className="flex-1 flex-col gap-1.5">
-            <Text className="text-xs font-medium text-text-muted">{t('cards.labels.due_date')}</Text>
-            <DateField
-              value={nextDueDate}
-              onChange={setNextDueDate}
-              invalid={Boolean(errors.nextDueDate)}
-              open={openPicker === 'nextDue'}
-              onOpenChange={(o) => setOpenPicker(o ? 'nextDue' : null)}
-            />
-            {errors.nextDueDate && <Text className="text-xs text-error">{errors.nextDueDate}</Text>}
-          </View>
-        </View>
+        ))}
       </View>
 
-      {/* Hasta cuándo se puede deshacer + CTA. Decía que el pago era irreversible;
-          se puede deshacer desde el resumen. */}
-      <Text className="rounded-xl bg-page px-4 py-3.5 text-xs leading-relaxed text-text-muted">
-        {t('cards.payment.warning')}
-      </Text>
+      {/* El pago se puede deshacer desde el resumen. */}
+      <View className="flex-row gap-2 px-1">
+        <Undo2 size={14} color={colors.textSoft} />
+        <Text className="flex-1 text-xs leading-relaxed text-text-muted">
+          {t('cards.payment.warning')}
+        </Text>
+      </View>
 
       <FormError message={formError} />
 
@@ -654,26 +769,128 @@ export function PayCardPeriodForm({
   )
 }
 
-function BreakdownRow({
-  label,
-  value,
-  first,
-  bold,
-}: {
-  label: string
-  value: string
-  first?: boolean
-  bold?: boolean
-}) {
+const smallInputCls = 'flex-1 p-0 text-right text-sm font-semibold text-text'
+
+/** Small inline money box: sits at the right of its label, as on web. */
+function SmallMoneyField({ invalid = false, children }: { invalid?: boolean; children: ReactNode }) {
   return (
     <View
-      className={`flex-row items-center justify-between py-2.5 ${
-        first ? '' : 'border-t border-border'
+      className={`h-8 w-[112px] flex-row items-center gap-1 rounded-[10px] border-[1.5px] bg-card px-2.5 ${
+        invalid ? 'border-error' : 'border-border'
       }`}
     >
-      <Text className={`text-xs ${bold ? 'font-semibold text-text' : 'text-text-muted'}`}>
+      <Text className="text-[13px] font-semibold text-text-soft">$</Text>
+      {children}
+    </View>
+  )
+}
+
+function Chip({
+  label,
+  active,
+  onPress,
+  disabled = false,
+  small = false,
+  ghost = false,
+}: {
+  label: string
+  active: boolean
+  onPress: () => void
+  disabled?: boolean
+  small?: boolean
+  ghost?: boolean
+}) {
+  return (
+    <Pressable
+      onPress={() => !disabled && onPress()}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active, disabled }}
+      className={`rounded-full border px-2.5 ${small ? 'py-0.5' : 'py-1'} ${
+        active ? 'border-emerald bg-emerald-soft' : 'border-border bg-card'
+      } ${disabled ? 'opacity-40' : ''}`}
+    >
+      <Text
+        numberOfLines={1}
+        className={`text-xs font-medium tabular-nums ${
+          active ? 'text-emerald-deep' : ghost ? 'text-text-soft' : 'text-text-muted'
+        }`}
+      >
         {label}
       </Text>
+    </Pressable>
+  )
+}
+
+/** The debit account as one low row: name and bank, balance and «disponible» right. */
+function AccountRow({
+  account,
+  balance,
+  placeholder,
+  availableLabel,
+  invalid,
+  onPress,
+}: {
+  account: PaymentAccount | undefined
+  balance: string | null
+  placeholder: string
+  availableLabel: string
+  invalid: boolean
+  onPress: () => void
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      className={`h-11 flex-row items-center gap-2 rounded-lg border bg-card px-3 ${
+        invalid ? 'border-error' : 'border-border'
+      }`}
+    >
+      {account ? (
+        <>
+          <AccountAvatar {...account.avatar} size="sm" />
+          <View className="flex-1 flex-row items-baseline gap-1.5">
+            <Text numberOfLines={1} className="shrink text-sm font-medium text-text">
+              {account.name}
+            </Text>
+            {account.subtitle && (
+              <Text numberOfLines={1} className="shrink text-xs text-text-muted">
+                {account.subtitle}
+              </Text>
+            )}
+          </View>
+          <Text className="text-sm font-semibold tabular-nums text-text">
+            {balance} <Text className="text-[11px] font-normal text-text-soft">{availableLabel}</Text>
+          </Text>
+        </>
+      ) : (
+        <Text className="flex-1 text-sm text-text-soft">{placeholder}</Text>
+      )}
+      <ChevronDown size={16} color={colors.textSoft} />
+    </Pressable>
+  )
+}
+
+/** The compact negative-balance warning, boxed like web's `NegativeBalanceNotice compact`. */
+function NegativeNotice({ text }: { text: string }) {
+  return (
+    <View
+      accessibilityRole="alert"
+      className="flex-row items-center gap-1.5 rounded-md border border-warning/40 bg-warning-soft px-2.5 py-1"
+    >
+      <AlertTriangle size={13} color={colors.warningDeep} />
+      <Text numberOfLines={1} className="shrink text-xs text-warning-deep">
+        {text}
+      </Text>
+    </View>
+  )
+}
+
+function BreakdownRow({ label, value, first }: { label: string; value: string; first?: boolean }) {
+  return (
+    <View
+      className={`min-h-8 flex-row items-center justify-between py-2 ${first ? '' : 'border-t border-border'}`}
+    >
+      <Text className="text-xs text-text-muted">{label}</Text>
       <Text className="text-xs font-semibold tabular-nums text-text">{value}</Text>
     </View>
   )

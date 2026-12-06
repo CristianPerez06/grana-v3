@@ -37,6 +37,14 @@ export const Money = {
     return wrap(a._d.times(factor).toDecimalPlaces(2))
   },
 
+  /**
+   * Like `multiply`, but dropping the centavo fraction instead of rounding it: how
+   * banks compute some taxes (10.932,09 × 30% = 3.279,627 is charged as 3.279,62).
+   */
+  multiplyTruncated(a: Money, factor: number | string): Money {
+    return wrap(a._d.times(factor).toDecimalPlaces(2, Decimal.ROUND_DOWN))
+  },
+
   divide(a: Money, divisor: number | string): Money {
     return wrap(a._d.dividedBy(divisor).toDecimalPlaces(2))
   },

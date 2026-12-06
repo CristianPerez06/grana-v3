@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import type { FinancialMovement } from '@grana/transactions'
-import { cardPeriodTransactionToMovement, installmentChip } from '@grana/cards'
+import { cardPeriodTransactionToMovement, installmentChip, pesifiedUsdOf } from '@grana/cards'
 import { getCardPeriodDetail } from '../../../../../../lib/cards/queries'
 import { getTodayAR, formatDateISO } from '../../../../../../lib/date'
 import { useShowCents } from '../../../../../../lib/preferences-context'
@@ -91,7 +91,7 @@ export default function StatementDetailScreen() {
           ) : undefined
         }
       />
-      <ScrollView contentContainerClassName="gap-5 px-6 py-6">
+      <ScrollView contentContainerClassName="gap-4 px-6 py-4">
         {query.isPending ? (
           <PeriodDetailSkeleton />
         ) : !period ? (
@@ -104,7 +104,7 @@ export default function StatementDetailScreen() {
           <>
             {/* Header: range + status + due */}
             {pagado === '1' && period.has_payment && (
-              <View className="rounded-2xl border border-emerald/30 bg-emerald-soft px-4 py-3">
+              <View className="rounded-2xl border border-emerald/30 bg-emerald-soft px-4 py-2">
                 <Text className="text-sm text-emerald-deep">{t('cards.period.just_paid')}</Text>
               </View>
             )}
@@ -132,20 +132,36 @@ export default function StatementDetailScreen() {
                 {formatARS(totalARS, showCents)}
               </Text>
               {totalUSD > 0 && (
-                <Text className="text-sm text-text-muted">{formatUSD(totalUSD, showCents)} USD</Text>
+                <Text className="text-sm text-text-muted">{formatUSD(totalUSD, showCents)}</Text>
               )}
               {/* Un renglón por DÉBITO real, como en web: la lista se parece a lo que
                   muestra el banco, y cada monto va en su moneda. */}
               {period.has_payment &&
-                period.paymentDebits.map((d) => (
-                  <Text key={d.transactionId} className="mt-1 text-xs text-emerald-deep">
-                    {t('cards.period.paid_on_prefix')} {d.date ? fmt(d.date) : '—'}
-                    {d.accountName ? ` · ${d.accountName}` : ''} ·{' '}
-                    {d.currencyCode === 'USD'
-                      ? formatUSD(d.amount, showCents)
-                      : formatARS(d.amount, showCents)}
-                  </Text>
-                ))}
+                period.paymentDebits.map((d) => {
+                  // Igual que en web: si el débito en pesos canceló también los dólares,
+                  // la línea de abajo dice cuántos y a qué cotización.
+                  const pesified = pesifiedUsdOf(d)
+                  return (
+                    <View key={d.transactionId} className="mt-1">
+                      <Text className="text-xs text-emerald-deep">
+                        {t('cards.period.paid_on_prefix')} {d.date ? fmt(d.date) : '—'}
+                        {d.accountName ? ` · ${d.accountName}` : ''} ·{' '}
+                        {d.currencyCode === 'USD'
+                          ? formatUSD(d.amount, showCents)
+                          : formatARS(d.amount, showCents)}
+                      </Text>
+                      {pesified && (
+                        <Text className="text-xs text-text-muted">
+                          {t('cards.period.paid_includes_usd', {
+                            usd: formatUSD(pesified.usd, true),
+                            rate: formatARS(pesified.rate, !Number.isInteger(pesified.rate)),
+                            ars: formatARS(pesified.ars, true),
+                          })}
+                        </Text>
+                      )}
+                    </View>
+                  )
+                })}
             </View>
 
             {canPay && (

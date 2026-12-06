@@ -3,14 +3,31 @@ import {
   derivePeriodStatus,
   deriveStampTaxRate,
   planRunningCycleConfirmation,
+  STATUTORY_STATEMENT_TAX_RATES,
   suggestNextPeriodDates,
 } from '@grana/money-logic'
 import {
   payCardPeriodSchema,
   validateActionInput,
   type PayCardPeriodInput,
+  type StatementChargeKind,
 } from '@grana/validation'
 import type { CardMutationResult } from './mutations'
+
+/**
+ * Where each tax's learned rate lives on the card (`accounts`, migrations 0046 and
+ * 0079). The pesos stamp learns against the base the RPC froze; the dollar taxes
+ * against the base the user copied from the statement.
+ */
+const RATE_COLUMN = {
+  stamp_ars: 'stamp_tax_rate',
+  stamp_usd: 'usd_stamp_tax_rate',
+  perception_income_tax: 'income_tax_perception_rate',
+  vat_digital_services: 'digital_services_vat_rate',
+  perception_gross_income: 'gross_income_perception_rate',
+} as const satisfies Record<StatementChargeKind, string>
+
+type RateColumn = (typeof RATE_COLUMN)[StatementChargeKind]
 
 /** Lo que devuelve `pay_card_period_legs`. */
 type PayLegsResult = {
@@ -19,7 +36,7 @@ type PayLegsResult = {
   settled: boolean
   pending_ars: number | string
   pending_usd: number | string
-  /** Base ARS del resumen ANTES del sello; la alícuota se deriva acá afuera. */
+  /** Base ARS del sello en pesos (pendiente + percepciones); la alícuota se deriva acá afuera. */
   stamp_tax_base_ars: number | string | null
 }
 
@@ -47,6 +64,12 @@ function mapPaymentError(error: { message?: string; code?: string; details?: str
   }
   if (has('stamp_tax_only_on_first_payment')) {
     return { ok: false, messageKey: 'cards.errors.period_already_paid' }
+  }
+  if (has('usd_charges_with_usd_payment')) {
+    return { ok: false, messageKey: 'cards.errors.usd_charges_with_usd_payment' }
+  }
+  if (has('invalid_charge') || has('duplicate_charge') || has('invalid_charges')) {
+    return { ok: false, messageKey: 'cards.errors.invalid_charge' }
   }
   // GRN04: la operación no salda el resumen. `detail` trae "<ars>|<usd>".
   if (error.code === 'GRN04' || has('statement_not_settled')) {
@@ -130,7 +153,9 @@ export async function payCardPeriod(args: {
 
   const { data: account, error: accountError } = await supabase
     .from('accounts')
-    .select('user_id, name, stamp_tax_rate')
+    .select(
+      'user_id, name, stamp_tax_rate, usd_stamp_tax_rate, income_tax_perception_rate, digital_services_vat_rate, gross_income_perception_rate',
+    )
     .eq('id', period.account_id)
     .eq('user_id', userId)
     .single()
@@ -297,7 +322,7 @@ export async function payCardPeriod(args: {
     p_period_id: data.period_id,
     p_payments: data.payments,
     p_today: formatDateISO(today),
-    p_stamp_tax_amount: data.stamp_tax_amount ?? 0,
+    p_charges: data.charges ?? [],
   })
 
   if (payError) return mapPaymentError(payError)
@@ -305,20 +330,32 @@ export async function payCardPeriod(args: {
   const result = payResult as unknown as PayLegsResult | null
   if (!result) return { ok: false, messageKey: 'cards.errors.payment_failed' }
 
-  // ── 3 · La alícuota aprendida ──────────────────────────────────────────────
-  // Primera vez para esta tarjeta: derivar y recordar la tasa para sugerirla sola en
-  // los próximos resúmenes. Una corrección puntual del monto NO la reescribe (solo se
-  // setea si era null). Es un aprendizaje, no un hecho contable: vive fuera de la
-  // transacción del dinero a propósito.
-  const stampTaxAmount = data.stamp_tax_amount ?? 0
-  if (stampTaxAmount > 0 && account.stamp_tax_rate == null && result.stamp_tax_base_ars != null) {
-    const derived = deriveStampTaxRate(Number(result.stamp_tax_base_ars), stampTaxAmount)
-    if (derived != null) {
-      await supabase
-        .from('accounts')
-        .update({ stamp_tax_rate: derived })
-        .eq('id', period.account_id)
-    }
+  // ── 3 · Las tasas aprendidas ───────────────────────────────────────────────
+  // Primera vez para esta tarjeta: derivar y recordar cada tasa para sugerirla sola
+  // en los próximos resúmenes. Una corrección puntual del monto NO la reescribe (solo
+  // se setea la que era null). Es un aprendizaje, no un hecho contable: vive fuera de
+  // la transacción del dinero a propósito.
+  const learned: Partial<Record<RateColumn, number>> = {}
+  for (const charge of data.charges ?? []) {
+    const kind = charge.kind as StatementChargeKind
+    // A rate fixed by law is never learned: deriving it back from a truncated amount
+    // would drift a centavo away from the legal calculation the following month.
+    if (STATUTORY_STATEMENT_TAX_RATES[kind as keyof typeof STATUTORY_STATEMENT_TAX_RATES] != null) continue
+    const column = RATE_COLUMN[kind]
+    if (account[column] != null) continue
+    const base =
+      kind === 'stamp_ars'
+        ? result.stamp_tax_base_ars != null
+          ? Number(result.stamp_tax_base_ars)
+          : null
+        : (data.usd_tax_base ?? null)
+    if (base == null) continue
+    const derived = deriveStampTaxRate(base, charge.amount)
+    // The column CHECKs demand 0 < rate < 1; a rate outside that is a typo, not a rate.
+    if (derived != null && derived < 1) learned[column] = derived
+  }
+  if (Object.keys(learned).length > 0) {
+    await supabase.from('accounts').update(learned).eq('id', period.account_id)
   }
 
   return {

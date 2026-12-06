@@ -592,6 +592,20 @@ describe('payCardPeriod › traducción de los errores del RPC', () => {
     expect(result).toEqual({ ok: false, messageKey: 'cards.errors.payment_account_not_found' })
   })
 
+  it('impuestos sobre dólares en un pago con dólares tienen su propio mensaje', async () => {
+    const { supabase } = makeSupabase(upToRpc, rpcFailing('usd_charges_with_usd_payment'))
+    const result = await payCardPeriod({ supabase, userId: USER, input: payInput(), today: TODAY })
+    expect(result).toEqual({ ok: false, messageKey: 'cards.errors.usd_charges_with_usd_payment' })
+  })
+
+  it('un impuesto inválido o repetido se traduce a invalid_charge', async () => {
+    for (const message of ['invalid_charge', 'duplicate_charge']) {
+      const { supabase } = makeSupabase(upToRpc, rpcFailing(message))
+      const result = await payCardPeriod({ supabase, userId: USER, input: payInput(), today: TODAY })
+      expect(result).toEqual({ ok: false, messageKey: 'cards.errors.invalid_charge' })
+    }
+  })
+
   it('una operación que no salda el resumen nombra lo que queda', async () => {
     const { supabase } = makeSupabase(
       upToRpc,
@@ -608,14 +622,23 @@ describe('payCardPeriod › traducción de los errores del RPC', () => {
 
 describe('payCardPeriod › happy path + alícuota del sello', () => {
   const baseHandler =
-    (opts: { stampRate?: number | null } = {}) =>
+    (opts: { stampRate?: number | null; usdRates?: Record<string, number | null> } = {}) =>
     (c: Ctx) => {
       if (periodHasCharges(c)) return { data: { id: 'tx-1' }, error: null }
       if (c.table === 'card_periods' && c.terminal === 'single') return { data: closedPeriod, error: null }
       if (c.table === 'card_periods') return { data: [], error: null } // sin períodos posteriores
       if (c.table === 'accounts' && c.op === 'select')
         return {
-          data: { user_id: USER, name: 'Galicia', stamp_tax_rate: opts.stampRate ?? null },
+          data: {
+            user_id: USER,
+            name: 'Galicia',
+            stamp_tax_rate: opts.stampRate ?? null,
+            usd_stamp_tax_rate: null,
+            income_tax_perception_rate: null,
+            digital_services_vat_rate: null,
+            gross_income_perception_rate: null,
+            ...opts.usdRates,
+          },
           error: null,
         }
       if (c.table === 'period_payments') return { data: null, error: null }
@@ -659,7 +682,7 @@ describe('payCardPeriod › happy path + alícuota del sello', () => {
     const result = await payCardPeriod({
       supabase,
       userId: USER,
-      input: payInput({ stamp_tax_amount: 210 }),
+      input: payInput({ charges: [{ kind: 'stamp_ars', amount: 210 }] }),
       today: TODAY,
     })
 
@@ -676,7 +699,7 @@ describe('payCardPeriod › happy path + alícuota del sello', () => {
     await payCardPeriod({
       supabase,
       userId: USER,
-      input: payInput({ stamp_tax_amount: 210 }),
+      input: payInput({ charges: [{ kind: 'stamp_ars', amount: 210 }] }),
       today: TODAY,
     })
 
@@ -693,12 +716,65 @@ describe('payCardPeriod › happy path + alícuota del sello', () => {
     await payCardPeriod({
       supabase,
       userId: USER,
-      input: payInput({ stamp_tax_amount: 210 }),
+      input: payInput({ charges: [{ kind: 'stamp_ars', amount: 210 }] }),
       today: TODAY,
     })
 
     const payCall = calls.rpcs.find((r) => r.fn === 'pay_card_period_legs')
-    expect((payCall?.args as Record<string, unknown>).p_stamp_tax_amount).toBe(210)
+    expect((payCall?.args as Record<string, unknown>).p_charges).toEqual([
+      { kind: 'stamp_ars', amount: 210 },
+    ])
     expect(calls.inserts.filter((i) => i.table === 'transactions')).toHaveLength(0)
+  })
+
+  const BBVA_CHARGES = [
+    { kind: 'stamp_ars', amount: 33.76 },
+    { kind: 'stamp_usd', amount: 15.6 },
+    { kind: 'perception_income_tax', amount: 3279.62 },
+    { kind: 'vat_digital_services', amount: 2295.73 },
+    { kind: 'perception_gross_income', amount: 327.96 },
+  ]
+
+  it('la primera vez aprende las tres tasas que dependen del banco; RG 5617 e IVA son de ley y no se aprenden', async () => {
+    const { supabase, calls } = makeSupabase(baseHandler(), rpcOk(33759.51))
+    const result = await payCardPeriod({
+      supabase,
+      userId: USER,
+      input: payInput({ charges: BBVA_CHARGES, usd_tax_base: 10932.09 }),
+      today: TODAY,
+    })
+
+    expect(result.ok).toBe(true)
+    const rateUpdates = calls.updates.filter((u) => u.table === 'accounts')
+    expect(rateUpdates).toHaveLength(1)
+    const payload = rateUpdates[0]!.payload as Record<string, number>
+    expect(payload.stamp_tax_rate).toBeCloseTo(33.76 / 33759.51, 10)
+    expect(payload.usd_stamp_tax_rate).toBeCloseTo(15.6 / 10932.09, 10)
+    expect(payload).not.toHaveProperty('income_tax_perception_rate')
+    expect(payload).not.toHaveProperty('digital_services_vat_rate')
+    expect(payload.gross_income_perception_rate).toBeCloseTo(327.96 / 10932.09, 10)
+  })
+
+  it('la segunda vez no reescribe ninguna tasa ya aprendida', async () => {
+    const { supabase, calls } = makeSupabase(
+      baseHandler({
+        stampRate: 0.001,
+        usdRates: {
+          usd_stamp_tax_rate: 0.0014,
+          income_tax_perception_rate: 0.3,
+          digital_services_vat_rate: 0.21,
+          gross_income_perception_rate: 0.03,
+        },
+      }),
+      rpcOk(33759.51),
+    )
+    await payCardPeriod({
+      supabase,
+      userId: USER,
+      input: payInput({ charges: BBVA_CHARGES, usd_tax_base: 10932.09 }),
+      today: TODAY,
+    })
+
+    expect(calls.updates.filter((u) => u.table === 'accounts')).toHaveLength(0)
   })
 })

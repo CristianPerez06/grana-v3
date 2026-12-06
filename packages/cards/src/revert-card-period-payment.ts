@@ -31,6 +31,11 @@ export type RevertPaymentSummary = {
   /** Charges that went back to `pending`, excluding the sello when it was deleted. */
   movementsReverted: number
   stampTax: RevertedStampTax
+  /**
+   * Impuestos vinculados al pago por `period_payment_charges` (0079) que se borraron.
+   * Un pago anterior a 0079 trae 0 aquí: su sello viaja en `stampTax`.
+   */
+  chargesDeleted: number
   /** `false` cuando solo se revirtió un grupo de pago y el resumen conserva otros. */
   fullyReverted: boolean
 }
@@ -43,6 +48,7 @@ type RpcSummary = {
   }> | null
   movements_reverted: number | null
   stamp_tax: string | null
+  charges_deleted?: number | null
   fully_reverted: boolean | null
 }
 
@@ -128,6 +134,7 @@ export async function revertCardPeriodPayment(args: {
       })),
       movementsReverted: Number(summary.movements_reverted ?? 0),
       stampTax: isRevertedStampTax(summary.stamp_tax) ? summary.stamp_tax : 'none',
+      chargesDeleted: Number(summary.charges_deleted ?? 0),
       fullyReverted: summary.fully_reverted ?? true,
     },
   }
@@ -135,4 +142,21 @@ export async function revertCardPeriodPayment(args: {
 
 function isRevertedStampTax(value: string | null): value is RevertedStampTax {
   return value === 'deleted' || value === 'none' || value === 'ambiguous'
+}
+
+/**
+ * How the undo dialog names the taxes a payment registered, shared by web and
+ * native so both say the same thing. One tax is named; several are counted. Keys
+ * are relative to the `cards` namespace.
+ */
+export type RevertChargesEffect =
+  | { messageKey: 'revert.effect_stamp_tax' }
+  | { messageKey: 'revert.effect_charge_single'; taxLabelKey: string }
+  | { messageKey: 'revert.effect_charges'; count: number }
+
+export function describeRevertedCharges(kinds: readonly string[]): RevertChargesEffect | null {
+  if (kinds.length === 0) return null
+  if (kinds.length > 1) return { messageKey: 'revert.effect_charges', count: kinds.length }
+  if (kinds[0] === 'stamp_ars') return { messageKey: 'revert.effect_stamp_tax' }
+  return { messageKey: 'revert.effect_charge_single', taxLabelKey: `payment.tax_${kinds[0]}` }
 }

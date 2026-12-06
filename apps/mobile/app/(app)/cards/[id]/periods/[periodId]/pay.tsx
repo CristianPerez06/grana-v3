@@ -1,4 +1,7 @@
 import { Text, View } from 'react-native'
+import { Info } from 'lucide-react-native'
+import { formatDayMonth } from '@grana/cards'
+import { formatUSD } from '@grana/i18n-messages'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { getCashAndBankAccounts } from '@grana/accounts'
@@ -7,6 +10,8 @@ import { getCreditCardDetail, getCardPeriodDetail } from '../../../../../../lib/
 import { getTodayAR } from '../../../../../../lib/date'
 import { supabase } from '../../../../../../lib/supabase'
 import { useT } from '../../../../../../lib/locale-context'
+import { useShowCents } from '../../../../../../lib/preferences-context'
+import { colors } from '../../../../../../lib/colors'
 import { FormScreen } from '../../../../../../components/layout/FormScreen'
 import { PayCardPeriodSkeleton } from '../../../../../../components/cards/PayCardPeriodSkeleton'
 import {
@@ -22,6 +27,7 @@ import {
  */
 export default function PayStatementScreen() {
   const t = useT()
+  const showCents = useShowCents()
   const router = useRouter()
   const { id, periodId } = useLocalSearchParams<{ id: string; periodId: string }>()
 
@@ -71,6 +77,7 @@ export default function PayStatementScreen() {
       name: a.name,
       subtitle: a.institution && a.institution.name !== a.name ? a.institution.name : null,
       balance: a.balances[code],
+      avatar: a.avatar,
     })
 
     const debitEligible = withCurrency('ARS')
@@ -104,6 +111,7 @@ export default function PayStatementScreen() {
       runningIsEstimated,
       paidPeriodEndDate: period.end_date,
       stampTaxRate: period.stampTaxRate,
+      statementTaxRates: period.statementTaxRates,
       paymentAccounts,
       defaultPaymentAccountId,
       usdAccounts,
@@ -114,6 +122,16 @@ export default function PayStatementScreen() {
   return (
     <FormScreen
       title={t('cards.payment.title')}
+      // Same statement context web shows next to the title.
+      description={
+        cardDetail && period
+          ? t('cards.payment.header_context', {
+              card: cardDetail.name,
+              close: formatDayMonth(period.end_date),
+              due: formatDayMonth(period.due_date),
+            })
+          : undefined
+      }
       backLink={{ href: '/(app)/cards/[id]', label: t('cards.back_label') }}
       onBackPress={() => router.back()}
     >
@@ -126,7 +144,19 @@ export default function PayStatementScreen() {
           </Text>
         </View>
       ) : (
-        <PayCardPeriodForm {...props} />
+        <View className="flex-col gap-3">
+          {/* La nota de dólares, como la web al ancho del celular: la pregunta del
+              formulario va corta y no lleva el monto, así que lo dice esta línea. */}
+          {props.pendingAmountUSD > 0 && (
+            <View className="flex-row items-center gap-2 rounded-xl border border-slate/20 bg-slate-soft px-3.5 py-2">
+              <Info size={14} color={colors.slate} />
+              <Text numberOfLines={1} className="shrink text-xs font-semibold text-text">
+                {t('cards.payment.usd_note_prefix')} {formatUSD(props.pendingAmountUSD, showCents)}.
+              </Text>
+            </View>
+          )}
+          <PayCardPeriodForm {...props} />
+        </View>
       )}
     </FormScreen>
   )

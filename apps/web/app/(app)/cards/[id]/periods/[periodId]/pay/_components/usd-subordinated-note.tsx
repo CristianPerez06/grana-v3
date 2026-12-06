@@ -1,26 +1,32 @@
 'use client'
 
+import { Info } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { formatUSD } from '@grana/i18n-messages'
 import { useShowCents } from '@/lib/preferences-context'
-import { Alert } from '@/components/ui/alert'
 
 type Props = {
   usdAmount: number
+  className?: string
 }
 
-export const USDSubordinatedNote = ({ usdAmount }: Props) => {
+/**
+ * Context note, not an alert: one line saying the statement owes dollars and that
+ * they can be paid either way. The question right below is where that's decided.
+ */
+export const USDSubordinatedNote = ({ usdAmount, className = '' }: Props) => {
   const showCents = useShowCents()
   const t = useTranslations('cards')
   return (
-    <Alert
-      variant="info"
-      // Nota de contexto, no una alerta: con el padding por defecto se comía
-      // demasiado alto entre el encabezado y el formulario.
-      className="px-4 py-3"
-      title={`${t('payment.usd_note_prefix')} ${formatUSD(usdAmount, showCents)}`}
-    >
-      <p className="text-xs">{t('payment.usd_note_description')}</p>
-    </Alert>
+    <p className={`flex items-center gap-2 rounded-[12px] border border-slate/20 bg-slate-soft px-3.5 py-2 text-xs text-text-muted ${className}`}>
+      <Info className="size-3.5 shrink-0 text-slate" aria-hidden />
+      <span className="truncate">
+        <b className="font-semibold text-text">
+          {t('payment.usd_note_prefix')} {formatUSD(usdAmount, showCents)}.
+        </b>{' '}
+        {/* On a phone the line only fits the amount; the question below says the rest. */}
+        <span className="hidden sm:inline">{t('payment.usd_note_description')}</span>
+      </span>
+    </p>
   )
 }

@@ -208,6 +208,43 @@ export const statementPaymentSchema = yup
       .every((a) => a?.settles_currency === 'ARS')
   })
 
+/**
+ * Every tax a statement payment can register, named as `pay_card_period_legs`
+ * (migration 0079) names them. A closed list: the RPC rejects anything else.
+ * Lives here, not in money-logic, because money-logic already depends on this
+ * package and both need it.
+ */
+export const STATEMENT_CHARGE_KINDS = [
+  'stamp_ars',
+  'stamp_usd',
+  'perception_income_tax',
+  'vat_digital_services',
+  'perception_gross_income',
+] as const
+
+export type StatementChargeKind = (typeof STATEMENT_CHARGE_KINDS)[number]
+
+/**
+ * The taxes on DOLLAR spending — every kind but the pesos stamp. The bank only
+ * charges them when those dollars are paid in pesos. Ordered as the payment
+ * screen shows them.
+ */
+export const USD_STATEMENT_TAX_KINDS = [
+  'stamp_usd',
+  'perception_gross_income',
+  'vat_digital_services',
+  'perception_income_tax',
+] as const
+
+export type UsdStatementTaxKind = (typeof USD_STATEMENT_TAX_KINDS)[number]
+
+export const statementChargeSchema = yup
+  .object({
+    kind: yup.string().label('kind').required().oneOf(STATEMENT_CHARGE_KINDS),
+    amount: yup.number().label('amount').required().positive(),
+  })
+  .strict()
+
 export const payCardPeriodSchema = yup
   .object({
     period_id: yup.string().label('period_id').uuid().required(),
@@ -218,15 +255,32 @@ export const payCardPeriodSchema = yup
       .of(statementPaymentSchema)
       .min(1)
       .required(),
-    // Impuesto de sellos confirmado por el usuario para este resumen (ARS).
-    // 0 / ausente = sin sello. > 0 = se registra como movimiento del período y, si la
-    // tarjeta no tenía alícuota, se deriva y persiste (monto ÷ base).
-    stamp_tax_amount: yup
+    // Los impuestos que el usuario confirmó para este resumen, todos en pesos. Un
+    // impuesto en cero no viaja. Cada uno se registra como movimiento del período y,
+    // si la tarjeta no tenía su tasa, se deriva y persiste (monto ÷ base).
+    charges: yup
+      .array()
+      .label('charges')
+      .of(statementChargeSchema)
+      .optional()
+      .test('unique-kinds', 'duplicate_charge', (value) => {
+        const kinds = (value ?? []).map((c) => c?.kind)
+        return new Set(kinds).size === kinds.length
+      }),
+    // La base en pesos de los consumos en dólares, como la imprime el banco (a la
+    // cotización del CIERRE). Solo sirve para aprender las tasas: no es un hecho
+    // contable y no viaja al RPC.
+    usd_tax_base: yup
       .number()
-      .label('stamp_tax_amount')
-      .min(0)
+      .label('usd_tax_base')
+      .positive()
       .nullable()
-      .optional(),
+      .optional()
+      .test('required-with-usd-taxes', 'usd_tax_base_required', function (value) {
+        const charges = (this.parent.charges ?? []) as Array<{ kind?: string }>
+        const hasUsdTax = charges.some((c) => c?.kind != null && c.kind !== 'stamp_ars')
+        return !hasUsdTax || (value != null && value > 0)
+      }),
     // Confirmación del ciclo en curso P(n+1): el resumen que se paga las anuncia, así
     // que el usuario las tiene en la mano en este momento.
     next_end_date: yup.string().label('next_end_date').required(),
@@ -245,6 +299,15 @@ export const payCardPeriodSchema = yup
       ),
   })
   .strict()
+  // Pagar los dólares CON dólares no trae impuestos sobre dólares: el banco no los
+  // cobra. Una imputación que cancela USD sin cotización es justamente eso.
+  .test('no-usd-taxes-when-paying-dollars', 'usd_charges_with_usd_payment', (value) => {
+    const hasUsdTax = (value?.charges ?? []).some((c) => c?.kind != null && c.kind !== 'stamp_ars')
+    if (!hasUsdTax) return true
+    return !(value?.payments ?? []).some((p) =>
+      (p?.allocations ?? []).some((a) => a?.settles_currency === 'USD' && a?.fx_rate_to_ars == null),
+    )
+  })
 
 // ─── Task 2.6: Edición de fechas de período ──────────────────────────────────
 
@@ -279,4 +342,5 @@ export type RegisterInstallmentsInput = yup.InferType<
 export type PayCardPeriodInput = yup.InferType<typeof payCardPeriodSchema>
 export type StatementPaymentInput = yup.InferType<typeof statementPaymentSchema>
 export type PaymentAllocationInput = yup.InferType<typeof paymentAllocationSchema>
+export type StatementChargeInput = yup.InferType<typeof statementChargeSchema>
 export type UpdatePeriodDatesInput = yup.InferType<typeof updatePeriodDatesSchema>

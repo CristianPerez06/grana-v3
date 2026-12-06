@@ -14,8 +14,10 @@ export function Segmented({
   options,
   onValueChange,
   ariaLabel,
+  size = 'md',
   className,
 }: SegmentedProps) {
+  const sm = size === 'sm'
   return (
     <ToggleGroup.Root
       type="single"
@@ -27,7 +29,8 @@ export function Segmented({
         if (next) onValueChange(next)
       }}
       className={cn(
-        'flex w-full items-center gap-1 rounded-[var(--radius-lg)] bg-[#EEF1F5] p-1',
+        'flex w-full items-center rounded-[var(--radius-lg)] bg-[#EEF1F5]',
+        sm ? 'gap-0.5 p-0.5' : 'gap-1 p-1',
         className,
       )}
     >
@@ -37,7 +40,10 @@ export function Segmented({
           value={option.value}
           disabled={option.disabled}
           className={cn(
-            'flex flex-1 cursor-pointer items-center justify-center gap-[9px] rounded-[10px] px-3 py-1.5 text-sm font-bold text-text-muted transition-colors duration-[var(--duration-fast)]',
+            'flex flex-1 cursor-pointer items-center justify-center gap-[9px] text-text-muted transition-colors duration-[var(--duration-fast)]',
+            sm
+              ? 'whitespace-nowrap rounded-[8px] px-2.5 py-0.5 text-xs font-semibold'
+              : 'rounded-[10px] px-3 py-1.5 text-sm font-bold',
             'data-[state=on]:bg-card data-[state=on]:text-text data-[state=on]:shadow-[0_1px_3px_rgba(11,26,43,0.10),0_0_0_0.5px_rgba(11,26,43,0.04)]',
             'disabled:cursor-not-allowed disabled:opacity-40',
           )}
