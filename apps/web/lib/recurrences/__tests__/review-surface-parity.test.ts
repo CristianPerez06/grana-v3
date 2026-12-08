@@ -38,9 +38,9 @@ const ALERT_SURFACES = [
   ['apps/web/app/(app)/dashboard/_components/dashboard-content.tsx', 'dashboard'],
   ['apps/web/app/(app)/transactions/_components/transactions-content.tsx', 'transactions'],
   ['apps/web/app/(app)/transactions/recurring/page.tsx', 'hub'],
-  ['apps/mobile/app/(app)/dashboard.tsx', 'dashboard'],
-  ['apps/mobile/app/(app)/transactions/index.tsx', 'transactions'],
-  ['apps/mobile/app/(app)/transactions/recurring/index.tsx', 'hub'],
+  ['apps/mobile/app/(app)/(tabs)/dashboard.tsx', 'dashboard'],
+  ['apps/mobile/app/(app)/(tabs)/transactions/index.tsx', 'transactions'],
+  ['apps/mobile/app/(app)/(tabs)/transactions/recurring/index.tsx', 'hub'],
 ] as const
 
 // Every surface that used to host the materialization notice, or a generation
@@ -48,9 +48,9 @@ const ALERT_SURFACES = [
 const ROUTE_SURFACES = [
   'apps/web/app/(app)/transactions/_components/transactions-shell.tsx',
   'apps/web/app/(app)/dashboard/_components/dashboard-content.tsx',
-  'apps/mobile/app/(app)/dashboard.tsx',
-  'apps/mobile/app/(app)/transactions/index.tsx',
-  'apps/mobile/app/(app)/transactions/recurring/index.tsx',
+  'apps/mobile/app/(app)/(tabs)/dashboard.tsx',
+  'apps/mobile/app/(app)/(tabs)/transactions/index.tsx',
+  'apps/mobile/app/(app)/(tabs)/transactions/recurring/index.tsx',
 ]
 
 describe('the materialization notice belongs to the shell', () => {
