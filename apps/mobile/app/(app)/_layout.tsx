@@ -1,18 +1,17 @@
-import { useEffect, useState } from 'react'
-import { Modal, Pressable, View } from 'react-native'
-import { Tabs, useRouter } from 'expo-router'
+import { useEffect } from 'react'
+import { Stack, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { supabase } from '../../lib/supabase'
 import { hasRecoveryClaim } from '../../lib/recovery'
 import { PreferencesProvider } from '../../lib/preferences-context'
 import { RecurrenceMaterializationProvider } from '../../lib/recurrences/materialization-context'
 import { MaterializationNoticeSlot } from '../../components/recurrences/MaterializationNotice'
-import { AppMenu } from '../../components/layout/AppMenu'
-import { TabBar } from '../../components/layout/TabBar'
+import { FORM_MODAL_OPTIONS } from '../../components/layout/form-modal-options'
+
+export const unstable_settings = { initialRouteName: '(tabs)' }
 
 export default function AppLayout() {
   const router = useRouter()
-  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -50,44 +49,23 @@ export default function AppLayout() {
           opened the feed depended on having visited the hub. */}
       <RecurrenceMaterializationProvider>
       <StatusBar style="light" />
-      <Modal
-        visible={menuOpen}
-        transparent
-        animationType="slide"
-        statusBarTranslucent
-        navigationBarTranslucent
-        onRequestClose={() => setMenuOpen(false)}
-      >
-        <View className="flex-1 justify-end bg-black/30">
-          <Pressable className="flex-1" onPress={() => setMenuOpen(false)} />
-          <AppMenu onClose={() => setMenuOpen(false)} />
-        </View>
-      </Modal>
-
       {/* The notice sits above every screen, so it — not the header — owns the
           top inset while it is there. The slot wraps the navigator because that
           is what it has to tell: see `MaterializationNoticeSlot`. Renders
           nothing, and takes nothing, when there is nothing to say. */}
       <MaterializationNoticeSlot>
-      <Tabs
-        screenOptions={{ headerShown: false }}
-        tabBar={(props) => (
-          <TabBar
-            {...props}
-            onMenuPress={() => setMenuOpen(true)}
-            menuActive={menuOpen}
-          />
-        )}
-      >
-        <Tabs.Screen name="dashboard" />
-        <Tabs.Screen name="transactions" />
-        <Tabs.Screen name="home" />
-        <Tabs.Screen name="menu" />
-        <Tabs.Screen name="savings" options={{ href: null }} />
-        <Tabs.Screen name="cards" options={{ href: null }} />
-        <Tabs.Screen name="accounts" options={{ href: null }} />
-        <Tabs.Screen name="settings" options={{ href: null }} />
-      </Tabs>
+      {/* Two layers, on purpose. The tabs (and every section the tab bar and
+          the menu reach) are one screen of this stack; every create/edit screen
+          lives in `(forms)` and is presented OVER that layer, so it rises from
+          the bottom and closes back to wherever it was opened — the dashboard's
+          +, a card's detail, the feed — without switching tabs underneath. Spec
+          `mobile-app-shell`, "Cada pantalla nativa se presenta según lo que la
+          persona hace en ella". `(tabs)` is declared first: it is the initial
+          route, and `unstable_settings` keeps it under a form opened by link. */}
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(forms)" options={FORM_MODAL_OPTIONS} />
+      </Stack>
       </MaterializationNoticeSlot>
       </RecurrenceMaterializationProvider>
     </PreferencesProvider>

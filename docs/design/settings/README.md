@@ -16,7 +16,7 @@ La ruta tiene paridad web/mobile ya implementada con componentes nativos separad
 - `apps/web/app/(app)/settings/_components/settings-section.tsx`
 - `apps/web/app/(app)/settings/_components/show-cents-toggle.tsx`
 - `apps/web/app/(app)/settings/_components/language-switcher.tsx`
-- `apps/mobile/app/(app)/settings/index.tsx`
+- `apps/mobile/app/(app)/(tabs)/settings/index.tsx`
 - `apps/mobile/components/settings/SettingsSection.tsx`
 - `apps/mobile/components/settings/ShowCentsToggle.tsx`
 - `apps/mobile/components/settings/LanguageSwitcher.tsx`

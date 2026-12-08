@@ -15,7 +15,7 @@ Change asociado: `openspec/changes/add-settings-password-change/`.
 - `apps/web/app/(app)/settings/_components/settings-section.tsx`
 - `apps/web/app/(auth)/reset-password/page.tsx` (form de password + card de éxito ya existentes)
 - `apps/web/components/ui/password-field.tsx`
-- `apps/mobile/app/(app)/settings/index.tsx`
+- `apps/mobile/app/(app)/(tabs)/settings/index.tsx`
 - `apps/mobile/app/(auth)/new-password.tsx`
 - `apps/mobile/components/settings/SettingsSection.tsx`
 - `apps/mobile/components/ui/PasswordField.tsx`

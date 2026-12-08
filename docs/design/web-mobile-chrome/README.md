@@ -21,7 +21,7 @@ Web:
 
 Nativo:
 
-- `apps/mobile/app/(app)/_layout.tsx`
+- `apps/mobile/app/(app)/(tabs)/_layout.tsx`
 - `apps/mobile/components/layout/TabBar.tsx`, `AppMenu.tsx`
 - `apps/mobile/components/ui/PageHeader.tsx`, `BottomSheet.tsx`, `Drawer.tsx`
 - `apps/mobile/components/dashboard/DashboardHeader.tsx`

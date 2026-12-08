@@ -17,7 +17,7 @@ Para corregir el patron de formularios en rutas dedicadas, ver tambien `docs/des
 - `apps/web/app/(app)/settings/categories/[id]/subcategories/_components/subcategory-list.tsx`
 - `apps/web/lib/categories/queries.ts`
 - `apps/web/lib/categories/types.ts`
-- `apps/mobile/app/(app)/settings/categories/[id]/subcategories/index.tsx`
+- `apps/mobile/app/(app)/(tabs)/settings/categories/[id]/subcategories/index.tsx`
 - `apps/mobile/components/categories/SubcategoryList.tsx`
 
 ## Datos disponibles

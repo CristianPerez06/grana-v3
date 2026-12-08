@@ -57,7 +57,7 @@ están las filas con sus acciones.
   `apps/web/app/(app)/transactions/_components/transactions-content.tsx`,
   `apps/web/app/(app)/transactions/recurring/page.tsx`: dónde se monta hoy en web.
 - `apps/mobile/components/recurrences/PendingRecurrencesBlock.tsx`, montado en
-  `apps/mobile/app/(app)/dashboard.tsx` y `apps/mobile/app/(app)/transactions/index.tsx`. El hub
+  `apps/mobile/app/(app)/(tabs)/dashboard.tsx` y `apps/mobile/app/(app)/(tabs)/transactions/index.tsx`. El hub
   nativo (`transactions/recurring/index.tsx`) no lo monta.
 - `@grana/recurrences`: `stuckRules`, `reviewUrgency`, `REVIEW_BLOCK_STARTS_OPEN`.
 - Spec `transactions`: «El módulo Movimientos muestra los vencimientos por revisar separados del
