@@ -80,7 +80,11 @@ export function CreateAccountForm({ institutions }: Props) {
     setSubmitting(false)
     if (result.ok) {
       if (result.id) {
-        router.replace({ pathname: '/(app)/accounts/[id]', params: { id: result.id } })
+        // The form is a modal over the tabs (`(app)/(forms)`): close it first,
+        // then open the new account's detail in the Cuentas stack underneath.
+        // A bare `replace` would swap the whole modal layer for the detail.
+        router.back()
+        router.push({ pathname: '/(app)/accounts/[id]', params: { id: result.id } })
       } else {
         router.back()
       }

@@ -200,7 +200,9 @@ export function EditCardForm({
           setBusy(true)
           const result = await deleteCard(queryClient, cardId)
           setBusy(false)
-          if (result.ok) router.replace('/(app)/cards')
+          // Close the modal AND the deleted card's detail under it, back to the
+          // list: `dismissTo` pops to it instead of stacking a second list.
+          if (result.ok) router.dismissTo('/(app)/cards')
           else Alert.alert(t(result.errorKey))
         },
       },

@@ -30,9 +30,9 @@ Web:
 
 Mobile:
 
-- `apps/mobile/app/(app)/settings/categories/new.tsx`
-- `apps/mobile/app/(app)/settings/categories/[id]/edit.tsx`
-- `apps/mobile/app/(app)/settings/categories/[id]/subcategories/new.tsx`
+- `apps/mobile/app/(app)/(forms)/settings/categories/new.tsx`
+- `apps/mobile/app/(app)/(forms)/settings/categories/[id]/edit.tsx`
+- `apps/mobile/app/(app)/(forms)/settings/categories/[id]/subcategories/new.tsx`
 - `apps/mobile/components/categories/CreateCategoryForm.tsx`
 - `apps/mobile/components/categories/EditCategoryForm.tsx`
 - `apps/mobile/components/categories/CreateSubcategoryForm.tsx`

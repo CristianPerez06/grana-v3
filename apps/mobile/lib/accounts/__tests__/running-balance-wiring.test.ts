@@ -21,7 +21,7 @@ describe('detalle de cuenta nativo', () => {
   const section = read('components/accounts/MovementsSection.tsx')
   const row = read('components/movements/MovementRow.tsx')
   const filters = read('lib/accounts/movement-filters.ts')
-  const screen = read('app/(app)/accounts/[id]/index.tsx')
+  const screen = read('app/(app)/(tabs)/accounts/[id]/index.tsx')
 
   it('calcula el saldo con las funciones compartidas de @grana/money-logic', () => {
     expect(section).toMatch(/computeRunningBalances\(/)

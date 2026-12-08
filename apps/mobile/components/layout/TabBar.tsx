@@ -15,12 +15,13 @@ import { useT } from '../../lib/locale-context'
 const CHROMELESS_SECTIONS: readonly string[] = ['accounts', 'cards', 'settings']
 
 // Pushed screens that render chromeless even though they live inside a primary
-// tab's stack. The movement alta form pushes over the Movimientos tab but should
-// read as a dedicated full-screen flow, not "still in the tab".
+// tab's stack.
 const CHROMELESS_SCREENS: readonly (readonly [parent: string, screen: string])[] = [
-  ['transactions', 'new'],
+  // Create/edit screens are not listed: they live in `(forms)`, presented over
+  // the whole tab layer (`app/(app)/_layout.tsx`), so the tab bar is never
+  // under them.
   // Hogar (Compartido) sub-screens pushed over the home tab — each reads as a
-  // dedicated full-screen flow, like `/transactions/new`. Setup is not here:
+  // dedicated full-screen flow. Setup is not here:
   // it renders inline in the home tab's no-household state (mirrors web).
   ['home', 'settle'],
   ['home', 'settings'],
@@ -70,7 +71,7 @@ export function TabBar({ state, navigation, onMenuPress, menuActive }: Props) {
 
   // Hide the tab bar on chromeless routes: whole non-tab sections (the ones
   // reached from the … button) and specific pushed screens inside a tab (e.g.
-  // `/transactions/new`), so each reads as a full-screen flow instead of a
+  // `/home/settle`), so each reads as a full-screen flow instead of a
   // highlighted-tab sub-view. The two lists never overlap: sections match on
   // `parts[0]`, screens on the [parent, screen] pair — so `['home', 'settings']`
   // (the household's settings, pushed over the Hogar tab) is unrelated to the

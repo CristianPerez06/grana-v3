@@ -51,8 +51,8 @@ Decisiones ya cerradas (ver su `design.md`):
 |---|---|
 | Lógica compartida | `packages/movement-form/` (`use-movement-form.ts`, `types.ts`), `packages/money-logic/` (`category-suggestion.ts`, `temporal-cut.ts`) |
 | Web (sirve desktop **y** mobile-web) | `apps/web/lib/transactions/components/movement-form.tsx` (drawer) |
-| App mobile — alta | `apps/mobile/app/(app)/transactions/new.tsx` |
-| App mobile — edición | `apps/mobile/app/(app)/transactions/[txId]/edit.tsx` |
+| App mobile — alta | `apps/mobile/app/(app)/(forms)/transactions/new.tsx` |
+| App mobile — edición | `apps/mobile/app/(app)/(forms)/transactions/[txId]/edit.tsx` |
 | App mobile — form + pickers | `apps/mobile/components/transactions/MovementForm.tsx`, `.../form-pickers.tsx`, `apps/mobile/components/movements/` |
 | Referencia de paridad web↔mobile | `docs/mobile-web-parity.md` |
 

@@ -18,7 +18,7 @@ Para corregir el patron de formularios en rutas dedicadas (`/new` y `/edit`), ve
 - `apps/web/app/(app)/settings/categories/_components/category-row.tsx`
 - `apps/web/lib/categories/queries.ts`
 - `apps/web/lib/categories/types.ts`
-- `apps/mobile/app/(app)/settings/categories/index.tsx`
+- `apps/mobile/app/(app)/(tabs)/settings/categories/index.tsx`
 - `apps/mobile/components/categories/CategoryList.tsx`
 - `apps/mobile/components/categories/CategoryRow.tsx`
 
