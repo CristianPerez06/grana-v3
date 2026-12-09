@@ -70,6 +70,8 @@ Causa encontrada en Grana el 2026-12-09, probada con `psql` sobre `development`:
 - La extensión `pg_session_jwt` 0.5.0 se inicializa en la primera llamada a `auth.uid()` de cada conexión.
 - Si esa primera llamada ocurre dentro de una función `SECURITY DEFINER`, la inicialización falla (`cannot set parameter "request.jwt.claims" within security-definer function`) y la función devuelve null durante toda esa transacción.
 - La transacción siguiente en la misma conexión ya anda. Por eso alcanza con un reenvío.
+- Confirmado también a través de la API de datos, con una función de prueba que se borró al terminar. Se cerraron las conexiones de la API seis veces y se mandaron 4 ráfagas de 12 pedidos después de cada cierre. En los 72 pedidos que estrenaron una conexión, `auth.uid()` dio null dentro de una función `SECURITY DEFINER`; en los 216 pedidos siguientes por esas mismas conexiones, dio la identidad.
+- En esos primeros pedidos, la API ya había escrito el pase en `request.jwt.claims` antes de entrar a la función. Leído desde adentro de la función `SECURITY DEFINER`, aparecía vacío. O sea: el pase llega, y es la inicialización de la extensión dentro de esa función la que no logra usarlo.
 
 Arreglarlo de raíz requeriría llamar `auth.uid()` fuera de una función así. El rol `authenticated` no tiene permiso sobre el schema `auth`, que es de Neon, y la API de datos no deja ejecutar nada antes de cada pedido.
 
