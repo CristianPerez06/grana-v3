@@ -60,7 +60,22 @@ Si un resultado contradice una regla escrita en `specs/`, los artefactos se corr
 
 **`@grana/supabase` pasa a ser `@grana/backend`.** Construye el cliente de la API de datos con `@neon/postgrest-js`, que es el mismo constructor de consultas que envolvía supabase-js, así que `.from()` y `.rpc()` no cambian de forma. Recibe de cada app una función `getToken` que devuelve el JWT vigente. El tipo `GranaSupabaseClient` se renombra a `GranaDbClient`. `types.ts` y `paging.ts` se mudan sin cambios.
 
-**Pendiente: la base que despierta sin reconocer a la persona.** Neon apaga la base tras cinco minutos sin uso, y durante unos segundos después de despertarla acepta el pase pero `auth.uid()` da vacío: RLS esconde todas las filas y nada avisa (Pinpoint lo encontró después de su mudanza, issue #315). En Grana se vería como un saldo en cero para quien entra después de un rato. Pinpoint todavía lo está investigando y la solución no está clara; por decisión del usuario (2026-12-09), este change no incluye ninguna protección. Se retoma cuando Pinpoint lo cierre, y antes del cambio en producción se decide si basta con esperar o hace falta algo (una protección en `@grana/backend`, o que la base de producción no se apague).
+**La base rechaza un pedido cuya identidad no leyó, y el cliente lo reenvía.** En Neon, el primer pedido de una conexión nueva a veces llega como `authenticated` con `auth.uid()` vacío. Sin protección, RLS esconde todo y no da ningún error: se vería como un saldo en cero, o como un primer login que no puede crear el profile (pasó en la prueba web de `development`). Pinpoint lo encontró después de su mudanza (#315) y lo resolvió así.
+
+La migración `0003_refuse_unread_pass.sql` hace que `current_user_id()` lance `PT503` cuando el rol es `authenticated` y no hay identidad, y reescribe las 69 policies y las 11 funciones que leían `auth.uid()` para que pasen por ella. El cliente de `@grana/backend` reenvía cada segundo, hasta 10, el pedido rechazado; ese pedido se deshizo entero, así que reenviar una escritura es seguro. `proxy.ts` usa el mismo reenvío para su lectura del profile.
+
+No se agregó una pregunta previa de «¿quién soy?», porque esa pregunta y el pedido real pueden viajar por conexiones distintas.
+
+Causa encontrada en Grana el 2026-12-09, probada con `psql` sobre `development`:
+- La extensión `pg_session_jwt` 0.5.0 se inicializa en la primera llamada a `auth.uid()` de cada conexión.
+- Si esa primera llamada ocurre dentro de una función `SECURITY DEFINER`, la inicialización falla (`cannot set parameter "request.jwt.claims" within security-definer function`) y la función devuelve null durante toda esa transacción.
+- La transacción siguiente en la misma conexión ya anda. Por eso alcanza con un reenvío.
+
+Arreglarlo de raíz requeriría llamar `auth.uid()` fuera de una función así. El rol `authenticated` no tiene permiso sobre el schema `auth`, que es de Neon, y la API de datos no deja ejecutar nada antes de cada pedido.
+
+Medido contra la API de `development` con 60 pedidos en ráfagas de 12:
+- sin reenvío, 12 rechazados;
+- con reenvío, los 60 correctos.
 
 **Mientras el inicio de sesión siga en Supabase, el cliente nuevo apunta a Supabase.** Los grupos 3 a 5 no se hacen en un día, y web y nativo tienen que compilar y andar entre uno y otro. Entre el grupo 3 y los grupos 4 y 5, web (`lib/supabase/interim-client.ts`) y nativo (`lib/interim-client.ts`) arman el cliente de `@grana/backend` contra la API de Supabase, con el pase de la sesión de Supabase, y le cuelgan el cliente de sign-in de Supabase como `.auth` para las pantallas que todavía lo usan. Los grupos 4 y 5 los borran.
 

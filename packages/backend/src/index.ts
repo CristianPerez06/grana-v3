@@ -1,6 +1,8 @@
 export { createGranaClient } from './client'
 export type { DataApiConfig, GetToken, GranaDbClient } from './client'
 export { userIdOfToken } from './token'
+export { resendingFetch, UNREAD_PASS } from './resend'
+export type { ResendTiming } from './resend'
 export type { Database, Json } from './types'
 export { selectAllPages } from './paging'
 export { authErrorKey, GENERIC_AUTH_ERROR_KEY } from './auth-errors'

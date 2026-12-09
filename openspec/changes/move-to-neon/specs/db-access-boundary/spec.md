@@ -58,6 +58,30 @@ El sistema SHALL mantener en `database/validate_schema.sql` una aserción que fa
 - **WHEN** un colaborador agrega una tabla y la app responde "permission denied for table"
 - **THEN** `validate_schema.sql` ya señalaba esa tabla como faltante de permiso
 
+### Requirement: Un pedido con sesión que la base no reconoció se rechaza y se reenvía
+
+En Neon, el primer pedido atendido por una conexión nueva a veces llega a Postgres como `authenticated` pero sin la identidad del pase: `auth.uid()` vale null. Pasa cuando la primera lectura de la identidad en esa conexión ocurre dentro de una función `SECURITY DEFINER`, y se ve sobre todo cuando la base despierta, aunque también con la base despierta ante una ráfaga de pedidos. Sin protección, RLS esconde todas las filas y rechaza los inserts sin ningún error.
+
+El sistema SHALL leer la identidad de quien llama solo a través de `public.current_user_id()`. Cuando el rol es `authenticated` y no hay identidad, esa función SHALL rechazar el pedido con el código `PT503`. Ninguna policy ni función de `public` SHALL llamar a `auth.uid()` directamente, y `database/validate_schema.sql` SHALL fallar si alguna lo hace.
+
+El cliente de `@grana/backend` SHALL reenviar un pedido rechazado con `PT503` una vez por segundo, hasta 10 segundos. Pasado ese plazo, SHALL entregar el rechazo como un error común.
+
+#### Scenario: Primer pedido por una conexión nueva
+
+- **WHEN** una persona con datos abre la app y su primer pedido llega a la base sin que esta lea su identidad
+- **THEN** la base rechaza el pedido en vez de contestar sin filas
+- **AND** la app lo reenvía y muestra los datos de la persona, nunca un saldo en cero ni un estado vacío
+
+#### Scenario: Una escritura rechazada se reenvía entera
+
+- **WHEN** un insert se rechaza con `PT503`
+- **THEN** la base lo deshizo entero, y el reenvío lo escribe una sola vez
+
+#### Scenario: Una policy nueva lee `auth.uid()` directamente
+
+- **WHEN** se corre `validate_schema.sql` y alguna policy o función de `public` llama a `auth.uid()`
+- **THEN** el script falla e identifica la policy o la función por nombre
+
 ## MODIFIED Requirements
 
 ### Requirement: Las funciones ejecutables declaran su rol explícitamente

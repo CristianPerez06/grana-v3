@@ -28,6 +28,7 @@ Las tareas marcadas **(usuario)** necesitan la consola de Neon, Supabase, Vercel
 - [x] 3.4 Mover el mapeo de errores de `apps/web/lib/supabase/errors.ts` al paquete, traduciendo los códigos del servicio nuevo a las mismas claves `auth.errors.*`. Verificar: un test cubre cada rechazo que exige la spec `auth` y el caso desconocido cae a `auth.errors.generic`. Los mapeos de Supabase de cada app (`apps/web/lib/supabase/errors.ts`, `apps/mobile/lib/supabase-errors.ts`) siguen hasta que 4.5–4.7 y 5.5–5.6 cambien sus pantallas a `authErrorKey`, y ahí se borran.
 - [x] 3.5 Reemplazar las 6 llamadas a `supabase.auth.getUser()` de `packages/` por `getUserId()`. Verificar: `grep -r "auth\.getUser" packages` no devuelve nada y `pnpm test` pasa para esos paquetes.
 - [x] 3.6 Adaptar los dobles de test del cliente en los ~55 archivos que los usan al cliente nuevo. Verificar: `pnpm test` pasa en todo el monorepo.
+- [x] 3.7 Rechazar en la base el pedido cuya identidad no se leyó y reenviarlo desde el cliente (Pinpoint #315): migración `0003_refuse_unread_pass.sql` (`current_user_id()` lanza `PT503`; las 69 policies y 11 funciones pasan por ella), `resendingFetch` en `@grana/backend` usado por el cliente y por `proxy.ts`, y la sección 8.4 de `validate_schema.sql`. Verificar: `validate_schema.sql` pasa en `development`, y una ráfaga de pedidos contra su API de datos trae los datos de la persona en todos, sin ningún estado vacío.
 
 ## 4. Web
 
@@ -61,7 +62,7 @@ Las tareas marcadas **(usuario)** necesitan la consola de Neon, Supabase, Vercel
 
 ## 7. Ensayo de la copia en `development`
 
-- [ ] 7.1 Escribir `database/scripts/cutover-from-supabase.md` con el procedimiento de copia: precarga de cuentas según el camino elegido, apagado de triggers, carga con `pg_dump --data-only` de los datos de las personas (sin las filas de catálogo que ya trae `0002_seed_catalog.sql`), encendido, y las tres verificaciones. Verificar: el procedimiento se puede seguir sin esta conversación.
+- [ ] 7.1 Escribir `database/scripts/cutover-from-supabase.md` con el procedimiento de copia: precarga de cuentas según el camino elegido, apagado de triggers, carga con `pg_dump --data-only` de los datos de las personas (sin las filas de catálogo que ya trae `0002_seed_catalog.sql`), encendido, y las tres verificaciones. El esquema de `production` se arma con las tres migraciones de `database/migrations/` en orden (0001, 0002, 0003). Verificar: el procedimiento se puede seguir sin esta conversación.
 - [ ] 7.2 Escribir `database/scripts/verify-copy.sql`: filas por tabla, huella md5 del contenido de cada tabla (catálogo incluido, para detectar si Supabase cambió desde la foto), saldo por cuenta y moneda, y que ninguna cuenta precargada tenga fila en `neon_auth.account`. Verificar: corrido contra Supabase devuelve una salida que se puede comparar línea por línea con la de Neon.
 - [ ] 7.3 **(usuario)** Ejecutar el ensayo completo sobre `development`. Verificar: las tres comparaciones dan idénticas y ningún trigger de `public` quedó apagado.
 - [ ] 7.4 **(usuario)** Entrar en `development` con la cuenta de prueba por el camino elegido. Verificar: ve sus cuentas, movimientos y saldos, y tiene una sola `Billetera` por defecto.

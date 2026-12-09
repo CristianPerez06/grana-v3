@@ -20,6 +20,8 @@
 --      `current_user_id()` instead (defined below). On Neon `authenticated` has
 --      no USAGE on schema `auth`, so `auth.uid()` only works where the caller is
 --      a definer: policies and SECURITY DEFINER functions keep using it.
+--      0003 then routes every one of them through `current_user_id()`, which
+--      refuses a signed-in request whose pass was not read.
 --   4. The permissions are rewritten, not translated (end of file). Supabase
 --      granted everything to its three API roles; Neon
 --      grants nothing, so each table and function gets its grant here.

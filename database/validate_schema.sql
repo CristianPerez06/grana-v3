@@ -1613,6 +1613,13 @@ begin
   perform set_config('request.jwt.claims',
     json_build_object('sub', fake_uid, 'role', 'authenticated')::text, true);
 
+  -- pg_session_jwt arranca en la primera llamada de cada conexión, y si esa
+  -- llamada ocurre dentro de una función SECURITY DEFINER (current_user_id())
+  -- no puede arrancar y contesta null. Llamarla acá primero, fuera de una
+  -- función así, la deja lista; sin esto el chequeo pasaba sin probar nada
+  -- (null no coincide con ninguna fila) y desde 0003 corta con PT503.
+  perform auth.uid();
+
   -- Intentamos UPDATE sobre categoría del sistema desde el rol authenticated
   set local role authenticated;
 
@@ -1855,6 +1862,55 @@ begin
   delete from neon_auth."user" where id = fake_uid;
 
   raise notice '✓ 8.3 — CRUD de categorías propias OK (insert, update, archive, delete subcategoría, delete categoría)';
+end $$;
+
+
+-- =============================================================================
+-- 8.4 — NADIE LEE auth.uid() FUERA DE current_user_id() (migración 0003)
+-- La API de datos de Neon a veces atiende el primer pedido de una conexión
+-- nueva sin que la base haya leído el pase: auth.uid() da null y RLS esconde
+-- todo sin error. current_user_id() rechaza ese pedido (PT503) y el cliente lo
+-- reenvía. Una política o función que llame a auth.uid() directo reabre el
+-- agujero para su tabla.
+-- =============================================================================
+
+do $$
+declare
+  left_over text;
+  refused boolean := false;
+begin
+  select string_agg(tablename || '.' || policyname, ', ') into left_over
+  from pg_policies
+  where schemaname = 'public'
+    and (qual like '%auth.uid()%' or with_check like '%auth.uid()%');
+  if left_over is not null then
+    raise exception 'Políticas que leen auth.uid() directo (usar public.current_user_id()): %', left_over;
+  end if;
+
+  select string_agg(p.proname, ', ') into left_over
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname <> 'current_user_id'
+    and p.prosrc like '%auth.uid()%';
+  if left_over is not null then
+    raise exception 'Funciones que leen auth.uid() directo (usar public.current_user_id()): %', left_over;
+  end if;
+
+  -- Un pedido autenticado sin id se rechaza con PT503, no se contesta como nadie.
+  perform set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+  set local role authenticated;
+  begin
+    perform public.current_user_id();
+  exception when sqlstate 'PT503' then
+    refused := true;
+  end;
+  reset role;
+  if not refused then
+    raise exception 'current_user_id() no rechaza un pedido autenticado sin id';
+  end if;
+
+  raise notice '✓ 8.4 — todo pasa por current_user_id(), que rechaza el pase no leído';
 end $$;
 
 

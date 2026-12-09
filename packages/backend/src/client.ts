@@ -1,5 +1,6 @@
 import { fetchWithToken, NeonPostgrestClient } from '@neon/postgrest-js'
 
+import { resendingFetch } from './resend'
 import { userIdOfToken } from './token'
 import type { Database } from './types'
 
@@ -58,7 +59,9 @@ export function createGranaClient(config: DataApiConfig): GranaDbClient {
     dataApiUrl: config.url,
     options: {
       global: {
-        fetch: fetchWithToken(config.getToken, config.fetch),
+        // A request the database refuses for not having read its pass yet
+        // (PT503) is sent again, with the pass asked for again — see resend.ts.
+        fetch: resendingFetch(fetchWithToken(config.getToken, config.fetch)),
         ...(config.headers ? { headers: config.headers } : {}),
       },
     },
