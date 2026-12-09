@@ -7,6 +7,7 @@ Al pasar del detalle de la tarjeta a «Pagar resumen» en la computadora, la pan
 - En la web ancha la pantalla de pago usa la escala del detalle de la tarjeta: etiquetas y fechas a 16 px, montos a pagar más grandes y en negrita, chips, ayudas y cuentas un escalón más grandes, selector «En dólares / En pesos» del tamaño normal, y más aire en las tarjetas.
 - En el celular (web y app) la pantalla queda compacta como estaba.
 - Impuesto de sellos: el monto siempre en el renglón de su etiqueta, y las sugerencias debajo, alineadas a la derecha (si no entran, bajan de línea), en web y en la app.
+- Cuenta de débito: el saldo va solo, sin la palabra «disponible» al lado, como en el selector de cuenta del alta de movimientos (web y app).
 - «Fecha del pago»: en un teléfono angosto los controles bajan debajo del título en vez de salirse del borde, en web y en la app.
 
 ## Capabilities

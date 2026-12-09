@@ -923,7 +923,6 @@
       "title": "Pagar resumen",
       "back_label": "Resumen",
       "header_context": "{card} · cerró el {close} · vence el {due}",
-      "available_label": "disponible",
       "usd_note_prefix": "Consumos en dólares:",
       "usd_note_description": "Pagalos en dólares o en pesos.",
       "fx_label": "Cotización del día",

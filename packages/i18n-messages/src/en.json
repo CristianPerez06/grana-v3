@@ -923,7 +923,6 @@
       "title": "Pay statement",
       "back_label": "Statement",
       "header_context": "{card} · closed on {close} · due {due}",
-      "available_label": "available",
       "usd_note_prefix": "Dollar purchases:",
       "usd_note_description": "Pay them in dollars or in pesos.",
       "fx_label": "Today's rate",

@@ -578,7 +578,6 @@ export const PayCardPeriodForm = ({
                   onChange={setPaymentAccountId}
                   label={t('labels.debit_account')}
                   placeholder={t('errors.account_required')}
-                  availableLabel={t('payment.available_label')}
                   invalid={Boolean(errors.paymentAccountId)}
                 />
                 {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
@@ -599,7 +598,6 @@ export const PayCardPeriodForm = ({
                   onChange={setUsdAccountId}
                   label={t('payment.usd_account_label')}
                   placeholder={t('errors.account_required')}
-                  availableLabel={t('payment.available_label')}
                   invalid={Boolean(errors.usdAccountId)}
                 />
                 {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}

@@ -507,7 +507,6 @@ export function PayCardPeriodForm({
               account={selectedAccount}
               balance={selectedAccount ? fmtARS(selectedAccount.balance) : null}
               placeholder={t('cards.errors.account_required')}
-              availableLabel={t('cards.payment.available_label')}
               invalid={Boolean(errors.paymentAccountId)}
               onPress={() => setAccountSheet(true)}
             />
@@ -531,7 +530,6 @@ export function PayCardPeriodForm({
               account={selectedUsdAccount}
               balance={selectedUsdAccount ? formatUSD(selectedUsdAccount.balance, showCents) : null}
               placeholder={t('cards.errors.account_required')}
-              availableLabel={t('cards.payment.available_label')}
               invalid={Boolean(errors.usdAccountId)}
               onPress={() => setUsdAccountSheet(true)}
             />
@@ -826,14 +824,12 @@ function AccountRow({
   account,
   balance,
   placeholder,
-  availableLabel,
   invalid,
   onPress,
 }: {
   account: PaymentAccount | undefined
   balance: string | null
   placeholder: string
-  availableLabel: string
   invalid: boolean
   onPress: () => void
 }) {
@@ -859,7 +855,7 @@ function AccountRow({
             )}
           </View>
           <Text className="text-sm font-semibold tabular-nums text-text">
-            {balance} <Text className="text-[11px] font-normal text-text-soft">{availableLabel}</Text>
+            {balance}
           </Text>
         </>
       ) : (

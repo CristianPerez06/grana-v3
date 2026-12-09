@@ -10,7 +10,11 @@
 - [x] 2.1 Sugerencias de sellos alineadas a la derecha y que bajan de línea, en vez de un carrusel horizontal
 - [x] 2.2 Fecha del pago: los controles bajan de línea en un teléfono angosto
 
-## 3. Verificación
+## 3. Cuenta de débito
 
-- [x] 3.1 Capturas en Storybook a 390 y 1366 px
-- [x] 3.2 `pnpm verify`
+- [x] 3.1 Sacar la palabra «disponible» junto al saldo, en web y en la app (y su texto en los catálogos)
+
+## 4. Verificación
+
+- [x] 4.1 Capturas en Storybook a 390 y 1366 px
+- [x] 4.2 `pnpm verify`

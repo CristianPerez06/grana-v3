@@ -34,7 +34,6 @@ export const DebitAccountSelect = ({
   onChange,
   label,
   placeholder,
-  availableLabel,
   invalid = false,
   compact = false,
 }: {
@@ -45,7 +44,6 @@ export const DebitAccountSelect = ({
   onChange: (id: string) => void
   label: string
   placeholder: string
-  availableLabel: string
   invalid?: boolean
   /**
    * One low row: name and bank on one line, balance and «disponible» on the right.
@@ -101,11 +99,10 @@ export const DebitAccountSelect = ({
                   )}
                 </span>
               )}
-              <span className={`shrink-0 text-right ${compact ? 'flex items-baseline gap-1' : ''}`}>
-                <span className="block font-semibold tabular-nums text-text">
-                  {fmt(selected.balance)}
-                </span>
-                <span className={`block text-[11px] text-text-soft ${compact ? 'sm:text-xs' : ''}`}>{availableLabel}</span>
+              {/* The balance alone, as in the movement form's account picker: a number
+                  beside an account name already reads as its balance. */}
+              <span className="shrink-0 text-right font-semibold tabular-nums text-text">
+                {fmt(selected.balance)}
               </span>
             </>
           ) : (
