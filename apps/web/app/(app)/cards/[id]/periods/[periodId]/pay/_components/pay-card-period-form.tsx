@@ -49,13 +49,13 @@ const SmallMoneyField = ({
   children: React.ReactNode
 }) => (
   <div
-    className={`flex w-[108px] shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] bg-card px-2.5 py-0.5 transition-colors focus-within:ring-[3px] sm:w-[150px] ${
+    className={`flex w-[108px] shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] bg-card px-2.5 py-0.5 transition-colors focus-within:ring-[3px] sm:w-[132px] sm:px-3 sm:py-1.5 ${
       invalid
         ? 'border-error focus-within:border-error focus-within:ring-error/10'
         : 'border-border focus-within:border-emerald focus-within:ring-emerald/15'
     }`}
   >
-    <span className="shrink-0 text-[13px] font-semibold text-text-soft">$</span>
+    <span className="shrink-0 text-[13px] font-semibold text-text-soft sm:text-sm">$</span>
     {children}
   </div>
 )
@@ -63,10 +63,10 @@ const SmallMoneyField = ({
 // The box (`SmallMoneyField`) draws the focus ring; the input's own ring and fixed
 // height are switched off so a focused field is not taller than the rest.
 const smallInputCls =
-  'h-auto w-full min-w-0 border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-text outline-none placeholder:font-normal placeholder:text-text-soft'
+  'h-auto w-full min-w-0 border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums sm:text-base text-text outline-none placeholder:font-normal placeholder:text-text-soft'
 
 const BreakdownRow = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex min-h-8 items-center justify-between gap-3 border-border text-text-muted [&+&]:border-t">
+  <div className="flex min-h-8 items-center justify-between gap-3 border-border text-text-muted sm:min-h-10 [&+&]:border-t">
     <span>{label}</span>
     <span className="font-semibold text-text">{value}</span>
   </div>
@@ -104,15 +104,17 @@ type Props = {
 }
 
 const FieldLabel = ({ children }: { children: React.ReactNode }) => (
-  <Label>{children}</Label>
+  // Phone keeps the compact 14px the screen needs to fit; from `sm` the labels go
+  // to the 16px body size the card detail uses, so both screens read as one app.
+  <Label className="sm:text-base">{children}</Label>
 )
 
 const Hint = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-xs text-text-muted">{children}</p>
+  <p className="text-xs text-text-muted sm:text-sm">{children}</p>
 )
 
 const FieldError = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-xs text-error">{children}</p>
+  <p className="text-xs text-error sm:text-sm">{children}</p>
 )
 
 export const PayCardPeriodForm = ({
@@ -193,7 +195,8 @@ export const PayCardPeriodForm = ({
   const suggestedStamp = stampTaxRate != null ? suggestStampTaxAmount(stampBase, stampTaxRate) : 0
   const stampText = stampEdit ?? (suggestedStamp > 0 ? String(suggestedStamp) : '')
   const parsedStamp = parseMoneyInput(stampText) ?? 0
-  const stampSuggestions = stampTaxChipAmounts(stampBase, stampTaxRate)
+  // Two suggestions + «Sin sellos»: what fits on the stamp's row, beside its label.
+  const stampSuggestions = stampTaxChipAmounts(stampBase, stampTaxRate, 2)
 
   const draft = computeStatementPaymentDraft({
     pendingARS: pendingAmountARS,
@@ -343,7 +346,7 @@ export const PayCardPeriodForm = ({
   }
 
   const chipCls = (active: boolean, ghost = false) =>
-    `shrink-0 whitespace-nowrap rounded-full border font-medium tabular-nums transition-colors ${
+    `shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium tabular-nums transition-colors sm:px-3 sm:py-1 sm:text-sm ${
       active
         ? 'border-emerald bg-emerald-soft text-emerald-deep'
         : `border-border bg-card hover:bg-page ${ghost ? 'text-text-soft' : 'text-text-muted'}`
@@ -362,14 +365,38 @@ export const PayCardPeriodForm = ({
       <span>{t(`payment.tax_${kind}`)}</span>
     )
 
+  // The stamp suggestions are rendered in one of two places — beside the field when
+  // the row has room, under it when not. Only one is ever displayed.
+  const stampChips = (className: string) =>
+    stampSuggestions.length > 0 ? (
+      <div className={`shrink-0 flex-wrap gap-1.5 ${className}`}>
+        {stampSuggestions.map((amt) => (
+          <button
+            key={amt}
+            type="button"
+            onClick={() => setStampEdit(String(amt))}
+            aria-pressed={parsedStamp === amt}
+            className={chipCls(parsedStamp === amt)}
+          >
+            {fmtARS(amt)}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setStampEdit('0')}
+          aria-pressed={parsedStamp === 0 && stampText !== ''}
+          className={chipCls(parsedStamp === 0 && stampText !== '', true)}
+        >
+          {t('payment.stamp_tax_none')}
+        </button>
+      </div>
+    ) : null
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
       {/* Una sola columna, en el orden en que se responde (spec `cards`). */}
       <Card>
-        <div className="flex flex-col gap-3 p-4 sm:p-5">
-          {/* The card's gap-3 is for fields; the section label hugs the first one. */}
-          <SectionLabel className="-mb-1!">{t('payment.section_payment_data')}</SectionLabel>
-
+        <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:px-7 sm:py-5">
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
               qué sigue. Pregunta y selector chico (a la medida del texto del título) en la
               misma línea; en el celular, con la pregunta corta para que entre. En un
@@ -386,17 +413,22 @@ export const PayCardPeriodForm = ({
                     })}
                   </span>
                 </FieldLabel>
-                <Segmented
-                  ariaLabel={t('payment.usd_mode_label')}
-                  value={payUsdInUsd ? 'usd' : 'ars'}
-                  onValueChange={(v) => setPayUsdInUsd(v === 'usd')}
-                  options={[
-                    { value: 'usd', label: t('payment.usd_mode_in_usd'), disabled: usdAccounts.length === 0 },
-                    { value: 'ars', label: t('payment.usd_mode_in_ars') },
-                  ]}
-                  size="sm"
-                  className="w-auto shrink-0"
-                />
+                {/* The selector follows the label's size: compact on the phone, regular
+                    from `sm`. Only one of the two is ever displayed. */}
+                {(['sm', 'md'] as const).map((size) => (
+                  <Segmented
+                    key={size}
+                    ariaLabel={t('payment.usd_mode_label')}
+                    value={payUsdInUsd ? 'usd' : 'ars'}
+                    onValueChange={(v) => setPayUsdInUsd(v === 'usd')}
+                    options={[
+                      { value: 'usd', label: t('payment.usd_mode_in_usd'), disabled: usdAccounts.length === 0 },
+                      { value: 'ars', label: t('payment.usd_mode_in_ars') },
+                    ]}
+                    size={size}
+                    className={`w-auto shrink-0 [&>button]:whitespace-nowrap ${size === 'sm' ? 'sm:hidden' : 'hidden sm:flex'}`}
+                  />
+                ))}
               </div>
               {usdAccounts.length === 0 && <Hint>{t('payment.usd_no_account')}</Hint>}
             </div>
@@ -427,7 +459,7 @@ export const PayCardPeriodForm = ({
               </div>
               {errors.fxRate && <FieldError>{errors.fxRate}</FieldError>}
               {usdConvertedARS !== null && (
-                <p className="text-xs text-text-muted tabular-nums">
+                <p className="text-xs text-text-muted tabular-nums sm:text-sm">
                   {t('payment.fx_calc', {
                     usd: formatUSD(pendingAmountUSD, true),
                     rate: fxRate,
@@ -446,8 +478,8 @@ export const PayCardPeriodForm = ({
                   ? t('payment.usd_taxes_known_hint')
                   : t('payment.usd_taxes_first_time_hint')}
               </Hint>
-              <div className="rounded-[12px] border border-border bg-page px-3.5 text-[13px] text-text-muted">
-                <div className="flex min-h-[38px] items-center justify-between gap-3 py-1">
+              <div className="rounded-[12px] border border-border bg-page px-3.5 text-[13px] text-text-muted sm:px-4 sm:text-sm">
+                <div className="flex min-h-[38px] items-center justify-between gap-3 py-1 sm:min-h-11">
                   <span className="flex items-center gap-1.5">
                     <b className="font-semibold text-text">{t('payment.usd_tax_base_label')}</b>
                     <Popover
@@ -487,7 +519,7 @@ export const PayCardPeriodForm = ({
                 {USD_STATEMENT_TAX_KINDS.map((kind) => (
                   <div
                     key={kind}
-                    className="flex min-h-[38px] items-center justify-between gap-3 border-t border-border py-1"
+                    className="flex min-h-[38px] items-center justify-between gap-3 border-t border-border py-1 sm:min-h-11"
                   >
                     {usdTaxLabel(kind)}
                     <SmallMoneyField>
@@ -505,42 +537,20 @@ export const PayCardPeriodForm = ({
             </div>
           )}
 
-          {/* 3 · Impuesto de sellos sobre pesos, en una fila: etiqueta, chips y monto.
-              En el celular no entra: los chips bajan a su propia línea, debajo. Un solo
-              render, reordenado con `order`. La primera vez, el aviso de que se
-              pregunta solo esa vez. */}
-          <div className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {/* 3 · Impuesto de sellos sobre pesos, en una fila: etiqueta, las dos
+              sugerencias más probables + «Sin sellos», y el monto. Donde no entran (el
+              celular, o una columna angosta) las sugerencias bajan a su propio renglón,
+              alineadas al monto. La primera vez, el aviso de que se pregunta solo esa vez. */}
+          <div className="@container flex flex-col gap-1.5 sm:gap-2">
+            <div className="flex items-center justify-between gap-3">
               <FieldLabel>
                 {t('payment.stamp_tax_label')}{' '}
-                <span className="text-xs font-normal text-text-muted">
+                <span className="text-xs font-normal text-text-muted sm:text-sm">
                   {t('payment.stamp_tax_currency')}
                 </span>
               </FieldLabel>
-              {stampSuggestions.length > 0 && (
-                <div className="order-3 flex basis-full flex-nowrap gap-1.5 overflow-x-auto sm:order-2 sm:ml-auto sm:basis-auto">
-                  {stampSuggestions.map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setStampEdit(String(amt))}
-                      aria-pressed={parsedStamp === amt}
-                      className={`${chipCls(parsedStamp === amt)} px-2 py-0.5 text-xs`}
-                    >
-                      {fmtARS(amt)}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setStampEdit('0')}
-                    aria-pressed={parsedStamp === 0 && stampText !== ''}
-                    className={`${chipCls(parsedStamp === 0 && stampText !== '', true)} px-2 py-0.5 text-xs`}
-                  >
-                    {t('payment.stamp_tax_none')}
-                  </button>
-                </div>
-              )}
-              <div className="order-2 ml-auto sm:order-3 sm:ml-0">
+              <div className="flex items-center gap-3">
+                {stampChips('hidden @min-[640px]:flex')}
                 <SmallMoneyField>
                   <MoneyAmountInput
                     value={stampText}
@@ -552,58 +562,63 @@ export const PayCardPeriodForm = ({
                 </SmallMoneyField>
               </div>
             </div>
+            {stampChips('flex justify-end @min-[640px]:hidden')}
             {stampTaxRate == null && <Hint>{t('payment.stamp_tax_first_time_hint')}</Hint>}
           </div>
 
           <div className="h-px bg-border" />
 
-          {/* 4 · Cuenta de débito, en una fila baja. Pagando dólares con dólares, la de
-              pesos y la de dólares van lado a lado desde `sm`: son las dos patas de la
-              misma decisión. En el celular, una debajo de la otra. */}
-          <div
-            className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${arsToSettle > 0 && payUsdInUsd ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}
-          >
-            {arsToSettle > 0 && (
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t('labels.debit_account')}</FieldLabel>
-                <DebitAccountSelect
-                  compact
-                  accounts={paymentAccounts}
-                  value={paymentAccountId}
-                  onChange={setPaymentAccountId}
-                  label={t('labels.debit_account')}
-                  placeholder={t('errors.account_required')}
-                  availableLabel={t('payment.available_label')}
-                  invalid={Boolean(errors.paymentAccountId)}
-                />
-                {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
-                {negativeWarning?.negative && (
-                  <NegativeBalanceNotice compact projected={negativeWarning.projected} currency="ARS" />
+          {/* 4 · Where the money comes from: one label, «Pagás desde», over the peso
+              account and, paying dollars with dollars, the dollar one beside it (stacked
+              on a phone). The label needs no currency: each box shows it in its balance. */}
+          <div className="flex flex-col gap-1.5 sm:gap-2">
+            {/* The label sits ABOVE the boxes, also on desktop: beside them it took the
+                width two account names need, and a long one ran under its balance. */}
+            <FieldLabel>{t('payment.pay_from_label')}</FieldLabel>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <div
+                className={`grid grid-cols-[minmax(0,1fr)] gap-2 sm:gap-3 ${arsToSettle > 0 && payUsdInUsd ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}
+              >
+                {arsToSettle > 0 && (
+                  <div className="flex flex-col gap-1.5">
+                    <DebitAccountSelect
+                      compact
+                      accounts={paymentAccounts}
+                      value={paymentAccountId}
+                      onChange={setPaymentAccountId}
+                      label={t('payment.ars_account_label')}
+                      placeholder={t('errors.account_required')}
+                      invalid={Boolean(errors.paymentAccountId)}
+                    />
+                    {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
+                  </div>
+                )}
+
+                {payUsdInUsd && (
+                  <div className="flex flex-col gap-1.5">
+                    <DebitAccountSelect
+                      compact
+                      accounts={usdAccounts}
+                      currency="USD"
+                      value={usdAccountId}
+                      onChange={setUsdAccountId}
+                      label={t('payment.usd_account_label')}
+                      placeholder={t('errors.account_required')}
+                      invalid={Boolean(errors.usdAccountId)}
+                    />
+                    {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}
+                  </div>
                 )}
               </div>
-            )}
-
-            {payUsdInUsd && (
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t('payment.usd_account_label')}</FieldLabel>
-                <DebitAccountSelect
-                  compact
-                  accounts={usdAccounts}
-                  currency="USD"
-                  value={usdAccountId}
-                  onChange={setUsdAccountId}
-                  label={t('payment.usd_account_label')}
-                  placeholder={t('errors.account_required')}
-                  availableLabel={t('payment.available_label')}
-                  invalid={Boolean(errors.usdAccountId)}
-                />
-                {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}
-                {usdNegativeWarning?.negative && (
-                  <NegativeBalanceNotice compact projected={usdNegativeWarning.projected} currency="USD" />
-                )}
-              </div>
-            )}
-
+              {/* The negative-balance notices go under both boxes, full width: under one
+                  half-width box they got cut. The amount says which currency it is. */}
+              {negativeWarning?.negative && (
+                <NegativeBalanceNotice compact projected={negativeWarning.projected} currency="ARS" />
+              )}
+              {usdNegativeWarning?.negative && (
+                <NegativeBalanceNotice compact projected={usdNegativeWarning.projected} currency="USD" />
+              )}
+            </div>
           </div>
 
           {/* 5 · Monto a pagar: DERIVADO de lo que se cancela, nunca un campo libre.
@@ -616,9 +631,9 @@ export const PayCardPeriodForm = ({
                   {debitRows.map((d) => (
                     <p
                       key={d.key}
-                      className="text-sm font-semibold leading-snug tabular-nums text-text"
+                      className="text-sm font-semibold leading-snug tabular-nums text-text sm:text-lg sm:font-bold"
                     >
-                      <span className="mr-1.5 text-xs font-normal text-text-muted">
+                      <span className="mr-1.5 text-xs font-normal text-text-muted sm:text-sm">
                         {d.account
                           ? t('payment.debit_from_short', { account: d.account })
                           : t('payment.debit_account_pending')}
@@ -631,7 +646,7 @@ export const PayCardPeriodForm = ({
                 // Sin cotización no hay total: se dice qué falta, no una raya muda.
                 <output
                   className={`leading-none tabular-nums ${
-                    arsDebit !== null ? 'text-base font-bold text-text' : 'text-sm text-text-soft'
+                    arsDebit !== null ? 'text-base font-bold text-text sm:text-xl' : 'text-sm text-text-soft sm:text-base'
                   }`}
                 >
                   {arsDebit !== null ? fmtARS(arsDebit) : t('payment.fx_missing')}
@@ -640,7 +655,7 @@ export const PayCardPeriodForm = ({
             </div>
 
             {pesifyUsd && (
-              <div className="rounded-[12px] border border-border bg-page px-3.5 text-xs tabular-nums">
+              <div className="rounded-[12px] border border-border bg-page px-3.5 text-xs tabular-nums sm:px-4 sm:text-sm">
                 <BreakdownRow label={t('payment.breakdown_ars_consumos')} value={fmtARS(pendingAmountARS)} />
                 <BreakdownRow
                   label={`${formatUSD(pendingAmountUSD, true)}${parsedFx !== null && parsedFx > 0 ? ` × ${fxRate}` : ''}`}
@@ -658,11 +673,12 @@ export const PayCardPeriodForm = ({
 
           {/* 6 · Fecha del pago, con Hoy / Ayer como en el alta de movimientos. */}
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
+            {/* On a narrow phone the date controls drop below the label, never past the edge. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
               <FieldLabel>
                 <span className="whitespace-nowrap">{t('labels.payment_date')}</span>
               </FieldLabel>
-              <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
                 <DatePicker
                   value={paymentDate}
                   onChange={setPaymentDate}
@@ -671,7 +687,7 @@ export const PayCardPeriodForm = ({
                     <button
                       type="button"
                       aria-label={t('labels.payment_date')}
-                      className="flex items-center gap-1 text-sm font-medium tabular-nums text-text sm:gap-2"
+                      className="flex items-center gap-1 text-sm font-medium tabular-nums text-text sm:gap-2 sm:text-base"
                     >
                       <span className="flex size-6 items-center justify-center rounded-md bg-page text-text-muted sm:size-7">
                         <Calendar className="size-4" aria-hidden />
@@ -691,7 +707,7 @@ export const PayCardPeriodForm = ({
                     type="button"
                     onClick={() => setPaymentDate(o.value)}
                     aria-pressed={paymentDate === o.value}
-                    className={`rounded-md px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2.5 ${
+                    className={`rounded-md px-1.5 py-1 text-xs font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-sm ${
                       paymentDate === o.value
                         ? 'bg-navy text-white'
                         : 'border border-border text-text-muted'
@@ -704,22 +720,21 @@ export const PayCardPeriodForm = ({
             </div>
             {errors.paymentDate && <FieldError>{errors.paymentDate}</FieldError>}
           </div>
-        </div>
-      </Card>
 
-      {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. */}
-      <Card>
-        <div className="flex flex-col gap-3 p-4 sm:p-5">
+          {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. Habla del
+              próximo resumen, no de este pago, así que va al final de la misma tarjeta,
+              separado por una línea y con su propio título. */}
+          <div className="h-px bg-border" />
           {/* El pedido de confirmar va en la línea del título, a la derecha. En el
               celular no entra: baja a su propia línea. */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <SectionLabel className="mb-0!">{t('payment.section_next_period')}</SectionLabel>
+            <SectionLabel className="mb-0! sm:text-xs">{t('payment.section_next_period')}</SectionLabel>
             {runningIsEstimated && (
-              <span className="rounded-full bg-slate-soft px-2 py-0.5 text-[11px] font-semibold text-slate">
+              <span className="rounded-full bg-slate-soft px-2 py-0.5 text-[11px] font-semibold text-slate sm:text-xs">
                 {t('payment.estimated_badge')}
               </span>
             )}
-            <p className="basis-full text-xs text-text-muted sm:ml-auto sm:basis-auto">
+            <p className="basis-full text-xs text-text-muted sm:ml-auto sm:basis-auto sm:text-sm">
               {t('payment.next_period_confirm', { date: formatDayMonth(paidPeriodEndDate) })}
             </p>
           </div>
@@ -762,7 +777,7 @@ export const PayCardPeriodForm = ({
                       <button
                         type="button"
                         aria-label={d.label}
-                        className="flex items-center gap-1 text-sm font-medium tabular-nums text-text sm:gap-2"
+                        className="flex items-center gap-1 text-sm font-medium tabular-nums text-text sm:gap-2 sm:text-base"
                       >
                         <span className="flex size-6 items-center justify-center rounded-md bg-page text-text-muted sm:size-7">
                           <Calendar className="size-4" aria-hidden />
@@ -782,7 +797,7 @@ export const PayCardPeriodForm = ({
       {/* Hasta cuándo se puede deshacer: neutral, informativo. */}
       <div className="flex gap-2 px-1">
         <Undo2 className="mt-0.5 size-3.5 shrink-0 text-text-soft" aria-hidden />
-        <p className="text-xs leading-relaxed text-text-muted">{t('payment.warning')}</p>
+        <p className="text-xs leading-relaxed text-text-muted sm:text-sm">{t('payment.warning')}</p>
       </div>
 
       {formError && <FieldError>{formError}</FieldError>}

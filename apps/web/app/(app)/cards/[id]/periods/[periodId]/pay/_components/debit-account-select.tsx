@@ -34,7 +34,6 @@ export const DebitAccountSelect = ({
   onChange,
   label,
   placeholder,
-  availableLabel,
   invalid = false,
   compact = false,
 }: {
@@ -45,10 +44,9 @@ export const DebitAccountSelect = ({
   onChange: (id: string) => void
   label: string
   placeholder: string
-  availableLabel: string
   invalid?: boolean
   /**
-   * One low row: name and bank on one line, balance and «disponible» on the right.
+   * One low row: name and bank on one line, the balance on the right.
    * The statement payment uses it so the account doesn't take two lines of height.
    */
   compact?: boolean
@@ -65,7 +63,7 @@ export const DebitAccountSelect = ({
         <button
           type="button"
           aria-label={label}
-          className={`flex w-full items-center rounded-[10px] border bg-card px-3 text-left ${compact ? '@container gap-2 py-1.5 text-[13px]' : 'gap-3 py-2.5'} text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`flex w-full items-center rounded-[10px] border bg-card px-3 text-left ${compact ? '@container gap-2 py-1.5 text-[13px] sm:py-2.5 sm:text-base' : 'gap-3 py-2.5 text-sm'} transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             invalid ? 'border-error' : 'border-border'
           }`}
         >
@@ -83,12 +81,15 @@ export const DebitAccountSelect = ({
             <>
               {compact ? (
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                  {/* The name never gives way; the bank is what truncates. */}
-                  <span className="shrink-0 font-medium text-text">{selected.name}</span>
+                  {/* The name truncates as a last resort: left whole, a long one ran
+                      under the balance. The bank gives way first (below). */}
+                  <span className="min-w-0 truncate font-medium text-text" title={selected.name}>
+                    {selected.name}
+                  </span>
                   {/* The bank only shows when the row has room for it: cut to «B…» it
                       says nothing. */}
                   {selected.subtitle && (
-                    <span className="hidden truncate text-xs text-text-muted @min-[320px]:inline">
+                    <span className="hidden min-w-0 shrink-[999] truncate text-xs text-text-muted @min-[420px]:inline sm:text-sm">
                       {selected.subtitle}
                     </span>
                   )}
@@ -101,11 +102,10 @@ export const DebitAccountSelect = ({
                   )}
                 </span>
               )}
-              <span className={`shrink-0 text-right ${compact ? 'flex items-baseline gap-1' : ''}`}>
-                <span className="block font-semibold tabular-nums text-text">
-                  {fmt(selected.balance)}
-                </span>
-                <span className="block text-[11px] text-text-soft">{availableLabel}</span>
+              {/* The balance alone, as in the movement form's account picker: a number
+                  beside an account name already reads as its balance. */}
+              <span className="shrink-0 text-right font-semibold tabular-nums text-text">
+                {fmt(selected.balance)}
               </span>
             </>
           ) : (

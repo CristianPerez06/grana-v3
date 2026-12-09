@@ -597,8 +597,16 @@ export function sumStatementCharges(
  * Amounts offered as one-tap chips for the PESOS stamp: the card's learned
  * amount first (when there is one) and each common provincial rate applied to
  * the base, deduplicated, largest first. The user never sees a percentage.
+ *
+ * `max` keeps only the most likely ones — the learned amount, then the common
+ * rates in order of prevalence — so the chips fit on one row; they are still
+ * shown largest first.
  */
-export function stampTaxChipAmounts(base: number, learnedRate: number | null): number[] {
+export function stampTaxChipAmounts(
+  base: number,
+  learnedRate: number | null,
+  max: number = Infinity,
+): number[] {
   const learned = learnedRate != null ? suggestStampTaxAmount(base, learnedRate) : 0
   return Array.from(
     new Set(
@@ -607,7 +615,9 @@ export function stampTaxChipAmounts(base: number, learnedRate: number | null): n
         ...COMMON_STAMP_TAX_RATES.map((rate) => suggestStampTaxAmount(base, rate)),
       ].filter((amt) => amt > 0),
     ),
-  ).sort((a, b) => b - a)
+  )
+    .slice(0, max)
+    .sort((a, b) => b - a)
 }
 
 export type StatementPaymentDraftInput = {

@@ -13,10 +13,13 @@ import { USDSubordinatedNote } from './_components/usd-subordinated-note'
 
 type Props = {
   params: Promise<{ id: string; periodId: string }>
+  /** `from=card`: opened from the card detail, so «back» returns there. */
+  searchParams: Promise<{ from?: string }>
 }
 
-const PayPeriodPage = async ({ params }: Props) => {
+const PayPeriodPage = async ({ params, searchParams }: Props) => {
   const { id, periodId } = await params
+  const { from } = await searchParams
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -103,12 +106,14 @@ const PayPeriodPage = async ({ params }: Props) => {
     <div className="flex flex-col gap-3">
       {/* Rich header: card identity (mark) + statement context, per the handoff. */}
       <header className="flex flex-col gap-3">
+        {/* «Back» returns to where the payment was opened: the card detail (named by
+            the card) or the statement. Native gets this from `router.back()`. */}
         <Link
-          href={`/cards/${id}/periods/${periodId}`}
+          href={from === 'card' ? `/cards/${id}` : `/cards/${id}/periods/${periodId}`}
           className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ChevronLeft className="size-4" aria-hidden />
-          {t('payment.back_label')}
+          {from === 'card' ? cardDetail.name : t('payment.back_label')}
         </Link>
         <div className="flex items-center gap-3">
           <span

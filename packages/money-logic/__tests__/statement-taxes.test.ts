@@ -159,4 +159,13 @@ describe('stampTaxChipAmounts', () => {
   it('offers the learned amount and the common rates, largest first, without repeats', () => {
     expect(stampTaxChipAmounts(33759.51, 0.001)).toEqual([405.11, 337.6, 33.76])
   })
+
+  it('keeps the learned amount first when capped, then the most prevalent rate', () => {
+    // Learned 0,1 % + the 1,2 % of Buenos Aires; the 1 % is left out.
+    expect(stampTaxChipAmounts(33759.51, 0.001, 2)).toEqual([405.11, 33.76])
+  })
+
+  it('without a learned rate, caps to the most prevalent common rates', () => {
+    expect(stampTaxChipAmounts(33759.51, null, 2)).toEqual([405.11, 337.6])
+  })
 })
