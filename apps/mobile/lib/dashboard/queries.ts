@@ -9,7 +9,7 @@ import {
   getMonthSubcategoryBreakdown,
   hasUsdAccount,
 } from '@grana/dashboard'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 
 const monthKey = (year: number, month: number): string =>
   `${year}-${String(month).padStart(2, '0')}`
@@ -22,14 +22,14 @@ const monthKey = (year: number, month: number): string =>
 export function useDashboardHero(asOfISO: string) {
   return useQuery({
     queryKey: ['dashboard', 'hero', asOfISO] as const,
-    queryFn: () => getDashboardHero(supabase, asOfISO),
+    queryFn: () => getDashboardHero(db, asOfISO),
   })
 }
 
 export function useMonthBalanceSeries(year: number, month: number) {
   return useQuery({
     queryKey: ['dashboard', 'balance-series', { year, month }] as const,
-    queryFn: () => getMonthBalanceSeries(supabase, year, month),
+    queryFn: () => getMonthBalanceSeries(db, year, month),
   })
 }
 
@@ -42,7 +42,7 @@ export function useMonthBalanceSeries(year: number, month: number) {
 export function useCommittedOutlook({ year, month }: { year: number; month: number }) {
   return useQuery({
     queryKey: ['dashboard', 'committed', year, month] as const,
-    queryFn: () => getCommittedOutlookForMonth(supabase, { year, month }),
+    queryFn: () => getCommittedOutlookForMonth(db, { year, month }),
   })
 }
 
@@ -50,14 +50,12 @@ export function useProfileFirstName() {
   return useQuery({
     queryKey: ['dashboard', 'profile-first-name'] as const,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (!user) return ''
-      const { data } = await supabase
+      const userId = await db.getUserId()
+      if (!userId) return ''
+      const { data } = await db
         .from('profiles')
         .select('full_name')
-        .eq('id', user.id)
+        .eq('id', userId)
         .single()
       const fullName = (data?.full_name as string | undefined) ?? ''
       return fullName.split(' ')[0] ?? ''
@@ -74,7 +72,7 @@ export function useMonthCategoryBreakdown(year: number, month: number, enabled =
   const key = monthKey(year, month)
   return useQuery({
     queryKey: ['transactions', 'breakdown', 'expense', key] as const,
-    queryFn: () => getMonthCategoryBreakdown(supabase, key),
+    queryFn: () => getMonthCategoryBreakdown(db, key),
     enabled,
   })
 }
@@ -84,7 +82,7 @@ export function useMonthSpending(year: number, month: number) {
   const key = monthKey(year, month)
   return useQuery({
     queryKey: ['dashboard', 'month-spending', key] as const,
-    queryFn: () => getMonthSpending(supabase, key),
+    queryFn: () => getMonthSpending(db, key),
   })
 }
 
@@ -98,7 +96,7 @@ export function useMonthIncomeBreakdown(year: number, month: number, enabled = t
   const key = monthKey(year, month)
   return useQuery({
     queryKey: ['transactions', 'breakdown', 'income', key] as const,
-    queryFn: () => getMonthIncomeBreakdown(supabase, key),
+    queryFn: () => getMonthIncomeBreakdown(db, key),
     enabled,
   })
 }
@@ -116,7 +114,7 @@ export function useMonthSubcategoryBreakdown(
   const key = monthKey(year, month)
   return useQuery({
     queryKey: ['transactions', 'breakdown', 'expense', key, 'subcategory', categoryId ?? ''] as const,
-    queryFn: () => getMonthSubcategoryBreakdown(supabase, key, categoryId as string),
+    queryFn: () => getMonthSubcategoryBreakdown(db, key, categoryId as string),
     enabled: Boolean(categoryId),
   })
 }
@@ -132,7 +130,7 @@ export function useMonthSubcategoryBreakdown(
 export function useHasUsdAccount() {
   return useQuery({
     queryKey: ['transactions', 'breakdown', 'has-usd-account'] as const,
-    queryFn: () => hasUsdAccount(supabase),
+    queryFn: () => hasUsdAccount(db),
     staleTime: 30 * 60 * 1000,
   })
 }

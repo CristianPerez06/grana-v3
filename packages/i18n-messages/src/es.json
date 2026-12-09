@@ -346,7 +346,6 @@
         "toggle_hide": "Ocultar contraseña",
         "success_title": "Contraseña actualizada",
         "success_body": "Cerramos la sesión en tus otros dispositivos. En alguno puede tardar unos minutos en notarse.",
-        "success_body_revoke_failed": "No pudimos cerrar la sesión en tus otros dispositivos. Volvé a cambiar la contraseña o cerrá sesión manualmente en cada uno.",
         "back_cta": "Volver a ajustes",
         "errors": {
           "current_incorrect": "La contraseña actual es incorrecta."

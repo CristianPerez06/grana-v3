@@ -11,7 +11,7 @@ import { Button } from '../../components/ui/Button'
 import { FormError } from '../../components/ui/FormError'
 import { Label } from '../../components/ui/Label'
 import { MoneyAmountInput } from '../../components/ui/MoneyAmountInput'
-import { supabase } from '../../lib/supabase'
+import { db } from '../../lib/backend'
 import { useT } from '../../lib/locale-context'
 
 type Account = { id: string; name: string; type: string }
@@ -36,13 +36,13 @@ export default function InitialBalanceScreen() {
   useEffect(() => {
     let cancelled = false
     const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (cancelled || !user) return
+      const userId = await db.getUserId()
+      if (cancelled || !userId) return
 
-      const { data: accounts } = await supabase
+      const { data: accounts } = await db
         .from('accounts')
         .select('id, name, type')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .eq('is_active', true)
         .eq('type', 'cash')
 
@@ -131,7 +131,7 @@ export default function InitialBalanceScreen() {
       }
 
       for (const u of updates) {
-        const { error } = await supabase
+        const { error } = await db
           .from('account_currencies')
           .update({ initial_balance: u.amount })
           .eq('account_id', u.account_id)

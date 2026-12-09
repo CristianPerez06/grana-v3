@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getInstitutions } from '@grana/accounts'
 import { getTodayAR, formatDateISO } from '../../../../../lib/date'
 import { getCreditCardDetail, getCardNetworks } from '../../../../../lib/cards/queries'
-import { supabase } from '../../../../../lib/supabase'
+import { db } from '../../../../../lib/backend'
 import { useT } from '../../../../../lib/locale-context'
 import { FormScreen } from '../../../../../components/layout/FormScreen'
 import { useFormExit } from '../../../../../components/layout/form-modal-options'
@@ -32,7 +32,7 @@ export default function EditCardScreen() {
   })
   const institutionsQ = useQuery({
     queryKey: ['accounts', 'institutions'] as const,
-    queryFn: () => getInstitutions(supabase),
+    queryFn: () => getInstitutions(db),
   })
   const networksQ = useQuery({
     queryKey: ['cards', 'networks'] as const,

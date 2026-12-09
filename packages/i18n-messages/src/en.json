@@ -346,7 +346,6 @@
         "toggle_hide": "Hide password",
         "success_title": "Password updated",
         "success_body": "We signed you out on your other devices. On some it may take a few minutes to show.",
-        "success_body_revoke_failed": "We couldn't sign you out on your other devices. Change the password again, or sign out manually on each one.",
         "back_cta": "Back to settings",
         "errors": {
           "current_incorrect": "That's not your current password."

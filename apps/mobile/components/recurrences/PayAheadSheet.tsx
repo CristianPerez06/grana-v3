@@ -16,7 +16,7 @@ import { FormSheetBody } from '../layout/FormSheetBody'
 import { AccountSelectField } from '../transactions/form-pickers'
 import { toMovementFormAccounts } from '../../lib/accounts/form-accounts'
 import { registerRecurrenceAhead } from '../../lib/recurrences/mutators'
-import { supabase } from '../../lib/supabase'
+import { db } from '../../lib/backend'
 import { useT } from '../../lib/locale-context'
 import { useShowCents } from '../../lib/preferences-context'
 
@@ -81,7 +81,7 @@ export function PayAheadSheet({
 
   const accountsQ = useQuery({
     queryKey: ['movement-form', 'accounts'] as const,
-    queryFn: () => getAccounts(supabase, { today: getTodayAR() }),
+    queryFn: () => getAccounts(db, { today: getTodayAR() }),
   })
   const accounts = useMemo(() => toMovementFormAccounts(accountsQ.data), [accountsQ.data])
 

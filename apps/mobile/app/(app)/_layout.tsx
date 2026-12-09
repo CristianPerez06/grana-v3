@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
 import { Stack, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { supabase } from '../../lib/supabase'
-import { hasRecoveryClaim } from '../../lib/recovery'
+import { landingFor } from '../../lib/landing'
 import { PreferencesProvider } from '../../lib/preferences-context'
 import { RecurrenceMaterializationProvider } from '../../lib/recurrences/materialization-context'
 import { MaterializationNoticeSlot } from '../../components/recurrences/MaterializationNotice'
@@ -16,25 +15,9 @@ export default function AppLayout() {
   useEffect(() => {
     let cancelled = false
     const check = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (cancelled) return
-      if (!session) {
-        router.replace('/(auth)/login')
-        return
-      }
-      if (hasRecoveryClaim(session.access_token)) {
-        router.replace('/(auth)/new-password')
-        return
-      }
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('onboarding_completed_at')
-        .eq('id', session.user.id)
-        .maybeSingle()
-      if (cancelled) return
-      if (!profile?.onboarding_completed_at) {
-        router.replace('/(onboarding)/welcome')
-      }
+      const landing = await landingFor()
+      if (cancelled || landing === '/(app)/dashboard') return
+      router.replace(landing)
     }
     check()
     return () => {

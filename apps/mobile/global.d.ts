@@ -6,8 +6,9 @@ declare module '*.css'
 
 declare const process: {
   env: {
-    EXPO_PUBLIC_SUPABASE_URL?: string
-    EXPO_PUBLIC_SUPABASE_ANON_KEY?: string
+    EXPO_PUBLIC_NEON_AUTH_URL?: string
+    EXPO_PUBLIC_NEON_DATA_API_URL?: string
+    EXPO_PUBLIC_WEB_ORIGIN?: string
     EXPO_PUBLIC_RECEIPT_SCAN_URL?: string
     EXPO_PUBLIC_RECEIPT_SCAN_KEY?: string
   }

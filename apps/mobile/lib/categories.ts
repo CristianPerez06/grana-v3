@@ -9,7 +9,7 @@ import {
   type UpdateSubcategoryInput,
   ValidationError,
 } from '@grana/validation'
-import { supabase } from './supabase'
+import { db } from './backend'
 import { getHousehold } from './shared/queries'
 
 export type CategoryType = 'income' | 'expense' | 'both'
@@ -105,9 +105,9 @@ function mapPostgresError(code: string | undefined, kind: 'category' | 'subcateg
 }
 
 async function requireUserId(): Promise<string> {
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Unauthorized')
-  return user.id
+  const userId = await db.getUserId()
+  if (!userId) throw new Error('Unauthorized')
+  return userId
 }
 
 // Tables that reference a category/subcategory with a nullable FK. The DB enforces
@@ -125,7 +125,7 @@ async function isCategoryColumnInUse(
   id: string,
 ): Promise<{ inUse: boolean; failed: boolean }> {
   for (const table of CATEGORY_REF_TABLES) {
-    const { count, error } = await supabase
+    const { count, error } = await db
       .from(table)
       .select('id', { count: 'exact', head: true })
       .eq(column, id)
@@ -146,7 +146,7 @@ async function isCategoryInUse(
   const direct = await isCategoryColumnInUse('category_id', categoryId)
   if (direct.failed || direct.inUse) return direct
 
-  const { data: subs, error: subsError } = await supabase
+  const { data: subs, error: subsError } = await db
     .from('subcategories')
     .select('id')
     .eq('category_id', categoryId)
@@ -156,7 +156,7 @@ async function isCategoryInUse(
   if (subIds.length === 0) return { inUse: false, failed: false }
 
   for (const table of CATEGORY_REF_TABLES) {
-    const { count, error } = await supabase
+    const { count, error } = await db
       .from(table)
       .select('id', { count: 'exact', head: true })
       .in('subcategory_id', subIds)
@@ -179,7 +179,7 @@ export async function getAllCategories(userId: string): Promise<CategoryWithSubc
   // no active subcategories still comes back, with `subcategories: []`, so it
   // stays selectable and merely stops being drillable. (`subcategories!inner`
   // would instead DROP those categories.)
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('categories')
     .select('*, subcategories(*)')
     .eq('is_active', true)
@@ -195,7 +195,7 @@ export async function getAllCategories(userId: string): Promise<CategoryWithSubc
 }
 
 export async function getCategoryById(id: string): Promise<Category | null> {
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('categories')
     .select('*')
     .eq('id', id)
@@ -206,7 +206,7 @@ export async function getCategoryById(id: string): Promise<Category | null> {
 }
 
 export async function getSubcategoriesByCategoryId(categoryId: string): Promise<Subcategory[]> {
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('subcategories')
     .select('*')
     .eq('category_id', categoryId)
@@ -234,7 +234,7 @@ export async function createCategory(input: unknown): Promise<ActionResult> {
   const scope = await resolveHouseholdScope(validated.scope)
   if (!scope.ok) return { ok: false, errorKey: scope.errorKey }
 
-  const { error } = await supabase.from('categories').insert({
+  const { error } = await db.from('categories').insert({
     user_id: userId,
     household_id: scope.householdId,
     name: validated.name,
@@ -277,7 +277,7 @@ export async function updateCategory(id: string, input: unknown): Promise<Action
 
   // No `user_id` filter: a household category is editable by every member; RLS
   // (0063) decides which rows the caller may touch.
-  const { error } = await supabase
+  const { error } = await db
     .from('categories')
     .update(updates)
     .eq('id', id)
@@ -288,7 +288,7 @@ export async function updateCategory(id: string, input: unknown): Promise<Action
 
 export async function archiveCategory(id: string): Promise<ActionResult> {
   await requireUserId()
-  const { error } = await supabase
+  const { error } = await db
     .from('categories')
     .update({ is_active: false })
     .eq('id', id)
@@ -307,7 +307,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   if (usage.failed) return { ok: false, errorKey: 'settings.categories.errors.delete_failed' }
   if (usage.inUse) return { ok: false, errorKey: 'settings.categories.errors.delete_in_use_category' }
 
-  const { error } = await supabase
+  const { error } = await db
     .from('categories')
     .delete()
     .eq('id', id)
@@ -328,7 +328,7 @@ export async function createSubcategory(input: unknown): Promise<ActionResult> {
   }
 
   const userId = await requireUserId()
-  const { error } = await supabase.from('subcategories').insert({
+  const { error } = await db.from('subcategories').insert({
     user_id: userId,
     category_id: validated.category_id,
     name: validated.name,
@@ -354,7 +354,7 @@ export async function updateSubcategory(id: string, input: unknown): Promise<Act
   const updates: { name?: string } = {}
   if (validated.name !== undefined) updates.name = validated.name
 
-  const { error } = await supabase
+  const { error } = await db
     .from('subcategories')
     .update(updates)
     .eq('id', id)
@@ -365,7 +365,7 @@ export async function updateSubcategory(id: string, input: unknown): Promise<Act
 
 export async function archiveSubcategory(id: string): Promise<ActionResult> {
   await requireUserId()
-  const { error } = await supabase
+  const { error } = await db
     .from('subcategories')
     .update({ is_active: false })
     .eq('id', id)
@@ -384,7 +384,7 @@ export async function deleteSubcategory(id: string): Promise<ActionResult> {
   if (usage.failed) return { ok: false, errorKey: 'settings.categories.errors.delete_failed' }
   if (usage.inUse) return { ok: false, errorKey: 'settings.categories.errors.delete_in_use_subcategory' }
 
-  const { error } = await supabase
+  const { error } = await db
     .from('subcategories')
     .delete()
     .eq('id', id)

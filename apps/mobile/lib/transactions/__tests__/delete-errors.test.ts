@@ -13,8 +13,8 @@ import { translate } from '../../i18n'
 
 const impl = vi.hoisted(() => ({ result: { ok: false } as Record<string, unknown> }))
 
-vi.mock('../../supabase', () => ({
-  supabase: { auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) } },
+vi.mock('../../backend', () => ({
+  db: { getUserId: async () => 'u1' },
 }))
 
 vi.mock('@grana/recurrences', async (importOriginal) => ({

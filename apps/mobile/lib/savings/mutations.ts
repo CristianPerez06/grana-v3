@@ -9,7 +9,7 @@ import {
   type SavingsMutationResult,
 } from '@grana/savings'
 import { getTodayAR } from '@grana/money-logic'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 
 /**
  * Native shell over the shared mutations. Mobile has no server actions, so the
@@ -18,15 +18,15 @@ import { supabase } from '../supabase'
  * read at write time.
  */
 async function currentUserId(): Promise<string> {
-  const { data } = await supabase.auth.getUser()
-  const id = data.user?.id
+  const userId = await db.getUserId()
+  const id = userId
   if (!id) throw new Error('Unauthorized')
   return id
 }
 
 export async function reserveAvailability(input: unknown): Promise<SavingsMutationResult> {
   return reserveAvailabilityImpl({
-    supabase,
+    supabase: db,
     userId: await currentUserId(),
     input,
     today: getTodayAR(),
@@ -35,7 +35,7 @@ export async function reserveAvailability(input: unknown): Promise<SavingsMutati
 
 export async function releaseAvailability(input: unknown): Promise<SavingsMutationResult> {
   return releaseAvailabilityImpl({
-    supabase,
+    supabase: db,
     userId: await currentUserId(),
     input,
     today: getTodayAR(),
@@ -48,18 +48,18 @@ export async function releaseAvailability(input: unknown): Promise<SavingsMutati
 // por la regla del schema, no por algo que se haga acá.
 
 export async function createPurpose(input: unknown): Promise<SavingsMutationResult> {
-  return createPurposeImpl({ supabase, userId: await currentUserId(), input })
+  return createPurposeImpl({ supabase: db, userId: await currentUserId(), input })
 }
 
 export async function renamePurpose(
   purposeId: string,
   input: unknown,
 ): Promise<SavingsMutationResult> {
-  return renamePurposeImpl({ supabase, purposeId, input })
+  return renamePurposeImpl({ supabase: db, purposeId, input })
 }
 
 export async function deletePurpose(purposeId: string): Promise<SavingsMutationResult> {
-  return deletePurposeImpl({ supabase, purposeId })
+  return deletePurposeImpl({ supabase: db, purposeId })
 }
 
 /**
@@ -67,9 +67,9 @@ export async function deletePurpose(purposeId: string): Promise<SavingsMutationR
  * grupo sale del otro.
  */
 export async function allocateToPurpose(input: unknown): Promise<SavingsMutationResult> {
-  return allocateToPurposeImpl({ supabase, userId: await currentUserId(), input })
+  return allocateToPurposeImpl({ supabase: db, userId: await currentUserId(), input })
 }
 
 export async function unallocateFromPurpose(input: unknown): Promise<SavingsMutationResult> {
-  return unallocateFromPurposeImpl({ supabase, userId: await currentUserId(), input })
+  return unallocateFromPurposeImpl({ supabase: db, userId: await currentUserId(), input })
 }

@@ -1,18 +1,17 @@
-type JwtAmrEntry = { method?: string }
+import type { VerifiedReset } from '@grana/backend'
 
-export function hasRecoveryClaim(accessToken: string | undefined): boolean {
-  if (!accessToken) return false
-  const parts = accessToken.split('.')
-  if (parts.length < 2) return false
-  try {
-    const padded = parts[1].padEnd(
-      parts[1].length + ((4 - (parts[1].length % 4)) % 4),
-      '=',
-    )
-    const json = atob(padded.replace(/-/g, '+').replace(/_/g, '/'))
-    const payload = JSON.parse(json) as { amr?: JwtAmrEntry[] }
-    return (payload.amr ?? []).some((entry) => entry.method === 'otp')
-  } catch {
-    return false
-  }
+/**
+ * The reset in progress: the address and the code verified on the code screen,
+ * held for the new-password screen. In memory only (spec `auth`): never in a
+ * route parameter, and gone if the app is closed — then the person asks for a
+ * new code, which is what the spec wants after abandoning.
+ */
+let held: VerifiedReset | null = null
+
+export const holdReset = (reset: VerifiedReset) => {
+  held = reset
+}
+export const heldReset = (): VerifiedReset | null => held
+export const dropReset = () => {
+  held = null
 }

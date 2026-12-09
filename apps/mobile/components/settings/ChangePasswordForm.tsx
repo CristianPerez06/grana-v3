@@ -9,9 +9,8 @@ import { FormError } from '../ui/FormError'
 import { PasswordField } from '../ui/PasswordField'
 import { AUTH_INPUT_CLASS } from '../../lib/auth-class-names'
 import { colors } from '../../lib/colors'
-import { supabase } from '../../lib/supabase'
-import { verifyCurrentPassword } from '../../lib/supabase-verification'
-import { supabaseErrorKey } from '../../lib/supabase-errors'
+import { changePassword } from '@grana/backend'
+import { clients } from '../../lib/backend'
 import { useT } from '../../lib/locale-context'
 import { translateValidationMessage } from '../../lib/yup-locale'
 
@@ -28,10 +27,9 @@ export function ChangePasswordForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  // `null` while the form is live; once set, the form unmounts and the success
-  // card takes its place. `othersRevoked` carries the outcome of the last,
-  // best-effort step — the password change already happened either way.
-  const [outcome, setOutcome] = useState<{ othersRevoked: boolean } | null>(null)
+  // False while the form is live; once true, the form unmounts and the success
+  // card takes its place.
+  const [changed, setChanged] = useState(false)
 
   async function handleSubmit() {
     setFieldErrors({})
@@ -57,51 +55,27 @@ export function ChangePasswordForm() {
 
     setLoading(true)
 
-    const { data: userData } = await supabase.auth.getUser()
-    const email = userData.user?.email
-    if (!email) {
-      setLoading(false)
-      setFormError(t('auth.errors.generic'))
-      return
-    }
-
-    // 1. Verify the current password on a throwaway client, so the live
-    //    session survives untouched whatever happens next.
-    const verifyError = await verifyCurrentPassword(email, currentPassword)
-    if (verifyError) {
-      setLoading(false)
-      if (verifyError.code === 'invalid_credentials') {
-        // Not the shared error mapper: its copy for this code names the email
-        // ("Email o contraseña incorrectos"), which is right for the login
-        // screen and misleading here — the only thing to fix is this field.
-        setFieldErrors({
-          currentPassword: t('settings.security.change_password.errors.current_incorrect'),
-        })
-      } else {
-        setFormError(t(supabaseErrorKey(verifyError)))
-      }
-      return
-    }
-
-    // 2. The irreversible step.
-    const { error: updateError } = await supabase.auth.updateUser({ password })
-    if (updateError) {
-      setLoading(false)
-      setFormError(t(supabaseErrorKey(updateError)))
-      return
-    }
-
-    // 3. Revoke every other device. `scope: 'others'` is load-bearing: the SDK
-    //    default is 'global', which would sign the user out right here — and
-    //    on mobile the root layout's `onAuthStateChange` would bounce them to
-    //    the login screen. 'others' fires no SIGNED_OUT event. Failure is
-    //    reported on the success card, never swallowed: the password did change.
-    const { error: revokeError } = await supabase.auth.signOut({ scope: 'others' })
+    // One request: the service checks the current password, changes it and
+    // ends every other session. This one stays; nothing opens a second one.
+    const outcome = await changePassword(clients.auth, { currentPassword, password })
     setLoading(false)
-    setOutcome({ othersRevoked: !revokeError })
+    if (outcome.ok) {
+      setChanged(true)
+      return
+    }
+    if ('currentIncorrect' in outcome) {
+      // Not the shared error mapper: its copy names the email ("Email o
+      // contraseña incorrectos"), right for the login screen and misleading
+      // here — the only thing to fix is this field.
+      setFieldErrors({
+        currentPassword: t('settings.security.change_password.errors.current_incorrect'),
+      })
+      return
+    }
+    setFormError(t(outcome.errorKey))
   }
 
-  if (outcome) {
+  if (changed) {
     return (
       <Card>
         <CardHeader className="flex-row items-center gap-3">
@@ -109,12 +83,8 @@ export function ChangePasswordForm() {
           <CardTitle>{t('settings.security.change_password.success_title')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Text
-            className={`text-sm ${outcome.othersRevoked ? 'text-text-muted' : 'text-warning'}`}
-          >
-            {outcome.othersRevoked
-              ? t('settings.security.change_password.success_body')
-              : t('settings.security.change_password.success_body_revoke_failed')}
+          <Text className="text-sm text-text-muted">
+            {t('settings.security.change_password.success_body')}
           </Text>
         </CardContent>
         <CardFooter>
