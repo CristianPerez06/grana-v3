@@ -14,7 +14,13 @@
 
 - [x] 3.1 Sacar la palabra «disponible» junto al saldo, en web y en la app (y su texto en los catálogos)
 
-## 4. Verificación
+## 4. Menos alto
 
-- [x] 4.1 Capturas en Storybook a 390 y 1366 px
-- [x] 4.2 `pnpm verify`
+- [x] 4.1 Una sola tarjeta, con «Ciclo en curso» al final tras una línea, y sin el título «Datos del pago» (web y app)
+- [x] 4.2 «Pagás desde» como único título de las cuentas; avisos de saldo negativo debajo, a todo el ancho (web y app)
+- [x] 4.3 Sugerencias de sellos visibles solo la primera vez o al tocar el campo (web y app)
+
+## 5. Verificación
+
+- [x] 5.1 Capturas en Storybook a 390 y 1366 px
+- [x] 5.2 `pnpm verify`

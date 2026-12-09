@@ -170,6 +170,9 @@ export const PayCardPeriodForm = ({
   const [usdTaxEdits, setUsdTaxEdits] = useState<Partial<Record<UsdStatementTaxKind, string>>>({})
   // Sello sobre pesos: null = sigue la sugerencia; string = lo que eligió o escribió.
   const [stampEdit, setStampEdit] = useState<string | null>(null)
+  // Once the rate is learned the amount comes prefilled, so the suggestions stay out
+  // of the way until the field is touched. The first time they show: there is a choice.
+  const [stampSuggestionsOpen, setStampSuggestionsOpen] = useState(stampTaxRate == null)
 
   /** ¿La porción en dólares se pesifica? Solo entonces hay cotización e impuestos. */
   const pesifyUsd = hasUsdDebt && !payUsdInUsd
@@ -369,9 +372,6 @@ export const PayCardPeriodForm = ({
       {/* Una sola columna, en el orden en que se responde (spec `cards`). */}
       <Card>
         <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:p-7">
-          {/* The card's gap-3 is for fields; the section label hugs the first one. */}
-          <SectionLabel className="-mb-1! sm:text-xs">{t('payment.section_payment_data')}</SectionLabel>
-
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
               qué sigue. Pregunta y selector chico (a la medida del texto del título) en la
               misma línea; en el celular, con la pregunta corta para que entre. En un
@@ -512,10 +512,10 @@ export const PayCardPeriodForm = ({
             </div>
           )}
 
-          {/* 3 · Impuesto de sellos sobre pesos, en dos renglones a cualquier ancho:
-              etiqueta y monto en uno —como «Monto a pagar»—, y debajo, alineadas al
-              monto, las sugerencias que lo completan. La primera vez, el aviso de que se
-              pregunta solo esa vez. */}
+          {/* 3 · Impuesto de sellos sobre pesos: etiqueta y monto en un renglón —como
+              «Monto a pagar»—. Las sugerencias van debajo, alineadas al monto, solo cuando
+              hay algo que elegir: la primera vez, o al tocar el campo para cambiarlo. La
+              primera vez, además, el aviso de que se pregunta solo esa vez. */}
           <div className="flex flex-col gap-1.5 sm:gap-2">
             <div className="flex items-center justify-between gap-3">
               <FieldLabel>
@@ -524,17 +524,19 @@ export const PayCardPeriodForm = ({
                   {t('payment.stamp_tax_currency')}
                 </span>
               </FieldLabel>
-              <SmallMoneyField>
-                <MoneyAmountInput
-                  value={stampText}
-                  onChange={setStampEdit}
-                  aria-label={t('payment.stamp_tax_label')}
-                  placeholder={stampTaxRate == null ? t('payment.stamp_tax_other_placeholder') : undefined}
-                  className={smallInputCls}
-                />
-              </SmallMoneyField>
+              <div onFocus={() => setStampSuggestionsOpen(true)}>
+                <SmallMoneyField>
+                  <MoneyAmountInput
+                    value={stampText}
+                    onChange={setStampEdit}
+                    aria-label={t('payment.stamp_tax_label')}
+                    placeholder={stampTaxRate == null ? t('payment.stamp_tax_other_placeholder') : undefined}
+                    className={smallInputCls}
+                  />
+                </SmallMoneyField>
+              </div>
             </div>
-            {stampSuggestions.length > 0 && (
+            {stampSuggestionsOpen && stampSuggestions.length > 0 && (
               <div className="flex flex-wrap justify-end gap-1.5">
                 {stampSuggestions.map((amt) => (
                   <button
@@ -562,51 +564,59 @@ export const PayCardPeriodForm = ({
 
           <div className="h-px bg-border" />
 
-          {/* 4 · Cuenta de débito, en una fila baja. Pagando dólares con dólares, la de
-              pesos y la de dólares van lado a lado desde `sm`: son las dos patas de la
-              misma decisión. En el celular, una debajo de la otra. */}
-          <div
-            className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${arsToSettle > 0 && payUsdInUsd ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}
-          >
-            {arsToSettle > 0 && (
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t('labels.debit_account')}</FieldLabel>
-                <DebitAccountSelect
-                  compact
-                  accounts={paymentAccounts}
-                  value={paymentAccountId}
-                  onChange={setPaymentAccountId}
-                  label={t('labels.debit_account')}
-                  placeholder={t('errors.account_required')}
-                  invalid={Boolean(errors.paymentAccountId)}
-                />
-                {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
-                {negativeWarning?.negative && (
-                  <NegativeBalanceNotice compact projected={negativeWarning.projected} currency="ARS" />
+          {/* 4 · Desde dónde se paga: un solo título, «Pagás desde», y a su derecha la
+              cuenta en pesos y, pagando dólares con dólares, la de dólares. No hace falta
+              nombrar la moneda en el título: cada caja la dice en su saldo. En el celular
+              el título va arriba y las cuentas una debajo de la otra. */}
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-4">
+            {/* From `sm` the label sits beside the boxes: centred on their first line. */}
+            <div className="shrink-0 sm:flex sm:min-h-[52px] sm:items-center">
+              <FieldLabel>{t('payment.pay_from_label')}</FieldLabel>
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div
+                className={`grid grid-cols-[minmax(0,1fr)] gap-2 sm:gap-3 ${arsToSettle > 0 && payUsdInUsd ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}
+              >
+                {arsToSettle > 0 && (
+                  <div className="flex flex-col gap-1.5">
+                    <DebitAccountSelect
+                      compact
+                      accounts={paymentAccounts}
+                      value={paymentAccountId}
+                      onChange={setPaymentAccountId}
+                      label={t('payment.ars_account_label')}
+                      placeholder={t('errors.account_required')}
+                      invalid={Boolean(errors.paymentAccountId)}
+                    />
+                    {errors.paymentAccountId && <FieldError>{errors.paymentAccountId}</FieldError>}
+                  </div>
+                )}
+
+                {payUsdInUsd && (
+                  <div className="flex flex-col gap-1.5">
+                    <DebitAccountSelect
+                      compact
+                      accounts={usdAccounts}
+                      currency="USD"
+                      value={usdAccountId}
+                      onChange={setUsdAccountId}
+                      label={t('payment.usd_account_label')}
+                      placeholder={t('errors.account_required')}
+                      invalid={Boolean(errors.usdAccountId)}
+                    />
+                    {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}
+                  </div>
                 )}
               </div>
-            )}
-
-            {payUsdInUsd && (
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t('payment.usd_account_label')}</FieldLabel>
-                <DebitAccountSelect
-                  compact
-                  accounts={usdAccounts}
-                  currency="USD"
-                  value={usdAccountId}
-                  onChange={setUsdAccountId}
-                  label={t('payment.usd_account_label')}
-                  placeholder={t('errors.account_required')}
-                  invalid={Boolean(errors.usdAccountId)}
-                />
-                {errors.usdAccountId && <FieldError>{errors.usdAccountId}</FieldError>}
-                {usdNegativeWarning?.negative && (
-                  <NegativeBalanceNotice compact projected={usdNegativeWarning.projected} currency="USD" />
-                )}
-              </div>
-            )}
-
+              {/* The negative-balance notices go under both boxes, full width: under one
+                  half-width box they got cut. The amount says which currency it is. */}
+              {negativeWarning?.negative && (
+                <NegativeBalanceNotice compact projected={negativeWarning.projected} currency="ARS" />
+              )}
+              {usdNegativeWarning?.negative && (
+                <NegativeBalanceNotice compact projected={usdNegativeWarning.projected} currency="USD" />
+              )}
+            </div>
           </div>
 
           {/* 5 · Monto a pagar: DERIVADO de lo que se cancela, nunca un campo libre.
@@ -708,12 +718,11 @@ export const PayCardPeriodForm = ({
             </div>
             {errors.paymentDate && <FieldError>{errors.paymentDate}</FieldError>}
           </div>
-        </div>
-      </Card>
 
-      {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. */}
-      <Card>
-        <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:p-7">
+          {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. Habla del
+              próximo resumen, no de este pago, así que va al final de la misma tarjeta,
+              separado por una línea y con su propio título. */}
+          <div className="h-px bg-border" />
           {/* El pedido de confirmar va en la línea del título, a la derecha. En el
               celular no entra: baja a su propia línea. */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

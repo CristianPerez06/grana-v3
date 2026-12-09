@@ -2184,18 +2184,18 @@ Deshacer un pago NO SHALL modificar estas tasas.
 
 ### Requirement: La pantalla de pago de un resumen es una sola columna, en el orden en que se responde
 
-La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las mismas tarjetas, etiquetas, campos y caja de desglose. Esto vale para web de escritorio, web en el celular y la app nativa. Los cambios SHALL limitarse a los siguientes.
+La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las mismas etiquetas, campos y caja de desglose, todo en una sola tarjeta y sin un título de sección arriba de los campos —la pantalla ya se llama «Pagar resumen»—. Esto vale para web de escritorio, web en el celular y la app nativa. Los cambios SHALL limitarse a los siguientes.
 
 **Orden de los campos.** La pantalla SHALL mostrarlos en este orden:
 
 1. La pregunta de cómo se pagan los dólares, con las opciones «En dólares» / «En pesos» en un selector segmentado en la misma línea, a la medida de la pregunta: chico (`Segmented` `size="sm"`) en el celular y del tamaño normal en la web ancha. Es lo primero, porque de la respuesta depende qué se completa después. En la web ancha la pregunta lleva el monto —«¿Cómo pagás los US$ 7,01 del resumen?»— y reemplaza a la nota de dólares de arriba, que no se muestra. En el celular (web y app) la pregunta va corta, «¿Cómo pagás los USD?», y el monto lo dice la nota de una línea arriba del formulario, «Consumos en dólares: US$ 7,01.». Si el selector no entra al lado de la pregunta, baja a la línea siguiente: nunca se sale del borde.
 2. Solo con «En pesos»: la cotización del día, con un campo chico a la derecha de su título y el cálculo `USD × TC` debajo, y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
-3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, a cualquier ancho, y debajo, alineados a la derecha bajo el monto, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»). Si los chips no entran en una línea, bajan a la siguiente; nunca empujan el campo del monto fuera de su renglón.
-4. La cuenta de débito, en una sola fila baja: ícono chico, nombre y banco, y a la derecha el saldo de la cuenta, solo el monto, sin la palabra «disponible», como en el selector de cuenta del alta de movimientos. Con «En dólares» también la cuenta en dólares, con la misma fila; en la web ancha las dos van lado a lado, y en el celular una debajo de la otra.
+3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, a cualquier ancho, y debajo, alineados a la derecha bajo el monto, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»). Los chips SHALL mostrarse solo cuando hay algo que elegir: la primera vez, cuando la app todavía no conoce la tasa de la tarjeta, o cuando el usuario toca el campo para cambiar el monto. Con la tasa ya aprendida, el monto llega completo y el sello ocupa un solo renglón. Si los chips no entran en una línea, bajan a la siguiente; nunca empujan el campo del monto fuera de su renglón.
+4. «Pagás desde»: un único título para las cuentas de las que sale el dinero —la de pesos y, con «En dólares», también la de dólares—. No nombra la moneda: cada cuenta la dice en su saldo. Cada cuenta va en una fila baja: ícono chico, nombre y banco, y a la derecha el saldo, solo el monto, sin la palabra «disponible», como en el selector de cuenta del alta de movimientos. En la web ancha el título y las cuentas comparten un renglón, con las dos cuentas lado a lado; en el celular (web y app) el título va arriba y las cuentas una debajo de la otra. Los avisos de saldo negativo van debajo de las cuentas, a todo su ancho.
 5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares. Mientras falte la cotización no hay total: en su lugar, y en la fila de los dólares del desglose, SHALL decir «Falta la cotización», nunca una raya sin explicación.
 6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos. En un teléfono angosto donde no entran, bajan debajo del título: nunca se salen del borde.
 
-**El ciclo en curso.** Sobre las fechas de cierre y vencimiento SHALL haber un único texto de una línea, que nombra el cierre del resumen pagado: «Confirmalas con las de tu resumen del {fecha}». Reemplaza los dos textos de hoy. En la web ancha va en la línea del título de la sección, alineado a la derecha; en el celular, debajo. Cada fecha va pegada a su etiqueta («Cierre», «Vencimiento»), no en la otra punta de la fila.
+**El ciclo en curso.** Va al final de la misma tarjeta, separado por una línea y con su propio título «Ciclo en curso», porque habla del próximo resumen y no de este pago. Sobre las fechas de cierre y vencimiento SHALL haber un único texto de una línea, que nombra el cierre del resumen pagado: «Confirmalas con las de tu resumen del {fecha}». Reemplaza los dos textos de hoy. En la web ancha va en la línea del título de la sección, alineado a la derecha; en el celular, debajo. Cada fecha va pegada a su etiqueta («Cierre», «Vencimiento»), no en la otra punta de la fila.
 
 **Estilo.** Las etiquetas, montos y chips SHALL usar la tipografía de los formularios de Grana (el `Label` del sistema y su escala), no tamaños ni pesos propios de esta pantalla. La pantalla SHALL buscar entrar sin scroll en una pantalla de escritorio.
 
@@ -2215,7 +2215,7 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 - **WHEN** el usuario abre el pago de un resumen con dólares y elige «En dólares»
 - **THEN** no ve la cotización ni el bloque de impuestos sobre dólares
-- **AND** ve el sello sobre pesos con sus chips, las dos cuentas, el monto a pagar con los dos débitos y la fecha
+- **AND** ve el sello sobre pesos, las dos cuentas, el monto a pagar con los dos débitos y la fecha
 
 #### Scenario: Elegir «En pesos» muestra los impuestos sin pasos extra
 
@@ -2251,3 +2251,14 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 - **WHEN** el usuario ve el impuesto de sellos con sus sugerencias, a cualquier ancho
 - **THEN** el campo del monto está en el mismo renglón que «Impuesto de sellos», a la derecha
 - **AND** las sugerencias van debajo, alineadas a la derecha
+
+#### Scenario: Con la tasa aprendida, el sello ocupa un renglón
+
+- **WHEN** el usuario paga un resumen de una tarjeta cuya tasa de sellos la app ya conoce
+- **THEN** ve «Impuesto de sellos» con el monto completo en un solo renglón, sin las sugerencias
+- **AND** al tocar el campo para cambiarlo aparecen las sugerencias y «Sin sellos» debajo
+
+#### Scenario: Las cuentas comparten un solo título (web)
+
+- **WHEN** el usuario elige «En dólares» en una pantalla de escritorio
+- **THEN** ve «Pagás desde» y a su derecha la cuenta en pesos y la cuenta en dólares, en el mismo renglón

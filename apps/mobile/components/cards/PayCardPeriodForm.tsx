@@ -126,6 +126,9 @@ export function PayCardPeriodForm({
   const [usdTaxEdits, setUsdTaxEdits] = useState<Partial<Record<UsdStatementTaxKind, string>>>({})
   // Sello sobre pesos: null = sigue la sugerencia; string = lo que eligió o escribió.
   const [stampEdit, setStampEdit] = useState<string | null>(null)
+  // Once the rate is learned the amount comes prefilled, so the suggestions stay out
+  // of the way until the field is touched. The first time they show: there is a choice.
+  const [stampSuggestionsOpen, setStampSuggestionsOpen] = useState(stampTaxRate == null)
 
   /** ¿La porción en dólares se pesifica? Solo entonces hay cotización e impuestos. */
   const pesifyUsd = hasUsdDebt && !payUsdInUsd
@@ -305,10 +308,6 @@ export function PayCardPeriodForm({
   return (
     <View className="flex-col gap-3">
       <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-        <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
-          {t('cards.payment.section_payment_data')}
-        </Text>
-
         {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
             qué sigue. Pregunta corta y selector chico (a la medida del texto del título)
             en la misma línea, igual que la web al ancho del celular. En un teléfono
@@ -446,9 +445,9 @@ export function PayCardPeriodForm({
           </View>
         )}
 
-        {/* 3 · Impuesto de sellos sobre pesos: monto en la línea de la etiqueta y,
-            debajo, alineadas al monto, las sugerencias que lo completan —igual que la
-            web—. La primera vez, el aviso de que se pregunta solo esa vez. */}
+        {/* 3 · Impuesto de sellos sobre pesos: monto en la línea de la etiqueta. Las
+            sugerencias van debajo, alineadas al monto, solo cuando hay algo que elegir:
+            la primera vez, o al tocar el campo para cambiarlo —igual que la web—. */}
         <View className="flex-col gap-1.5">
           <View className="flex-row items-center justify-between gap-3">
             <Label>
@@ -462,6 +461,7 @@ export function PayCardPeriodForm({
                 bare
                 value={stampText}
                 onChangeText={setStampEdit}
+                onFocus={() => setStampSuggestionsOpen(true)}
                 accessibilityLabel={t('cards.payment.stamp_tax_label')}
                 placeholder={
                   stampTaxRate == null ? t('cards.payment.stamp_tax_other_placeholder') : undefined
@@ -470,7 +470,7 @@ export function PayCardPeriodForm({
               />
             </SmallMoneyField>
           </View>
-          {stampSuggestions.length > 0 && (
+          {stampSuggestionsOpen && stampSuggestions.length > 0 && (
             <View className="flex-row flex-wrap justify-end gap-1.5">
                 {stampSuggestions.map((amt) => (
                   <Chip
@@ -499,52 +499,57 @@ export function PayCardPeriodForm({
 
         <View className="h-px bg-border" />
 
-        {/* 4 · Cuenta de débito, en una fila baja. */}
-        {arsToSettle > 0 && (
-          <View className="flex-col gap-1.5">
-            <Label>{t('cards.labels.debit_account')}</Label>
-            <AccountRow
-              account={selectedAccount}
-              balance={selectedAccount ? fmtARS(selectedAccount.balance) : null}
-              placeholder={t('cards.errors.account_required')}
-              invalid={Boolean(errors.paymentAccountId)}
-              onPress={() => setAccountSheet(true)}
-            />
-            {errors.paymentAccountId && (
-              <Text className="text-xs text-error">{errors.paymentAccountId}</Text>
-            )}
-            {negativeWarning?.negative && (
-              <NegativeNotice
-                text={t('transactions.negative_balance_notice.compact', {
-                  formatted: `−${fmtARS(Math.abs(negativeWarning.projected))}`,
-                })}
+        {/* 4 · Desde dónde se paga: un solo título, «Pagás desde», y debajo la cuenta
+            en pesos y, pagando dólares con dólares, la de dólares —igual que la web en el
+            celular—. La moneda no va en el título: cada fila la dice en su saldo. */}
+        <View className="flex-col gap-1.5">
+          <Label>{t('cards.payment.pay_from_label')}</Label>
+          {arsToSettle > 0 && (
+            <View className="flex-col gap-1.5">
+              <AccountRow
+                account={selectedAccount}
+                balance={selectedAccount ? fmtARS(selectedAccount.balance) : null}
+                placeholder={t('cards.errors.account_required')}
+                invalid={Boolean(errors.paymentAccountId)}
+                onPress={() => setAccountSheet(true)}
               />
-            )}
-          </View>
-        )}
+              {errors.paymentAccountId && (
+                <Text className="text-xs text-error">{errors.paymentAccountId}</Text>
+              )}
+            </View>
+          )}
 
-        {payUsdInUsd && (
-          <View className="flex-col gap-1.5">
-            <Label>{t('cards.payment.usd_account_label')}</Label>
-            <AccountRow
-              account={selectedUsdAccount}
-              balance={selectedUsdAccount ? formatUSD(selectedUsdAccount.balance, showCents) : null}
-              placeholder={t('cards.errors.account_required')}
-              invalid={Boolean(errors.usdAccountId)}
-              onPress={() => setUsdAccountSheet(true)}
-            />
-            {errors.usdAccountId && (
-              <Text className="text-xs text-error">{errors.usdAccountId}</Text>
-            )}
-            {usdNegativeWarning?.negative && (
-              <NegativeNotice
-                text={t('transactions.negative_balance_notice.compact', {
-                  formatted: `−${formatUSD(Math.abs(usdNegativeWarning.projected), showCents)}`,
-                })}
+          {payUsdInUsd && (
+            <View className="flex-col gap-1.5">
+              <AccountRow
+                account={selectedUsdAccount}
+                balance={selectedUsdAccount ? formatUSD(selectedUsdAccount.balance, showCents) : null}
+                placeholder={t('cards.errors.account_required')}
+                invalid={Boolean(errors.usdAccountId)}
+                onPress={() => setUsdAccountSheet(true)}
               />
-            )}
-          </View>
-        )}
+              {errors.usdAccountId && (
+                <Text className="text-xs text-error">{errors.usdAccountId}</Text>
+              )}
+            </View>
+          )}
+          {/* Los avisos de saldo negativo van debajo de las dos cuentas, como en la web;
+              el monto dice de qué moneda es. */}
+          {negativeWarning?.negative && (
+            <NegativeNotice
+              text={t('transactions.negative_balance_notice.compact', {
+                formatted: `−${fmtARS(Math.abs(negativeWarning.projected))}`,
+              })}
+            />
+          )}
+          {usdNegativeWarning?.negative && (
+            <NegativeNotice
+              text={t('transactions.negative_balance_notice.compact', {
+                formatted: `−${formatUSD(Math.abs(usdNegativeWarning.projected), showCents)}`,
+              })}
+            />
+          )}
+        </View>
 
         {/* 5 · Monto a pagar: DERIVADO de lo que se cancela, nunca un campo libre. Con
             dólares pagados con dólares van los dos débitos, sin sumarse. */}
@@ -642,10 +647,11 @@ export function PayCardPeriodForm({
           </View>
           {errors.paymentDate && <Text className="text-xs text-error">{errors.paymentDate}</Text>}
         </View>
-      </View>
 
-      {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. */}
-      <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        {/* Ciclo en curso: el resumen que se paga anuncia sus fechas. Habla del próximo
+            resumen, no de este pago: al final de la misma tarjeta, con una línea y su
+            propio título —igual que la web—. */}
+        <View className="h-px bg-border" />
         <View className="flex-row flex-wrap items-center gap-2">
           <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
             {t('cards.payment.section_next_period')}
@@ -744,7 +750,7 @@ export function PayCardPeriodForm({
       <SelectSheet
         visible={accountSheet}
         onClose={() => setAccountSheet(false)}
-        title={t('cards.labels.debit_account')}
+        title={t('cards.payment.ars_account_label')}
         items={paymentAccounts}
         keyExtractor={(a) => a.id}
         renderRow={(a) => (
