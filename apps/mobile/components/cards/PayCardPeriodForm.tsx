@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { AlertTriangle, ChevronDown, Undo2 } from 'lucide-react-native'
 import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import { useRouter } from 'expo-router'
@@ -447,8 +447,8 @@ export function PayCardPeriodForm({
         )}
 
         {/* 3 · Impuesto de sellos sobre pesos: monto en la línea de la etiqueta y,
-            debajo, chips en una sola línea. La primera vez, el aviso de que se pregunta
-            solo esa vez. */}
+            debajo, alineadas al monto, las sugerencias que lo completan —igual que la
+            web—. La primera vez, el aviso de que se pregunta solo esa vez. */}
         <View className="flex-col gap-1.5">
           <View className="flex-row items-center justify-between gap-3">
             <Label>
@@ -471,8 +471,7 @@ export function PayCardPeriodForm({
             </SmallMoneyField>
           </View>
           {stampSuggestions.length > 0 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View className="flex-row gap-1.5">
+            <View className="flex-row flex-wrap justify-end gap-1.5">
                 {stampSuggestions.map((amt) => (
                   <Chip
                     key={amt}
@@ -489,8 +488,7 @@ export function PayCardPeriodForm({
                   onPress={() => setStampEdit('0')}
                   label={t('cards.payment.stamp_tax_none')}
                 />
-              </View>
-            </ScrollView>
+            </View>
           )}
           {stampTaxRate == null && (
             <Text className="text-xs text-text-muted">
@@ -609,9 +607,11 @@ export function PayCardPeriodForm({
         {/* 6 · Fecha del pago, con Hoy / Ayer como en el alta de movimientos. El
             calendario es el del sistema (divergencia de plataforma). */}
         <View className="flex-col gap-1.5">
-          <View className="flex-row items-center justify-between gap-2">
+          {/* On a narrow phone the date controls drop below the label, never past the
+              edge — same as web. */}
+          <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
             <Label>{t('cards.labels.payment_date')}</Label>
-            <View className="flex-row items-center gap-1">
+            <View className="ml-auto flex-row items-center gap-1">
               <DateField
                 bare
                 value={paymentDate}

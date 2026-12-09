@@ -65,7 +65,7 @@ export const DebitAccountSelect = ({
         <button
           type="button"
           aria-label={label}
-          className={`flex w-full items-center rounded-[10px] border bg-card px-3 text-left ${compact ? '@container gap-2 py-1.5 text-[13px]' : 'gap-3 py-2.5'} text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`flex w-full items-center rounded-[10px] border bg-card px-3 text-left ${compact ? '@container gap-2 py-1.5 text-[13px] sm:py-2.5 sm:text-base' : 'gap-3 py-2.5 text-sm'} transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             invalid ? 'border-error' : 'border-border'
           }`}
         >
@@ -88,7 +88,7 @@ export const DebitAccountSelect = ({
                   {/* The bank only shows when the row has room for it: cut to «B…» it
                       says nothing. */}
                   {selected.subtitle && (
-                    <span className="hidden truncate text-xs text-text-muted @min-[320px]:inline">
+                    <span className="hidden truncate text-xs text-text-muted @min-[320px]:inline sm:text-sm">
                       {selected.subtitle}
                     </span>
                   )}
@@ -105,7 +105,7 @@ export const DebitAccountSelect = ({
                 <span className="block font-semibold tabular-nums text-text">
                   {fmt(selected.balance)}
                 </span>
-                <span className="block text-[11px] text-text-soft">{availableLabel}</span>
+                <span className={`block text-[11px] text-text-soft ${compact ? 'sm:text-xs' : ''}`}>{availableLabel}</span>
               </span>
             </>
           ) : (

@@ -2188,16 +2188,18 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 **Orden de los campos.** La pantalla SHALL mostrarlos en este orden:
 
-1. La pregunta de cómo se pagan los dólares, con las opciones «En dólares» / «En pesos» en un selector segmentado chico (`Segmented` `size="sm"`) en la misma línea. Es lo primero, porque de la respuesta depende qué se completa después. En la web ancha la pregunta lleva el monto —«¿Cómo pagás los US$ 7,01 del resumen?»— y reemplaza a la nota de dólares de arriba, que no se muestra. En el celular (web y app) la pregunta va corta, «¿Cómo pagás los USD?», y el monto lo dice la nota de una línea arriba del formulario, «Consumos en dólares: US$ 7,01.». Si el selector no entra al lado de la pregunta, baja a la línea siguiente: nunca se sale del borde.
+1. La pregunta de cómo se pagan los dólares, con las opciones «En dólares» / «En pesos» en un selector segmentado en la misma línea, a la medida de la pregunta: chico (`Segmented` `size="sm"`) en el celular y del tamaño normal en la web ancha. Es lo primero, porque de la respuesta depende qué se completa después. En la web ancha la pregunta lleva el monto —«¿Cómo pagás los US$ 7,01 del resumen?»— y reemplaza a la nota de dólares de arriba, que no se muestra. En el celular (web y app) la pregunta va corta, «¿Cómo pagás los USD?», y el monto lo dice la nota de una línea arriba del formulario, «Consumos en dólares: US$ 7,01.». Si el selector no entra al lado de la pregunta, baja a la línea siguiente: nunca se sale del borde.
 2. Solo con «En pesos»: la cotización del día, con un campo chico a la derecha de su título y el cálculo `USD × TC` debajo, y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
-3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, y debajo, en una sola línea también en el celular, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»).
+3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, a cualquier ancho, y debajo, alineados a la derecha bajo el monto, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»). Si los chips no entran en una línea, bajan a la siguiente; nunca empujan el campo del monto fuera de su renglón.
 4. La cuenta de débito, en una sola fila baja: ícono chico, nombre y banco, y saldo disponible a la derecha. Con «En dólares» también la cuenta en dólares, con la misma fila; en la web ancha las dos van lado a lado, y en el celular una debajo de la otra.
 5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares. Mientras falte la cotización no hay total: en su lugar, y en la fila de los dólares del desglose, SHALL decir «Falta la cotización», nunca una raya sin explicación.
-6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos.
+6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos. En un teléfono angosto donde no entran, bajan debajo del título: nunca se salen del borde.
 
 **El ciclo en curso.** Sobre las fechas de cierre y vencimiento SHALL haber un único texto de una línea, que nombra el cierre del resumen pagado: «Confirmalas con las de tu resumen del {fecha}». Reemplaza los dos textos de hoy. En la web ancha va en la línea del título de la sección, alineado a la derecha; en el celular, debajo. Cada fecha va pegada a su etiqueta («Cierre», «Vencimiento»), no en la otra punta de la fila.
 
 **Estilo.** Las etiquetas, montos y chips SHALL usar la tipografía de los formularios de Grana (el `Label` del sistema y su escala), no tamaños ni pesos propios de esta pantalla. La pantalla SHALL buscar entrar sin scroll en una pantalla de escritorio.
+
+**Dos escalas.** En el celular (web y app) la pantalla SHALL ser compacta, para entrar con el menor scroll posible: etiquetas de 14 px. En la web ancha SHALL usar la escala del detalle de la tarjeta del que se llega, para que las dos pantallas se lean como una misma app: etiquetas y fechas al tamaño de texto normal (16 px), montos a pagar más grandes y en negrita, chips y ayudas un escalón más grandes, y tarjetas con el mismo aire interno que las del detalle.
 
 **El bloque de impuestos sobre dólares.**
 
@@ -2237,3 +2239,15 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 - **WHEN** el usuario toca el ícono de información de la base en pesos
 - **THEN** ve un ejemplo del renglón del resumen donde aparece la base
 - **AND** sin tocarlo, el ejemplo no ocupa lugar en la pantalla
+
+#### Scenario: En la web ancha la pantalla de pago usa la escala del detalle de la tarjeta (web)
+
+- **WHEN** el usuario toca «Registrar pago» en el detalle de una tarjeta, en una pantalla de escritorio
+- **THEN** las etiquetas de la pantalla de pago tienen el tamaño del texto normal del detalle, no uno más chico
+- **AND** el monto a pagar se destaca en negrita por encima de las etiquetas
+
+#### Scenario: El monto del sello queda en el renglón de su etiqueta
+
+- **WHEN** el usuario ve el impuesto de sellos con sus sugerencias, a cualquier ancho
+- **THEN** el campo del monto está en el mismo renglón que «Impuesto de sellos», a la derecha
+- **AND** las sugerencias van debajo, alineadas a la derecha
