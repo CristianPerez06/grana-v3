@@ -46,7 +46,7 @@ export const DebitAccountSelect = ({
   placeholder: string
   invalid?: boolean
   /**
-   * One low row: name and bank on one line, balance and «disponible» on the right.
+   * One low row: name and bank on one line, the balance on the right.
    * The statement payment uses it so the account doesn't take two lines of height.
    */
   compact?: boolean
@@ -81,12 +81,15 @@ export const DebitAccountSelect = ({
             <>
               {compact ? (
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                  {/* The name never gives way; the bank is what truncates. */}
-                  <span className="shrink-0 font-medium text-text">{selected.name}</span>
+                  {/* The name truncates as a last resort: left whole, a long one ran
+                      under the balance. The bank gives way first (below). */}
+                  <span className="min-w-0 truncate font-medium text-text" title={selected.name}>
+                    {selected.name}
+                  </span>
                   {/* The bank only shows when the row has room for it: cut to «B…» it
                       says nothing. */}
                   {selected.subtitle && (
-                    <span className="hidden truncate text-xs text-text-muted @min-[320px]:inline sm:text-sm">
+                    <span className="hidden min-w-0 shrink-[999] truncate text-xs text-text-muted @min-[420px]:inline sm:text-sm">
                       {selected.subtitle}
                     </span>
                   )}

@@ -568,16 +568,14 @@ export const PayCardPeriodForm = ({
 
           <div className="h-px bg-border" />
 
-          {/* 4 · Desde dónde se paga: un solo título, «Pagás desde», y a su derecha la
-              cuenta en pesos y, pagando dólares con dólares, la de dólares. No hace falta
-              nombrar la moneda en el título: cada caja la dice en su saldo. En el celular
-              el título va arriba y las cuentas una debajo de la otra. */}
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-4">
-            {/* From `sm` the label sits beside the boxes: centred on their first line. */}
-            <div className="shrink-0 sm:flex sm:min-h-[52px] sm:items-center">
-              <FieldLabel>{t('payment.pay_from_label')}</FieldLabel>
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {/* 4 · Where the money comes from: one label, «Pagás desde», over the peso
+              account and, paying dollars with dollars, the dollar one beside it (stacked
+              on a phone). The label needs no currency: each box shows it in its balance. */}
+          <div className="flex flex-col gap-1.5 sm:gap-2">
+            {/* The label sits ABOVE the boxes, also on desktop: beside them it took the
+                width two account names need, and a long one ran under its balance. */}
+            <FieldLabel>{t('payment.pay_from_label')}</FieldLabel>
+            <div className="flex min-w-0 flex-col gap-1.5">
               <div
                 className={`grid grid-cols-[minmax(0,1fr)] gap-2 sm:gap-3 ${arsToSettle > 0 && payUsdInUsd ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}
               >

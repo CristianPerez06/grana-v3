@@ -82,7 +82,7 @@ export const PayHeroCard = ({
             className="w-auto bg-terracotta px-7 hover:bg-terracotta/90 active:bg-terracotta/90"
           >
             <Link
-              href={`/cards/${cardId}/periods/${period.id}/pay`}
+              href={`/cards/${cardId}/periods/${period.id}/pay?from=card`}
               onClick={(e) => e.stopPropagation()}
             >
               {t('detail.pay_cta')}
