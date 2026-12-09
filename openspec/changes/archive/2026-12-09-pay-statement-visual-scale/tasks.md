@@ -18,7 +18,8 @@
 
 - [x] 4.1 Una sola tarjeta, con «Ciclo en curso» al final tras una línea, y sin el título «Datos del pago» (web y app)
 - [x] 4.2 «Pagás desde» como único título de las cuentas; avisos de saldo negativo debajo, a todo el ancho (web y app)
-- [x] 4.3 Sugerencias de sellos visibles solo la primera vez o al tocar el campo (web y app)
+- [x] 4.3 Sellos: dos sugerencias + «Sin sellos», siempre visibles; en la computadora en el renglón de la etiqueta (columna `max-w-3xl`, campo más angosto); en el celular debajo (web y app)
+- [x] 4.4 Menos margen arriba y abajo de la tarjeta en la computadora
 
 ## 5. Verificación
 

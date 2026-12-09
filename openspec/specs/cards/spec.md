@@ -2190,7 +2190,7 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 1. La pregunta de cómo se pagan los dólares, con las opciones «En dólares» / «En pesos» en un selector segmentado en la misma línea, a la medida de la pregunta: chico (`Segmented` `size="sm"`) en el celular y del tamaño normal en la web ancha. Es lo primero, porque de la respuesta depende qué se completa después. En la web ancha la pregunta lleva el monto —«¿Cómo pagás los US$ 7,01 del resumen?»— y reemplaza a la nota de dólares de arriba, que no se muestra. En el celular (web y app) la pregunta va corta, «¿Cómo pagás los USD?», y el monto lo dice la nota de una línea arriba del formulario, «Consumos en dólares: US$ 7,01.». Si el selector no entra al lado de la pregunta, baja a la línea siguiente: nunca se sale del borde.
 2. Solo con «En pesos»: la cotización del día, con un campo chico a la derecha de su título y el cálculo `USD × TC` debajo, y el bloque «Impuestos sobre tus consumos en dólares». El bloque empieza por la base en pesos, porque los demás montos se sugieren a partir de ella.
-3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, a cualquier ancho, y debajo, alineados a la derecha bajo el monto, los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos»). Los chips SHALL mostrarse solo cuando hay algo que elegir: la primera vez, cuando la app todavía no conoce la tasa de la tarjeta, o cuando el usuario toca el campo para cambiar el monto. Con la tasa ya aprendida, el monto llega completo y el sello ocupa un solo renglón. Si los chips no entran en una línea, bajan a la siguiente; nunca empujan el campo del monto fuera de su renglón.
+3. El impuesto de sellos sobre pesos, con la etiqueta «Impuesto de sellos» seguida de «ARS» en el gris de las ayudas: el monto en la misma línea que su etiqueta, a cualquier ancho, y los chips de montos sugeridos y «Sin sellos» (antes «No me cobraron sellos») siempre visibles. Los chips sugeridos SHALL ser dos: el monto de la tasa aprendida de la tarjeta, cuando la hay, y después las alícuotas comunes en orden de frecuencia; se muestran de mayor a menor. En la web ancha la etiqueta, los chips y el monto SHALL ocupar un solo renglón —la columna de la pantalla es lo bastante ancha para eso—; donde no entran (el celular, web y app) los chips van en el renglón de abajo, alineados a la derecha bajo el monto. Los chips nunca empujan el campo del monto fuera de su renglón, y el campo es angosto, a la medida de un importe, sin un hueco entre el «$» y los dígitos.
 4. «Pagás desde»: un único título para las cuentas de las que sale el dinero —la de pesos y, con «En dólares», también la de dólares—. No nombra la moneda: cada cuenta la dice en su saldo. Cada cuenta va en una fila baja: ícono chico, nombre y banco, y a la derecha el saldo, solo el monto, sin la palabra «disponible», como en el selector de cuenta del alta de movimientos. En la web ancha el título y las cuentas comparten un renglón, con las dos cuentas lado a lado; en el celular (web y app) el título va arriba y las cuentas una debajo de la otra. Los avisos de saldo negativo van debajo de las cuentas, a todo su ancho.
 5. «Monto a pagar», con el total a la derecha del título y la caja de desglose debajo. Con «En dólares», a la derecha van los dos débitos, el de pesos y el de dólares. Mientras falte la cotización no hay total: en su lugar, y en la fila de los dólares del desglose, SHALL decir «Falta la cotización», nunca una raya sin explicación.
 6. «Fecha del pago», con la fecha a la derecha del título: el ícono que abre el calendario, la fecha, y los chips «Hoy» y «Ayer», como en el formulario de alta de movimientos. En un teléfono angosto donde no entran, bajan debajo del título: nunca se salen del borde.
@@ -2199,7 +2199,7 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 **Estilo.** Las etiquetas, montos y chips SHALL usar la tipografía de los formularios de Grana (el `Label` del sistema y su escala), no tamaños ni pesos propios de esta pantalla. La pantalla SHALL buscar entrar sin scroll en una pantalla de escritorio.
 
-**Dos escalas.** En el celular (web y app) la pantalla SHALL ser compacta, para entrar con el menor scroll posible: etiquetas de 14 px. En la web ancha SHALL usar la escala del detalle de la tarjeta del que se llega, para que las dos pantallas se lean como una misma app: etiquetas y fechas al tamaño de texto normal (16 px), montos a pagar más grandes y en negrita, chips y ayudas un escalón más grandes, y tarjetas con el mismo aire interno que las del detalle.
+**Dos escalas.** En el celular (web y app) la pantalla SHALL ser compacta, para entrar con el menor scroll posible: etiquetas de 14 px. En la web ancha SHALL usar la escala del detalle de la tarjeta del que se llega, para que las dos pantallas se lean como una misma app: etiquetas y fechas al tamaño de texto normal (16 px), montos a pagar más grandes y en negrita, chips y ayudas un escalón más grandes, y el mismo aire a los costados que las tarjetas del detalle; arriba y abajo de la tarjeta, un escalón menos, para que la pantalla entre sin scroll.
 
 **El bloque de impuestos sobre dólares.**
 
@@ -2250,13 +2250,13 @@ La pantalla de pago SHALL conservar el diseño actual: una sola columna, con las
 
 - **WHEN** el usuario ve el impuesto de sellos con sus sugerencias, a cualquier ancho
 - **THEN** el campo del monto está en el mismo renglón que «Impuesto de sellos», a la derecha
-- **AND** las sugerencias van debajo, alineadas a la derecha
+- **AND** en el celular las sugerencias van debajo, alineadas a la derecha
 
-#### Scenario: Con la tasa aprendida, el sello ocupa un renglón
+#### Scenario: El sello entra en un renglón en la web ancha (web)
 
-- **WHEN** el usuario paga un resumen de una tarjeta cuya tasa de sellos la app ya conoce
-- **THEN** ve «Impuesto de sellos» con el monto completo en un solo renglón, sin las sugerencias
-- **AND** al tocar el campo para cambiarlo aparecen las sugerencias y «Sin sellos» debajo
+- **WHEN** el usuario paga un resumen en una pantalla de escritorio
+- **THEN** ve en un mismo renglón «Impuesto de sellos», dos montos sugeridos, «Sin sellos» y el campo del monto
+- **AND** si la app ya conoce la tasa de la tarjeta, uno de los dos sugeridos es el monto con esa tasa, que es también el que llega completo en el campo
 
 #### Scenario: Las cuentas comparten un solo título (web)
 

@@ -126,9 +126,6 @@ export function PayCardPeriodForm({
   const [usdTaxEdits, setUsdTaxEdits] = useState<Partial<Record<UsdStatementTaxKind, string>>>({})
   // Sello sobre pesos: null = sigue la sugerencia; string = lo que eligió o escribió.
   const [stampEdit, setStampEdit] = useState<string | null>(null)
-  // Once the rate is learned the amount comes prefilled, so the suggestions stay out
-  // of the way until the field is touched. The first time they show: there is a choice.
-  const [stampSuggestionsOpen, setStampSuggestionsOpen] = useState(stampTaxRate == null)
 
   /** ¿La porción en dólares se pesifica? Solo entonces hay cotización e impuestos. */
   const pesifyUsd = hasUsdDebt && !payUsdInUsd
@@ -154,7 +151,8 @@ export function PayCardPeriodForm({
   const suggestedStamp = stampTaxRate != null ? suggestStampTaxAmount(stampBase, stampTaxRate) : 0
   const stampText = stampEdit ?? (suggestedStamp > 0 ? String(suggestedStamp) : '')
   const parsedStamp = parseMoneyInput(stampText) ?? 0
-  const stampSuggestions = stampTaxChipAmounts(stampBase, stampTaxRate)
+  // Two suggestions + «Sin sellos», the same set as web.
+  const stampSuggestions = stampTaxChipAmounts(stampBase, stampTaxRate, 2)
 
   const draft = computeStatementPaymentDraft({
     pendingARS: pendingAmountARS,
@@ -445,9 +443,10 @@ export function PayCardPeriodForm({
           </View>
         )}
 
-        {/* 3 · Impuesto de sellos sobre pesos: monto en la línea de la etiqueta. Las
-            sugerencias van debajo, alineadas al monto, solo cuando hay algo que elegir:
-            la primera vez, o al tocar el campo para cambiarlo —igual que la web—. */}
+        {/* 3 · Impuesto de sellos sobre pesos: monto en la línea de la etiqueta y,
+            debajo, alineadas al monto, las dos sugerencias más probables y «Sin sellos»
+            —igual que la web en el celular, donde no entran en la misma fila—. La primera
+            vez, el aviso de que se pregunta solo esa vez. */}
         <View className="flex-col gap-1.5">
           <View className="flex-row items-center justify-between gap-3">
             <Label>
@@ -461,7 +460,6 @@ export function PayCardPeriodForm({
                 bare
                 value={stampText}
                 onChangeText={setStampEdit}
-                onFocus={() => setStampSuggestionsOpen(true)}
                 accessibilityLabel={t('cards.payment.stamp_tax_label')}
                 placeholder={
                   stampTaxRate == null ? t('cards.payment.stamp_tax_other_placeholder') : undefined
@@ -470,7 +468,7 @@ export function PayCardPeriodForm({
               />
             </SmallMoneyField>
           </View>
-          {stampSuggestionsOpen && stampSuggestions.length > 0 && (
+          {stampSuggestions.length > 0 && (
             <View className="flex-row flex-wrap justify-end gap-1.5">
                 {stampSuggestions.map((amt) => (
                   <Chip

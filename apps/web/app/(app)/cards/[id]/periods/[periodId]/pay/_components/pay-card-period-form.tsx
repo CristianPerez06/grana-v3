@@ -49,7 +49,7 @@ const SmallMoneyField = ({
   children: React.ReactNode
 }) => (
   <div
-    className={`flex w-[108px] shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] bg-card px-2.5 py-0.5 transition-colors focus-within:ring-[3px] sm:w-[170px] sm:px-3 sm:py-1.5 ${
+    className={`flex w-[108px] shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] bg-card px-2.5 py-0.5 transition-colors focus-within:ring-[3px] sm:w-[132px] sm:px-3 sm:py-1.5 ${
       invalid
         ? 'border-error focus-within:border-error focus-within:ring-error/10'
         : 'border-border focus-within:border-emerald focus-within:ring-emerald/15'
@@ -170,9 +170,6 @@ export const PayCardPeriodForm = ({
   const [usdTaxEdits, setUsdTaxEdits] = useState<Partial<Record<UsdStatementTaxKind, string>>>({})
   // Sello sobre pesos: null = sigue la sugerencia; string = lo que eligió o escribió.
   const [stampEdit, setStampEdit] = useState<string | null>(null)
-  // Once the rate is learned the amount comes prefilled, so the suggestions stay out
-  // of the way until the field is touched. The first time they show: there is a choice.
-  const [stampSuggestionsOpen, setStampSuggestionsOpen] = useState(stampTaxRate == null)
 
   /** ¿La porción en dólares se pesifica? Solo entonces hay cotización e impuestos. */
   const pesifyUsd = hasUsdDebt && !payUsdInUsd
@@ -198,7 +195,8 @@ export const PayCardPeriodForm = ({
   const suggestedStamp = stampTaxRate != null ? suggestStampTaxAmount(stampBase, stampTaxRate) : 0
   const stampText = stampEdit ?? (suggestedStamp > 0 ? String(suggestedStamp) : '')
   const parsedStamp = parseMoneyInput(stampText) ?? 0
-  const stampSuggestions = stampTaxChipAmounts(stampBase, stampTaxRate)
+  // Two suggestions + «Sin sellos»: what fits on the stamp's row, beside its label.
+  const stampSuggestions = stampTaxChipAmounts(stampBase, stampTaxRate, 2)
 
   const draft = computeStatementPaymentDraft({
     pendingARS: pendingAmountARS,
@@ -367,11 +365,38 @@ export const PayCardPeriodForm = ({
       <span>{t(`payment.tax_${kind}`)}</span>
     )
 
+  // The stamp suggestions are rendered in one of two places — beside the field when
+  // the row has room, under it when not. Only one is ever displayed.
+  const stampChips = (className: string) =>
+    stampSuggestions.length > 0 ? (
+      <div className={`shrink-0 flex-wrap gap-1.5 ${className}`}>
+        {stampSuggestions.map((amt) => (
+          <button
+            key={amt}
+            type="button"
+            onClick={() => setStampEdit(String(amt))}
+            aria-pressed={parsedStamp === amt}
+            className={chipCls(parsedStamp === amt)}
+          >
+            {fmtARS(amt)}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setStampEdit('0')}
+          aria-pressed={parsedStamp === 0 && stampText !== ''}
+          className={chipCls(parsedStamp === 0 && stampText !== '', true)}
+        >
+          {t('payment.stamp_tax_none')}
+        </button>
+      </div>
+    ) : null
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
       {/* Una sola columna, en el orden en que se responde (spec `cards`). */}
       <Card>
-        <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:p-7">
+        <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:px-7 sm:py-5">
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
               qué sigue. Pregunta y selector chico (a la medida del texto del título) en la
               misma línea; en el celular, con la pregunta corta para que entre. En un
@@ -512,11 +537,11 @@ export const PayCardPeriodForm = ({
             </div>
           )}
 
-          {/* 3 · Impuesto de sellos sobre pesos: etiqueta y monto en un renglón —como
-              «Monto a pagar»—. Las sugerencias van debajo, alineadas al monto, solo cuando
-              hay algo que elegir: la primera vez, o al tocar el campo para cambiarlo. La
-              primera vez, además, el aviso de que se pregunta solo esa vez. */}
-          <div className="flex flex-col gap-1.5 sm:gap-2">
+          {/* 3 · Impuesto de sellos sobre pesos, en una fila: etiqueta, las dos
+              sugerencias más probables + «Sin sellos», y el monto. Donde no entran (el
+              celular, o una columna angosta) las sugerencias bajan a su propio renglón,
+              alineadas al monto. La primera vez, el aviso de que se pregunta solo esa vez. */}
+          <div className="@container flex flex-col gap-1.5 sm:gap-2">
             <div className="flex items-center justify-between gap-3">
               <FieldLabel>
                 {t('payment.stamp_tax_label')}{' '}
@@ -524,7 +549,8 @@ export const PayCardPeriodForm = ({
                   {t('payment.stamp_tax_currency')}
                 </span>
               </FieldLabel>
-              <div onFocus={() => setStampSuggestionsOpen(true)}>
+              <div className="flex items-center gap-3">
+                {stampChips('hidden @min-[640px]:flex')}
                 <SmallMoneyField>
                   <MoneyAmountInput
                     value={stampText}
@@ -536,29 +562,7 @@ export const PayCardPeriodForm = ({
                 </SmallMoneyField>
               </div>
             </div>
-            {stampSuggestionsOpen && stampSuggestions.length > 0 && (
-              <div className="flex flex-wrap justify-end gap-1.5">
-                {stampSuggestions.map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setStampEdit(String(amt))}
-                    aria-pressed={parsedStamp === amt}
-                    className={chipCls(parsedStamp === amt)}
-                  >
-                    {fmtARS(amt)}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setStampEdit('0')}
-                  aria-pressed={parsedStamp === 0 && stampText !== ''}
-                  className={chipCls(parsedStamp === 0 && stampText !== '', true)}
-                >
-                  {t('payment.stamp_tax_none')}
-                </button>
-              </div>
-            )}
+            {stampChips('flex justify-end @min-[640px]:hidden')}
             {stampTaxRate == null && <Hint>{t('payment.stamp_tax_first_time_hint')}</Hint>}
           </div>
 
