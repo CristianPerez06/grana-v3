@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { Money } from '@grana/validation'
 import { splitAmountByPercentages } from '@grana/money-logic'
 
@@ -19,7 +19,7 @@ export type SharedTarget = { transactionId: string; amount: number }
  * part, exact sum). RLS enforces household membership and own-transaction writes.
  */
 export async function applySharedSplits(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   spec: SharedSplitSpec,
   targets: SharedTarget[],
 ): Promise<{ ok: true } | { ok: false; error: string }> {

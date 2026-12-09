@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getCurrentAccount, getHouseholdDebt, getSharedAccruedMovements } from '../src/queries'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Regression coverage for the shared-debt read path (change
@@ -116,13 +116,13 @@ function makeSupabase(
 
   const client = {
     from: (table: string) => builder(table),
-    auth: { getClaims: async () => ({ data: { claims: { sub: A } } }) },
+    getUserId: async () => A,
     rpc: async (name: string) => {
       if (name === 'get_household_member_profiles') return { data: db.profiles, error: null }
       throw new Error(`unexpected rpc: ${name}`)
     },
   }
-  return { supabase: client as unknown as GranaSupabaseClient, trips }
+  return { supabase: client as unknown as GranaDbClient, trips }
 }
 
 // ── Dataset builders ─────────────────────────────────────────────────────────

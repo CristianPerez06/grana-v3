@@ -10,7 +10,7 @@
 // deuda movida por una operación que el usuario no aprobó (decisión 22 de
 // `fix-recurrence-backlog`).
 
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import {
   createExpense,
@@ -52,7 +52,7 @@ export type LinkCandidate = {
  * que este change existe para evitar.
  */
 export async function getRecurrenceLinkCandidates(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   args: { recurrenceId: string; dueDate: string; widen?: boolean },
 ): Promise<LinkCandidate[]> {
   const { data, error } = await supabase.rpc('recurrence_link_candidates', {
@@ -145,7 +145,7 @@ export function blockingAction(
  * mismo.
  */
 export async function describeBlockingSettlements(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   args: { transactionId: string; userId: string },
 ): Promise<BlockingSettlements | null> {
   const { data, error } = await supabase.rpc('settlements_blocking_movement', {
@@ -190,7 +190,7 @@ const RPC_ERROR_BY_SQLSTATE: Record<string, LinkErrorCode> = {
  * motivo del rechazo, o null si se puede.
  */
 export async function admitsOccurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   args: { recurrenceId: string; dueDate: string },
 ): Promise<Extract<LinkErrorCode, 'not_an_occurrence' | 'beyond_limit' | 'already_resolved'> | null> {
   const { data, error } = await supabase.rpc('recurrence_admits_occurrence', {
@@ -215,7 +215,7 @@ export type LinkResult = RecurrenceActionResult<never> & {
  * el mismo en los dos casos.
  */
 export async function linkMovementToRecurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   args: {
     recurrenceId: string
     dueDate: string
@@ -258,7 +258,7 @@ export type UnlinkResult = RecurrenceActionResult<never> & {
  * de la vinculación equivocada, que es la mitad del error que más duele.
  */
 export async function unlinkMovementFromRecurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   args: { instanceId: string; userId: string },
 ): Promise<UnlinkResult> {
   // Se lee ANTES: si la operación falla, la fila sigue apuntando al movimiento y
@@ -311,7 +311,7 @@ export type RegisterAheadResult = RecurrenceActionResult<never> & {
  * mismo que ya tiene confirmar, y se compensa igual.
  */
 export async function registerRecurrenceAhead(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   args: {
     recurrenceId: string

@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   computeHouseholdBalances,
   deriveCurrentAccount,
@@ -61,11 +61,10 @@ async function fetchAllRows<T>(
   return rows
 }
 
-async function currentUserId(supabase: GranaSupabaseClient): Promise<string | null> {
-  // Locally-verified claims (no network getUser): the id is only used to
-  // filter own rows, which RLS already enforces.
-  const { data } = await supabase.auth.getClaims()
-  return data?.claims.sub ?? null
+async function currentUserId(supabase: GranaDbClient): Promise<string | null> {
+  // Read from the pass the client already holds (no network): the id is only
+  // used to filter own rows, which RLS already enforces.
+  return supabase.getUserId()
 }
 
 /** Full names of the caller's household members (including the caller), by user id.
@@ -77,7 +76,7 @@ async function currentUserId(supabase: GranaSupabaseClient): Promise<string | nu
  * columns. Since 0055 the allowlist is the function's return signature, so there
  * is no `select` a caller could widen. */
 async function householdMemberNames(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
 ): Promise<Map<string, string>> {
   const { data } = await supabase.rpc('get_household_member_profiles')
   return new Map((data ?? []).map((p) => [p.id, p.full_name]))
@@ -86,7 +85,7 @@ async function householdMemberNames(
 // ── getHousehold ──────────────────────────────────────────────────────────────
 
 /** The current user's active household (members + default split), or null. */
-export async function getHousehold(supabase: GranaSupabaseClient): Promise<Household | null> {
+export async function getHousehold(supabase: GranaDbClient): Promise<Household | null> {
   const userId = await currentUserId(supabase)
   if (!userId) return null
 
@@ -148,7 +147,7 @@ export async function getHousehold(supabase: GranaSupabaseClient): Promise<House
  * deferring impacted movements.
  */
 async function collectDebtInputs(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   householdId: string,
 ): Promise<{ projectable: ProjectableSplit[]; settlements: SettlementRow[] }> {
   // Deterministic order: `unique (transaction_id, user_id)` (mig. 0023) makes
@@ -399,7 +398,7 @@ function nextMonths(fromYm: string, count: number): string[] {
 /** Net pairwise debt per currency, derived from splits + settlements, at `asOf`
  *  (defaults to today). */
 export async function getHouseholdDebt(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   asOf?: string,
 ): Promise<DebtByCurrency | null> {
   const household = await getHousehold(supabase)
@@ -455,7 +454,7 @@ export async function getHouseholdDebtRollforward(
 /** Per-month projection of what enters the debt in the next `monthsAhead`
  *  months, per currency. The current user is member A. */
 export async function getHouseholdOutlook(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   monthsAhead = 3,
 ): Promise<Record<BalanceCurrency, OutlookMonth[]> | null> {
   const household = await getHousehold(supabase)
@@ -513,7 +512,7 @@ export type CurrentAccountData = {
  * derived ledger (extracto + ecuación + saldo) plus the forward projection. The
  * ledger derivation is pure (`deriveCurrentAccount`); here we only gather inputs.
  */
-export async function getCurrentAccount(supabase: GranaSupabaseClient): Promise<CurrentAccountData | null> {
+export async function getCurrentAccount(supabase: GranaDbClient): Promise<CurrentAccountData | null> {
   const household = await getHousehold(supabase)
   if (!household || household.members.length < 2) return null
 
@@ -544,7 +543,7 @@ export async function getCurrentAccount(supabase: GranaSupabaseClient): Promise<
 // ── getPendingSettlements ─────────────────────────────────────────────────────
 
 /** Settlements awaiting the current user (receiver) to assign an account. */
-export async function getPendingSettlements(supabase: GranaSupabaseClient): Promise<PendingSettlement[]> {
+export async function getPendingSettlements(supabase: GranaDbClient): Promise<PendingSettlement[]> {
   const userId = await currentUserId(supabase)
   if (!userId) return []
 
@@ -626,7 +625,7 @@ type ReimbRow = {
  * `getHouseholdDebt`/`getHouseholdOutlook`. This is the spending clock only.
  */
 export async function getSharedAccruedMovements(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   month: string,
 ): Promise<SharedExpenseItem[]> {
   const userId = await currentUserId(supabase)
@@ -776,7 +775,7 @@ export type MovementSharedInfo = {
  * when the movement is not shared (or has no splits).
  */
 export async function getMovementSharedInfo(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   transactionId: string,
   isParent: boolean,
 ): Promise<MovementSharedInfo | null> {
@@ -834,7 +833,7 @@ export async function getMovementSharedInfo(
  * served here — it has its own clock and grouping in `getSharedAccruedExpenses`.
  */
 export async function getSharedExpenses(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   opts: { limit?: number; month?: string } = {},
 ): Promise<SharedExpenseItem[]> {
   const { limit = 20, month } = opts

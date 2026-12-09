@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   createIncomeSchema,
   createExpenseSchema,
@@ -65,7 +65,7 @@ function normalizeMoney(value: number): number {
 
 // A currency must be active on the account before it can carry a movement.
 export async function verifyActiveCurrency(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
   currencyCode: string,
 ): Promise<boolean> {
@@ -83,7 +83,7 @@ export async function verifyActiveCurrency(
 // ── createIncome ──────────────────────────────────────────────────────────────
 
 export async function createIncome(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<ThinMutationResult<CreateIncomeInput>> {
@@ -127,7 +127,7 @@ export async function createIncome(
 // placeholder); every other create is date-free.
 
 export async function createExpense(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
   today: Date,
@@ -200,7 +200,7 @@ export async function createExpense(
 // ── createTransfer ────────────────────────────────────────────────────────────
 
 export async function createTransfer(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<ThinMutationResult<CreateTransferInput>> {
@@ -248,7 +248,7 @@ export async function createTransfer(
 // ── createAdjustment ──────────────────────────────────────────────────────────
 
 export async function createAdjustment(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<ThinMutationResult<CreateAdjustmentInput>> {
@@ -288,7 +288,7 @@ export async function createAdjustment(
 // ── createExchange ────────────────────────────────────────────────────────────
 
 export async function createExchange(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<ThinMutationResult<CreateExchangeInput>> {
@@ -340,7 +340,7 @@ export async function createExchange(
 // unshare / period-reassignment guards carry their own literal `formError`.
 
 export async function updateTransaction(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
   input: unknown,
@@ -589,7 +589,7 @@ export async function updateTransaction(
 // ── updateTransfer ────────────────────────────────────────────────────────────
 
 export async function updateTransfer(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
   input: unknown,
@@ -627,7 +627,7 @@ export async function updateTransfer(
 // ── updateAdjustment ──────────────────────────────────────────────────────────
 
 export async function updateAdjustment(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
   input: unknown,
@@ -665,7 +665,7 @@ export async function updateAdjustment(
 // ── updateExchange ────────────────────────────────────────────────────────────
 
 export async function updateExchange(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
   input: unknown,
@@ -744,7 +744,7 @@ export type DeleteTransactionResult = ThinMutationResult<never> & {
 export type SeedResolution = 'unlink'
 
 export async function deleteTransaction(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
   options: { seedResolution?: SeedResolution; today?: string } = {},
@@ -896,7 +896,7 @@ export async function deleteTransaction(
 // strings the web action surfaced as-is; mobile degrades them to a generic.
 
 export async function confirmReimbursement(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
   today: Date,
@@ -982,7 +982,7 @@ export async function confirmReimbursement(
 // Idempotent: an already-cancelled reimbursement returns ok.
 
 export async function cancelReimbursement(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<ThinMutationResult<CancelReimbursementInput>> {

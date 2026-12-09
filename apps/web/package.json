@@ -24,7 +24,7 @@
     "@grana/recurrences": "workspace:*",
     "@grana/savings": "workspace:*",
     "@grana/shared": "workspace:*",
-    "@grana/supabase": "workspace:*",
+    "@grana/backend": "workspace:*",
     "@grana/transactions": "workspace:*",
     "@grana/transactions-mutations": "workspace:*",
     "@grana/ui-contracts": "workspace:*",

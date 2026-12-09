@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   balanceSumsFromRows,
   formatDateISO,
@@ -43,7 +43,7 @@ function addMoneyAmounts(a: number | string, b: number | string): number {
 // `p_today` pins the temporal cut (migration 0052) to the same financial "hoy"
 // the rest of the UI renders: future-dated rows stay out of the balance.
 export async function getTransactionSums(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountIds: string[],
 ): Promise<Map<string, Record<BalanceCurrency, number>>> {
   if (accountIds.length === 0) return new Map()
@@ -69,7 +69,7 @@ export async function getTransactionSums(
 // empty — offering DELETE on an account that has history. The probe is bounded
 // by construction: it can never return more than one row.
 async function getAccountIdsWithTransactions(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountIds: string[],
 ): Promise<Set<string>> {
   if (accountIds.length === 0) return new Set()
@@ -94,7 +94,7 @@ async function getAccountIdsWithTransactions(
 // ── getAccounts ───────────────────────────────────────────────────────────────
 
 export async function getAccounts(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   options: { today: Date; includeArchived?: boolean },
 ): Promise<GroupedAccountsWithBalances> {
   let query = supabase
@@ -151,7 +151,7 @@ export async function getAccounts(
 // ── getCashAndBankAccounts ────────────────────────────────────────────────────
 
 export async function getCashAndBankAccounts(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   options: { archivedOnly?: boolean } = {},
 ): Promise<GroupedCashAndBank> {
 
@@ -202,7 +202,7 @@ export async function getCashAndBankAccounts(
 // ── getAccountDetail ──────────────────────────────────────────────────────────
 
 export async function getAccountDetail(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   id: string,
 ): Promise<AccountWithBalances | null> {
 
@@ -248,7 +248,7 @@ export async function getAccountDetail(
 
 // ── getInstitutions ───────────────────────────────────────────────────────────
 
-export async function getInstitutions(supabase: GranaSupabaseClient) {
+export async function getInstitutions(supabase: GranaDbClient) {
 
   // RLS already filters: each user sees the catalog (user_id NULL) plus their
   // own custom rows. We order catalog first, custom last (each block alphabetic).

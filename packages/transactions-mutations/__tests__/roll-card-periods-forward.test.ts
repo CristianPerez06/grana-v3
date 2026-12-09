@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { rollCardPeriodsForward } from '../src/internal/card-periods'
 
 /**
@@ -40,7 +40,7 @@ function makeClient(opts: { conflictOnStart?: string } = {}) {
         }),
       }
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
   return { client, inserted }
 }
 

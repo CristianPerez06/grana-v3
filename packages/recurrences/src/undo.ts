@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   DELETE_GUARD_CODES,
   deleteTransaction,
@@ -21,7 +21,7 @@ import { describeBlockingSettlements, type BlockingSettlements } from './link'
  * pending settlement, which cannot be reverted.
  */
 export async function deleteMovementExplained(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   transactionId: string,
   options: { today?: string } = {},

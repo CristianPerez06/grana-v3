@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 
 /**
  * Stand-in de Supabase para el camino de pago de resumen.
@@ -128,5 +128,5 @@ export function fakeCardsSupabase(fixture: Fixture = {}) {
     },
   }
 
-  return { supabase: client as unknown as GranaSupabaseClient, rpcCalls, updates }
+  return { supabase: client as unknown as GranaDbClient, rpcCalls, updates }
 }

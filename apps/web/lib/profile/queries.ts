@@ -18,8 +18,7 @@ const arDateFormatter = new Intl.DateTimeFormat('en-CA', {
  * account's initial balance). Null falls back to no floor.
  */
 export async function getAppStartDate(supabase: DbClient): Promise<string | null> {
-  const { data: claimsData } = await supabase.auth.getClaims()
-  const userId = claimsData?.claims.sub
+  const userId = await supabase.getUserId()
   if (!userId) return null
 
   const { data, error } = await supabase

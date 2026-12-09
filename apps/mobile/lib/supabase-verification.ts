@@ -1,5 +1,5 @@
-import { createClient } from '@grana/supabase'
-import type { AuthError } from '@supabase/supabase-js'
+import { createClient, type AuthError } from '@supabase/supabase-js'
+import type { Database } from '@grana/backend'
 
 /**
  * Throwaway client used ONLY to check whether a password is the account's
@@ -16,7 +16,7 @@ import type { AuthError } from '@supabase/supabase-js'
  * along with the other devices' sessions.
  */
 const createVerificationClient = () =>
-  createClient(
+  createClient<Database>(
     process.env.EXPO_PUBLIC_SUPABASE_URL!,
     process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
     {

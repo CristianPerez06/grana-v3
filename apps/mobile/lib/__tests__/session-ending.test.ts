@@ -1,4 +1,4 @@
-import { createClient } from '@grana/supabase'
+import { createClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { GranaDbClient } from '@grana/backend'
 import { buildMonthBalanceSeries, type MonthBalanceTxInput } from '../src/aggregations'
 import { getMonthBalanceSeries, getMonthCategoryBreakdown } from '../src/queries'
 
@@ -111,7 +111,7 @@ function makeSupabase(db: { accounts: string[]; transactions: FakeTx[] }) {
       if (fn === 'get_owned_account_ids') return { data: db.accounts, error: null }
       throw new Error(`unexpected rpc: ${fn}`)
     },
-  } as unknown as SupabaseClient
+  } as unknown as GranaDbClient
 }
 
 const tx = (

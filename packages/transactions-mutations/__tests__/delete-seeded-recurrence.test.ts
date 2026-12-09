@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { deleteTransaction, DELETE_GUARD_CODES } from '../src/thin-mutations'
 
 /**
@@ -83,7 +83,7 @@ function stubClient(
   rule: RuleRow | null,
   rec: Recorder,
   fail: Failures = {},
-): GranaSupabaseClient {
+): GranaDbClient {
   return {
     rpc: async (name: string, args: Record<string, unknown>) => {
       rec.rpcCalls.push({ name, args })
@@ -140,7 +140,7 @@ function stubClient(
       }
       throw new Error(`unexpected table ${table}`)
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 }
 
 const recorder = (): Recorder => ({ updates: [], deletedTx: false, rpcCalls: [] })

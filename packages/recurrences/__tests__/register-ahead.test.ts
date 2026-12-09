@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 
 const TX = '55555555-5555-4555-8555-555555555555'
 const REGLA = '22222222-2222-4222-8222-222222222222'
@@ -92,7 +92,7 @@ const client = () =>
         },
       }),
     }),
-  }) as unknown as GranaSupabaseClient
+  }) as unknown as GranaDbClient
 
 beforeEach(() => {
   written = []

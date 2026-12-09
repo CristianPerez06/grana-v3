@@ -14,7 +14,7 @@ Las queries de Supabase **no** viven acá — viven en el `lib/` de cada app, po
 | Export | Qué es |
 |---|---|
 | `createClient(url, anonKey, options?)` | Envuelve `@supabase/supabase-js` ya tipado con `Database`. Las apps le pasan su config y wrapping de auth. |
-| `GranaSupabaseClient` | `SupabaseClient<Database>` — el tipo del cliente, para anotar funciones que reciben un client. |
+| `GranaDbClient` | `SupabaseClient<Database>` — el tipo del cliente, para anotar funciones que reciben un client. |
 | `Database` | Los tipos del esquema remoto, escritos a mano (ver Reglas). |
 
 ## Reglas
@@ -25,6 +25,6 @@ Las queries de Supabase **no** viven acá — viven en el `lib/` de cada app, po
 ## Cómo se consume
 
 ```ts
-import { createClient, type GranaSupabaseClient } from '@grana/supabase'
+import { createClient, type GranaDbClient } from '@grana/supabase'
 // cada app envuelve este createClient con su manejo de auth/cookies
 ```

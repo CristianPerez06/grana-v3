@@ -22,11 +22,10 @@ export {
   type RecurrenceRuleForGeneration,
 } from '@grana/recurrences'
 
-// Locally-verified claims (no network getUser): the explicit user_id filters in
-// the package are an index hint — RLS already scopes the rows.
+// Read from the pass the client already holds (no network): the explicit
+// user_id filters in the package are an index hint — RLS already scopes the rows.
 async function resolveUserId(supabase: DbClient): Promise<string | null> {
-  const { data } = await supabase.auth.getClaims()
-  return data?.claims.sub ?? null
+  return supabase.getUserId()
 }
 
 export type { GenerationResult }

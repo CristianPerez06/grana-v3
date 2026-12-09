@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient, Json } from '@grana/supabase'
+import type { GranaDbClient, Json } from '@grana/backend'
 import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import {
   assignSettlementSchema,
@@ -33,7 +33,7 @@ export type SharedMutationResult<T = never> =
 
 // The household a user belongs to (Phase 1: at most one). Null when none.
 async function getMyHouseholdId(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
 ): Promise<string | null> {
   const { data } = await supabase
@@ -45,7 +45,7 @@ async function getMyHouseholdId(
 }
 
 async function countMembers(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   householdId: string,
 ): Promise<number> {
   const { count } = await supabase
@@ -73,7 +73,7 @@ function generateInviteCode(): string {
 // ── createHousehold ───────────────────────────────────────────────────────────
 
 export async function createHouseholdCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<SharedMutationResult<CreateHouseholdInput> & { id?: string }> {
@@ -109,7 +109,7 @@ export async function createHouseholdCore(
 // ── createInvite ────────────────────────────────────────────────────────────────
 
 export async function createInviteCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
 ): Promise<SharedMutationResult<never> & { code?: string }> {
   const householdId = await getMyHouseholdId(supabase, userId)
@@ -135,7 +135,7 @@ export async function createInviteCore(
 // ── joinHousehold ─────────────────────────────────────────────────────────────
 
 export async function joinHouseholdCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   input: unknown,
 ): Promise<SharedMutationResult<JoinHouseholdInput>> {
   const validation = await validateActionInput(joinHouseholdSchema, input)
@@ -167,7 +167,7 @@ export async function joinHouseholdCore(
 // ── updateHouseholdConfig ─────────────────────────────────────────────────────
 
 export async function updateHouseholdConfigCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<SharedMutationResult<UpdateHouseholdConfigInput>> {
@@ -193,7 +193,7 @@ export async function updateHouseholdConfigCore(
 // ── leaveHousehold ────────────────────────────────────────────────────────────
 
 export async function leaveHouseholdCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
 ): Promise<SharedMutationResult<never>> {
   const householdId = await getMyHouseholdId(supabase, userId)
@@ -257,7 +257,7 @@ export async function leaveHouseholdCore(
 // ── registerSettlement ────────────────────────────────────────────────────────
 
 export async function registerSettlementCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<SharedMutationResult<SettlementInput> & { id?: string }> {
@@ -293,7 +293,7 @@ export async function registerSettlementCore(
 // ── assignSettlementAccount (receiver) ─────────────────────────────────────────
 
 export async function assignSettlementAccountCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<SharedMutationResult<AssignSettlementInput>> {
@@ -328,7 +328,7 @@ export async function assignSettlementAccountCore(
 // ── deleteSettlement ──────────────────────────────────────────────────────────
 
 export async function deleteSettlementCore(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   settlementId: string,
 ): Promise<SharedMutationResult<never>> {

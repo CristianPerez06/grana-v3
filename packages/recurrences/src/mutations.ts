@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { formatDateISO, getTodayAR, presetToInterval, type IntervalUnit } from '@grana/money-logic'
 import {
   acceptRecurrenceSuggestionSchema,
@@ -62,7 +62,7 @@ export type RecurrenceHousehold = {
 // activa (la activación de moneda vive en account_currencies, no en accounts).
 // Devuelve el rechazo (código + texto) o null si la cuenta es usable.
 async function assertAccountUsable(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   accountId: string,
   currencyCode: string,
@@ -104,7 +104,7 @@ async function assertAccountUsable(
 // El `household` (para reglas compartidas) lo inyecta el shell.
 
 export async function createRecurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
   household: RecurrenceHousehold,
@@ -293,7 +293,7 @@ export async function createRecurrence(
 // Nothing here writes the rule at all — see the note further down on the cursor.
 
 export async function confirmRecurrenceInstance(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   instanceId: string,
   overrides: unknown,
@@ -558,7 +558,7 @@ export async function confirmRecurrenceInstance(
 // still unresolved either.
 
 export async function skipRecurrenceInstance(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   instanceId: string,
 ): Promise<RecurrenceActionResult<never>> {
@@ -613,7 +613,7 @@ export async function skipRecurrenceInstance(
 // generación usará la regla nueva.
 
 export async function updateRecurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
   input: unknown,
@@ -815,7 +815,7 @@ export async function updateRecurrence(
 // localize them.
 
 export async function pauseRecurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
 ): Promise<RecurrenceActionResult<never>> {
@@ -846,7 +846,7 @@ export async function pauseRecurrence(
 }
 
 export async function resumeRecurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
 ): Promise<RecurrenceActionResult<never>> {
@@ -888,7 +888,7 @@ export async function resumeRecurrence(
 // reales ya confirmadas NO se tocan.
 
 export async function deleteRecurrence(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   id: string,
 ): Promise<RecurrenceActionResult<never>> {
@@ -945,7 +945,7 @@ export async function deleteRecurrence(
 export type SeededRecurrenceResolution = 'delete_rule' | 'unlink'
 
 export async function deleteMovementResolvingRecurrence(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   transactionId: string
   recurrenceId: string
@@ -986,7 +986,7 @@ export async function deleteMovementResolvingRecurrence(args: {
 // rule materialize an occurrence for a movement the user already has.
 
 export async function acceptRecurrenceSuggestion(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<RecurrenceActionResult<AcceptRecurrenceSuggestionInput> & { id?: string }> {
@@ -1055,7 +1055,7 @@ export async function acceptRecurrenceSuggestion(
 // a sugerirlo. Idempotente vía UNIQUE (user_id, fingerprint).
 
 export async function dismissRecurrenceSuggestion(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   input: unknown,
 ): Promise<RecurrenceActionResult<DismissRecurrenceSuggestionInput>> {

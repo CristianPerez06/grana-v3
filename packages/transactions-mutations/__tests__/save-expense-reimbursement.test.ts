@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { saveExpenseReimbursement } from '../src/save-expense-reimbursement'
 
 const EXPENSE = '11111111-1111-4111-8111-111111111111'
@@ -22,7 +22,7 @@ function makeClient(opts: {
   expense: Record<string, unknown> | null
   linked: LinkedRow[]
   capture: Capture
-}): GranaSupabaseClient {
+}): GranaDbClient {
   const { expense, linked, capture } = opts
 
   function builder(table: string) {
@@ -89,7 +89,7 @@ function makeClient(opts: {
     return api
   }
 
-  return { from: (table: string) => builder(table) } as unknown as GranaSupabaseClient
+  return { from: (table: string) => builder(table) } as unknown as GranaDbClient
 }
 
 const decl = {

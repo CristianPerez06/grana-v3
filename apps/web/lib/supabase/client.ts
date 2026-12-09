@@ -1,8 +1,12 @@
 import { createBrowserClient } from '@supabase/ssr'
-import type { Database } from '@grana/supabase'
+import type { Database } from '@grana/backend'
+
+import { withDataClient } from './interim-client'
 
 export const createClient = () =>
-  createBrowserClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  withDataClient(
+    createBrowserClient<Database>(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    ),
   )

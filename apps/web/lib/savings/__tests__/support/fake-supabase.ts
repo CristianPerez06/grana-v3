@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 
 type AvailableRow = {
   currency_code: string
@@ -83,7 +83,7 @@ export function fakeSupabase(options: {
     },
   }
 
-  return { supabase: client as unknown as GranaSupabaseClient, inserted }
+  return { supabase: client as unknown as GranaDbClient, inserted }
 }
 
 export const arsRow = (accountsNet: number, reserved: number): AvailableRow => ({

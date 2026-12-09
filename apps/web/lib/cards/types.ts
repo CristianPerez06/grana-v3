@@ -1,4 +1,4 @@
-import type { Database } from '@grana/supabase'
+import type { Database } from '@grana/backend'
 
 // `CardPeriodWithPayment` and `PeriodVariant` are owned by the shared data layer
 // (`@grana/cards` re-exports them from `@grana/transactions-mutations` and

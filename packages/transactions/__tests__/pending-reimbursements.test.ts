@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { getPendingReimbursements } from '../src/queries'
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -67,8 +67,8 @@ function makeSupabase(rows: Row[], user: { id: string } | null = { id: ME }) {
 
   return {
     from: (table: string) => builder(table),
-    auth: { getUser: async () => ({ data: { user } }) },
-  } as unknown as GranaSupabaseClient
+    getUserId: async () => user?.id ?? null,
+  } as unknown as GranaDbClient
 }
 
 /** A pending reimbursement row as the block's read selects it. */

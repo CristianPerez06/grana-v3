@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   Money,
   normalizeMoneyAmount,
@@ -20,7 +20,7 @@ import {
 import { insertDeclaredReimbursement } from './internal/declared-reimbursement'
 
 export type RegisterInstallmentsArgs = {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   /** The caller is responsible for auth: this is the verified user id. */
   userId: string
   input: unknown

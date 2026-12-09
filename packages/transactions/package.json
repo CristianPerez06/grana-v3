@@ -14,7 +14,7 @@
   "dependencies": {
     "@grana/dashboard": "workspace:*",
     "@grana/money-logic": "workspace:*",
-    "@grana/supabase": "workspace:*",
+    "@grana/backend": "workspace:*",
     "@grana/ui-contracts": "workspace:*"
   },
   "devDependencies": {

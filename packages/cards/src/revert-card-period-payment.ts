@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import type { CardMutationResult } from './mutations'
 
 /** What the reversal did to the statement's impuesto de sellos movement. */
@@ -70,7 +70,7 @@ type RpcSummary = {
  * Error text is neutral (`messageKey`/`errorCode`), never translated here.
  */
 export async function revertCardPeriodPayment(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   periodId: string
   /**
    * Grupo de pago a revertir. Omitirlo revierte TODO el resumen, que es lo que ofrece

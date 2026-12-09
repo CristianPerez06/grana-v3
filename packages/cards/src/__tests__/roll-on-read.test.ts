@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { rollActiveCardsToToday } from '../queries'
 
 /** The card reads roll an unused card's calendar up to today before reading. */
@@ -19,7 +19,7 @@ function makeClient() {
         }),
       }),
     }),
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
   return { client, inserted }
 }
 

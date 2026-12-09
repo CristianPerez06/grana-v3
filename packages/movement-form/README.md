@@ -11,7 +11,7 @@ hi-fi drawer on web and — eventually — the equivalent screen on mobile).
   recurrence × reimbursement × shared splits).
 - **`type Mutators`** — top-level exported contract listing every action the
   hook can call. Both web and mobile bind a `Mutators` object: web wires the
-  Next server actions; mobile wires direct `@grana/supabase` calls + the
+  Next server actions; mobile wires direct `@grana/backend` calls + the
   shared orchestrators from `@grana/transactions-mutations`. Exported as a
   top-level type so any drift between platforms breaks compilation immediately.
 - **`type MovementFormState`** — the shape `useMovementForm` returns. Stable
