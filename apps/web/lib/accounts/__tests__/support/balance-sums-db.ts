@@ -15,11 +15,11 @@ import { PGlite } from '@electric-sql/pglite'
 
 const MIGRATION_0051 = resolve(
   __dirname,
-  '../../../../../../supabase/migrations/0051_account_balance_sums.sql',
+  '../../../../../../database/history/supabase-migrations/0051_account_balance_sums.sql',
 )
 const MIGRATION_0052 = resolve(
   __dirname,
-  '../../../../../../supabase/migrations/0052_balance_temporal_cut.sql',
+  '../../../../../../database/history/supabase-migrations/0052_balance_temporal_cut.sql',
 )
 
 /**

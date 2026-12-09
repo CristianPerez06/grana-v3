@@ -16,7 +16,7 @@ import { PGlite } from '@electric-sql/pglite'
  * client CANNOT write. Asserting that as the superuser would prove nothing.
  */
 
-const MIGRATIONS = resolve(__dirname, '../../../../../supabase/migrations')
+const MIGRATIONS = resolve(__dirname, '../../../../../database/history/supabase-migrations')
 // Normalized to LF so a Windows checkout with autocrlf reads the same SQL.
 const read = (file: string) =>
   readFileSync(resolve(MIGRATIONS, file), 'utf-8').replace(/\r\n/g, '\n')

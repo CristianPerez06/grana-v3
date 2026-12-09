@@ -366,15 +366,15 @@ describe('migration 0066 — activation', () => {
   }, 120_000)
 })
 
-// ── The two validation files ────────────────────────────────────────────────
+// ── The validation file ─────────────────────────────────────────────────────
 // `validate_schema.sql` validates the FINAL state and must REFUSE a schema whose
 // activation is still pending: while the single-pending index stands, #96 is
-// live however much of the new model is installed. The transition window is a
-// legitimate state, so it gets its own file — accepting both in one would mean
-// signing off on the unfixed schema.
+// live however much of the new model is installed. The transition window had
+// its own file, `validate_schema_transition.sql`; it was deleted in
+// `move-to-neon` because the activation is applied and the window is over.
 
-const SUPABASE = resolve(__dirname, '../../../supabase')
-const readSql = (file: string) => readFileSync(resolve(SUPABASE, file), 'utf-8')
+const DATABASE = resolve(__dirname, '../../../database')
+const readSql = (file: string) => readFileSync(resolve(DATABASE, file), 'utf-8')
 
 /**
  * The one branch of `validate_schema.sql` that concerns the activation, lifted
@@ -415,142 +415,9 @@ describe('validate_schema.sql — final state', () => {
   }, 120_000)
 })
 
-describe('validate_schema_transition.sql — the window', () => {
-  it('passes while the expansion is applied and the activation is not', async () => {
-    const db = await createRecurrenceIdentityDb({ scheduleGap: false })
-    try {
-      await expect(db.exec(readSql('validate_schema_transition.sql'))).resolves.toBeDefined()
-    } finally {
-      await db.close()
-    }
-  }, 120_000)
-
-  it('refuses once the activation is applied — that is the signal to switch files', async () => {
-    const db = await createRecurrenceIdentityDb({ scheduleGap: false })
-    try {
-      await applyActivation(db)
-      await expect(db.exec(readSql('validate_schema_transition.sql'))).rejects.toThrow(
-        /validate_schema\.sql instead/,
-      )
-    } finally {
-      await db.close()
-    }
-  }, 120_000)
-
-  it('refuses before the expansion: that is not the window either', async () => {
-    const db = await createRecurrenceIdentityDb({ applyMigration: false })
-    try {
-      await expect(db.exec(readSql('validate_schema_transition.sql'))).rejects.toThrow(
-        /recurrence_instances\.due_date is missing/,
-      )
-    } finally {
-      await db.close()
-    }
-  }, 120_000)
-
-  it('does not depend on the real table being convenient to insert into', async () => {
-    // THE BUG THIS PINS, found by applying the file to the real database. The
-    // probe copies `recurrence_instances` and inserts one row into the copy; in
-    // production `amount` is NOT NULL with no default, so the insert died on a
-    // column that has nothing to do with the guards under test. The harness
-    // missed it because its fixture gives `amount` a default, which the copy
-    // inherited.
-    //
-    // Reproduced by making the fixture match production, and the fix is generic:
-    // the block drops every NOT NULL from the copy instead of naming columns.
-    const db = await createRecurrenceIdentityDb({ scheduleGap: false })
-    try {
-      await db.exec(`
-        alter table public.recurrence_instances alter column amount        drop default;
-        alter table public.recurrence_instances alter column currency_code drop default;
-        alter table public.recurrence_instances add column extra_required  text not null default 'x';
-        alter table public.recurrence_instances alter column extra_required drop default;
-      `)
-
-      await expect(db.exec(readSql('validate_schema_transition.sql'))).resolves.toBeDefined()
-    } finally {
-      await db.close()
-    }
-  }, 120_000)
-
-  it('is a GATE: an incomplete expansion does not pass it', async () => {
-    // What it used to miss. Each of these leaves the phase intact — the old
-    // index is there, no rule holds two pending rows — while removing something
-    // the activation is about to depend on. Green here would be a green light
-    // to run QA against a schema that cannot work.
-    const damage = [
-      {
-        why: 'the identity index deleted',
-        sql: 'drop index public.recurrence_instances_one_per_rule_due_date;',
-        expected: /recurrence_instances_one_per_rule_due_date does not exist/,
-      },
-      {
-        why: 'the schedule versions gone',
-        sql: 'drop table public.recurrence_schedule_versions cascade;',
-        expected: /recurrence_schedule_versions/,
-      },
-      {
-        why: 'the pauses gone',
-        sql: 'drop table public.recurrence_pauses cascade;',
-        expected: /recurrence_pauses/,
-      },
-      {
-        why: 'the compatibility trigger gone',
-        sql: 'drop trigger trg_recurrence_instance_compat on public.recurrence_instances;',
-        expected: /trg_recurrence_instance_compat is missing/,
-      },
-      {
-        why: 'the reconstruction floor guard gone',
-        sql: 'drop trigger trg_recurrence_reconstruct_from_guard on public.recurrences;',
-        expected: /trg_recurrence_reconstruct_from_guard is missing/,
-      },
-      {
-        why: "0065's atomic repair gone",
-        sql: 'drop function public.delete_movement_unlinking_seed(uuid);',
-        expected: /delete_movement_unlinking_seed\(p_transaction_id uuid\) is missing/,
-      },
-      {
-        // The reviewer's case for name-only checks: everything about the
-        // trigger is intact except that it does not run.
-        why: 'the compatibility trigger disabled rather than dropped',
-        sql: 'alter table public.recurrence_instances disable trigger trg_recurrence_instance_compat;',
-        expected: /trg_recurrence_instance_compat is missing/,
-      },
-      {
-        why: 'a homonym trigger moved onto another table',
-        sql: `drop trigger trg_recurrence_reconstruct_from_guard on public.recurrences;
-              create trigger trg_recurrence_reconstruct_from_guard
-                before insert or update on public.recurrence_instances
-                for each row execute function public.recurrence_reconstruct_from_guard();`,
-        expected: /trg_recurrence_reconstruct_from_guard is missing/,
-      },
-      {
-        why: 'the due-date CHECK reduced to `true`',
-        sql: `alter table public.recurrence_instances
-                drop constraint chk_recurrence_instances_unresolved_has_due_date;
-              alter table public.recurrence_instances
-                add constraint chk_recurrence_instances_unresolved_has_due_date check (true);`,
-        expected: /the CHECK accepts a pending row with due_date null/,
-      },
-    ]
-
-    for (const { why, sql, expected } of damage) {
-      const db = await createRecurrenceIdentityDb({ scheduleGap: false })
-      try {
-        await db.exec(sql)
-        await expect(db.exec(readSql('validate_schema_transition.sql')), why).rejects.toThrow(
-          expected,
-        )
-      } finally {
-        await db.close()
-      }
-    }
-  }, 300_000)
-})
-
-// ── The three copies of the shared contract ─────────────────────────────────
+// ── The two copies of the shared contract ───────────────────────────────────
 // SQL applied by hand has no include, so the block is duplicated on purpose in
-// migration 0066, `validate_schema.sql` and `validate_schema_transition.sql`.
+// migration 0066 and `validate_schema.sql`.
 // Duplication drifts unless something compares it; this is that something.
 
 describe('the shared occurrence-identity contract', () => {
@@ -565,29 +432,15 @@ describe('the shared occurrence-identity contract', () => {
     return sql.slice(start, end)
   }
 
-  it('is byte-identical in the three files that rely on it', () => {
+  it('is byte-identical in the two files that rely on it', () => {
     const fromMigration = extract(
-      'migrations/0066_recurrence_backlog_activate.sql',
+      'history/supabase-migrations/0066_recurrence_backlog_activate.sql',
       OPEN,
       CLOSE,
     )
 
     // The contract cannot be weaker where it is only inspected than where it is
-    // acted upon, and it cannot be weaker before QA than at the moment the old
-    // protection is retired.
+    // acted upon.
     expect(extract('validate_schema.sql', OPEN, CLOSE)).toBe(fromMigration)
-    expect(extract('validate_schema_transition.sql', OPEN, CLOSE)).toBe(fromMigration)
-  })
-
-  it('carries the same expansion inventory into the transition window', () => {
-    // The other shared block. The window is when the QA that decides the
-    // activation happens, so checking the expansion shallower there than in the
-    // final validation is checking it where it matters least.
-    const INV_OPEN = '-- ┌── SHARED BLOCK · expansion inventory'
-    const INV_CLOSE = '-- └── END SHARED BLOCK · expansion inventory'
-
-    expect(extract('validate_schema_transition.sql', INV_OPEN, INV_CLOSE)).toBe(
-      extract('validate_schema.sql', INV_OPEN, INV_CLOSE),
-    )
   })
 })

@@ -74,7 +74,7 @@ export const shiftMonth = (month: string, delta: number): string => {
  * Free-text match against a movement's visible text. THE canonical declaration
  * of the searchable field set, in code — the `ilike` clause of the
  * `get_movements_page` RPC mirrors this same set in SQL for the paginated feeds
- * (see `supabase/migrations/0057_get_movements_page_search_fields.sql`). Changing
+ * (see `database/history/supabase-migrations/0057_get_movements_page_search_fields.sql`). Changing
  * what is searchable means changing BOTH; the two cannot share code, so they
  * point at each other.
  *

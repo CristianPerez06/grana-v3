@@ -2,7 +2,7 @@
 
 ### Requirement: Cuenta Efectivo por defecto en el signup
 
-El sistema SHALL crear automáticamente una cuenta `Billetera` (type `cash`, sin institución) para toda cuenta nueva, antes de que la persona vea su primera pantalla autenticada. La cuenta default se inicializa con dos `account_currencies` activas — ARS y USD — ambas con `initial_balance = 0`. Este bootstrap corre con privilegios elevados (`SECURITY DEFINER`) y bypassa RLS.
+El sistema SHALL crear automáticamente una cuenta `Billetera` (type `cash`, sin institución) para toda cuenta nueva, antes de que la persona vea su primera pantalla autenticada. La cuenta default se inicializa con dos `account_currencies` activas — ARS y USD — ambas con `initial_balance = 0` y `initial_balance_date` igual al «hoy» en la zona horaria financiera del profile. Este bootstrap corre con privilegios elevados (`SECURITY DEFINER`) y bypassa RLS.
 
 El bootstrap SHALL ser idempotente: corre a lo sumo una vez por cuenta. Una cuenta que ya tiene su `Billetera` por defecto —en particular, una anterior a la mudanza a Neon, cuyos datos fueron copiados— MUST NOT recibir otra.
 
@@ -19,6 +19,7 @@ No confundir con la palabra "Efectivo" usada como **tipo de cuenta** o como rót
 
 - **WHEN** se crea la cuenta `Billetera` por defecto
 - **THEN** existen dos filas en `account_currencies` para esa cuenta, una con `currency_code='ARS'` y otra con `'USD'`, ambas con `initial_balance=0` y `is_active=true`
+- **AND** las dos tienen como `initial_balance_date` el día de hoy en la zona horaria financiera del profile, no el del servidor
 
 #### Scenario: Una cuenta anterior a la mudanza no recibe una segunda Billetera
 

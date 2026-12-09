@@ -19,7 +19,7 @@ import { PGlite } from '@electric-sql/pglite'
  * expansion must leave standing.
  */
 
-const MIGRATIONS = resolve(__dirname, '../../../../supabase/migrations')
+const MIGRATIONS = resolve(__dirname, '../../../../database/history/supabase-migrations')
 // Normalizado a LF: en Windows con autocrlf el archivo llega con \r\n, y todo
 // regex de acá abajo que busque un salto de línea literal deja de encontrarlo.
 // Once tests rojos en Windows y verdes en Linux sobre el mismo commit.
@@ -51,6 +51,9 @@ const SCHEMA = `
   -- from it by name, and a revoke against a role that does not exist is an error
   -- — the harness has to look like the database the SQL is written for.
   create role anon;
+  -- Neon's anonymous role, which database/validate_schema.sql names now. The
+  -- Supabase-era migrations replayed here never grant it anything.
+  create role anonymous;
   grant usage on schema public to authenticated;
   grant usage on schema auth to authenticated;
 

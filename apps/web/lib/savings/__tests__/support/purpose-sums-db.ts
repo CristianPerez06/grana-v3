@@ -14,7 +14,7 @@ import { createAvailableDb } from './available-sums-db'
  * a self-check that never executes protects nothing.
  */
 
-const dir = resolve(__dirname, '../../../../../../supabase/migrations')
+const dir = resolve(__dirname, '../../../../../../database/history/supabase-migrations')
 
 const read = (file: string) => readFileSync(resolve(dir, file), 'utf-8')
 

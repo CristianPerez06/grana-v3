@@ -257,7 +257,7 @@ describe('0070 — the frontier', () => {
  */
 function contractOfValidateSchema(): string {
   const sql = readFileSync(
-    resolve(__dirname, '../../../supabase/validate_schema.sql'),
+    resolve(__dirname, '../../../database/validate_schema.sql'),
     'utf-8',
   )
   const open = sql.indexOf('-- ┌── BEGIN 8.1M CONTRACT')
@@ -379,18 +379,18 @@ describe('validate_schema.sql 8.1M', () => {
     }
   }, 60_000)
 
-  it('REFUSES the function left open to anon', async () => {
+  it('REFUSES the function left open to the anonymous role', async () => {
     await db.exec(
-      `grant execute on function public.recurrence_positions_spent_batch(uuid[], date) to anon;`,
+      `grant execute on function public.recurrence_positions_spent_batch(uuid[], date) to anonymous;`,
     )
 
     try {
       await expect(db.exec(contractOfValidateSchema())).rejects.toThrow(
-        /anon conserva EXECUTE/,
+        /anonymous conserva EXECUTE/,
       )
     } finally {
       await db.exec(
-        `revoke execute on function public.recurrence_positions_spent_batch(uuid[], date) from anon;`,
+        `revoke execute on function public.recurrence_positions_spent_batch(uuid[], date) from anonymous;`,
       )
     }
   })
@@ -430,7 +430,7 @@ describe('0070’s own verification block', () => {
   /** The `do $verify$ … $verify$;` at the end of the migration, on its own. */
   function verifyBlockOfMigration(): string {
     const sql = readFileSync(
-      resolve(__dirname, '../../../supabase/migrations/0070_recurrence_positions_spent_batch.sql'),
+      resolve(__dirname, '../../../database/history/supabase-migrations/0070_recurrence_positions_spent_batch.sql'),
       'utf-8',
     )
     const open = sql.indexOf('do $verify$')

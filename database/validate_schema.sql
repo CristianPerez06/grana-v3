@@ -1,7 +1,9 @@
 -- =============================================================================
 -- validate_schema.sql
 -- Validaciones completas del schema de grana-v3.
--- Ejecutar desde el SQL Editor de Supabase (dashboard → SQL Editor).
+-- Ejecutar desde el SQL Editor de Neon, en la rama a validar.
+-- El rol sin sesión de la API de datos de Neon se llama `anonymous`
+-- (en Supabase era `anon`); las aserciones que lo nombran apuntan a ese rol.
 -- Usa RAISE EXCEPTION en cualquier falla: si el script termina sin error,
 -- todo está OK. Al final se muestra una tabla resumen con los resultados.
 -- =============================================================================
@@ -203,12 +205,13 @@ begin
   select count(*) into n from categories where user_id is null and type = 'income';
   if n <> 6 then raise exception 'categories income: esperaba 6, encontré %', n; end if;
 
-  -- subcategories: exactamente 79 del sistema
-  -- (71 tras la 0028 + intereses-ganados de la 0036 + 2 de la 0040 + 5 de la 0054)
+  -- subcategories: exactamente 82 del sistema
+  -- (71 tras la 0028 + intereses-ganados de la 0036 + 2 de la 0040 + 5 de la 0054
+  --  + 3 impuestos del resumen de la 0079)
   select count(*) into n from subcategories where user_id is null;
-  if n <> 79 then raise exception 'subcategories sistema: esperaba 79, encontré %', n; end if;
+  if n <> 82 then raise exception 'subcategories sistema: esperaba 82, encontré %', n; end if;
 
-  raise notice '✓ 8.1D — seed data OK (3 currencies, >= 23 institutions, 7 card_networks, 20 categories, 79 subcategories)';
+  raise notice '✓ 8.1D — seed data OK (3 currencies, >= 23 institutions, 7 card_networks, 20 categories, 82 subcategories)';
 end $$;
 
 
@@ -260,7 +263,9 @@ begin
     'venta','regalo-recibido',
     -- 0036 / 0040 / 0054: faltaban en la lista, así que 8.1E validaba 71 de 79
     'intereses-ganados','cuota-prestamo','seguro-hogar',
-    'juntadas','viaje-transporte','viaje-hospedaje','viaje-comida','viaje-excursiones'
+    'juntadas','viaje-transporte','viaje-hospedaje','viaje-comida','viaje-excursiones',
+    -- 0079: los impuestos del resumen de tarjeta
+    'percepcion-ganancias','iva-servicios-digitales','percepcion-iibb'
   ])
   loop
     if not exists (
@@ -271,7 +276,7 @@ begin
     end if;
   end loop;
 
-  raise notice '✓ 8.1E — canonical_names de sistema OK (20 categories, 79 subcategories)';
+  raise notice '✓ 8.1E — canonical_names de sistema OK (20 categories, 82 subcategories)';
 end $$;
 
 
@@ -965,9 +970,9 @@ begin
   if to_regprocedure('public.recurrence_candidate_effective_dates(date, int, text, date, date, int)') is null then
     raise exception 'recurrence_candidate_effective_dates is missing: the server cannot recompute the dates it validates against';
   end if;
-  if has_function_privilege('anon', 'public.update_recurrence_schedule(uuid, jsonb, date)', 'EXECUTE')
-     or has_function_privilege('anon', 'public.recurrence_candidate_effective_dates(date, int, text, date, date, int)', 'EXECUTE') then
-    raise exception 'COBERTURA RLS: anon conserva EXECUTE sobre las funciones de 0068';
+  if has_function_privilege('anonymous', 'public.update_recurrence_schedule(uuid, jsonb, date)', 'EXECUTE')
+     or has_function_privilege('anonymous', 'public.recurrence_candidate_effective_dates(date, int, text, date, date, int)', 'EXECUTE') then
+    raise exception 'COBERTURA RLS: anonymous conserva EXECUTE sobre las funciones de 0068';
   end if;
   if not has_function_privilege('authenticated', 'public.update_recurrence_schedule(uuid, jsonb, date)', 'EXECUTE') then
     raise exception 'authenticated cannot execute update_recurrence_schedule: moving an anchor is impossible';
@@ -1135,7 +1140,7 @@ begin
     raise exception 'recurrences.schedule_effective_from defaults to %, which is not the fail-closed value: a default reached only when the trigger is bypassed must SUPPRESS, never project', v_default;
   end if;
 
-  raise notice '✓ 8.1K — the schedule gap (0068): effective_until, a NOT NULL floor on every rule, the seed occurrence kept apart from the anchor, the RPC that requires an effective date, and anon kept out';
+  raise notice '✓ 8.1K — the schedule gap (0068): effective_until, a NOT NULL floor on every rule, the seed occurrence kept apart from the anchor, the RPC that requires an effective date, and anonymous kept out';
 end $$;
 
 -- ── 8.1L · REPORT, not a check · the seed occurrence and the first anchor ──
@@ -1517,9 +1522,9 @@ begin
   end if;
 
   -- 0067's rule, applied at birth: Postgres grants EXECUTE to PUBLIC on every
-  -- new function and Supabase grants it to `anon` directly.
-  if has_function_privilege('anon', 'public.recurrence_positions_spent_batch(uuid[], date)', 'EXECUTE') then
-    raise exception 'COBERTURA RLS: anon conserva EXECUTE sobre recurrence_positions_spent_batch';
+  -- new function (and Supabase granted it to `anon` directly).
+  if has_function_privilege('anonymous', 'public.recurrence_positions_spent_batch(uuid[], date)', 'EXECUTE') then
+    raise exception 'COBERTURA RLS: anonymous conserva EXECUTE sobre recurrence_positions_spent_batch';
   end if;
   if not has_function_privilege('authenticated', 'public.recurrence_positions_spent_batch(uuid[], date)', 'EXECUTE') then
     raise exception 'authenticated cannot execute recurrence_positions_spent_batch: the hub falls back to one call per rule';
@@ -1682,7 +1687,7 @@ begin
     raise exception 'COBERTURA RLS: public.% tiene RLS pero cero policies', faltante;
   end loop;
 
-  -- (3) El rol anon no conserva privilegios sobre ninguna tabla de public.
+  -- (3) El rol anonymous no conserva privilegios sobre ninguna tabla de public.
   --     Es la red que hace que (1) deje de ser un punto único de falla: aunque
   --     alguien cree una tabla sin RLS, sin GRANT no es legible sin sesión.
   for faltante in
@@ -1691,18 +1696,19 @@ begin
       join pg_namespace ns on ns.oid = c.relnamespace
      where ns.nspname = 'public'
        and c.relkind = 'r'
-       and (has_table_privilege('anon', c.oid, 'SELECT')
-         or has_table_privilege('anon', c.oid, 'INSERT')
-         or has_table_privilege('anon', c.oid, 'UPDATE')
-         or has_table_privilege('anon', c.oid, 'DELETE'))
+       and (has_table_privilege('anonymous', c.oid, 'SELECT')
+         or has_table_privilege('anonymous', c.oid, 'INSERT')
+         or has_table_privilege('anonymous', c.oid, 'UPDATE')
+         or has_table_privilege('anonymous', c.oid, 'DELETE'))
      order by c.relname
   loop
-    raise exception 'COBERTURA RLS: anon conserva privilegios sobre public.%', faltante;
+    raise exception 'COBERTURA RLS: anonymous conserva privilegios sobre public.%', faltante;
   end loop;
 
-  -- (4) anon tampoco ejecuta ninguna función de public. Ojo: `revoke from public`
-  --     NO alcanza — el default privilege de Supabase le otorga EXECUTE a anon
-  --     DIRECTAMENTE sobre cada función nueva, así que hay que revocarle a anon.
+  -- (4) anonymous tampoco ejecuta ninguna función de public. Postgres le da
+  --     EXECUTE a PUBLIC sobre cada función nueva, así que toda función nace con
+  --     `revoke all ... from public` (en Supabase, además, el default privilege
+  --     se lo otorgaba a `anon` directamente).
   --     Se excluyen las funciones de trigger: PostgREST las expone en /rpc/ igual,
   --     pero devuelven `trigger` y Postgres rechaza invocarlas fuera de un trigger,
   --     así que su EXECUTE heredado de PUBLIC no habilita nada.
@@ -1712,16 +1718,16 @@ begin
       join pg_namespace ns on ns.oid = p.pronamespace
      where ns.nspname = 'public'
        and p.prorettype <> 'pg_catalog.trigger'::regtype
-       and has_function_privilege('anon', p.oid, 'EXECUTE')
+       and has_function_privilege('anonymous', p.oid, 'EXECUTE')
      order by p.proname
   loop
-    raise exception 'COBERTURA RLS: anon conserva EXECUTE sobre public.%', faltante;
+    raise exception 'COBERTURA RLS: anonymous conserva EXECUTE sobre public.%', faltante;
   end loop;
 
   -- (5) Y los default privileges no se lo van a devolver en el próximo objeto,
   --     ni para tablas ni para funciones. Se mira solo el rol que crea los objetos
   --     de la app (current_user): los defaults de un rol aplican únicamente a lo
-  --     que ESE rol crea, así que un rol interno de Supabase no expone nada nuestro.
+  --     que ESE rol crea, así que un rol interno del proveedor no expone nada nuestro.
   select count(*) into n
     from pg_default_acl d
     join pg_namespace ns on ns.oid = d.defaclnamespace
@@ -1729,17 +1735,50 @@ begin
    where ns.nspname = 'public'
      and d.defaclobjtype in ('r', 'f')
      and rol.rolname = current_user
-     and array_to_string(d.defaclacl, ',') like '%anon=%';
+     and array_to_string(d.defaclacl, ',') like '%anonymous=%';
   if n > 0 then
-    raise exception 'COBERTURA RLS: el default de % en public sigue otorgando a anon', current_user;
+    raise exception 'COBERTURA RLS: el default de % en public sigue otorgando a anonymous', current_user;
   end if;
+
+  -- (6) Toda tabla de public tiene algún permiso para authenticated. Neon no
+  --     otorga ninguno por su cuenta (Supabase sí, a todo): una tabla nueva sin
+  --     su GRANT queda invisible para la app aunque sus policies estén bien, y
+  --     la API de datos responde «permission denied» en vez de filas.
+  for faltante in
+    select c.relname
+      from pg_class c
+      join pg_namespace ns on ns.oid = c.relnamespace
+     where ns.nspname = 'public'
+       and c.relkind = 'r'
+       and not (has_table_privilege('authenticated', c.oid, 'SELECT')
+             or has_table_privilege('authenticated', c.oid, 'INSERT')
+             or has_table_privilege('authenticated', c.oid, 'UPDATE')
+             or has_table_privilege('authenticated', c.oid, 'DELETE'))
+     order by c.relname
+  loop
+    raise exception 'COBERTURA RLS: public.% no tiene ningún GRANT para authenticated — la app no la puede leer', faltante;
+  end loop;
+
+  -- (7) authenticated no puede vaciar tablas. TRUNCATE no pasa por RLS: con él,
+  --     una persona con sesión borraría las filas de todos.
+  for faltante in
+    select c.relname
+      from pg_class c
+      join pg_namespace ns on ns.oid = c.relnamespace
+     where ns.nspname = 'public'
+       and c.relkind = 'r'
+       and has_table_privilege('authenticated', c.oid, 'TRUNCATE')
+     order by c.relname
+  loop
+    raise exception 'COBERTURA RLS: authenticated puede hacer TRUNCATE sobre public.%', faltante;
+  end loop;
 
   select count(*) into n
     from pg_class c
     join pg_namespace ns on ns.oid = c.relnamespace
    where ns.nspname = 'public' and c.relkind = 'r';
 
-  raise notice '✓ 8.2C — cobertura RLS OK en las % tablas de public; anon sin privilegios', n;
+  raise notice '✓ 8.2C — cobertura RLS OK en las % tablas de public; anonymous sin privilegios, authenticated con GRANT y sin TRUNCATE', n;
 end $$;
 
 
@@ -1757,20 +1796,10 @@ declare
   cat_name   text;
   sub_active boolean;
 begin
-  -- Aseguramos que auth.users tenga la fila del usuario de prueba
-  -- (necesario por la FK en categories.user_id → auth.users)
-  -- Usamos INSERT OR IGNORE via ON CONFLICT
-  insert into auth.users (id, email, encrypted_password, created_at, updated_at, raw_app_meta_data, raw_user_meta_data, is_super_admin, role)
-  values (
-    fake_uid,
-    'test-validate@example.com',
-    'placeholder',
-    now(), now(),
-    '{"provider":"email","providers":["email"]}'::jsonb,
-    '{}'::jsonb,
-    false,
-    'authenticated'
-  )
+  -- Aseguramos que neon_auth."user" tenga la fila del usuario de prueba
+  -- (necesario por la FK en categories.user_id → neon_auth."user")
+  insert into neon_auth."user" (id, name, email, "emailVerified")
+  values (fake_uid, 'Validate Test', 'test-validate@example.com', true)
   on conflict (id) do nothing;
 
   -- CREATE: insertar categoría propia
@@ -1823,7 +1852,7 @@ begin
   end if;
 
   -- Limpieza del usuario de prueba
-  delete from auth.users where id = fake_uid;
+  delete from neon_auth."user" where id = fake_uid;
 
   raise notice '✓ 8.3 — CRUD de categorías propias OK (insert, update, archive, delete subcategoría, delete categoría)';
 end $$;
