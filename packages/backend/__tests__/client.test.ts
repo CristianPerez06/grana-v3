@@ -45,9 +45,6 @@ describe('createGranaClient', () => {
           authorization: headers.get('Authorization'),
           apikey: headers.get('apikey'),
         })
-        if (String(input).endsWith('/rpc/current_user_id')) {
-          return new Response('"a1b2"', { status: 200 })
-        }
         return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })
       }) as typeof fetch,
     })

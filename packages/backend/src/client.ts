@@ -1,6 +1,5 @@
-import { NeonPostgrestClient } from '@neon/postgrest-js'
+import { fetchWithToken, NeonPostgrestClient } from '@neon/postgrest-js'
 
-import { recognisingFetch } from './recognition'
 import { userIdOfToken } from './token'
 import type { Database } from './types'
 
@@ -52,21 +51,14 @@ export interface DataApiConfig {
  * Build the Data API client for either platform.
  *
  * Nothing here knows about cookies or secure storage: the pass arrives through
- * `getToken`. After a quiet spell the first request waits until the database
- * recognises the pass it carries — see `recognition.ts` for why that is not a
- * given.
+ * `getToken`, which is asked again on every request.
  */
 export function createGranaClient(config: DataApiConfig): GranaDbClient {
   const client = new NeonPostgrestClient<Database>({
     dataApiUrl: config.url,
     options: {
       global: {
-        fetch: recognisingFetch({
-          url: config.url,
-          getToken: config.getToken,
-          ...(config.fetch ? { fetch: config.fetch } : {}),
-          ...(config.headers ? { headers: config.headers } : {}),
-        }),
+        fetch: fetchWithToken(config.getToken, config.fetch),
         ...(config.headers ? { headers: config.headers } : {}),
       },
     },
