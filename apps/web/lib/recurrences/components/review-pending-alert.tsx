@@ -11,7 +11,7 @@ import {
   type ReviewOrigin,
 } from '@grana/recurrences'
 import { formatDateISO, getTodayAR } from '@/lib/date'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { getPendingRecurrenceInstances } from '@/lib/recurrences/queries'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { RecurrenceFailureNotice } from './materialization-notice'

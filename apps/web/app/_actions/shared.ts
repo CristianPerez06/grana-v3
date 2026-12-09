@@ -18,7 +18,7 @@ import type {
   SettlementInput,
   UpdateHouseholdConfigInput,
 } from '@grana/validation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import type { ActionResult } from './types'
 import { getAuthenticatedUserId } from './_lib/auth'
 

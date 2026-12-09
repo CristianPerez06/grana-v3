@@ -32,6 +32,7 @@ const SignupVerifyPage = async ({
       subtitle={t('signup_description', { email })}
     >
       <SignupVerifyForm email={email} />
+      <p className="mt-4 text-center text-sm text-text-muted">{t('signup_existing_account')}</p>
     </AuthShell>
   )
 }

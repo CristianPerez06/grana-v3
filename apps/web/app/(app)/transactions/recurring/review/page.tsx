@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { ReviewPendingScreen } from '@/lib/recurrences/components/review-pending-screen'
 
 type Props = {
@@ -18,8 +18,8 @@ type Props = {
  */
 const ReviewPendingPage = async ({ searchParams }: Props) => {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const { from } = await searchParams
   return <ReviewPendingScreen from={from} />

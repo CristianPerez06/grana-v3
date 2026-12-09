@@ -10,7 +10,7 @@ import {
   type DashboardHero,
   type MonthBalanceByCurrency,
 } from '@grana/dashboard'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { useDashboardMonth, type DashboardMonth } from './dashboard-month-context'
 
 /**

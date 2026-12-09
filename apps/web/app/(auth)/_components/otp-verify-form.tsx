@@ -9,8 +9,7 @@ import { Button } from '@/components/ui/button'
 import { FormField } from '@/components/ui/form-field'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { AUTH_INPUT_CLASS } from '@/lib/auth-class-names'
-import { createClient } from '@/lib/supabase/client'
-import { supabaseErrorKey } from '@/lib/supabase/errors'
+import { resendCodeAction, verifyCodeAction } from '@/app/_actions/auth-codes'
 import {
   otpCodeSchema,
   type OtpCodeInput,
@@ -30,9 +29,7 @@ export const OtpVerifyForm = ({ email, type, onVerified }: OtpVerifyFormProps) =
   const tv = useTranslations('validation')
   const fieldError = (msg: string | undefined) => translateFieldError(msg, tv)
 
-  const supabase = createClient()
-
-  const [formErrorKey, setFormErrorKey] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
   const [resendNotice, setResendNotice] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState<number>(RESEND_COOLDOWN_SECONDS)
   const [resending, setResending] = useState(false)
@@ -40,6 +37,7 @@ export const OtpVerifyForm = ({ email, type, onVerified }: OtpVerifyFormProps) =
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<OtpCodeInput>({
     resolver: yupResolver(otpCodeSchema),
@@ -53,27 +51,25 @@ export const OtpVerifyForm = ({ email, type, onVerified }: OtpVerifyFormProps) =
   }, [cooldown])
 
   const onSubmit = handleSubmit(async ({ code }) => {
-    setFormErrorKey(null)
+    setFormError(null)
     setResendNotice(null)
-    const { error } = await supabase.auth.verifyOtp({ email, token: code, type })
-    if (error) {
-      setFormErrorKey(supabaseErrorKey(error))
+    const result = await verifyCodeAction(type, email, { code })
+    if (!result.ok) {
+      if (result.fieldErrors?.code) setError('code', { message: result.fieldErrors.code })
+      setFormError(result.formError ?? null)
       return
     }
     await onVerified()
   })
 
   const handleResend = async () => {
-    setFormErrorKey(null)
+    setFormError(null)
     setResendNotice(null)
     setResending(true)
-    const { error } =
-      type === 'signup'
-        ? await supabase.auth.resend({ email, type: 'signup' })
-        : await supabase.auth.resetPasswordForEmail(email)
+    const result = await resendCodeAction(type, { email })
     setResending(false)
-    if (error) {
-      setFormErrorKey(supabaseErrorKey(error))
+    if (!result.ok) {
+      setFormError(result.formError ?? t('auth.errors.generic'))
       return
     }
     setResendNotice(t('auth.resend.sent_notice'))
@@ -92,13 +88,13 @@ export const OtpVerifyForm = ({ email, type, onVerified }: OtpVerifyFormProps) =
         type="text"
         inputMode="numeric"
         autoComplete="one-time-code"
-        maxLength={8}
+        maxLength={6}
         placeholder={t('auth.verify.code_placeholder')}
         className={AUTH_INPUT_CLASS}
         error={fieldError(errors.code?.message)}
         {...register('code')}
       />
-      {formErrorKey && <Alert variant="error">{t(formErrorKey)}</Alert>}
+      {formError && <Alert variant="error">{formError}</Alert>}
       {resendNotice && <Alert variant="success">{resendNotice}</Alert>}
       <SubmitButton pending={isSubmitting} className="w-full">
         {t('auth.verify.submit')}

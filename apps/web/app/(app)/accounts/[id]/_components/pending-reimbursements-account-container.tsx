@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { PendingReimbursementsBlock } from '@/lib/transactions/components/pending-reimbursements-block'
 import { getPendingReimbursements } from '@/lib/transactions/queries'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { formatDateISO, getTodayAR } from '@/lib/date'
 

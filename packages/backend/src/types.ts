@@ -1409,6 +1409,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      // 0001_baseline (Neon): who the database sees, and the first-sign-in bootstrap.
+      current_user_id: { Args: never; Returns: string | null }
+      ensure_user_bootstrap: { Args: never; Returns: undefined }
       confirm_settlement: {
         Args: { p_account_id: string; p_date: string; p_settlement_id: string }
         Returns: undefined

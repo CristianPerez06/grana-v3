@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { CheckCircle2, Undo2 } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getCreditCardDetail, getCardPeriodDetail } from '@/lib/cards/queries'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { pesifiedUsdOf } from '@grana/cards'
@@ -30,8 +30,8 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
   const { pagado, deshecho, sello } = await searchParams
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const [cardDetail, period, showCents] = await Promise.all([
     getCreditCardDetail(supabase, id),

@@ -5,7 +5,7 @@ import {
   type DashboardHero,
   type MonthBalanceByCurrency,
 } from '@grana/dashboard'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { BalanceCard } from './balance-card'
 
 type Props = {

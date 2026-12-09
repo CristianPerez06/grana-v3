@@ -14,7 +14,7 @@ import {
 } from '@grana/savings'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { Button } from '@/components/ui/button'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { formatDateISO, getTodayAR } from '@/lib/date'
 import { GUIDANCE_IDS } from '@/lib/guidance/catalog'
 import { getGuidanceStatus, markGuidance } from '@/app/_actions/guidance'

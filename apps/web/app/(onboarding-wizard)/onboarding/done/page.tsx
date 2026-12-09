@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { completeOnboardingAction } from '@/app/_actions/onboarding'
 import { OnboardingFork } from './_components/onboarding-fork'
 
@@ -8,10 +8,8 @@ const DonePage = async () => {
   await completeOnboardingAction()
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   // Aggregate initial_balance per currency across the user's active
   // cash + bank accounts. This is the "starting available" the user just
@@ -19,7 +17,7 @@ const DonePage = async () => {
   const { data: rows } = await supabase
     .from('account_currencies')
     .select('currency_code, initial_balance, accounts!inner(user_id, type, is_active)')
-    .eq('accounts.user_id', user.id)
+    .eq('accounts.user_id', userId)
     .eq('accounts.is_active', true)
     .in('accounts.type', ['cash', 'bank'])
 

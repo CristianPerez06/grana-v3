@@ -16,7 +16,7 @@ import type {
   ReserveAvailabilityInput,
   SavingsPurposeInput,
 } from '@grana/validation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getTodayAR } from '@/lib/date'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import type { ActionResult } from './types'

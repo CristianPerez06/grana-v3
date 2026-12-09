@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getCategoryById } from '@/lib/categories/queries'
 import { PageHeader } from '@/components/ui/page-header'
 import { CreateSubcategoryForm } from './_components/create-subcategory-form'
@@ -11,8 +11,8 @@ const NewSubcategoryPage = async ({ params }: Props) => {
   const { id } = await params
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const category = await getCategoryById(supabase, id)
   // System categories accept new subcategories from anyone; own and household

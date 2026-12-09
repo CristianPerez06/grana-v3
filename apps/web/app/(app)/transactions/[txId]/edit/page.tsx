@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { buildMovementEditContext } from '@/lib/transactions/edit-context'
 import { MovementForm } from '@/lib/transactions/components/movement-form'
 
@@ -13,8 +13,8 @@ const EditMovementPage = async ({ params, searchParams }: Props) => {
   const { from } = await searchParams
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const fromQuery = from ? `?from=${encodeURIComponent(from)}` : ''
   const detailHref = `/transactions/${txId}${fromQuery}`

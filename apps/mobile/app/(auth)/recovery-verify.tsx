@@ -23,7 +23,7 @@ export default function RecoveryVerifyScreen() {
   return (
     <AuthShell
       title="Verificá que sos vos"
-      subtitle={`Ingresá el código de 8 dígitos que te enviamos a ${email}.`}
+      subtitle={`Ingresá el código de 6 dígitos que te enviamos a ${email}.`}
     >
       <OtpVerifyForm email={email} type="recovery" onVerified={handleVerified} />
     </AuthShell>

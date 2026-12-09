@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { getAvailableSums } from '@grana/savings'
 import type { AvailableSums } from '@grana/savings'
 import { SectionFallback } from '@/components/ui/section-fallback'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { SavingsHeadline } from './savings-headline'
 
 /**

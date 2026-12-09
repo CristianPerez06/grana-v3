@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { getPurposeSums, listPurposes } from '@grana/savings'
 import type { Purpose, PurposeSums } from '@grana/savings'
 import { SectionFallback } from '@/components/ui/section-fallback'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { SavingsBreakdown } from './savings-breakdown'
 
 /**

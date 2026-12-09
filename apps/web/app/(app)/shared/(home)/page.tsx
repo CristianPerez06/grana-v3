@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getHousehold } from '@grana/shared'
 import { Card } from '@/components/ui/card'
 import { InviteCard } from '../_components/invite-card'

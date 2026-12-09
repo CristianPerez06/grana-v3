@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 const OnboardingWizardLayout = async ({
   children,
@@ -7,10 +7,8 @@ const OnboardingWizardLayout = async ({
   children: React.ReactNode
 }) => {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   return (
     <div className="mx-auto mt-16 w-full max-w-md px-4 pb-16">{children}</div>

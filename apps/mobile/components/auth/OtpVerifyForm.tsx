@@ -37,7 +37,7 @@ export function OtpVerifyForm({ email, type, onVerified }: Props) {
     try {
       await otpCodeSchema.validate({ code })
     } catch {
-      setError('El código debe tener exactamente 8 dígitos.')
+      setError('El código debe tener exactamente 6 dígitos.')
       return
     }
     setSubmitting(true)
@@ -81,9 +81,9 @@ export function OtpVerifyForm({ email, type, onVerified }: Props) {
         label="Código"
         value={code}
         onChangeText={setCode}
-        placeholder="12345678"
+        placeholder="123456"
         keyboardType="number-pad"
-        maxLength={8}
+        maxLength={6}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="one-time-code"

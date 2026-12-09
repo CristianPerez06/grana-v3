@@ -2,7 +2,7 @@
 // `insertDeclaredReimbursement`. The package helper is platform-neutral and
 // requires `today: Date` as a param; this wrapper injects `getTodayAR()` so
 // existing web callers keep their signature.
-import type { createClient } from '@/lib/supabase/server'
+import type { createClient } from '@/lib/backend/server'
 import type { ReimbursementDeclarationInput } from '@grana/validation'
 import { getTodayAR } from '@/lib/date'
 import {

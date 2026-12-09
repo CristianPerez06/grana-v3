@@ -62,14 +62,15 @@
     },
     "verify": {
       "signup_title": "Confirmá tu cuenta",
-      "signup_description": "Ingresá el código de 8 dígitos que te enviamos a {email}.",
+      "signup_description": "Ingresá el código de 6 dígitos que te enviamos a {email}.",
       "recovery_title": "Verificá que sos vos",
-      "recovery_description": "Ingresá el código de 8 dígitos que te enviamos a {email}.",
+      "recovery_description": "Ingresá el código de 6 dígitos que te enviamos a {email}.",
       "code_label": "Código",
-      "code_placeholder": "12345678",
+      "code_placeholder": "123456",
       "submit": "Verificar",
       "no_email_title": "Falta tu email",
-      "no_email_body": "Volvé a empezar para que podamos enviarte un código nuevo."
+      "no_email_body": "Volvé a empezar para que podamos enviarte un código nuevo.",
+      "signup_existing_account": "Si este email ya tiene una cuenta, no te va a llegar ningún código: iniciá sesión o recuperá tu contraseña."
     },
     "resend": {
       "button": "Reenviar código",
@@ -111,7 +112,8 @@
     "password_letter": "Debe incluir al menos una letra.",
     "password_number": "Debe incluir al menos un número.",
     "password_match": "Las contraseñas no coinciden.",
-    "otp_format": "El código debe tener exactamente 8 dígitos."
+    "same_password": "La contraseña nueva debe ser distinta a la actual.",
+    "otp_format": "El código debe tener exactamente 6 dígitos."
   },
   "dashboard": {
     "title": "Inicio",
@@ -343,7 +345,7 @@
         "toggle_show": "Ver contraseña",
         "toggle_hide": "Ocultar contraseña",
         "success_title": "Contraseña actualizada",
-        "success_body": "Cerramos la sesión en tus otros dispositivos.",
+        "success_body": "Cerramos la sesión en tus otros dispositivos. En alguno puede tardar unos minutos en notarse.",
         "success_body_revoke_failed": "No pudimos cerrar la sesión en tus otros dispositivos. Volvé a cambiar la contraseña o cerrá sesión manualmente en cada uno.",
         "back_cta": "Volver a ajustes",
         "errors": {

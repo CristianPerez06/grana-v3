@@ -1,12 +1,14 @@
 'use server'
 
+import { signOut } from '@grana/backend'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+
+import { serverClients } from '@/lib/backend/server'
 
 export const logoutAction = async () => {
-  const supabase = await createClient()
-  await supabase.auth.signOut()
+  const { auth } = await serverClients()
+  await signOut(auth)
   revalidatePath('/', 'layout')
   redirect('/login')
 }

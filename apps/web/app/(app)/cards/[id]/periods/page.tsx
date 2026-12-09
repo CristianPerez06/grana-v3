@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getCreditCardDetail, getCardPeriods } from '@/lib/cards/queries'
 import { getShowCents } from '@/lib/preferences'
 import { PageHeader } from '@/components/ui/page-header'
@@ -14,8 +14,8 @@ const CardPeriodsPage = async ({ params }: Props) => {
   const { id } = await params
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const [cardDetail, periods, showCents, t] = await Promise.all([
     getCreditCardDetail(supabase, id),

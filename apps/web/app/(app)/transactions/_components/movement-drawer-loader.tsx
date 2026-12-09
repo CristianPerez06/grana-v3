@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from 'react'
 import { useQueries } from '@tanstack/react-query'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { getAccounts } from '@/lib/accounts/queries'
 import { toFormAccounts } from '@/lib/accounts/form-accounts'
 import { getAllCategories } from '@/lib/categories/queries'

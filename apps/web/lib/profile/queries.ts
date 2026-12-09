@@ -1,4 +1,4 @@
-import type { DbClient } from '@/lib/supabase/db-client'
+import type { DbClient } from '@/lib/backend/db-client'
 
 // Argentina calendar formatter (en-CA yields YYYY-MM-DD). The signup timestamp
 // is stored UTC; the floor is the user's AR calendar day, so we format in the

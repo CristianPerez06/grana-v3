@@ -5,7 +5,7 @@ import { ChevronDown, Plus } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { dateLineVariants, reachableMonths } from '@grana/dashboard'
 import { Button } from '@/components/ui/button'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
 import { useDashboardMonth } from './dashboard-month-context'
 import { FittingText } from './fitting-text'
@@ -34,17 +34,15 @@ export const DashboardHeader = ({ todayISO }: Props) => {
     let cancelled = false
 
     void (async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (!user) {
+      const userId = await supabase.getUserId()
+      if (!userId) {
         if (!cancelled) setIsLoading(false)
         return
       }
       const { data } = await supabase
         .from('profiles')
         .select('full_name')
-        .eq('id', user.id)
+        .eq('id', userId)
         .single()
       if (cancelled) return
       setFirstName(data?.full_name?.split(' ')[0] ?? '')

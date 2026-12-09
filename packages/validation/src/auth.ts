@@ -53,7 +53,11 @@ export const resetSchema = yup
 export const changePasswordSchema = yup
   .object({
     currentPassword: yup.string().label('current_password').required(),
-    password: passwordRules.clone().label('password'),
+    password: passwordRules.clone().label('password')
+      // The service would accept it and end every other session for nothing.
+      .test('same_password', 'same_password', function (value) {
+        return value === undefined || value !== this.parent.currentPassword
+      }),
     confirmPassword: yup
       .string()
       .label('confirm_password')
@@ -68,7 +72,7 @@ export const otpCodeSchema = yup
       .string()
       .label('otp_code')
       .required()
-      .matches(/^\d{8}$/, 'otp_format'),
+      .matches(/^\d{6}$/, 'otp_format'),
   })
   .strict()
 

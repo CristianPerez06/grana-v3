@@ -28,7 +28,7 @@ export default function SignupVerifyScreen() {
   return (
     <AuthShell
       title="Confirmá tu cuenta"
-      subtitle={`Ingresá el código de 8 dígitos que te enviamos a ${email}.`}
+      subtitle={`Ingresá el código de 6 dígitos que te enviamos a ${email}.`}
     >
       <OtpVerifyForm email={email} type="signup" onVerified={handleVerified} />
     </AuthShell>

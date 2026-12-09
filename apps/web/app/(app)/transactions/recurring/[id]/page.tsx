@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { getRecurrenceDetail } from '@/lib/recurrences/queries'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { RecurrenceDetail } from './_components/recurrence-detail'
 import { RecurrenceInstancesList } from './_components/recurrence-instances-list'
 import { RecurrenceNotice } from '../_components/recurrence-notice'

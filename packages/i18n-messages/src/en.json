@@ -62,14 +62,15 @@
     },
     "verify": {
       "signup_title": "Confirm your account",
-      "signup_description": "Enter the 8-digit code we sent to {email}.",
+      "signup_description": "Enter the 6-digit code we sent to {email}.",
       "recovery_title": "Verify it's you",
-      "recovery_description": "Enter the 8-digit code we sent to {email}.",
+      "recovery_description": "Enter the 6-digit code we sent to {email}.",
       "code_label": "Code",
-      "code_placeholder": "12345678",
+      "code_placeholder": "123456",
       "submit": "Verify",
       "no_email_title": "Email missing",
-      "no_email_body": "Start over so we can send you a new code."
+      "no_email_body": "Start over so we can send you a new code.",
+      "signup_existing_account": "If this email already has an account, no code will arrive: sign in or reset your password."
     },
     "resend": {
       "button": "Resend code",
@@ -111,7 +112,8 @@
     "password_letter": "Must include at least one letter.",
     "password_number": "Must include at least one number.",
     "password_match": "Passwords do not match.",
-    "otp_format": "The code must be exactly 8 digits."
+    "same_password": "The new password must be different from the current one.",
+    "otp_format": "The code must be exactly 6 digits."
   },
   "dashboard": {
     "title": "Home",
@@ -343,7 +345,7 @@
         "toggle_show": "Show password",
         "toggle_hide": "Hide password",
         "success_title": "Password updated",
-        "success_body": "We signed you out on your other devices.",
+        "success_body": "We signed you out on your other devices. On some it may take a few minutes to show.",
         "success_body_revoke_failed": "We couldn't sign you out on your other devices. Change the password again, or sign out manually on each one.",
         "back_cta": "Back to settings",
         "errors": {

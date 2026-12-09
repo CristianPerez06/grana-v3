@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { formatDateISO, getTodayAR } from '@/lib/date'
 import { getHousehold, getSharedAccruedMovements, type SharedExpenseItem } from '@grana/shared'
 import { HeroSection, type HeroMember } from './hero-section'
