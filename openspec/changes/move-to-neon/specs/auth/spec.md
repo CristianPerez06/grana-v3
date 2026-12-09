@@ -132,6 +132,8 @@ Si el código venció entre que la persona lo tipeó y envió el form, el sistem
 
 El sistema SHALL permitir que un visitante anónimo cree una cuenta ingresando nombre completo, email, password y confirmación de password. Al enviar el formulario con éxito el sistema SHALL crear la cuenta en el servicio de autenticación con ese nombre, SHALL gatillar el email de confirmación con un código, y SHALL navegar a la pantalla de verificación de código con el email cargado. El usuario SHALL NOT poder iniciar sesión hasta confirmar el email.
 
+El registro MUST NOT revelar si un email ya tiene una cuenta: con un email registrado, el formulario se comporta igual que con uno nuevo. Razón: el servicio de autenticación de Neon no distingue los dos casos, a propósito, para que nadie pueda averiguar qué emails usan Grana. Decidido el 2026-12-09.
+
 La confirmación SHALL hacerse exclusivamente tipeando el código en la app (web o mobile), nunca por click en un link. La app MUST NOT exponer ninguna ruta que procese un link de confirmación.
 
 #### Scenario: Signup exitoso (web)
@@ -153,8 +155,9 @@ La confirmación SHALL hacerse exclusivamente tipeando el código en la app (web
 #### Scenario: Email ya registrado
 
 - **WHEN** un usuario anónimo envía el signup con un email que ya tiene una cuenta
-- **THEN** el sistema muestra el mensaje localizado bajo la clave `auth.errors.user_already_exists` en el área del formulario
-- **AND** no se navega a la pantalla de verificación (sería engañosa)
+- **THEN** el sistema navega a la pantalla de verificación de signup igual que con un email nuevo, sin revelar que el email ya está registrado
+- **AND** no se envía ningún email
+- **AND** la pantalla de verificación muestra siempre una línea fija: si el email ya tiene una cuenta no va a llegar ningún código, y lo que corresponde es iniciar sesión o recuperar el password
 
 #### Scenario: Falla de validación en signup
 

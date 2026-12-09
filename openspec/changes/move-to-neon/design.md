@@ -40,17 +40,13 @@ Lo que Pinpoint ya estableció sobre Neon y este diseño toma como dado: el sign
 
 Si un resultado contradice una regla escrita en `specs/`, los artefactos se corrigen con `/opsx:update` antes de seguir. Las tareas del grupo 1 terminan en ese control.
 
-**Cuentas existentes: se conserva el identificador, y el camino lo elige la prueba.** En orden de preferencia:
-
-- **A — la huella funciona (punto 1):** se precargan las 10 cuentas con su `id`, email, nombre y huella. Nadie nota nada.
-- **B — la precarga sin contraseña funciona (punto 2):** se precargan con `id`, email y nombre, marcadas como email confirmado. Cada persona elige contraseña una vez por «olvidé mi contraseña»; el código que recibe es la prueba de que el email es suyo.
-- **C — ninguna funciona:** cada persona se registra de nuevo, confirma su email con código, y una función de base le traspasa los datos de la cuenta vieja con ese email. Es el camino de Pinpoint, y acá cuesta más: son ~20 columnas, no una. Si la prueba cae en C, se diseña esa función con `/opsx:update` antes de seguir; no se diseña ahora.
-
-A y B no reescriben ninguna fila de datos: el `id` es el mismo, así que cada `user_id` copiado ya apunta a su dueño. Por eso se prueban primero.
+**Cuentas existentes: se conserva el identificador, y cada persona elige contraseña una vez.** La prueba descartó copiar la huella de contraseña de Supabase y confirmó que se puede precargar una cuenta sin contraseña (ver «Resultados de la prueba», 1.2 y 1.3). Cada cuenta se precarga en `neon_auth` con su `id`, email, nombre y el email ya confirmado. La persona entra una vez por «olvidé mi contraseña»: el código que recibe es la prueba de que el email es suyo. Como el `id` es el mismo, ningún `user_id` copiado se reescribe.
 
 **La persona sigue siendo un UUID y las reglas de acceso no se reescriben.** Neon provee `auth.uid()`. Toda columna que hoy referencia `auth.users(id)` pasa a referenciar `neon_auth."user"(id)` con la misma regla de borrado. `profiles.id` también.
 
-**El profile y la Billetera se crean con un trigger sobre `neon_auth."user"` si la prueba lo permite (punto 4); si no, con una función que la app llama al entrar.** Con trigger, nada cambia respecto de hoy. Sin trigger, una función `SECURITY DEFINER` e idempotente crea lo que falte para `auth.uid()`, y web y nativo la llaman después de cada sign-in, antes de leer el profile. En ambos casos la creación es idempotente: las cuentas migradas ya traen su profile y su Billetera copiados, y no deben recibir otros.
+**El profile y la Billetera los crea una función que la app llama al entrar.** Neon no deja poner triggers sobre `neon_auth."user"` (prueba 1.5). `public.ensure_user_bootstrap()`, `SECURITY DEFINER` e idempotente, crea lo que falte para `auth.uid()`; web y nativo la llaman después de cada inicio de sesión exitoso, antes de leer el profile. Las cuentas migradas ya traen su profile y su Billetera copiados y no reciben otros.
+
+**`auth.uid()` dentro de una función invoker pasa por un envoltorio.** En Neon el rol `authenticated` no puede usar el schema `auth` (prueba 1.7), así que las 7 funciones `SECURITY INVOKER` que lo llaman fallarían. La migración base crea `public.current_user_id()`, `SECURITY DEFINER`, y esas funciones lo usan en su lugar. Las policies y las funciones definer siguen con `auth.uid()`.
 
 **El esquema se escribe una vez para Neon, partiendo de un volcado y no de las 78 migraciones.** `database/migrations/0001_baseline.sql` nace de `pg_dump --schema-only --schema=public` del proyecto de Supabase, editado a mano en tres cosas: referencias a `auth.users` → `neon_auth."user"`; permisos del rol `anon` y de los roles propios de Supabase eliminados; un `GRANT` explícito a `authenticated` por tabla y por función, porque Neon no otorga ninguno. Un volcado refleja lo que la base realmente tiene, incluidas las columnas que hoy van adelantadas respecto de `main`; fusionar 78 archivos a mano invitaría errores que nadie vería. La numeración de migraciones vuelve a empezar en `0002`.
 
@@ -86,7 +82,9 @@ A y B no reescriben ninguna fila de datos: el `id` es el mismo, así que cada `u
 
 ## Risks / Trade-offs
 
-- [La prueba cae en el camino C] → Se rediseña el traspaso por email antes de seguir. El resto del change no depende del camino.
+- [Una cuenta precargada con una huella de contraseña vieja rompe su login con un error interno (prueba 1.2)] → La precarga nunca escribe `neon_auth.account`; `verify-copy.sql` comprueba que ninguna cuenta migrada tiene fila ahí antes de que su dueño elija contraseña.
+- [El email dice que el código dura 10 minutos y la base lo vence a los 5] → La app dice 5, que es lo medido. Se vuelve a medir en el ensayo.
+- [Registrarse con un email ya usado no da error ni manda mail] → La pantalla del código lo explica siempre; se verifica en el ensayo, cuando todo funciona.
 - [Escribir en `neon_auth` a mano no está documentado por Neon] → La prueba lo confirma en un proyecto descartable; en producción se verifica con una consulta que cada una de las 10 cuentas puede entrar y ve sus filas.
 - [Un permiso faltante se ve como una consulta rota («permission denied for table …»)] → `validate_schema.sql` gana una aserción: toda tabla y toda función RPC de `public` tiene su `GRANT` a `authenticated`.
 - [La API de datos guarda en caché la estructura de la base] → Después de cada cambio de esquema se refresca en la consola, en cada rama. Queda escrito en `AGENTS.md` junto a «cómo se aplica una migración».
@@ -100,7 +98,7 @@ A y B no reescriben ninguna fila de datos: el `id` es el mismo, así que cada `u
 
 ## Migration Plan
 
-1. Prueba en el proyecto descartable. Artefactos corregidos si hace falta.
+1. Prueba en el proyecto descartable. Hecha: ver «Resultados de la prueba».
 2. Proyecto real de Neon con ramas `production` y `development`. Esquema base aplicado en `development`; `validate_schema.sql` pasa.
 3. Código contra `development`: paquete, web, nativo, tests. `pnpm verify` pasa.
 4. Ensayo completo de la copia sobre `development`, con las tres verificaciones.
@@ -119,4 +117,31 @@ Los pasos 1 a 5 son tareas de este change. Los pasos 6 a 8 ocurren después del 
 
 ## Resultados de la prueba
 
-Pendiente. La completa el grupo 1 de `tasks.md`.
+Proyecto descartable `grana-test` en Neon, Postgres 18.7, 2026-12-09. Pedidos hechos con `curl` y `psql` desde la laptop, con `Origin: http://localhost:3000`.
+
+- **1.2 — La huella de Supabase no sirve.** Se precargó la cuenta de prueba con una huella bcrypt `$2a$10$`, el formato exacto de Supabase, generada para una contraseña conocida. Entrar con la contraseña correcta y con una equivocada devuelven lo mismo: HTTP 500 sin cuerpo. Neon no reconoce el formato y, en vez de rechazar, falla. Consecuencia: **nunca se copia una huella de Supabase a Neon**; una cuenta con una huella vieja no puede ni equivocarse de contraseña. Descartado copiar huellas.
+- **1.3 — La precarga sin contraseña funciona. Elegida.** `neondb_owner` puede insertar en `neon_auth."user"` y `neon_auth.account` (no está documentado; `has_table_privilege` da INSERT y UPDATE, y el insert funciona). Se precargó la cuenta con su `id` y email de Supabase, `emailVerified = true` y sin fila en `account`. Entrar con cualquier contraseña devuelve 401 `INVALID_EMAIL_OR_PASSWORD`. Pedir el código de recuperación funciona, comprobarlo (`/email-otp/check-verification-otp`) responde `success` **sin crear sesión**, y fijar la contraseña (`/email-otp/reset-password`) crea la fila `credential` que faltaba. Después se entra con la contraseña nueva, y el pase lleva `sub` igual al `id` precargado, `role: authenticated`, `email`, y dura 15 minutos.
+- **1.4 — Alta con confirmación.**
+  - El código tiene **6 dígitos** y dura **5 minutos**, tanto el de alta como el de recuperación.
+  - Registrarse no crea sesión. **Confirmar el código sí crea sesión** (`/email-otp/verify-email` devuelve cookie): la app la descarta para cumplir «después de confirmar, iniciá sesión».
+  - Entrar sin haber confirmado: 403 `EMAIL_NOT_VERIFIED`.
+  - **Registrarse con un email que ya tiene cuenta no da error**: responde 200 con un usuario inventado (otro `id`, `emailVerified: false`) y no manda ningún email. Es protección contra enumeración y choca con el escenario «Email ya registrado» de la spec `auth`; ver «Decisiones tomadas tras la prueba».
+  - Código equivocado: 400 `INVALID_OTP`. Al tercer intento equivocado: 403 `TOO_MANY_ATTEMPTS`.
+  - Contraseña corta: 400 `PASSWORD_TOO_SHORT`.
+  - El email llega en inglés, firmado «Neon Auth on behalf of <nombre del proyecto>», con el nombre del proyecto como título y saludo «Hello <email>». **Dice que el código vence en 10 minutos**, pero la fila de `neon_auth.verification` vence a los 5. La app dice 5, que es lo medido, y el proyecto real se llama «Grana» porque ese nombre aparece en el mail.
+- **1.5 — No se pueden poner triggers sobre `neon_auth."user"`** («permission denied for table user»: `neondb_owner` no tiene el privilegio TRIGGER, y el dueño es `neon_auth`). **Sí se puede** crear una columna con clave foránea hacia `neon_auth."user"(id)` con `on delete cascade`.
+- **1.6 — El dueño de una tabla puede apagar y prender sus triggers** (`ALTER TABLE … DISABLE/ENABLE TRIGGER USER`) sin ser superusuario. Una carga con el trigger apagado pasó, y el trigger quedó prendido (`tgenabled = 'O'`) al final.
+- **1.7 — Acceso y rol.**
+  - Sin pase, la API de datos responde 401 `PGRST302` antes de llegar a la base.
+  - Con pase, RLS con `user_id = auth.uid()` en una policy funciona.
+  - **Una función `SECURITY INVOKER` que llama a `auth.uid()` falla** con «permission denied for schema auth», sea SQL o PL/pgSQL: el rol `authenticated` no tiene USAGE sobre el schema `auth`, y `neondb_owner` no puede otorgárselo (el dueño es `cloud_admin`). Las policies no fallan porque se resuelven al crearlas. **Una función `SECURITY DEFINER` sí puede**, y devuelve el `uid` de quien llama. En Grana hay 7 funciones invoker que llaman a `auth.uid()`: `delete_movement_unlinking_seed`, `detach_household_classifications`, `recurrence_link_candidates`, `recurrence_link_movement`, `recurrence_unlink_movement`, `unshare_movement`, `write_reserve`. Las 10 definer que lo llaman funcionan.
+  - `NOTIFY pgrst, 'reload schema'` no refresca la estructura que conoce la API de datos: hace falta el botón de la consola, como dicen las lecciones de Pinpoint.
+  - Los roles de Neon son `anonymous` y `authenticated`; `neondb_owner` tiene BYPASSRLS.
+
+## Decisiones tomadas tras la prueba
+
+- **Registrarse con un email que ya tiene cuenta se ve igual que con uno nuevo.** Decidido por el usuario el 2026-12-09: la pantalla del código dice siempre que, si el email ya tiene cuenta, no va a llegar código y hay que iniciar sesión o recuperar la contraseña. Se verifica de nuevo en el ensayo, con todo funcionando.
+
+- **Cuentas existentes: precarga sin contraseña.** Se precargan con `id`, email, nombre y `emailVerified = true`, sin fila en `neon_auth.account`. Cada persona entra una vez por «olvidé mi contraseña». No se reescribe ninguna fila de datos.
+- **Profile y Billetera: función llamada por la app, no trigger.** `public.ensure_user_bootstrap()`, `SECURITY DEFINER`, idempotente, crea el profile (tomando nombre y email de `neon_auth."user"`) y la Billetera de `auth.uid()` si faltan. Web y nativo la llaman después de cada inicio de sesión exitoso y antes de leer el profile.
+- **`auth.uid()` dentro de funciones: un envoltorio definer.** La migración base crea `public.current_user_id()`, `SECURITY DEFINER`, `search_path = ''`, que devuelve `auth.uid()`, con EXECUTE solo para `authenticated`. Las funciones invoker usan ese envoltorio en vez de `auth.uid()`. Las policies y las funciones definer siguen usando `auth.uid()` directo.
