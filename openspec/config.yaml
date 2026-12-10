@@ -18,8 +18,9 @@ context: |
   installments — are in AGENTS.md § Cross-cutting principles.
 
   Stack: pnpm workspaces. apps/web (Next.js App Router, Tailwind) and apps/mobile
-  (Expo) over shared packages in packages/. Supabase for Postgres and auth, online
-  only — migrations are applied through the dashboard.
+  (Expo) over shared packages in packages/. Neon for Postgres, sign-in (Neon Auth)
+  and the Data API, online only — migrations in database/migrations/ are applied
+  from the SQL Editor of each Neon branch (development, then production).
 
   Every user-facing change ships on both mobile surfaces: web at phone width and the
   native app. Shared logic lives in packages/; UI is built separately per platform.

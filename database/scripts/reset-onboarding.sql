@@ -1,5 +1,5 @@
 -- Reset onboarding state for a specific user so the wizard runs again.
--- One-off dev helper — paste into the Supabase SQL Editor against the remote project.
+-- One-off dev helper — paste into the Neon SQL Editor, on the branch to change.
 --
 -- What it does, by default:
 --   1. Sets profiles.onboarding_completed_at = NULL (re-arms the gate).

@@ -36,71 +36,20 @@ pnpm install
 
 ### 3. Configurar variables de entorno
 
-Copia el archivo de ejemplo y completa tus credenciales de Supabase:
+Copia los archivos de ejemplo y completá las direcciones de la rama `development` de Neon:
 
 ```bash
 cp apps/web/.env.example apps/web/.env
+cp apps/mobile/.env.example apps/mobile/.env
 ```
 
 > Next.js carga el `.env` desde el cwd de la app, por eso vive en `apps/web/`, no en la raíz del repo.
 
-| Variable                        | Dónde encontrarla                                              |
-| ------------------------------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Panel de Supabase → Project Settings → Data API → Project URL  |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Panel de Supabase → Project Settings → API Keys → Publishable key |
+Qué es cada variable y de dónde sale está en [`NEON_SETUP.md`](./NEON_SETUP.md) § 2. Ninguna es una cadena de conexión a la base.
 
-### 4. Configuración inicial de Supabase
+### 4. La base
 
-Antes de levantar la app por primera vez, en el panel de Supabase:
-
-#### 4.1 Email provider
-
-**Authentication → Providers → Email**
-
-- ✅ Habilitar el provider Email.
-- ✅ Activar **Confirm email** (requiere confirmación antes de poder iniciar sesión).
-- ✅ Activar **Secure password change** (recomendado).
-
-#### 4.2 URLs de redirect
-
-**Authentication → URL Configuration**
-
-- **Site URL**: `http://localhost:3000` en desarrollo, tu dominio en producción.
-- **Redirect URLs**: agregar
-  - `http://localhost:3000/auth/callback`
-  - `https://<tu-dominio>/auth/callback` (cuando despliegues)
-
-#### 4.3 Templates de email
-
-**Authentication → Email Templates**
-
-Los templates viven versionados en el repo bajo `supabase/templates/`. **El repo es la source of truth** — el dashboard de Supabase es un mirror manual: mantenerlo al día es un paso que hace una persona, cada vez. Los asuntos de los mails, en cambio, hoy viven sólo en el dashboard: no están versionados acá.
-
-Para cada uno de estos dos templates, abrí el archivo del repo, copiá el contenido completo del body y pegalo en el campo correspondiente del dashboard:
-
-| Template del dashboard | Archivo en el repo                     |
-| ---------------------- | -------------------------------------- |
-| **Confirm signup**     | `supabase/templates/confirm-signup.html` |
-| **Reset password**     | `supabase/templates/reset-password.html` |
-
-Como doble check, los enlaces dentro de cada template deben respetar estas formas exactas (el callback de la app las parsea con esa estructura):
-
-```
-confirm-signup  → {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup
-reset-password  → {{ .SiteURL }}/auth/callback?code={{ .Token }}&next=/reset-password
-```
-
-> Si el dashboard y el repo divergen alguna vez, **sobrescribí el dashboard con el contenido del repo, nunca al revés**. Los subjects (asuntos) por ahora siguen viviendo solo en el dashboard.
-
-#### 4.4 Schema de base de datos
-
-Ejecutar en **SQL Editor**:
-
-```bash
-# El archivo está en supabase/migrations/0001_profiles.sql
-```
-
-Copiar y pegar el contenido del archivo; correrlo una vez. Crea la tabla `public.profiles`, su RLS y el trigger `on_auth_user_created` que la mantiene sincronizada con `auth.users`.
+Grana usa una base online en Neon, sin instancia local. Si la rama `development` ya existe, no hay nada que hacer: tu cuenta se crea registrándote en la app. Para armar una rama desde cero, seguí [`NEON_SETUP.md`](./NEON_SETUP.md) § 3.
 
 ### 5. Ejecutar la aplicación
 
@@ -160,14 +109,14 @@ Los comandos sin sufijo apuntan a `apps/web`. Para mobile usá los sufijos `:mob
 - **Estilos**: solo Tailwind v4, usando los tokens semánticos del tema (`bg-background`, `text-foreground`, `text-destructive`, etc.). Los tokens viven en `packages/ui-tokens/src/theme.css` y `apps/web/app/globals.css` los importa. Nada de `bg-zinc-*`/`text-gray-*` directos — rompen el dark mode.
 - **i18n**: la app usa [`next-intl`](https://next-intl.dev) con cookie `NEXT_LOCALE` (sin segmento `[locale]` en la URL). Los locales soportados están en `apps/web/lib/i18n/config.ts`; los catálogos en `packages/i18n-messages/src/<locale>.json` (consumidos vía `@grana/i18n-messages`). El switcher vive en el footer.
 - **Validación**: schemas Yup y helpers cross-platform viven en `packages/validation/src/` (paquete `@grana/validation`), compartidos entre los forms (`react-hook-form` + `yupResolver`) y los server actions (`validateActionInput`). El bridge React/`next-intl` (`setup-yup-locale.tsx`) se queda en `apps/web/lib/validation/` porque depende del runtime de next-intl.
-- **Supabase client**: el factory cross-platform vive en `packages/supabase/` (paquete `@grana/supabase`, expone `createClient` + slot `Database`). Los wrappers Next-aware (`createBrowserClient` / `createServerClient` con cookies de `@supabase/ssr`) viven en `apps/web/lib/supabase/`.
+- **Cliente de datos y sign-in**: el paquete `@grana/backend` (`packages/backend/`) arma el cliente de la API de datos de Neon, tiene el tipo `Database` y las operaciones de cuenta que comparten web y nativo. Lo propio de cada app vive en `apps/web/lib/backend/` (cookies de sesión, cliente de navegador y de servidor) y en `apps/mobile/lib/backend.ts`.
 - **Server actions de auth** devuelven `ActionResult<T> = { ok: true } | { ok: false, fieldErrors?, formError? }`. Los errores se muestran en la ruta con estado local, no por querystring.
 
 ---
 
 ## Estructura del proyecto
 
-El repo es un **monorepo pnpm** con dos apps: web (`apps/web`, Next.js App Router) y mobile (`apps/mobile`, Expo). Comparten datos en Supabase y código vía los paquetes `packages/*`.
+El repo es un **monorepo pnpm** con dos apps: web (`apps/web`, Next.js App Router) y mobile (`apps/mobile`, Expo). Comparten datos en Neon y código vía los paquetes `packages/*`.
 
 ```
 grana-v3/
@@ -175,7 +124,7 @@ grana-v3/
 │   ├── web/                       # Next.js App Router
 │   │   ├── app/                   # rutas, layouts, server actions
 │   │   ├── components/            # primitivos UI (HTML) + features web
-│   │   ├── lib/                   # código específico de web (supabase ssr, i18n runtime, etc.)
+│   │   ├── lib/                   # código específico de web (sesión y cliente de datos, i18n runtime, etc.)
 │   │   ├── .storybook/
 │   │   ├── public/                # activos estáticos
 │   │   ├── .env / .env.example    # vars de entorno (Next las lee desde el cwd de la app)
@@ -184,23 +133,23 @@ grana-v3/
 │   └── mobile/                    # Expo (React Native) — espejo funcional del web
 │       ├── app/                   # rutas Expo Router
 │       ├── components/            # primitivos UI (RN) + features mobile
-│       ├── lib/                   # código específico de mobile (supabase client RN, i18n RN)
+│       ├── lib/                   # código específico de mobile (sesión y cliente de datos, i18n RN)
 │       └── app.json               # config de Expo
 ├── packages/
 │   ├── validation/                # @grana/validation — schemas Yup + helpers (cross-platform)
 │   ├── i18n-messages/             # @grana/i18n-messages — catálogos JSON
-│   ├── supabase/                  # @grana/supabase — slot Database + createClient factory
+│   ├── backend/                   # @grana/backend — cliente de la API de datos, tipo Database y operaciones de cuenta
 │   ├── ui-tokens/                 # @grana/ui-tokens — design tokens (CSS variables, web + mobile)
 │   └── dashboard/                 # @grana/dashboard — queries + agregaciones del dashboard
-├── supabase/                      # SQL migrations + email templates (backend, no es una app)
+├── database/                      # migraciones SQL, validate_schema.sql y scripts (backend, no es una app)
 ├── openspec/                      # workflow spec-driven
 ├── AGENTS.md                      # instrucciones canónicas para LLMs (Claude Code, Codex, Cursor, …)
 ├── CLAUDE.md                      # stub que apunta a AGENTS.md (compat con tooling que carga CLAUDE.md)
-├── SUPABASE_SETUP.md
+├── NEON_SETUP.md
 ├── README.md
 ├── package.json                   # orquestador con scripts para web y mobile
 ├── pnpm-workspace.yaml            # declara `apps/*` y `packages/*`
-├── tsconfig.base.json             # base TS con paths `@grana/*` → source directa
+├── tsconfig.base.json             # base TS que extienden las apps y los paquetes
 └── .npmrc                         # hoist patterns necesarios para eslint-config-next
 ```
 
@@ -212,7 +161,7 @@ Reglas rápidas:
 
 ## Deploy en Vercel
 
-Por ser monorepo, Vercel necesita saber qué subdirectorio buildear. En el dashboard del proyecto → **Settings → Build & Development Settings → Root Directory**, setear `apps/web`. Las env vars del proyecto (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) no cambian. Vercel detecta el `pnpm-workspace.yaml` en la raíz y corre `pnpm install` desde ahí.
+Por ser monorepo, Vercel necesita saber qué subdirectorio buildear. En el dashboard del proyecto → **Settings → Build & Development Settings → Root Directory**, setear `apps/web`. Las env vars del proyecto son las de `NEON_SETUP.md` § 2, con las direcciones de la rama `production` de Neon, más las del escaneo de tickets. Vercel detecta el `pnpm-workspace.yaml` en la raíz y corre `pnpm install` desde ahí.
 
 > Acción única por entorno: hay que cambiarlo **antes** del primer push post-migración para evitar un build rojo. Sin Root Directory ajustado, Vercel buildea la raíz y no encuentra Next.
 
@@ -222,6 +171,6 @@ Por ser monorepo, Vercel necesita saber qué subdirectorio buildear. En el dashb
 - [React 19](https://react.dev)
 - [TypeScript](https://www.typescriptlang.org) (modo estricto)
 - [Tailwind CSS v4](https://tailwindcss.com)
-- [Supabase](https://supabase.com) — autenticación y base de datos (ver [`SUPABASE_SETUP.md`](./SUPABASE_SETUP.md))
+- [Neon](https://neon.tech) — base Postgres, sign-in (Neon Auth) y API de datos (ver [`NEON_SETUP.md`](./NEON_SETUP.md))
 - [pnpm](https://pnpm.io) — gestor de paquetes
 - [OpenSpec](https://github.com/Fission-AI/OpenSpec) — spec-driven development asistido por IA

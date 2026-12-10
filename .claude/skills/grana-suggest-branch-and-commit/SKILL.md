@@ -21,7 +21,7 @@ Inspect the repo's pending local changes and propose naming options the user can
 
 3. Analyze the diff to determine:
    - The **type** of change: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `ci`, `style`, `perf`.
-   - The **scope**: an app (`web`, `mobile`), a workspace package (`money-logic`, `ui-contracts`, `validation`, …), or a module (`auth`, `dashboard`, `cards`, `recurrences`, `i18n`, `supabase`, `openspec`, …). Match the scopes already used in `git log`.
+   - The **scope**: an app (`web`, `mobile`), a workspace package (`money-logic`, `ui-contracts`, `validation`, …), or a module (`auth`, `dashboard`, `cards`, `recurrences`, `i18n`, `backend`, `database`, `openspec`, …). Match the scopes already used in `git log`.
    - The **intent** — the *why*, not just the *what*. Read the diff carefully; don't just list filenames.
 
 4. Produce exactly **3 branch name suggestions**, following the repo convention (AGENTS.md, "Branching"):

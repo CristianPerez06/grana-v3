@@ -1,7 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════════════
 -- Auditoría de datos — Inicio (las tres cards) y Movimientos, por mes.
 --
--- Uso: pegar UN bloque por vez en el SQL Editor de Supabase (el editor muestra
+-- Uso: pegar UN bloque por vez en el SQL Editor de Neon (el editor muestra
 -- solo el resultado del último statement, así que correr todo junto no sirve).
 --
 -- Parámetros: cada bloque arranca con el mismo CTE `p`. Cambiá ahí el mail y el

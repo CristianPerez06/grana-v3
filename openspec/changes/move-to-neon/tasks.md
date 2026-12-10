@@ -68,16 +68,16 @@ El 2026-12-09 se decidió ensayar sobre `production` y no sobre `development`: n
 - [x] 7.2 Escribir `database/scripts/verify-copy.sql`: filas por tabla, huella md5 del contenido de cada tabla (catálogo incluido, para detectar si Supabase cambió desde la foto), saldo por cuenta y moneda, y que ninguna cuenta precargada tenga fila en `neon_auth.account`. Verificar: corrido contra Supabase devuelve una salida que se puede comparar línea por línea con la de Neon.
 - [x] 7.3 **(usuario)** Ejecutar el ensayo completo sobre `development`. Verificar: las tres comparaciones dan idénticas y ningún trigger de `public` quedó apagado. *Corrido sobre `production` el 2026-12-09: 26 tablas, 154 saldos y 10 personas idénticos; ninguna cuenta con contraseña y ningún trigger apagado.*
 - [ ] 7.4 **(usuario)** Entrar en `development` con la cuenta de prueba por el camino elegido. Verificar: ve sus cuentas, movimientos y saldos, y tiene una sola `Billetera` por defecto.
-- [ ] 7.5 Pedir un código de recuperación desde `development` a una dirección externa. Verificar: el email llega.
+- [x] 7.5 Pedir un código de recuperación desde `development` a una dirección externa. Verificar: el email llega. *Comprobado el 2026-12-10: el código de recuperación llegó a una dirección externa y la recuperación se completó desde el Android.*
 - [ ] 7.6 **(usuario)** Con todo funcionando en `development`, registrarse con un email que ya tiene cuenta, en web y en nativo. Verificar: la app va a la pantalla del código, muestra la línea para quien ya tiene cuenta, no llega ningún email, y la cuenta existente sigue entrando con su contraseña.
 - [ ] 7.7 Medir de nuevo cuánto dura un código (`expiresAt` de `neon_auth.verification`). Verificar: si no son 5 minutos, corregir los textos de 6.2.
 
 ## 8. Documentación del repo
 
-- [ ] 8.1 Reemplazar `SUPABASE_SETUP.md` por `NEON_SETUP.md` y actualizar `README.md`. Verificar: una persona puede configurar un entorno local siguiéndolo.
-- [ ] 8.2 Actualizar `AGENTS.md`: Repo Layout, la sección de plantillas de email, las filas «Migrations are the schema truth», «Migration numbers…» y «Supabase is online-only…» (cómo se aplica una migración en Neon, en qué orden de ramas, y que hay que refrescar la estructura de la API de datos), y la fila de `auth` en Modules. Verificar: `grep -n -i supabase AGENTS.md` solo devuelve menciones históricas.
-- [ ] 8.3 Actualizar el `context` de `openspec/config.yaml`. Verificar: ya no dice que el backend es Supabase.
-- [ ] 8.4 Verificar que `.agents/skills/` y `.claude/skills/` no nombran pasos de Supabase que ya no existen. Verificar: `grep -rli supabase .claude/skills .agents/skills` revisado archivo por archivo.
+- [x] 8.1 Reemplazar `SUPABASE_SETUP.md` por `NEON_SETUP.md` y actualizar `README.md`. Verificar: una persona puede configurar un entorno local siguiéndolo. *Hecho el 2026-12-10: `NEON_SETUP.md` (ramas, variables, cómo armar una rama, cómo aplicar una migración, scripts, emails); también `apps/mobile/EAS_SETUP.md` pasa a las variables de Neon.*
+- [x] 8.2 Actualizar `AGENTS.md`: Repo Layout, la sección de plantillas de email, las filas «Migrations are the schema truth», «Migration numbers…» y «Supabase is online-only…» (cómo se aplica una migración en Neon, en qué orden de ramas, y que hay que refrescar la estructura de la API de datos), y la fila de `auth` en Modules. Verificar: `grep -n -i supabase AGENTS.md` solo devuelve menciones históricas. *Hecho el 2026-12-10. Quedan menciones históricas (la carpeta `history/`, el nombre del parámetro `supabase`, por convención).*
+- [x] 8.3 Actualizar el `context` de `openspec/config.yaml`. Verificar: ya no dice que el backend es Supabase.
+- [x] 8.4 Verificar que `.agents/skills/` y `.claude/skills/` no nombran pasos de Supabase que ya no existen. Verificar: `grep -rli supabase .claude/skills .agents/skills` revisado archivo por archivo. *Hecho el 2026-12-10: `grana-checkpoint` y `grana-suggest-branch-and-commit` corregidos en las dos carpetas; `grana-route-shell` solo nombra la variable `supabase`, que sigue siendo el nombre por convención.*
 
 ## 9. Cierre en la rama, antes del merge
 
