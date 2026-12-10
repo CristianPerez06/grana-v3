@@ -179,7 +179,7 @@ grana-v3/
 │   │   ├── .storybook/
 │   │   ├── public/                # activos estáticos
 │   │   ├── .env / .env.example    # vars de entorno (Next las lee desde el cwd de la app)
-│   │   ├── next.config.ts         # `transpilePackages` incluye los @grana/*
+│   │   ├── next.config.ts         # config de Next (los @grana/* no se registran acá: ver AGENTS.md)
 │   │   └── tsconfig.json          # extiende `../../tsconfig.base.json`
 │   └── mobile/                    # Expo (React Native) — espejo funcional del web
 │       ├── app/                   # rutas Expo Router
