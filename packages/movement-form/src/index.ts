@@ -28,6 +28,7 @@ export type {
   HouseholdMember,
   IntervalUnit,
   MovementEditContext,
+  MovementFormPrefill,
   MovementFormAccount,
   MovementFormState,
   MovementType,

@@ -1641,6 +1641,16 @@
       "blocked_cancel_other": "Can't delete: there's a settlement awaiting assignment after this expense, recorded by the other person. They need to cancel it.",
       "blocked_unknown": "Can't delete: there's a household settlement after this expense. Check it in the shared balance to see whether it needs reversing or cancelling.",
       "blocked_multiple": "More than one settlement is blocking it, so resolving just one isn't enough."
+    },
+    "receipt_scan": {
+      "action": "Scan receipt",
+      "take_photo": "Take photo",
+      "pick_photo": "Choose from library",
+      "cancel": "Cancel",
+      "reading": "Reading the receipt…",
+      "not_receipt": "This doesn't look like a receipt. Try another photo or fill it in by hand.",
+      "failed": "I couldn't read it. Fill it in by hand.",
+      "review": "Check the details before saving. The highlighted fields deserve a look."
     }
   },
   "recurrences": {

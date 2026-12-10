@@ -701,3 +701,77 @@ describe('useMovementForm — how the recurrence ends', () => {
     expect(mutators.createExpense).not.toHaveBeenCalled()
   })
 })
+
+describe('useMovementForm — applyDraft (receipt-scan)', () => {
+  const usdCash: MovementFormAccount = {
+    ...cashAccount,
+    id: 'acc-bi',
+    activeCurrencies: ['ARS', 'USD'],
+    balances: { ARS: 10_000, USD: 100 },
+  }
+  const prefill = {
+    amount: '9299.05',
+    currencyCode: 'USD' as const,
+    date: '2026-05-28',
+    description: 'COTO',
+    categoryId: 'cat-groceries',
+    subcategoryId: '',
+    reimbursementAmount: '1500',
+  }
+
+  it('loads the drafted fields and keeps the chosen account', () => {
+    const { result } = renderHook(() =>
+      useMovementForm(baseArgs({ accounts: [cashAccount, usdCash, cardAccount] })),
+    )
+    act(() => result.current.setAccountId('acc-bi'))
+    act(() => result.current.applyDraft(prefill))
+
+    expect(result.current.accountId).toBe('acc-bi')
+    expect(result.current.amount).toBe('9299.05')
+    expect(result.current.currencyCode).toBe('USD')
+    expect(result.current.date).toBe('2026-05-28')
+    expect(result.current.description).toBe('COTO')
+    expect(result.current.categoryId).toBe('cat-groceries')
+    expect(result.current.reimbursementEnabled).toBe(true)
+    expect(result.current.reimbursementAmount).toBe('1500')
+    expect(result.current.reimbursementReceivedNow).toBe(false)
+  })
+
+  it('counts as unsaved work', () => {
+    const { result } = renderHook(() => useMovementForm(baseArgs()))
+    expect(result.current.isDirty).toBe(false)
+    act(() => result.current.applyDraft({ ...prefill, currencyCode: null }))
+    expect(result.current.isDirty).toBe(true)
+  })
+
+  it('null keeps the current date and currency; empty strings empty the field', () => {
+    const { result } = renderHook(() => useMovementForm(baseArgs()))
+    const openedOn = result.current.date
+    act(() => result.current.setDescription('algo escrito antes'))
+    act(() => result.current.setAmount('50'))
+    act(() =>
+      result.current.applyDraft({
+        ...prefill,
+        amount: '',
+        description: '',
+        currencyCode: null,
+        date: null,
+        reimbursementAmount: null,
+      }),
+    )
+    expect(result.current.amount).toBe('')
+    expect(result.current.description).toBe('')
+    expect(result.current.currencyCode).toBe('ARS')
+    expect(result.current.date).toBe(openedOn)
+    expect(result.current.reimbursementEnabled).toBe(false)
+  })
+
+  it('leaves installments, recurrence and sharing alone', () => {
+    const { result } = renderHook(() => useMovementForm(baseArgs()))
+    act(() => result.current.setIsRecurrent(true))
+    act(() => result.current.applyDraft({ ...prefill, currencyCode: null }))
+    expect(result.current.isRecurrent).toBe(true)
+    expect(result.current.installments).toBe('1')
+    expect(result.current.sharedEnabled).toBe(false)
+  })
+})

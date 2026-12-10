@@ -18,6 +18,7 @@ import type {
   FrequentChip,
   IntervalUnit,
   MovementFormAccount,
+  MovementFormPrefill,
   MovementFormState,
   Tab,
   UseMovementFormArgs,
@@ -508,6 +509,29 @@ export function useMovementForm(args: UseMovementFormArgs): MovementFormState {
     const result = await mutators.suggestCategoryFromHistory(description, tab)
     setSuggestion(result)
     setDescriptionHasNoHistory(result === null && normalizeDescription(description) !== null)
+  }
+
+  const applyDraft = (prefill: MovementFormPrefill): void => {
+    if (isEdit) return
+    setAmount(prefill.amount)
+    if (prefill.currencyCode !== null) setCurrencyCode(prefill.currencyCode)
+    if (prefill.date !== null) setDate(prefill.date)
+    setDescription(prefill.description)
+    // Same as picking a leaf by hand: the history suggestion no longer applies.
+    pickCategory(prefill.categoryId, prefill.subcategoryId)
+    if (prefill.reimbursementAmount === null) {
+      setReimbursementEnabled(false)
+      setReimbursementAmount('')
+    } else {
+      // A refund printed on a receipt has not arrived yet: it is pending, and
+      // keeps the form's default target and credit-to account.
+      setReimbursementEnabled(true)
+      setReimbursementAmount(prefill.reimbursementAmount)
+      setReimbursementReceivedNow(false)
+      setReimbursementPercent('')
+      setReimbursementCap('')
+    }
+    setFormError(null)
   }
 
   // ── Submit ─────────────────────────────────────────────────────────────────
@@ -1030,5 +1054,6 @@ export function useMovementForm(args: UseMovementFormArgs): MovementFormState {
     applyReimbursementPercent,
     applySuggestion,
     fetchSuggestionForDescription,
+    applyDraft,
   }
 }

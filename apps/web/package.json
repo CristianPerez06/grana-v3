@@ -20,6 +20,7 @@
     "@grana/i18n-messages": "workspace:*",
     "@grana/money-logic": "workspace:*",
     "@grana/movement-form": "workspace:*",
+    "@grana/receipt-scan": "workspace:*",
     "@grana/recurrences": "workspace:*",
     "@grana/savings": "workspace:*",
     "@grana/shared": "workspace:*",

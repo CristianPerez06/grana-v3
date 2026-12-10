@@ -30,6 +30,14 @@
       "expo-font",
       "@react-native-community/datetimepicker",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Grana usa la cámara para sacarle una foto a un ticket y completar el gasto.",
+          "photosPermission": "Grana usa tus fotos para leer un ticket y completar el gasto.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

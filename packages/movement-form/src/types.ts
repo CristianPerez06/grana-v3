@@ -345,6 +345,26 @@ export type UseMovementFormArgs = {
 }
 
 /**
+ * Values loaded into an open create form from an outside draft (today: a
+ * scanned receipt). Every field is the form's own shape — amounts as text, ids
+ * from the user's catalog — so the form never learns where the draft came from.
+ *
+ * Each field REPLACES what the form holds; an empty string empties it. `null`
+ * means "leave the current value": a date the draft could not read stays on
+ * today, a currency the account does not hold stays as it was.
+ */
+export type MovementFormPrefill = {
+  amount: string
+  currencyCode: 'ARS' | 'USD' | null
+  date: string | null
+  description: string
+  categoryId: string
+  subcategoryId: string
+  /** The reimbursement to expect, as text; `null` turns the section off. */
+  reimbursementAmount: string | null
+}
+
+/**
  * The hook's return shape. The caller renders state into JSX and wires setters
  * to controls; submit happens through `onSubmit`.
  */
@@ -488,5 +508,11 @@ export type MovementFormState = {
   /** Apply the history suggestion to the category/subcategory slots. */
   applySuggestion: () => void
   /** Fetch a category suggestion based on the current description. Idempotent. */
-  fetchSuggestionForDescription: () => Promise<void>
+  fetchSuggestionForDescription: () => Promise<void>  /**
+   * Load a draft into the open create form through the same setters a person
+   * uses, so it validates, saves and counts as unsaved work exactly like typing.
+   * Never touches the account, installments, recurrence or sharing. A no-op in
+   * edit mode.
+   */
+  applyDraft: (prefill: MovementFormPrefill) => void
 }
