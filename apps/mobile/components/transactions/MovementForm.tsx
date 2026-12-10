@@ -410,7 +410,9 @@ export function MovementForm({
   return (
     <View className="flex-col gap-5">
       {/* Tab selector — two-row wrapping pill group (see design 1b). Hidden in
-          edit mode: the type is immutable (shown as a context row). */}
+          edit mode: the type is immutable (shown as a context row). While a
+          receipt is being read the other types are locked: the read lands in
+          whatever tab is open when it ends (issue #223, spec `receipt-scan`). */}
       {!isEdit && (
         <View
           accessibilityRole="radiogroup"
@@ -423,9 +425,12 @@ export function MovementForm({
               <Pressable
                 key={tab}
                 onPress={() => form.setTab(tab)}
+                disabled={scanning && !active}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: active }}
-                className={`flex-1 items-center rounded-lg px-3.5 py-1.5 ${active ? 'bg-card' : ''}`}
+                accessibilityState={{ selected: active, disabled: scanning && !active }}
+                className={`flex-1 items-center rounded-lg px-3.5 py-1.5 ${active ? 'bg-card' : ''} ${
+                  scanning && !active ? 'opacity-40' : ''
+                }`}
               >
                 <Text className={`text-sm font-bold ${active ? 'text-text' : 'text-text-muted'}`}>
                   {t(`transactions.types.${tab}`)}
@@ -436,11 +441,12 @@ export function MovementForm({
           {form.secondaryTabs.length > 0 && (
             <Pressable
               onPress={() => setOtrosOpen(true)}
+              disabled={scanning}
               accessibilityRole="button"
-              accessibilityState={{ selected: form.isSecondaryTab }}
+              accessibilityState={{ selected: form.isSecondaryTab, disabled: scanning }}
               className={`flex-1 flex-row items-center justify-center gap-1 rounded-lg px-3 py-1.5 ${
                 form.isSecondaryTab ? 'bg-card' : ''
-              }`}
+              } ${scanning ? 'opacity-40' : ''}`}
             >
               <Text
                 className={`text-sm font-bold ${form.isSecondaryTab ? 'text-text' : 'text-text-muted'}`}

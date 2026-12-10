@@ -1000,6 +1000,9 @@ export const MovementForm = ({
   )
 
   // ── Type selector — create only ─────────────────────────────────────────────
+  // While a receipt is being read the other types are locked: the read lands in
+  // whatever tab is open when it ends, so leaving Gasto mid-read would load the
+  // ticket into an Ingreso (issue #223, spec `receipt-scan`).
   // In edit the type is immutable, so there is no selector at all: neither the
   // mobile strip nor the desktop Segmented in a disabled state. A control that
   // can't be operated is chrome that looks interactive and isn't — and "Otros"
@@ -1019,7 +1022,8 @@ export const MovementForm = ({
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className={`flex-1 rounded-[9px] px-3 py-2 text-sm font-bold transition-colors ${
+              disabled={scanning && !active}
+              className={`flex-1 rounded-[9px] px-3 py-2 text-sm font-bold transition-colors disabled:opacity-40 ${
                 active ? 'bg-card text-text shadow-sm' : 'text-text-muted'
               }`}
             >
@@ -1035,7 +1039,8 @@ export const MovementForm = ({
             trigger={
               <button
                 type="button"
-                className={`inline-flex flex-1 items-center justify-center gap-1 rounded-[9px] px-3 py-2 text-sm font-bold transition-colors ${
+                disabled={scanning}
+                className={`inline-flex flex-1 items-center justify-center gap-1 rounded-[9px] px-3 py-2 text-sm font-bold transition-colors disabled:opacity-40 ${
                   isSecondaryTab ? 'bg-card text-text shadow-sm' : 'text-text-muted'
                 }`}
               >
@@ -1072,6 +1077,7 @@ export const MovementForm = ({
           options={(['expense', 'income', 'transfer', 'adjustment', 'exchange'] as Tab[]).map((k) => ({
             value: k,
             label: TAB_LABELS[k],
+            disabled: scanning && k !== tab,
           }))}
         />
       </div>
