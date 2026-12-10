@@ -1,15 +1,38 @@
 import { useMemo } from 'react'
-import { Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import type { BalanceCurrency } from '@grana/money-logic'
-import type { SharedExpenseItem } from '../../lib/shared/queries'
+import {
+  householdSpendingSplit,
+  householdSpendingTrend,
+  type SharedExpenseItem,
+} from '../../lib/shared/queries'
 import { useT } from '../../lib/locale-context'
 import { fmtMoney } from './money'
 import { CAT_FALLBACK } from './ui'
 
+type Member = { userId: string; fullName: string }
+
 type Props = {
   items: SharedExpenseItem[]
+  /** The month before the selected one, for the comparison line. */
+  priorItems: SharedExpenseItem[]
   monthLabel: string
+  /** Lowercase month name of the previous month ("octubre"). */
+  prevMonthLabel: string
+  /** Household members, current user first (stable colour per person). */
+  members: Member[]
 }
+
+// The currency the headline speaks: the per-person tranches must sum to it, so
+// they are read in the same one.
+const LEAD: BalanceCurrency = 'ARS'
+
+// Who-paid tranche colours. The same three the web hero uses, so a person keeps
+// their colour across platforms. Deliberately outside CAT_FALLBACK: the category
+// bar lives right below and the two must not read as the same scale.
+const MEMBER_COLORS = ['#3A6B8A', '#B56A5A', '#8A6E98']
+
+const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
 
 const sumBy = (
   items: SharedExpenseItem[],
@@ -48,10 +71,16 @@ function categories(items: SharedExpenseItem[], fallbackLabel: string): Cat[] {
 }
 
 // The Hogar spending hero: net household spend of the selected month (DEVENGADO)
-// as the protagonist, bimoneda (USD subordinate), the user's own net share, and
-// the category breakdown (stacked bar + legend). Navigable via the month nav.
+// as the protagonist, bimoneda (USD subordinate), the user's own net share, the
+// comparison with the previous month, who actually fronted the money, and the
+// category breakdown (stacked bar + legend). Navigable via the month nav.
 // Mirror of web's hero-section. Debt lives in its own DebtSection (today).
-export function SharedHero({ items, monthLabel }: Props) {
+//
+// It answers TWO questions about the same money and keeps them apart by label:
+// "Te toca" is what the split ASSIGNED to this user, and "Quién puso la plata"
+// is who FRONTED it. That they differ is not an error — it is where the debt in
+// the DebtSection comes from.
+export function SharedHero({ items, priorItems, monthLabel, prevMonthLabel, members }: Props) {
   const t = useT()
 
   const d = useMemo(() => {
@@ -59,14 +88,36 @@ export function SharedHero({ items, monthLabel }: Props) {
     const reimbARS = sumBy(items, 'ARS', 'reimbursement')
     const grossUSD = sumBy(items, 'USD', 'expense')
     const reimbUSD = sumBy(items, 'USD', 'reimbursement')
+    const split = householdSpendingSplit(items, LEAD, members)
     return {
       netARS: grossARS - reimbARS,
       ownNetARS: ownNet(items, 'ARS'),
       netUSD: grossUSD - reimbUSD,
       hasUSD: grossUSD > 0.01 || reimbUSD > 0.01,
       cats: categories(items, t('shared.split.shared_label')),
+      tranches: split.byMember.map((m, i) => ({
+        ...m,
+        label: firstName(m.memberName),
+        color: MEMBER_COLORS[i % MEMBER_COLORS.length],
+      })),
+      showWhoPaid: split.net > 0.01 && split.byMember.some((m) => m.net > 0.01),
+      trend: householdSpendingTrend(
+        grossARS - reimbARS,
+        householdSpendingSplit(priorItems, LEAD, members).net,
+      ),
     }
-  }, [items, t])
+  }, [items, priorItems, members, t])
+
+  const trendLine =
+    d.trend.kind === 'no_prior'
+      ? d.netARS > 0.01
+        ? t('shared.dashboard.trend_no_prior', { month: prevMonthLabel })
+        : null
+      : d.trend.kind === 'same'
+        ? t('shared.dashboard.trend_same', { month: prevMonthLabel })
+        : d.trend.kind === 'more'
+          ? t('shared.dashboard.trend_more', { pct: d.trend.percent, month: prevMonthLabel })
+          : t('shared.dashboard.trend_less', { pct: d.trend.percent, month: prevMonthLabel })
 
   return (
     <View className="overflow-hidden rounded-3xl bg-navy p-5">
@@ -74,6 +125,9 @@ export function SharedHero({ items, monthLabel }: Props) {
         {t('shared.dashboard.household_spend_net', { month: monthLabel })}
       </Text>
       <Text className="mt-1.5 text-3xl font-extrabold text-white">{fmtMoney(d.netARS, 'ARS')}</Text>
+      {trendLine && (
+        <Text className="mt-1.5 text-xs font-bold text-navy-muted">{trendLine}</Text>
+      )}
       <Text className="mt-1.5 text-xs font-medium text-navy-muted">
         {t('shared.dashboard.your_net_share', { amount: fmtMoney(d.ownNetARS, 'ARS') })}
       </Text>
@@ -84,6 +138,46 @@ export function SharedHero({ items, monthLabel }: Props) {
           </View>
           <Text className="text-xs font-bold text-white">{fmtMoney(d.netUSD, 'USD')}</Text>
           <Text className="text-[11px] text-navy-muted">{t('shared.dashboard.in_the_month')}</Text>
+        </View>
+      )}
+
+      {d.showWhoPaid && (
+        <View className="mt-4 border-t border-white/10 pt-4">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-[10px] font-bold uppercase tracking-wider text-navy-muted">
+              {t('shared.dashboard.who_paid')}
+            </Text>
+            {/* The currency is implicit (these tranches sum to the headline),
+                but a household that also moves USD deserves it said out loud. */}
+            {d.hasUSD && (
+              <View className="rounded-full bg-white/10 px-2 py-0.5">
+                <Text className="text-[10px] font-bold text-navy-muted">{LEAD}</Text>
+              </View>
+            )}
+          </View>
+          <View className="mt-3 h-2.5 flex-row overflow-hidden rounded-md bg-white/10">
+            {d.tranches
+              .filter((m) => m.percent > 0)
+              .map((m) => (
+                <View key={m.memberId} style={{ width: `${m.percent}%`, backgroundColor: m.color }} />
+              ))}
+          </View>
+          <View className="mt-3 flex-col gap-1.5">
+            {d.tranches.map((m) => (
+              <View key={m.memberId} className="flex-row items-center gap-2">
+                <View className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: m.color }} />
+                <Text className="flex-1 text-[13px] font-bold text-white" numberOfLines={1}>
+                  {m.label}
+                </Text>
+                <Text className="text-[13px] font-extrabold text-white">
+                  {fmtMoney(m.net, LEAD)}
+                </Text>
+                <Text className="w-9 text-right text-[11px] font-semibold text-navy-muted">
+                  {Math.round(m.percent)}%
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
       )}
 
@@ -112,6 +206,29 @@ export function SharedHero({ items, monthLabel }: Props) {
                 </Text>
               </View>
             ))}
+          </View>
+
+          {/* The month's full list, reserved. The movements feed cannot filter a
+              household yet, so the access exists disabled rather than opening a
+              screen that would show the wrong rows. The "soon" label is visible
+              text, not a tooltip: there is no hover on a phone, and a dead
+              control with no explanation reads as a broken one. */}
+          <View className="mt-3 border-t border-white/10 pt-3">
+            <Pressable
+              disabled
+              accessibilityRole="button"
+              accessibilityState={{ disabled: true }}
+              className="flex-row items-center justify-center gap-2 rounded-xl bg-white/5 py-2.5"
+            >
+              <Text className="text-[13px] font-bold text-navy-muted">
+                {t('shared.dashboard.view_all')}
+              </Text>
+              <View className="rounded-full bg-white/10 px-2 py-0.5">
+                <Text className="text-[10px] font-bold uppercase tracking-wide text-navy-muted">
+                  {t('shared.dashboard.soon')}
+                </Text>
+              </View>
+            </Pressable>
           </View>
         </View>
       )}

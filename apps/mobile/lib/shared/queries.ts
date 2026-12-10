@@ -79,3 +79,12 @@ export function getSharedExpenses(
 ): Promise<SharedExpenseItem[]> {
   return getSharedExpensesImpl(supabase, opts)
 }
+
+// Pure derivations: no Supabase client to inject, so they pass straight through.
+// Re-exported from here so the screens keep one import for the whole domain.
+export {
+  householdSpendingSplit,
+  householdSpendingTrend,
+  activeCurrencies,
+} from '@grana/shared'
+export type { HouseholdSpendingSplit, MemberContribution, SpendingTrend } from '@grana/shared'

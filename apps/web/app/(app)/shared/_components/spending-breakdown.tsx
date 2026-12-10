@@ -113,6 +113,26 @@ export function SpendingBreakdown({
               )
             })}
           </div>
+
+          {/* The month's full list, reserved. The movements list cannot filter a
+              household yet (no "only shared" filter, and it reads nothing from
+              the URL), so the access exists disabled rather than navigating to a
+              screen that would show the wrong rows. The "soon" label is VISIBLE
+              text, not a tooltip: there is no hover on a phone, and a dead
+              control with no explanation reads as a broken one. */}
+          <div className="mt-3 border-t border-navy-border pt-3">
+            <button
+              type="button"
+              disabled
+              aria-disabled
+              className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-white/5 py-2 text-[12.5px] font-bold text-navy-muted"
+            >
+              {t('dashboard.view_all')}
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">
+                {t('dashboard.soon')}
+              </span>
+            </button>
+          </div>
         </>
       )}
     </div>

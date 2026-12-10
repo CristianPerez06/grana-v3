@@ -36,3 +36,12 @@ export {
   deleteSettlementCore,
   type SharedMutationResult,
 } from './mutations'
+
+export {
+  householdSpendingSplit,
+  householdSpendingTrend,
+  activeCurrencies,
+  type HouseholdSpendingSplit,
+  type MemberContribution,
+  type SpendingTrend,
+} from './spending'
