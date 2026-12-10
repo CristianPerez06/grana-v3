@@ -7,13 +7,15 @@ import { Button } from '../ui/Button'
 import { Spinner } from '../ui/Spinner'
 import { colors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
-import { draftToPrefill, toCatalog, type ScanCategory, type ScanOutcome } from '@grana/receipt-scan'
+import {
+  JPEG_QUALITY,
+  draftToPrefill,
+  scanPhotoSize,
+  toCatalog,
+  type ScanCategory,
+  type ScanOutcome,
+} from '@grana/receipt-scan'
 import { scanReceipt, warnScanFailure, type ReceiptScanConfig } from '../../lib/receipt-scan/client'
-
-// The width the extraction was measured at; a phone photo this size stays far
-// below the host's request-body limit.
-const MAX_WIDTH = 1568
-const JPEG_QUALITY = 0.85
 
 type Source = 'camera' | 'library'
 
@@ -113,9 +115,15 @@ async function pickPhoto(source: Source): Promise<string | null> {
   const asset = result.canceled ? undefined : result.assets[0]
   if (!asset) return null
 
-  const context = ImageManipulator.manipulate(asset.uri)
-  if (asset.width > MAX_WIDTH) context.resize({ width: MAX_WIDTH })
-  const image = await context.renderAsync()
+  // Measure the photo as rendered, not the picker's `width`/`height`: those can
+  // be the stored, pre-rotation size, and the cap applies to the upright long
+  // edge (a tall receipt is capped by its height).
+  const upright = await ImageManipulator.manipulate(asset.uri).renderAsync()
+  const size = scanPhotoSize(upright.width, upright.height)
+  const image =
+    size.width === upright.width
+      ? upright
+      : await ImageManipulator.manipulate(upright).resize(size).renderAsync()
   // Base64 rather than a file URI: see `scanReceipt`. The bytes only live in
   // memory for the request; nothing is written anywhere we keep.
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY, base64: true })
