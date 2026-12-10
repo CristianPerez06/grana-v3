@@ -28,5 +28,5 @@
 ## 5. Cierre
 
 - [x] 5.1 `pnpm lint`, `pnpm lint:mobile`, `pnpm typecheck`, `pnpm typecheck:mobile`, `pnpm build` y los tests del paquete `shared`
-- [ ] 5.2 Archivar el change y sincronizar el spec maestro en la branch; `pnpm openspec:check` en verde
+- [x] 5.2 Archivar el change y sincronizar el spec maestro en la branch; `pnpm openspec:check` en verde
 - [ ] 5.3 QA del usuario: web en ancho de teléfono y escritorio, nativo en device; mes con reintegros, mes sin mes anterior, miembro con neto negativo
