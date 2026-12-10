@@ -2102,7 +2102,7 @@
       "current_account_action": "Ver el detalle",
       "to_settle": "Para saldar",
       "household_spend_net": "Gasto del hogar · neto",
-      "your_net_share": "Te toca {amount} · la mitad",
+      "your_net_share": "Te toca {amount}",
       "your_net_share_usd": "{amount} en dólares",
       "gross_label": "Gastaron",
       "reimb_label": "Reintegros",

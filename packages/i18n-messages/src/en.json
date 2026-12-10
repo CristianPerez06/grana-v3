@@ -2102,7 +2102,7 @@
       "current_account_action": "View the detail",
       "to_settle": "To settle",
       "household_spend_net": "Household spend · net",
-      "your_net_share": "Your share: {amount} · half",
+      "your_net_share": "Your share: {amount}",
       "your_net_share_usd": "{amount} in dollars",
       "gross_label": "Spent",
       "reimb_label": "Reimbursements",
