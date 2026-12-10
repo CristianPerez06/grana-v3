@@ -25,3 +25,18 @@ export const monthShort = (ym: string): string => {
   const [y, m] = ym.split('-').map(Number)
   return new Date(y, m - 1, 1).toLocaleDateString('es-AR', { month: 'short' }).replace('.', '')
 }
+
+/** Bare lowercase month name ("diciembre") from a `YYYY-MM`. Used by the debt
+ *  decomposition, which names the month instead of saying "este mes": that card
+ *  is anchored to today and does not follow the month navigator, so a relative
+ *  word would be ambiguous while the navigator sits somewhere else. */
+export const monthName = (ym: string): string => {
+  const [y, m] = ym.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('es-AR', { month: 'long' })
+}
+
+/** The `YYYY-MM` before the given one. */
+export const previousMonth = (ym: string): string => {
+  const [y, m] = ym.split('-').map(Number)
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
+}

@@ -10,7 +10,7 @@ import { Settings } from 'lucide-react-native'
 import { getTodayAR } from '@grana/money-logic'
 import {
   getHousehold,
-  getHouseholdDebt,
+  getHouseholdDebtRollforward,
   getPendingSettlements,
   getSharedAccruedMovements,
 } from '../../../../lib/shared/queries'
@@ -140,7 +140,10 @@ function ActiveState({
     month: 'long',
   })
 
-  const debtQuery = useQuery({ queryKey: ['shared', 'debt'], queryFn: () => getHouseholdDebt() })
+  const debtQuery = useQuery({
+    queryKey: ['shared', 'debt-rollforward'],
+    queryFn: () => getHouseholdDebtRollforward(),
+  })
   const pendingQuery = useQuery({ queryKey: ['shared', 'pending'], queryFn: getPendingSettlements })
   const accruedQuery = useQuery({
     queryKey: ['shared', 'accrued', ym],
@@ -182,7 +185,7 @@ function ActiveState({
 
       {debtQuery.data && (
         <DebtSection
-          debt={debtQuery.data}
+          roll={debtQuery.data}
           youId={youId}
           youName={youName}
           partnerName={partnerName}

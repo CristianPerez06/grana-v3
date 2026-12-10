@@ -316,7 +316,7 @@ describe('computeHouseholdBalances', () => {
       expenseSplit({ memberId: B, movementOwnerId: A, amountAssigned: 50 }),
     ]
     const settlements: DebtSettlement[] = [
-      { currencyCode: 'ARS', payerId: B, receiverId: A, amount: 40, counts: true },
+      { currencyCode: 'ARS', payerId: B, receiverId: A, amount: 40, counts: true, date: '2026-01-20' },
     ]
     const balances = computeHouseholdBalances(splits, settlements, 'ARS')
     expect(pairwiseDebt(balances, A, B)).toEqual({ kind: 'owes', from: B, to: A, amount: 10 })

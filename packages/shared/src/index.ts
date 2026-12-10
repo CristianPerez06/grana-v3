@@ -8,6 +8,7 @@ export type {
   Household,
   HouseholdMember,
   DebtByCurrency,
+  DebtRollforwardByCurrency,
   PendingSettlement,
   SharedExpenseItem,
 } from './types'
@@ -15,6 +16,7 @@ export type {
 export {
   getHousehold,
   getHouseholdDebt,
+  getHouseholdDebtRollforward,
   getHouseholdOutlook,
   getCurrentAccount,
   getPendingSettlements,

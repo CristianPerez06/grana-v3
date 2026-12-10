@@ -6,6 +6,7 @@ import {
   gateSplit,
   getTodayAR,
   householdDebtAt,
+  householdDebtRollforward,
   householdOutlook,
   type BalanceCurrency,
   type CurrentAccount,
@@ -16,6 +17,7 @@ import {
 } from '@grana/money-logic'
 import type {
   DebtByCurrency,
+  DebtRollforwardByCurrency,
   Household,
   PendingSettlement,
   SharedExpenseItem,
@@ -341,6 +343,9 @@ function toDebtSettlements(rows: SettlementRow[]): DebtSettlement[] {
             receiverId: s.receiver_id,
             amount: s.amount,
             counts: true,
+            // Same date the ledger projection uses, so a settlement lands in the
+            // month the money actually moved.
+            date: s.resolved_at ?? s.created_at,
           },
         ]
       : [],
@@ -408,6 +413,39 @@ export async function getHouseholdDebt(
   const result = {} as DebtByCurrency
   for (const currency of CURRENCIES) {
     result[currency] = householdDebtAt(projectable, debtSettlements, currency, ref, a, b)
+  }
+  return result
+}
+
+// ── getHouseholdDebtRollforward ───────────────────────────────────────────────
+
+/** The debt per currency plus where it came from: what was already owed when
+ *  `asOf`'s month began, and what that month moved. Same inputs and one read —
+ *  `closing` is the very figure `getHouseholdDebt` returns, so a surface that
+ *  shows the decomposition reads this instead of both. */
+export async function getHouseholdDebtRollforward(
+  supabase: GranaSupabaseClient,
+  asOf?: string,
+): Promise<DebtRollforwardByCurrency | null> {
+  const household = await getHousehold(supabase)
+  if (!household || household.members.length < 2) return null
+
+  const ref = asOf ?? formatDateISO(getTodayAR())
+  const { projectable, settlements } = await collectDebtInputs(supabase, household.id)
+  const debtSettlements = toDebtSettlements(settlements)
+  const [a, b] = household.members.map((m) => m.userId)
+
+  const result = {} as DebtRollforwardByCurrency
+  for (const currency of CURRENCIES) {
+    result[currency] = householdDebtRollforward(
+      projectable,
+      debtSettlements,
+      currency,
+      ref.slice(0, 7),
+      ref,
+      a,
+      b,
+    )
   }
   return result
 }

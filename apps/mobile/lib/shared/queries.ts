@@ -8,6 +8,7 @@ import { supabase } from '../supabase'
 import {
   getHousehold as getHouseholdImpl,
   getHouseholdDebt as getHouseholdDebtImpl,
+  getHouseholdDebtRollforward as getHouseholdDebtRollforwardImpl,
   getCurrentAccount as getCurrentAccountImpl,
   getPendingSettlements as getPendingSettlementsImpl,
   getSharedAccruedMovements as getSharedAccruedMovementsImpl,
@@ -17,6 +18,7 @@ import type {
   Household,
   HouseholdMember,
   DebtByCurrency,
+  DebtRollforwardByCurrency,
   PendingSettlement,
   SharedExpenseItem,
   CurrentAccountData,
@@ -27,6 +29,7 @@ export type {
   Household,
   HouseholdMember,
   DebtByCurrency,
+  DebtRollforwardByCurrency,
   PendingSettlement,
   SharedExpenseItem,
   CurrentAccountData,
@@ -41,6 +44,13 @@ export function getHousehold(): Promise<Household | null> {
 /** Net pairwise debt per currency at `asOf` (defaults to today). */
 export function getHouseholdDebt(asOf?: string): Promise<DebtByCurrency | null> {
   return getHouseholdDebtImpl(supabase, asOf)
+}
+
+/** The debt per currency plus where it came from (opening + month = today). */
+export function getHouseholdDebtRollforward(
+  asOf?: string,
+): Promise<DebtRollforwardByCurrency | null> {
+  return getHouseholdDebtRollforwardImpl(supabase, asOf)
 }
 
 /** The household current account (extracto + ecuación + saldo + projection). */

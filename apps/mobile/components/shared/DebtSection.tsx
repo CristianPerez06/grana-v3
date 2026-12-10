@@ -1,22 +1,29 @@
 import { Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
-import type { BalanceCurrency } from '@grana/money-logic'
-import type { DebtByCurrency } from '../../lib/shared/queries'
+import { getTodayAR, type BalanceCurrency, type PairwiseDebt } from '@grana/money-logic'
+import type { DebtRollforwardByCurrency } from '../../lib/shared/queries'
 import { Button } from '../ui/Button'
-import { useT } from '../../lib/locale-context'
+import { useLocale, useT } from '../../lib/locale-context'
 import { colors } from '../../lib/colors'
 import { fmtMoney } from './money'
 import { CARD } from './ui'
 
 type Props = {
-  debt: DebtByCurrency
+  roll: DebtRollforwardByCurrency
   youId: string
   youName: string
   partnerName: string
 }
 
+const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
 const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] ?? ''
 const initial = (n: string) => (n.trim()[0] || '?').toUpperCase()
+
+/** The `YYYY-MM` before the given one. */
+const previousMonth = (ym: string): string => {
+  const [y, m] = ym.split('-').map(Number)
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
+}
 
 function Avatar({ name, color }: { name: string; color: string }) {
   return (
@@ -29,16 +36,72 @@ function Avatar({ name, color }: { name: string; color: string }) {
   )
 }
 
+/**
+ * One line of where the balance came from. The label is the only part allowed to
+ * shrink (`numberOfLines`), so a long month or first name costs letters of the
+ * label and never pushes the figure out of the card.
+ */
+function BreakdownRow({
+  label,
+  debt,
+  currency,
+  youId,
+  nameOf,
+  settledText,
+}: {
+  label: string
+  debt: PairwiseDebt
+  currency: BalanceCurrency
+  youId: string
+  nameOf: (id: string) => string
+  settledText: string
+}) {
+  return (
+    <View className="flex-row items-baseline gap-2">
+      <Text numberOfLines={1} className="flex-1 text-[11.5px] font-semibold text-text-soft">
+        {label}
+      </Text>
+      {debt.kind === 'settled' ? (
+        <Text className="text-[11.5px] font-semibold text-text-muted">{settledText}</Text>
+      ) : (
+        <>
+          {/* Each line carries its own direction: the month can move the balance
+              the opposite way to what was already owed. */}
+          <Text className="text-[10px] font-extrabold tracking-wide text-text-muted">
+            {initial(nameOf(debt.from))} → {initial(nameOf(debt.to))}
+          </Text>
+          <Text
+            className={`text-[12.5px] font-bold ${
+              debt.to === youId ? 'text-positive' : 'text-negative'
+            }`}
+          >
+            {fmtMoney(debt.amount, currency)}
+          </Text>
+        </>
+      )}
+    </View>
+  )
+}
+
 // "Qué se deben hoy" — the net debt strip, today-anchored (does NOT follow the
 // month navigator). Bimoneda: ARS leads with the two-member avatars + a
-// directional bar, USD subordinate as a pill. Natural language, never jargon.
-// Mirror of web's debt-section.
-export function DebtSection({ debt, youId, youName, partnerName }: Props) {
+// directional bar, USD subordinate as a pill. Below them, where that figure
+// came from: what was already owed when the month began and what the month
+// moved, one group per currency that has something to decompose. Stacked, not
+// side by side as on a wide screen — there is no width here for both. Natural
+// language, never jargon. Mirror of web's debt-section.
+export function DebtSection({ roll, youId, youName, partnerName }: Props) {
   const t = useT()
+  const locale = useLocale()
   const router = useRouter()
 
   const you = firstName(youName)
   const partner = firstName(partnerName)
+  const nameOf = (id: string) => (id === youId ? you : partner)
+
+  // `closing` is the debt today — the figure this card has always shown. The
+  // decomposition explains it; it does not replace it.
+  const debt = { ARS: roll.ARS.closing, USD: roll.USD.closing }
 
   const balanceForYou = (cur: BalanceCurrency): number => {
     const d = debt[cur]
@@ -49,10 +112,31 @@ export function DebtSection({ debt, youId, youName, partnerName }: Props) {
   const usd = balanceForYou('USD')
   const arsSettled = Math.abs(ars) < 0.01
   const usdSettled = Math.abs(usd) < 0.01
-  const youOwe = (['ARS', 'USD'] as const).some((c) => {
+  const youOwe = CURRENCIES.some((c) => {
     const d = debt[c]
     return d?.kind === 'owes' && d.from === youId
   })
+
+  // The month is named, not called "this month": this card is anchored to today
+  // and does not follow the month navigator, so a relative word would be
+  // ambiguous while the navigator sits somewhere else.
+  const today = getTodayAR()
+  const ym = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+  const intlLocale = locale === 'en' ? 'en-US' : 'es-AR'
+  const nameOfMonth = (m: string) => {
+    const [y, mm] = m.split('-').map(Number)
+    return new Date(y, mm - 1, 1).toLocaleDateString(intlLocale, { month: 'long' })
+  }
+  const thisMonthLabel = nameOfMonth(ym)
+  const lastMonthLabel = nameOfMonth(previousMonth(ym))
+
+  // A currency earns a decomposition only when it has something to decompose.
+  const decomposed = CURRENCIES.filter(
+    (c) =>
+      roll[c].opening.kind === 'owes' ||
+      roll[c].month.kind === 'owes' ||
+      roll[c].closing.kind === 'owes',
+  )
 
   return (
     <View className={`${CARD} p-5`}>
@@ -109,6 +193,36 @@ export function DebtSection({ debt, youId, youName, partnerName }: Props) {
           </Text>
         </View>
       </View>
+
+      {decomposed.length > 0 && (
+        <View className="mt-4 flex-col gap-3 border-t border-border-soft pt-4">
+          {decomposed.map((c) => (
+            <View key={c} className="flex-col gap-1.5">
+              {(decomposed.length > 1 || c !== 'ARS') && (
+                <Text className="text-[9.5px] font-extrabold uppercase tracking-wide text-text-soft">
+                  {c}
+                </Text>
+              )}
+              <BreakdownRow
+                label={t('shared.dashboard.debt_until', { month: lastMonthLabel })}
+                debt={roll[c].opening}
+                currency={c}
+                youId={youId}
+                nameOf={nameOf}
+                settledText={t('shared.dashboard.debt_was_even')}
+              />
+              <BreakdownRow
+                label={thisMonthLabel}
+                debt={roll[c].month}
+                currency={c}
+                youId={youId}
+                nameOf={nameOf}
+                settledText={t('shared.dashboard.debt_unchanged')}
+              />
+            </View>
+          ))}
+        </View>
+      )}
 
       <View className="mt-4 flex-row items-center gap-2 border-t border-border-soft pt-4">
         {youOwe && (

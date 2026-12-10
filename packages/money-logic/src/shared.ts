@@ -89,6 +89,10 @@ export type DebtSettlement = {
   receiverId: string
   amount: number | string
   counts: boolean
+  /** When the money moved — 'YYYY-MM-DD' or a full timestamp. The debt at a
+   *  given moment counts every settlement regardless; this places each one in a
+   *  month when the balance is decomposed into where it came from. */
+  date: string
 }
 
 /** Net balance per member id, in `number` form. Positive = owed; negative = owes. */
@@ -231,6 +235,77 @@ export function householdDebtAt(
 ): PairwiseDebt {
   const gated = splits.map((s) => gateSplit(s, asOf))
   return pairwiseDebt(computeHouseholdBalances(gated, settlements, currency), memberA, memberB)
+}
+
+// ─── Where the debt came from ────────────────────────────────────────────────
+
+/** 'YYYY-MM' of the month a split enters the debt. A card split enters when its
+ *  statement falls due; a reimbursement "a cuenta" when it was received; anything
+ *  else on the movement's own accounting date. */
+const splitDebtMonth = (s: ProjectableSplit): string => {
+  if (s.gateDueDate) return s.gateDueDate.slice(0, 7)
+  if (s.movementKind === 'reimbursement' && s.receivedAt) return s.receivedAt.slice(0, 7)
+  return s.date.slice(0, 7)
+}
+
+/** Today's debt and the two terms it is made of. */
+export type DebtRollforward = {
+  /** What was already owed when the month began. */
+  opening: PairwiseDebt
+  /** What the month moved. A direction of its own, which can be the opposite of
+   *  `opening`'s; `settled` means the debt did not move at all. */
+  month: PairwiseDebt
+  /** The debt today — the same figure `householdDebtAt` derives, untouched. */
+  closing: PairwiseDebt
+}
+
+/**
+ * Where today's debt came from: what was already owed when `month` began, and
+ * what `month` moved.
+ *
+ * `closing` is the debt today, derived exactly as before. `opening` runs the
+ * same engine over a FILTERED input — only the rows that had entered the debt
+ * before `month` — and the month's movement falls out as the difference.
+ *
+ * Deriving the movement instead of computing it is the point: `opening + month
+ * === closing` then holds by construction, not because two computations happened
+ * to agree. It is also why this cannot be done by asking `householdDebtAt` for a
+ * past date: `asOf` gates whether each expense's impact month has arrived, but
+ * lets every settlement through whenever it was paid, so a past date subtracts
+ * payments that had not happened yet and returns a plausible, wrong number.
+ * Filtering the rows — splits by their impact month, settlements by their own
+ * date — is what makes the opening true, and reusing the engine is what keeps
+ * the signs, the reimbursements and the contra entries in one place.
+ *
+ * Pure: no I/O, no clock.
+ */
+export function householdDebtRollforward(
+  splits: ProjectableSplit[],
+  settlements: DebtSettlement[],
+  currency: BalanceCurrency,
+  /** 'YYYY-MM' of the month being decomposed. */
+  month: string,
+  /** Reference date for the gate of `closing` — normally today. */
+  asOf: string,
+  memberA: string,
+  memberB: string,
+): DebtRollforward {
+  const gated = splits.map((s) => gateSplit(s, asOf))
+  const closingBalances = computeHouseholdBalances(gated, settlements, currency)
+
+  const openingBalances = computeHouseholdBalances(
+    splits.filter((s) => splitDebtMonth(s) < month).map((s) => gateSplit(s, asOf)),
+    settlements.filter((t) => t.date.slice(0, 7) < month),
+    currency,
+  )
+
+  const moved = (closingBalances[memberA] ?? 0) - (openingBalances[memberA] ?? 0)
+
+  return {
+    opening: pairwiseDebt(openingBalances, memberA, memberB),
+    month: pairwiseDebt({ [memberA]: moved, [memberB]: -moved }, memberA, memberB),
+    closing: pairwiseDebt(closingBalances, memberA, memberB),
+  }
 }
 
 /** One movement that lands in a projected month, with its effect on A. */
