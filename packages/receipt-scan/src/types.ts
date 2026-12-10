@@ -10,7 +10,7 @@ export type ReceiptIssue = {
   message: string
 }
 
-/** Only the draft fields the app reads; the service sends more (CUIT, items, payment). */
+/** The draft fields the app reads; anything else the service adds is ignored. */
 export type ReceiptDraft = {
   is_receipt: boolean
   date: string | null

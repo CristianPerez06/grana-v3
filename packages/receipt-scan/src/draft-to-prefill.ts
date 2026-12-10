@@ -17,7 +17,7 @@ type Context = {
   accountCurrencies: readonly ('ARS' | 'USD')[]
 }
 
-// Service field → form field. `cuit` and `payment` have no form field to point at.
+// Service field → form field.
 const FORM_FIELD: Record<string, ScanField> = {
   total: 'amount',
   currency: 'currency',
