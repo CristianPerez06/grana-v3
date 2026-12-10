@@ -37,6 +37,12 @@ import { colors } from '../../../../lib/colors'
 
 const ymOf = (year: number, month: number) => `${year}-${String(month).padStart(2, '0')}`
 
+/** `YYYY-MM` of the month before the given one. */
+const previousYm = (ym: string): string => {
+  const [y, m] = ym.split('-').map(Number)
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
+}
+
 export default function HomeScreen() {
   const t = useT()
   const router = useRouter()
@@ -85,6 +91,7 @@ export default function HomeScreen() {
             youId={household.members[0].userId}
             youName={household.members[0].fullName}
             partnerName={household.members[1].fullName}
+            members={household.members}
           />
         )}
       </KeyboardAwareScrollView>
@@ -113,10 +120,13 @@ function ActiveState({
   youId,
   youName,
   partnerName,
+  members,
 }: {
   youId: string
   youName: string
   partnerName: string
+  /** Household members, current user first (stable colour per person). */
+  members: { userId: string; fullName: string }[]
 }) {
   const t = useT()
   const locale = useLocale()
@@ -125,10 +135,15 @@ function ActiveState({
   const current = { year: today.getFullYear(), month: today.getMonth() + 1 }
   const [sel, setSel] = useState(current)
   const ym = ymOf(sel.year, sel.month)
+  const prevYm = previousYm(ym)
+  const intlLocale = locale === 'en' ? 'en-US' : 'es-AR'
 
-  const monthLabel = new Date(sel.year, sel.month - 1, 1)
-    .toLocaleDateString(locale === 'en' ? 'en-US' : 'es-AR', { month: 'long', year: 'numeric' })
-    .replace(/^\w/, (c) => c.toUpperCase())
+  // Just the month name, lowercase: the comparison line reads "20% más que en
+  // octubre", so the year would be noise and a capital letter mid-sentence.
+  const [prevYear, prevMonth] = prevYm.split('-').map(Number)
+  const prevMonthLabel = new Date(prevYear, prevMonth - 1, 1).toLocaleDateString(intlLocale, {
+    month: 'long',
+  })
 
   const debtQuery = useQuery({ queryKey: ['shared', 'debt'], queryFn: () => getHouseholdDebt() })
   const outlookQuery = useQuery({ queryKey: ['shared', 'outlook'], queryFn: () => getHouseholdOutlook() })
@@ -136,6 +151,12 @@ function ActiveState({
   const accruedQuery = useQuery({
     queryKey: ['shared', 'accrued', ym],
     queryFn: () => getSharedAccruedMovements(ym),
+  })
+  // The comparison's own read. It never blocks the hero: while it lands, the
+  // line is simply absent — a figure with no comparison is still an answer.
+  const priorQuery = useQuery({
+    queryKey: ['shared', 'accrued', prevYm],
+    queryFn: () => getSharedAccruedMovements(prevYm),
   })
   const recentQuery = useQuery({
     queryKey: ['shared', 'recent', ym],
@@ -161,7 +182,12 @@ function ActiveState({
       {accruedQuery.isPending ? (
         <HeroSkeleton />
       ) : (
-        <SharedHero items={accruedQuery.data ?? []} monthLabel={monthLabel} />
+        <SharedHero
+          items={accruedQuery.data ?? []}
+          priorItems={priorQuery.data ?? []}
+          prevMonthLabel={prevMonthLabel}
+          members={members}
+        />
       )}
 
       {debtQuery.data && (

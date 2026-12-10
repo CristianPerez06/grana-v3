@@ -26,10 +26,18 @@ export function SpendingBreakdown({
   slices,
   movements,
   fallbackLabel,
+  className = 'mt-5 border-t border-navy-border pt-4',
 }: {
   slices: Record<BalanceCurrency, BreakdownSlice[]>
   movements: BreakdownMovement[]
   fallbackLabel: string
+  /**
+   * The section's own chrome — the rule that separates it from what precedes it.
+   * A prop because the separator's SIDE depends on the layout the caller chose:
+   * stacked it is a rule on top, in two columns it is the divider on the left.
+   * Defaults to the stacked form, which is what a lone caller wants.
+   */
+  className?: string
 }) {
   const t = useTranslations('shared')
   const hasAny = CURRENCIES.some((c) => slices[c].length > 0)
@@ -39,7 +47,7 @@ export function SpendingBreakdown({
   const active = slices[currency]
 
   return (
-    <div className="mt-5 border-t border-navy-border pt-4">
+    <div className={className}>
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
           {t('dashboard.spent_on')}
@@ -112,6 +120,26 @@ export function SpendingBreakdown({
                 </details>
               )
             })}
+          </div>
+
+          {/* The month's full list, reserved. The movements list cannot filter a
+              household yet (no "only shared" filter, and it reads nothing from
+              the URL), so the access exists disabled rather than navigating to a
+              screen that would show the wrong rows. The "soon" label is VISIBLE
+              text, not a tooltip: there is no hover on a phone, and a dead
+              control with no explanation reads as a broken one. */}
+          <div className="mt-3 border-t border-navy-border pt-3">
+            <button
+              type="button"
+              disabled
+              aria-disabled
+              className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-white/5 py-2 text-[12.5px] font-bold text-navy-muted"
+            >
+              {t('dashboard.view_all')}
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">
+                {t('dashboard.soon')}
+              </span>
+            </button>
           </div>
         </>
       )}
