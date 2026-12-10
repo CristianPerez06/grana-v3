@@ -11,10 +11,8 @@ import { getTodayAR } from '@grana/money-logic'
 import {
   getHousehold,
   getHouseholdDebt,
-  getHouseholdOutlook,
   getPendingSettlements,
   getSharedAccruedMovements,
-  getSharedExpenses,
 } from '../../../../lib/shared/queries'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { MonthNavigator } from '../../../../components/ui/MonthNavigator'
@@ -23,13 +21,10 @@ import { SetupForm } from '../../../../components/shared/SetupForm'
 import { InviteCard } from '../../../../components/shared/InviteCard'
 import { SharedHero } from '../../../../components/shared/SharedHero'
 import { DebtSection } from '../../../../components/shared/DebtSection'
-import { OutlookSection } from '../../../../components/shared/OutlookSection'
-import { RecentSharedList } from '../../../../components/shared/RecentSharedList'
 import { PendingSettlementCard } from '../../../../components/shared/PendingSettlementCard'
 import {
   HeroSkeleton,
   HogarHomeSkeleton,
-  ListCardSkeleton,
 } from '../../../../components/shared/HogarSkeleton'
 import { CARD } from '../../../../components/shared/ui'
 import { useLocale, useT } from '../../../../lib/locale-context'
@@ -146,7 +141,6 @@ function ActiveState({
   })
 
   const debtQuery = useQuery({ queryKey: ['shared', 'debt'], queryFn: () => getHouseholdDebt() })
-  const outlookQuery = useQuery({ queryKey: ['shared', 'outlook'], queryFn: () => getHouseholdOutlook() })
   const pendingQuery = useQuery({ queryKey: ['shared', 'pending'], queryFn: getPendingSettlements })
   const accruedQuery = useQuery({
     queryKey: ['shared', 'accrued', ym],
@@ -157,10 +151,6 @@ function ActiveState({
   const priorQuery = useQuery({
     queryKey: ['shared', 'accrued', prevYm],
     queryFn: () => getSharedAccruedMovements(prevYm),
-  })
-  const recentQuery = useQuery({
-    queryKey: ['shared', 'recent', ym],
-    queryFn: () => getSharedExpenses({ month: ym }),
   })
 
   const monthIndex = (y: number, m: number) => y * 12 + (m - 1)
@@ -199,10 +189,6 @@ function ActiveState({
         />
       )}
 
-      {!outlookQuery.isPending && (
-        <OutlookSection outlook={outlookQuery.data ?? null} debt={debtQuery.data ?? null} youId={youId} />
-      )}
-
       {(pendingQuery.data ?? []).length > 0 && (
         <View className="flex-col gap-3">
           <Text className="px-1 text-sm font-extrabold text-text">
@@ -212,12 +198,6 @@ function ActiveState({
             <PendingSettlementCard key={s.id} settlement={s} />
           ))}
         </View>
-      )}
-
-      {recentQuery.isPending ? (
-        <ListCardSkeleton />
-      ) : (
-        <RecentSharedList items={recentQuery.data ?? []} youId={youId} />
       )}
     </View>
   )

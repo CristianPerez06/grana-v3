@@ -87,7 +87,6 @@ export function HogarHomeSkeleton() {
     <View className="flex-col gap-4">
       <SkeletonBlock className="h-9 w-full rounded-xl" />
       <HeroSkeleton />
-      <ListCardSkeleton />
     </View>
   )
 }
