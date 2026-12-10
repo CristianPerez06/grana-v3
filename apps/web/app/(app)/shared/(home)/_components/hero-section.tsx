@@ -64,6 +64,64 @@ const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
 //
 // The ink stays on the badge: the percentage itself is white in all three
 // cases, so the figure never changes colour under the eye while the month moves.
+/** Same geometry the Inicio donut uses: r=15.915 on a 36×36 box ⇒ circumference
+ *  ≈ 100, so `strokeDasharray` takes the percentage with no conversion. The
+ *  size is a CSS class and not a width attribute, so one element serves both
+ *  arrangements: a small ring beside the names on a narrow screen, a large one
+ *  above them in the card's narrow column. */
+const DONUT_R = 15.915
+const DONUT_STROKE = 4.2
+
+const WhoPaidDonut = ({
+  arcs,
+}: {
+  arcs: { id: string; percent: number; offset: number; color: string }[]
+}) => (
+  <svg
+    viewBox="0 0 36 36"
+    aria-hidden
+    className="size-[92px] flex-none lg:size-[150px]"
+  >
+    {/* The track, so a ring that does not close still reads as a ring. */}
+    <circle
+      cx="18"
+      cy="18"
+      r={DONUT_R}
+      fill="none"
+      stroke="rgba(255,255,255,0.1)"
+      strokeWidth={DONUT_STROKE}
+    />
+    {arcs.map((a) => (
+      <circle
+        key={a.id}
+        cx="18"
+        cy="18"
+        r={DONUT_R}
+        fill="none"
+        stroke={a.color}
+        strokeWidth={DONUT_STROKE}
+        strokeDasharray={`${a.percent} ${100 - a.percent}`}
+        strokeDashoffset={-a.offset}
+        transform="rotate(-90 18 18)"
+      />
+    ))}
+  </svg>
+)
+
+/** Cumulative start angle per tranche, in percent. Only tranches that actually
+ *  took a share get an arc — a member whose net came out negative has no slice,
+ *  exactly as they had no segment in the bar this replaced. */
+const donutArcs = (tranches: { memberId: string; percent: number; color: string }[]) => {
+  let offset = 0
+  return tranches
+    .filter((m) => m.percent > 0)
+    .map((m) => {
+      const arc = { id: m.memberId, percent: m.percent, offset, color: m.color }
+      offset += m.percent
+      return arc
+    })
+}
+
 const TREND_ICON = { more: ArrowUpRight, less: ArrowDownRight, same: Minus } as const
 const TREND_BADGE = {
   more: 'bg-warning/15 text-warning',
@@ -339,36 +397,35 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
                 </span>
               )}
             </div>
-            <div className="mt-3 flex h-[11px] overflow-hidden rounded-md bg-white/10">
-              {tranches
-                .filter((m) => m.percent > 0)
-                .map((m) => (
-                  <span
-                    key={m.memberId}
-                    style={{ width: `${m.percent}%`, backgroundColor: m.color }}
-                  />
+            {/* A ring, not a bar. In the card's narrow column a full-width
+                bar left the column mostly empty while the categories beside
+                it ran long; a ring uses the height the taller column
+                dictates. The two pieces swap arrangement rather than form:
+                ring beside the names on a narrow screen, ring above them
+                once the column is narrow and tall. */}
+            <div className="mt-3.5 flex items-center gap-4 lg:flex-col lg:gap-4">
+              <WhoPaidDonut arcs={donutArcs(tranches)} />
+              <ul className="flex min-w-0 flex-1 flex-col gap-1.5 lg:w-full lg:flex-none">
+                {tranches.map((m) => (
+                  <li key={m.memberId} className="flex items-center gap-2">
+                    <span
+                      aria-hidden
+                      className="size-2.5 flex-none rounded-sm"
+                      style={{ backgroundColor: m.color }}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">
+                      {m.label}
+                    </span>
+                    <span className="tabular-nums text-[13px] font-extrabold text-white">
+                      {fmtMoney(m.net, LEAD)}
+                    </span>
+                    <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-navy-muted">
+                      {Math.round(m.percent)}%
+                    </span>
+                  </li>
                 ))}
+              </ul>
             </div>
-            <ul className="mt-3 flex flex-col gap-1.5">
-              {tranches.map((m) => (
-                <li key={m.memberId} className="flex items-center gap-2">
-                  <span
-                    aria-hidden
-                    className="size-2.5 flex-none rounded-sm"
-                    style={{ backgroundColor: m.color }}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">
-                    {m.label}
-                  </span>
-                  <span className="tabular-nums text-[13px] font-extrabold text-white">
-                    {fmtMoney(m.net, LEAD)}
-                  </span>
-                  <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-navy-muted">
-                    {Math.round(m.percent)}%
-                  </span>
-                </li>
-              ))}
-            </ul>
           </section>
 
           <SpendingBreakdown
