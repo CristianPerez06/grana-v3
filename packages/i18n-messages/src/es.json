@@ -2104,7 +2104,7 @@
       "spent_together": "Gastaron juntos en {month}",
       "your_month_share": "Tu parte del mes: {amount}",
       "in_the_month": "en el mes",
-      "household_spend_net": "Gasto del hogar · neto en {month}",
+      "household_spend_net": "Gasto del hogar · neto",
       "gross_amount": "Gastaron {amount}",
       "reimb_amount": "Reintegros −{amount}",
       "your_net_share": "Te toca {amount} · la mitad",

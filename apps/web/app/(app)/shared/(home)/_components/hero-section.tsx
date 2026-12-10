@@ -170,34 +170,35 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
 
   return (
     <article className="bg-hero-navy text-white relative overflow-hidden rounded-3xl border border-navy-border p-5 shadow-[0_24px_60px_-42px_rgba(11,26,43,0.48)] sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
-          {t('dashboard.household_spend_net', { month: monthLabel(ym) })}
+      {/* The chip is pinned to the corner and the title wraps inside its own
+          box, rather than both wrapping as flex items: with flex-wrap the chip
+          fell to the next line at phone width and, alone on that line, landed
+          at the LEFT — a dollar figure floating above an unrelated peso one. */}
+      <div className="flex items-start justify-between gap-3">
+        <p className="min-w-0 text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
+          {t('dashboard.household_spend_net')}
         </p>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold">
+        <span className="inline-flex flex-none items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold">
           <span className="text-emerald-300">USD</span>
           <span className="tabular-nums text-white">{fmtMoney(netOf('USD'), 'USD')}</span>
           <span className="text-navy-muted">{t('dashboard.net_in_usd')}</span>
         </span>
       </div>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:gap-x-8">
-        <div>
-          <span className="text-[11px] font-semibold text-navy-muted">{t('dashboard.net_cost')}</span>
-          <span className="mt-1 block text-[28px] font-black leading-none tabular-nums text-white sm:text-[38px]">
-            {fmtMoney(netOf('ARS'), 'ARS')}
-          </span>
-        </div>
-        <div className="text-[12px] font-semibold leading-relaxed text-navy-muted">
-          <div className="flex items-center justify-end gap-4">
-            <span>{t('dashboard.gross_label')}</span>
-            <b className="w-[104px] text-right tabular-nums text-white">{fmtMoney(spendOf('ARS'), 'ARS')}</b>
-          </div>
-          <div className="flex items-center justify-end gap-4">
-            <span>{t('dashboard.reimb_label')}</span>
-            <b className="w-[104px] text-right tabular-nums text-emerald-300">
-              −{fmtMoney(reimbOf('ARS'), 'ARS')}
-            </b>
-          </div>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:gap-x-8">
+        <span className="text-[28px] font-black leading-none tabular-nums text-white sm:text-[38px]">
+          {fmtMoney(netOf('ARS'), 'ARS')}
+        </span>
+        {/* Two columns, not two right-aligned rows: the labels have different
+            lengths, so aligning their right edges left the short one ("Gastaron")
+            starting a few pixels in — it read as a stray indent. The grid aligns
+            the labels on the left and the amounts on the right. */}
+        <div className="grid grid-cols-[auto_auto] items-center gap-x-4 text-[12px] font-semibold leading-relaxed text-navy-muted">
+          <span>{t('dashboard.gross_label')}</span>
+          <b className="text-right tabular-nums text-white">{fmtMoney(spendOf('ARS'), 'ARS')}</b>
+          <span>{t('dashboard.reimb_label')}</span>
+          <b className="text-right tabular-nums text-emerald-300">
+            −{fmtMoney(reimbOf('ARS'), 'ARS')}
+          </b>
         </div>
       </div>
       {trendLine && (

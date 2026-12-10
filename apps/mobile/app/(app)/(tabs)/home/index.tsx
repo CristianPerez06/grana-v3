@@ -138,10 +138,6 @@ function ActiveState({
   const prevYm = previousYm(ym)
   const intlLocale = locale === 'en' ? 'en-US' : 'es-AR'
 
-  const monthLabel = new Date(sel.year, sel.month - 1, 1)
-    .toLocaleDateString(intlLocale, { month: 'long', year: 'numeric' })
-    .replace(/^\w/, (c) => c.toUpperCase())
-
   // Just the month name, lowercase: the comparison line reads "20% más que en
   // octubre", so the year would be noise and a capital letter mid-sentence.
   const [prevYear, prevMonth] = prevYm.split('-').map(Number)
@@ -189,7 +185,6 @@ function ActiveState({
         <SharedHero
           items={accruedQuery.data ?? []}
           priorItems={priorQuery.data ?? []}
-          monthLabel={monthLabel}
           prevMonthLabel={prevMonthLabel}
           members={members}
         />

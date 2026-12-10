@@ -2103,7 +2103,7 @@
       "to_settle": "To settle",
       "spent_together": "Spent together in {month}",
       "your_month_share": "Your share this month: {amount}",
-      "household_spend_net": "Household spend · net in {month}",
+      "household_spend_net": "Household spend · net",
       "gross_amount": "Spent {amount}",
       "reimb_amount": "Reimbursements −{amount}",
       "your_net_share": "Your share: {amount} · half",

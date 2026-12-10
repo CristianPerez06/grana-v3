@@ -16,7 +16,6 @@ type Props = {
   items: SharedExpenseItem[]
   /** The month before the selected one, for the comparison line. */
   priorItems: SharedExpenseItem[]
-  monthLabel: string
   /** Lowercase month name of the previous month ("octubre"). */
   prevMonthLabel: string
   /** Household members, current user first (stable colour per person). */
@@ -80,7 +79,7 @@ function categories(items: SharedExpenseItem[], fallbackLabel: string): Cat[] {
 // "Te toca" is what the split ASSIGNED to this user, and "Quién puso la plata"
 // is who FRONTED it. That they differ is not an error — it is where the debt in
 // the DebtSection comes from.
-export function SharedHero({ items, priorItems, monthLabel, prevMonthLabel, members }: Props) {
+export function SharedHero({ items, priorItems, prevMonthLabel, members }: Props) {
   const t = useT()
 
   const d = useMemo(() => {
@@ -122,7 +121,7 @@ export function SharedHero({ items, priorItems, monthLabel, prevMonthLabel, memb
   return (
     <View className="overflow-hidden rounded-3xl bg-navy p-5">
       <Text className="text-[10px] font-bold uppercase tracking-wider text-navy-muted">
-        {t('shared.dashboard.household_spend_net', { month: monthLabel })}
+        {t('shared.dashboard.household_spend_net')}
       </Text>
       <Text className="mt-1.5 text-3xl font-extrabold text-white">{fmtMoney(d.netARS, 'ARS')}</Text>
       {trendLine && (
