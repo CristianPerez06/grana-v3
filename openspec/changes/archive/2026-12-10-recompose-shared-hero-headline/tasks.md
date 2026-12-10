@@ -41,6 +41,6 @@
 - [x] 4.3 `pnpm --filter web build`
 - [x] 4.4 Las dos traducciones alineadas (mismas claves, mismas variables)
 - [x] 4.5 `pnpm openspec:validate` y los dos greps de placeholder
-- [ ] 4.6 QA del usuario: web a ancho de teléfono (Galaxy A55) y escritorio, y
+- [x] 4.6 QA del usuario: web a ancho de teléfono (Galaxy A55) y escritorio, y
       nativo en device; un mes con dólares y uno sin, un mes que gastó más y
       uno que gastó menos, y el primer mes del hogar (sin mes anterior)
