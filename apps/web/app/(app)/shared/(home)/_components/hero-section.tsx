@@ -306,58 +306,87 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
         </p>
       )}
 
-      {showWhoPaid && (
-        <section className="mt-5 border-t border-navy-border pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
-              {t('dashboard.who_paid')}
-            </h3>
-            {/* The currency is implicit (these tranches sum to the headline),
-                but a household that also moves USD deserves it said out loud. */}
-            {hasUSD && (
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold text-navy-muted">
-                {LEAD}
-              </span>
-            )}
-          </div>
-          <div className="mt-3 flex h-[11px] overflow-hidden rounded-md bg-white/10">
-            {tranches
-              .filter((m) => m.percent > 0)
-              .map((m) => (
-                <span
-                  key={m.memberId}
-                  style={{ width: `${m.percent}%`, backgroundColor: m.color }}
-                />
-              ))}
-          </div>
-          <ul className="mt-3 flex flex-col gap-1.5">
-            {tranches.map((m) => (
-              <li key={m.memberId} className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="size-2.5 flex-none rounded-sm"
-                  style={{ backgroundColor: m.color }}
-                />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">
-                  {m.label}
-                </span>
-                <span className="tabular-nums text-[13px] font-extrabold text-white">
-                  {fmtMoney(m.net, LEAD)}
-                </span>
-                <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-navy-muted">
-                  {Math.round(m.percent)}%
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* Two questions, side by side once there is room for it.
+          "Quién puso la plata" is a row per member — two, in a couple's
+          household — and at the card's full width those two rows spent 912px
+          saying two things while pushing everything below them down the page.
+          "En qué gastaron" is the one that earns width: more rows, and a drill
+          that opens movement descriptions inside them. So the split is 1/3 and
+          2/3, not half and half.
 
-      <SpendingBreakdown
-        slices={breakdownSlices}
-        movements={breakdownMovements}
-        fallbackLabel={t('split.shared_label')}
-      />
+          Only from `lg`. Narrower than that the wide column lands around 330px
+          and the drill's "description … amount" rows start truncating the
+          description, which is the only part of a movement that identifies it.
+          Below `lg` — and therefore on a phone and on native — they stay
+          stacked exactly as before.
+
+          The two bars must NOT read as one scale: one divides people, the other
+          categories. What keeps them apart is that each carries its own
+          heading, the divider between the columns, and the palettes, which were
+          deliberately kept disjoint (MEMBER_COLORS against CAT_FALLBACK). */}
+      {showWhoPaid ? (
+        <div className="mt-5 grid grid-cols-1 gap-y-5 border-t border-navy-border pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-5 lg:gap-y-0">
+          <section>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
+                {t('dashboard.who_paid')}
+              </h3>
+              {/* The currency is implicit (these tranches sum to the headline),
+                  but a household that also moves USD deserves it said out loud. */}
+              {hasUSD && (
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold text-navy-muted">
+                  {LEAD}
+                </span>
+              )}
+            </div>
+            <div className="mt-3 flex h-[11px] overflow-hidden rounded-md bg-white/10">
+              {tranches
+                .filter((m) => m.percent > 0)
+                .map((m) => (
+                  <span
+                    key={m.memberId}
+                    style={{ width: `${m.percent}%`, backgroundColor: m.color }}
+                  />
+                ))}
+            </div>
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {tranches.map((m) => (
+                <li key={m.memberId} className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="size-2.5 flex-none rounded-sm"
+                    style={{ backgroundColor: m.color }}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">
+                    {m.label}
+                  </span>
+                  <span className="tabular-nums text-[13px] font-extrabold text-white">
+                    {fmtMoney(m.net, LEAD)}
+                  </span>
+                  <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-navy-muted">
+                    {Math.round(m.percent)}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <SpendingBreakdown
+            slices={breakdownSlices}
+            movements={breakdownMovements}
+            fallbackLabel={t('split.shared_label')}
+            className="border-t border-navy-border pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0"
+          />
+        </div>
+      ) : (
+        // Nothing to split in the headline's currency: the breakdown takes the
+        // whole width rather than sitting in a third of it beside a gap.
+        <SpendingBreakdown
+          slices={breakdownSlices}
+          movements={breakdownMovements}
+          fallbackLabel={t('split.shared_label')}
+        />
+      )}
     </article>
   )
 }

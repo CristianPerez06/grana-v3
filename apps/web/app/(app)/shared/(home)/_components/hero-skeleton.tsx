@@ -25,36 +25,42 @@ export const HeroSkeleton = () => (
     </div>
     <span className="mt-3.5 block h-3 w-36 rounded bg-navy-soft animate-pulse" />
 
-    {/* Quién puso la plata: heading, bar, two legend rows. */}
-    <div className="mt-5 border-t border-navy-border pt-4">
-      <span className="block h-3 w-36 rounded bg-navy-soft animate-pulse" />
-      <span className="mt-3 block h-[11px] w-full rounded-md bg-navy-soft animate-pulse" />
-      <div className="mt-3 flex flex-col gap-1.5">
-        {[0, 1].map((i) => (
-          <div key={i} className="flex items-center gap-2">
-            <span className="size-2.5 flex-none rounded-sm bg-navy-soft animate-pulse" />
-            <span className="h-3.5 flex-1 rounded bg-navy-soft animate-pulse" />
-            <span className="h-3.5 w-20 rounded bg-navy-soft animate-pulse" />
-          </div>
-        ))}
+    {/* The same 1/3 ÷ 2/3 split the real card uses from `lg`, stacked below it:
+        a placeholder that reserves two stacked sections where the card draws two
+        columns makes the page jump by a whole section's height when the read
+        lands. */}
+    <div className="mt-5 grid grid-cols-1 gap-y-5 border-t border-navy-border pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-5 lg:gap-y-0">
+      {/* Quién puso la plata: heading, bar, two legend rows. */}
+      <div>
+        <span className="block h-3 w-36 rounded bg-navy-soft animate-pulse" />
+        <span className="mt-3 block h-[11px] w-full rounded-md bg-navy-soft animate-pulse" />
+        <div className="mt-3 flex flex-col gap-1.5">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="size-2.5 flex-none rounded-sm bg-navy-soft animate-pulse" />
+              <span className="h-3.5 flex-1 rounded bg-navy-soft animate-pulse" />
+              <span className="h-3.5 w-20 rounded bg-navy-soft animate-pulse" />
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
 
-    {/* En qué gastaron: heading + toggle, bar, three legend rows. */}
-    <div className="mt-5 border-t border-navy-border pt-4">
-      <div className="flex items-center justify-between">
-        <span className="h-3 w-32 rounded bg-navy-soft animate-pulse" />
-        <span className="h-5 w-24 rounded-full bg-navy-soft animate-pulse" />
-      </div>
-      <span className="mt-3 block h-[11px] w-full rounded-md bg-navy-soft animate-pulse" />
-      <div className="mt-3 flex flex-col gap-1.5">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="flex items-center gap-2">
-            <span className="size-2.5 flex-none rounded-sm bg-navy-soft animate-pulse" />
-            <span className="h-3.5 flex-1 rounded bg-navy-soft animate-pulse" />
-            <span className="h-3.5 w-20 rounded bg-navy-soft animate-pulse" />
-          </div>
-        ))}
+      {/* En qué gastaron: heading + toggle, bar, three legend rows. */}
+      <div className="border-t border-navy-border pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+        <div className="flex items-center justify-between">
+          <span className="h-3 w-32 rounded bg-navy-soft animate-pulse" />
+          <span className="h-5 w-24 rounded-full bg-navy-soft animate-pulse" />
+        </div>
+        <span className="mt-3 block h-[11px] w-full rounded-md bg-navy-soft animate-pulse" />
+        <div className="mt-3 flex flex-col gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="size-2.5 flex-none rounded-sm bg-navy-soft animate-pulse" />
+              <span className="h-3.5 flex-1 rounded bg-navy-soft animate-pulse" />
+              <span className="h-3.5 w-20 rounded bg-navy-soft animate-pulse" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </article>

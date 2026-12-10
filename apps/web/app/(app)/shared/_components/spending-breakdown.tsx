@@ -26,10 +26,18 @@ export function SpendingBreakdown({
   slices,
   movements,
   fallbackLabel,
+  className = 'mt-5 border-t border-navy-border pt-4',
 }: {
   slices: Record<BalanceCurrency, BreakdownSlice[]>
   movements: BreakdownMovement[]
   fallbackLabel: string
+  /**
+   * The section's own chrome — the rule that separates it from what precedes it.
+   * A prop because the separator's SIDE depends on the layout the caller chose:
+   * stacked it is a rule on top, in two columns it is the divider on the left.
+   * Defaults to the stacked form, which is what a lone caller wants.
+   */
+  className?: string
 }) {
   const t = useTranslations('shared')
   const hasAny = CURRENCIES.some((c) => slices[c].length > 0)
@@ -39,7 +47,7 @@ export function SpendingBreakdown({
   const active = slices[currency]
 
   return (
-    <div className="mt-5 border-t border-navy-border pt-4">
+    <div className={className}>
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
           {t('dashboard.spent_on')}
