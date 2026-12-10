@@ -194,14 +194,15 @@ run, bending where code lives to satisfy a CI flag. **A package with a `test`
 script and no test files must pass `--passWithNoTests`**, or it exits 1 and reds
 the whole run for having nothing to say.
 
-## Shared packages — TypeScript paths to source
+## Shared packages — consumed as workspace dependencies, straight from source
 
-Packages under `packages/<name>/` have **no build step**. Their `package.json` `main`/`exports` point directly at `src/index.ts`. Next resolves them via `transpilePackages` in `apps/web/next.config.ts`, and TS resolves the `@grana/*` aliases via `paths` declared in `tsconfig.base.json` (extended by `apps/web/tsconfig.json`).
+Packages under `packages/<name>/` have **no build step**. Their `package.json` `main`/`exports` point directly at `src/index.ts`, and an app (or another package) uses one by declaring it in its own `package.json` as `"@grana/<name>": "workspace:*"` and running `pnpm install`. **That is the whole registration.** pnpm links the package into the consumer's `node_modules`, and every tool reads the TypeScript from there: Next (Turbopack) compiles it, Metro bundles it, Vite/Vitest and Storybook load it, and `tsc` resolves the import through the package's `exports`.
 
 Consequences:
 
-- Editing a package shows up immediately in web (no rebuild step).
-- Any new package must be added both to `transpilePackages` in `apps/web/next.config.ts` and to `paths` in `tsconfig.base.json` + `apps/web/tsconfig.json`.
+- Editing a package shows up immediately in web and mobile (no rebuild step).
+- A new package needs **no** entry in `transpilePackages` (`apps/web/next.config.ts`), in `paths` (`tsconfig.base.json`, `apps/web/tsconfig.json`, `apps/mobile/tsconfig.json`), or in the `resolve.alias` of a `vitest.config.ts`. Those lists used to exist and were half-maintained — six packages registered, ten newer ones not, all of them working — so the rule that asked for them only made people add entries nothing read, or believe something was broken when it wasn't. They were removed in #224; do not bring them back for a `@grana/*` package.
+- Forgetting the `workspace:*` declaration is not silent: `@grana/*` packages are never hoisted to the root `node_modules`, so an undeclared import fails `pnpm typecheck` / `pnpm typecheck:mobile` and the web build. That is why there is no extra CI check for it.
 - If a future Metro/Expo setup can't resolve TS through workspaces cleanly, the fix is to add a build step to the affected package only — not a repo-wide change.
 
 ## TypeScript — two compilers, on purpose
