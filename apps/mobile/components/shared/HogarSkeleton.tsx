@@ -41,7 +41,7 @@ export function HeroSkeleton() {
             <SkeletonBlock className="h-6 w-28 rounded-full" />
           </View>
         </View>
-        <View className="items-end">
+        <View className="items-center">
           <SkeletonBlock className="h-[22px] w-20 rounded" />
           <View className="mt-1">
             <SkeletonBlock className="h-3 w-24 rounded" />

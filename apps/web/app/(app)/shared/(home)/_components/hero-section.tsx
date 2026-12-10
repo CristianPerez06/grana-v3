@@ -52,19 +52,21 @@ const MEMBER_COLORS = ['#3A6B8A', '#B56A5A', '#8A6E98']
 
 const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
 
-// The month-over-month direction, as a badge.
+// The month-over-month direction, as a badge: shape AND colour, so the
+// direction survives a glance that never reaches the percentage.
 //
-// Spending MORE is NOT painted as a warning. Grana's only warm token is
-// `--warning`, and it carries alert semantics: something is wrong and the user
-// should fix it. A household that spent more in December than in November is
-// not a household that did something wrong — it is December. So "more" is
-// neutral and the arrow alone carries the direction, which is all it has to do.
-// "Less" does get the card's green: it is the same green the reimbursement line
-// already uses for money that came back, and spending less is unambiguously
-// good news. Good news and no news, not good news and bad news.
+// Up is `--warning`, the system's only warm tone, and NEVER red: red and
+// terracotta are spoken for in Grana (what is due, what is overdue), and this
+// is not a debt and not a deadline. Gold says "look at this" without saying
+// "you did something wrong" — a household that spent more in December than in
+// November did nothing wrong, it is December. Down is the card's green, the
+// same one the reimbursement line uses for money that came back.
+//
+// The ink stays on the badge: the percentage itself is white in all three
+// cases, so the figure never changes colour under the eye while the month moves.
 const TREND_ICON = { more: ArrowUpRight, less: ArrowDownRight, same: Minus } as const
 const TREND_BADGE = {
-  more: 'bg-white/15 text-white',
+  more: 'bg-warning/15 text-warning',
   less: 'bg-emerald-400/15 text-emerald-300',
   same: 'bg-white/10 text-navy-muted',
 } as const
@@ -218,8 +220,16 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
           household, in pesos and in dollars.
           Right: how that compares with last month, and what it is made of.
           In that order, so the narrowest phone drops the composition to a line
-          of its own and never splits a pair. */}
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3 sm:gap-x-8">
+          of its own and never splits a pair.
+
+          Aligned by TOP, not by baseline. On a shared baseline the three start
+          at three different heights, because they are three different type
+          sizes: the 28px figure towered over the 17px percentage and both over
+          the 12px rows. Every first line also carries `leading-none`, so the
+          line box hugs the glyph and the tops that align are the ones the eye
+          actually sees — a 12px row inside a 19.5px relaxed line box sits 4px
+          below its own box and looked misaligned anyway. */}
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-3 sm:gap-x-8">
         <div>
           <span className="block text-[28px] font-black leading-none tabular-nums text-white sm:text-[38px]">
             {fmtMoney(netOf('ARS'), 'ARS')}
@@ -241,14 +251,17 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
         </div>
 
         {trend && trendSentence && (
-          <div className="flex flex-col items-end">
+          // Centred, not right-aligned: the month line belongs to the badge and
+          // the percentage above it, so it is centred against THEM — whichever
+          // of the two is wider sets the width and the other centres on it.
+          <div className="flex flex-col items-center">
             {/* The sentence a screen reader gets, in full. The arrow replaced the
                 word "más" on screen only. */}
             <span className="sr-only">{trendSentence}</span>
             {trend.kind === 'no_prior' ? (
               <span
                 aria-hidden
-                className="max-w-[150px] text-right text-[11.5px] font-semibold leading-snug text-navy-muted"
+                className="max-w-[150px] text-center text-[11.5px] font-semibold leading-snug text-navy-muted"
               >
                 {trendSentence}
               </span>
@@ -274,7 +287,7 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
             lengths, so aligning their right edges left the short one ("Gastaron")
             starting a few pixels in — it read as a stray indent. The grid aligns
             the labels on the left and the amounts on the right. */}
-        <div className="grid grid-cols-[auto_auto] items-center gap-x-4 text-[12px] font-semibold leading-relaxed text-navy-muted">
+        <div className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-2 text-[12px] font-semibold leading-none text-navy-muted">
           <span>{t('dashboard.gross_label')}</span>
           <b className="text-right tabular-nums text-white">{fmtMoney(spendOf('ARS'), 'ARS')}</b>
           <span>{t('dashboard.reimb_label')}</span>

@@ -35,18 +35,19 @@ const MEMBER_COLORS = ['#3A6B8A', '#B56A5A', '#8A6E98']
 
 const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
 
-// The month-over-month direction, as a badge. Same reasoning and the same three
-// looks as web's: spending MORE is not painted as a warning (Grana's only warm
-// token carries alert semantics, and a household that spent more in December
-// than in November did nothing wrong — it is December), while spending less
-// gets the green the card already uses for money that came back.
+// The month-over-month direction, as a badge: shape AND colour, the same three
+// looks as web's. Up is `--warning`, the system's only warm tone, and NEVER red
+// — red and terracotta are spoken for in Grana (what is due, what is overdue),
+// and this is neither a debt nor a deadline. Down is the card's green, the same
+// one that means money which came back. The ink stays on the badge: the
+// percentage is white in all three cases.
 const TREND_ICON = { more: ArrowUpRight, less: ArrowDownRight, same: Minus } as const
 const TREND_BADGE = {
-  more: 'bg-white/15',
+  more: 'bg-warning-soft',
   less: 'bg-emerald-soft',
   same: 'bg-white/10',
 } as const
-const TREND_INK = { more: 'white', less: colors.mint, same: colors.navyMuted } as const
+const TREND_INK = { more: colors.warning, less: colors.mint, same: colors.navyMuted } as const
 
 const TrendBadge = ({ kind }: { kind: keyof typeof TREND_ICON }) => {
   const Icon = TREND_ICON[kind]
@@ -178,10 +179,10 @@ export function SharedHero({ items, priorItems, prevMonthLabel, members }: Props
           <View
             accessible
             accessibilityLabel={trendSentence}
-            className="shrink-0 items-end"
+            className="shrink-0 items-center"
           >
             {d.trend.kind === 'no_prior' ? (
-              <Text className="max-w-[140px] text-right text-[11.5px] font-semibold text-navy-muted">
+              <Text className="max-w-[140px] text-center text-[11.5px] font-semibold text-navy-muted">
                 {trendSentence}
               </Text>
             ) : (

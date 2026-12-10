@@ -18,7 +18,7 @@ export const HeroSkeleton = () => (
         <span className="block h-9 w-44 rounded bg-navy-soft animate-pulse" />
         <span className="mt-2.5 block h-5 w-28 rounded-full bg-navy-soft animate-pulse" />
       </div>
-      <div className="flex flex-col items-end">
+      <div className="flex flex-col items-center">
         <span className="h-[22px] w-20 rounded bg-navy-soft animate-pulse" />
         <span className="mt-1 h-3 w-24 rounded bg-navy-soft animate-pulse" />
       </div>
