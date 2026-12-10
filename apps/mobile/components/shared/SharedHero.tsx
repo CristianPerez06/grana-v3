@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import Svg, { Circle } from 'react-native-svg'
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react-native'
 import type { BalanceCurrency } from '@grana/money-logic'
 import {
@@ -42,56 +41,6 @@ const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
 // and this is neither a debt nor a deadline. Down is the card's green, the same
 // one that means money which came back. The ink stays on the badge: the
 // percentage is white in all three cases.
-/** Same geometry web and the Inicio donut use: r=15.915 on a 36×36 box ⇒
- *  circumference ≈ 100, so `strokeDasharray` takes the percentage straight. */
-const DONUT_SIZE = 92
-const DONUT_R = 15.915
-const DONUT_STROKE = 4.2
-
-const WhoPaidDonut = ({
-  arcs,
-}: {
-  arcs: { id: string; percent: number; offset: number; color: string }[]
-}) => (
-  <Svg viewBox="0 0 36 36" width={DONUT_SIZE} height={DONUT_SIZE}>
-    {/* The track, so a ring that does not close still reads as a ring. */}
-    <Circle
-      cx="18"
-      cy="18"
-      r={DONUT_R}
-      fill="none"
-      stroke="rgba(255,255,255,0.1)"
-      strokeWidth={DONUT_STROKE}
-    />
-    {arcs.map((a) => (
-      <Circle
-        key={a.id}
-        cx="18"
-        cy="18"
-        r={DONUT_R}
-        fill="none"
-        stroke={a.color}
-        strokeWidth={DONUT_STROKE}
-        strokeDasharray={`${a.percent} ${100 - a.percent}`}
-        strokeDashoffset={-a.offset}
-        transform="rotate(-90 18 18)"
-      />
-    ))}
-  </Svg>
-)
-
-/** Cumulative start angle per tranche, in percent. A member whose net came out
- *  negative gets no arc, exactly as they had no segment in the bar. */
-const donutArcs = (tranches: { memberId: string; percent: number; color: string }[]) => {
-  let offset = 0
-  return tranches
-    .filter((m) => m.percent > 0)
-    .map((m) => {
-      const arc = { id: m.memberId, percent: m.percent, offset, color: m.color }
-      offset += m.percent
-      return arc
-    })
-}
 const TREND_ICON = { more: ArrowUpRight, less: ArrowDownRight, same: Minus } as const
 const TREND_BADGE = {
   more: 'bg-warning-soft',
@@ -273,26 +222,28 @@ export function SharedHero({ items, priorItems, prevMonthLabel, members }: Props
               </View>
             )}
           </View>
-          {/* A ring, not a bar: the same chart web draws, in the arrangement a
-              phone has room for — ring beside the names, not above them. */}
-          <View className="mt-3.5 flex-row items-center gap-4">
-            <WhoPaidDonut arcs={donutArcs(d.tranches)} />
-            <View className="min-w-0 flex-1 flex-col gap-1.5">
-              {d.tranches.map((m) => (
-                <View key={m.memberId} className="flex-row items-center gap-2">
-                  <View className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: m.color }} />
-                  <Text className="flex-1 text-[13px] font-bold text-white" numberOfLines={1}>
-                    {m.label}
-                  </Text>
-                  <Text className="text-[13px] font-extrabold text-white">
-                    {fmtMoney(m.net, LEAD)}
-                  </Text>
-                  <Text className="w-9 text-right text-[11px] font-semibold text-navy-muted">
-                    {Math.round(m.percent)}%
-                  </Text>
-                </View>
+          <View className="mt-3 h-2.5 flex-row overflow-hidden rounded-md bg-white/10">
+            {d.tranches
+              .filter((m) => m.percent > 0)
+              .map((m) => (
+                <View key={m.memberId} style={{ width: `${m.percent}%`, backgroundColor: m.color }} />
               ))}
-            </View>
+          </View>
+          <View className="mt-3 flex-col gap-1.5">
+            {d.tranches.map((m) => (
+              <View key={m.memberId} className="flex-row items-center gap-2">
+                <View className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: m.color }} />
+                <Text className="flex-1 text-[13px] font-bold text-white" numberOfLines={1}>
+                  {m.label}
+                </Text>
+                <Text className="text-[13px] font-extrabold text-white">
+                  {fmtMoney(m.net, LEAD)}
+                </Text>
+                <Text className="w-9 text-right text-[11px] font-semibold text-navy-muted">
+                  {Math.round(m.percent)}%
+                </Text>
+              </View>
+            ))}
           </View>
         </View>
       )}

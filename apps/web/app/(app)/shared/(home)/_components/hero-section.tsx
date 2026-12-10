@@ -65,23 +65,24 @@ const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
 // The ink stays on the badge: the percentage itself is white in all three
 // cases, so the figure never changes colour under the eye while the month moves.
 /** Same geometry the Inicio donut uses: r=15.915 on a 36×36 box ⇒ circumference
- *  ≈ 100, so `strokeDasharray` takes the percentage with no conversion. The
- *  size is a CSS class and not a width attribute, so one element serves both
- *  arrangements: a small ring beside the names on a narrow screen, a large one
- *  above them in the card's narrow column. */
+ *  ≈ 100, so `strokeDasharray` takes the percentage with no conversion.
+ *
+ *  Drawn only in the card's narrow column, from `lg`. A phone keeps the bar:
+ *  beside the names a ring leaves them about 70px, which truncates an ordinary
+ *  first name, and shrinking the ring only moves that breaking point instead of
+ *  removing it. Each form follows the shape it has — a bar where the space is
+ *  wide and short, a ring where it is narrow and tall. */
 const DONUT_R = 15.915
 const DONUT_STROKE = 4.2
 
 const WhoPaidDonut = ({
   arcs,
+  className,
 }: {
   arcs: { id: string; percent: number; offset: number; color: string }[]
+  className: string
 }) => (
-  <svg
-    viewBox="0 0 36 36"
-    aria-hidden
-    className="size-[92px] flex-none lg:size-[150px]"
-  >
+  <svg viewBox="0 0 36 36" aria-hidden className={className}>
     {/* The track, so a ring that does not close still reads as a ring. */}
     <circle
       cx="18"
@@ -397,35 +398,45 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
                 </span>
               )}
             </div>
-            {/* A ring, not a bar. In the card's narrow column a full-width
-                bar left the column mostly empty while the categories beside
-                it ran long; a ring uses the height the taller column
-                dictates. The two pieces swap arrangement rather than form:
-                ring beside the names on a narrow screen, ring above them
-                once the column is narrow and tall. */}
-            <div className="mt-3.5 flex items-center gap-4 lg:flex-col lg:gap-4">
-              <WhoPaidDonut arcs={donutArcs(tranches)} />
-              <ul className="flex min-w-0 flex-1 flex-col gap-1.5 lg:w-full lg:flex-none">
-                {tranches.map((m) => (
-                  <li key={m.memberId} className="flex items-center gap-2">
-                    <span
-                      aria-hidden
-                      className="size-2.5 flex-none rounded-sm"
-                      style={{ backgroundColor: m.color }}
-                    />
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">
-                      {m.label}
-                    </span>
-                    <span className="tabular-nums text-[13px] font-extrabold text-white">
-                      {fmtMoney(m.net, LEAD)}
-                    </span>
-                    <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-navy-muted">
-                      {Math.round(m.percent)}%
-                    </span>
-                  </li>
+            {/* Two forms of the same share, one per screen: the bar where the
+                space is wide and short, the ring where the column is narrow
+                and tall. Never both at once, and the names below keep the
+                full width either way — which is what a ring beside them was
+                taking away. */}
+            <div className="mt-3 flex h-[11px] overflow-hidden rounded-md bg-white/10 lg:hidden">
+              {tranches
+                .filter((m) => m.percent > 0)
+                .map((m) => (
+                  <span
+                    key={m.memberId}
+                    style={{ width: `${m.percent}%`, backgroundColor: m.color }}
+                  />
                 ))}
-              </ul>
             </div>
+            <WhoPaidDonut
+              arcs={donutArcs(tranches)}
+              className="mx-auto mt-1 hidden size-[150px] lg:block"
+            />
+            <ul className="mt-3.5 flex flex-col gap-1.5">
+              {tranches.map((m) => (
+                <li key={m.memberId} className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="size-2.5 flex-none rounded-sm"
+                    style={{ backgroundColor: m.color }}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">
+                    {m.label}
+                  </span>
+                  <span className="tabular-nums text-[13px] font-extrabold text-white">
+                    {fmtMoney(m.net, LEAD)}
+                  </span>
+                  <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-navy-muted">
+                    {Math.round(m.percent)}%
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <SpendingBreakdown

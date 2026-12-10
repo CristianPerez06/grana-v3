@@ -30,21 +30,20 @@ export const HeroSkeleton = () => (
         columns makes the page jump by a whole section's height when the read
         lands. */}
     <div className="mt-5 grid grid-cols-1 gap-y-5 border-t border-navy-border pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-5 lg:gap-y-0">
-      {/* Quién puso la plata: heading, ring, two legend rows. */}
+      {/* Quién puso la plata: heading, bar or ring, two legend rows. */}
       <div>
         <span className="block h-3 w-36 rounded bg-navy-soft animate-pulse" />
-        {/* The ring and the names, in the arrangement each width gets. */}
-        <div className="mt-3.5 flex items-center gap-4 lg:flex-col lg:gap-4">
-          <span className="size-[92px] flex-none rounded-full bg-navy-soft animate-pulse lg:size-[150px]" />
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 lg:w-full lg:flex-none">
-            {[0, 1].map((i) => (
-              <div key={i} className="flex items-center gap-2">
-                <span className="size-2.5 flex-none rounded-sm bg-navy-soft animate-pulse" />
-                <span className="h-3.5 flex-1 rounded bg-navy-soft animate-pulse" />
-                <span className="h-3.5 w-20 rounded bg-navy-soft animate-pulse" />
-              </div>
-            ))}
-          </div>
+        {/* Bar below lg, ring from lg — the same swap the card makes. */}
+        <span className="mt-3 block h-[11px] w-full rounded-md bg-navy-soft animate-pulse lg:hidden" />
+        <span className="mx-auto mt-1 hidden size-[150px] rounded-full bg-navy-soft animate-pulse lg:block" />
+        <div className="mt-3.5 flex flex-col gap-1.5">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="size-2.5 flex-none rounded-sm bg-navy-soft animate-pulse" />
+              <span className="h-3.5 flex-1 rounded bg-navy-soft animate-pulse" />
+              <span className="h-3.5 w-20 rounded bg-navy-soft animate-pulse" />
+            </div>
+          ))}
         </div>
       </div>
 
