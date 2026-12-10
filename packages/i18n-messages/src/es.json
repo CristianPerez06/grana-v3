@@ -1641,6 +1641,16 @@
       "blocked_cancel_other": "No se puede borrar: hay una liquidación pendiente de asignar posterior a este gasto, y la registró la otra persona. Tiene que cancelarla ella.",
       "blocked_unknown": "No se puede borrar: hay una liquidación del hogar posterior a este gasto. Mirala en la cuenta corriente para ver si hay que revertirla o cancelarla.",
       "blocked_multiple": "Hay más de una liquidación bloqueando, así que resolver una sola no alcanza."
+    },
+    "receipt_scan": {
+      "action": "Escanear ticket",
+      "take_photo": "Sacar foto",
+      "pick_photo": "Elegir de la galería",
+      "cancel": "Cancelar",
+      "reading": "Leyendo el ticket…",
+      "not_receipt": "No parece un ticket. Probá con otra foto o completalo a mano.",
+      "failed": "No pude leerlo, completalo a mano.",
+      "review": "Revisá los datos antes de guardar. Los campos marcados merecen una mirada."
     }
   },
   "recurrences": {

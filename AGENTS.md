@@ -58,6 +58,7 @@ packages/
   dashboard/             # @grana/dashboard              — dashboard queries + pure aggregations
   transactions-mutations/# @grana/transactions-mutations — write-path orchestrators with rollback (installments / card purchase / recurrence-from-movement); they receive an authenticated Supabase client, they don't do cache invalidation
   movement-form/         # @grana/movement-form          — React hook `useMovementForm` (state, cascades, submit dispatcher) + top-level `Mutators` type that web and mobile bind to their actions
+  receipt-scan/          # @grana/receipt-scan           — receipt-scan PoC: category catalog for the reader, draft → form prefill mapping, request/timeout handling; each app builds its own FormData and endpoint
 supabase/          # SQL migrations + email templates (backend, NOT an app)
 openspec/          # spec-driven workflow
 .claude/           # Claude Code: own skills + OpenSpec `/opsx:*` commands (versioned)

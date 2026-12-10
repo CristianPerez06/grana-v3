@@ -2,7 +2,7 @@
 
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { invalidateAfterMovementMutation } from '@/lib/transactions/invalidation'
 import { CoachmarkTour, type CoachmarkStep } from '@/components/ui/coachmark-tour'
@@ -30,6 +30,7 @@ import {
 } from 'lucide-react'
 import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import { AccountAvatar } from '@/components/ui/account-avatar'
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Switch } from '@/components/ui/switch'
@@ -81,6 +82,9 @@ import { CategorySuggestionHint } from '@/lib/transactions/components/category-s
 import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import { getCategoryName, getSubcategoryName } from '@/lib/categories/display'
 import type { Household } from '@grana/shared'
+import type { ScanField, ScanOutcome } from '@grana/receipt-scan'
+import { fetchReceiptScanEnabled } from '@/lib/receipt-scan/client'
+import { ReceiptScanButton } from '@/lib/transactions/components/receipt-scan-button'
 
 const todayStr = (): string => formatDateISO(getTodayAR())
 
@@ -461,6 +465,83 @@ export const MovementForm = ({
     fetchSuggestionForDescription,
   } = form
   const cashBank = cashBankAccounts
+
+  // ── Receipt scan (PoC — spec `receipt-scan`) ────────────────────────────────
+  // Mirror of the native form. Offered on a fresh expense when Grana's server is
+  // configured to reach the reader (it holds the key; the browser never does).
+  const scanEnabledQ = useQuery({
+    queryKey: ['receiptScanEnabled'],
+    queryFn: fetchReceiptScanEnabled,
+    staleTime: Infinity,
+  })
+  const showScan = !isEdit && tab === 'expense' && scanEnabledQ.data === true
+  const [scanning, setScanning] = useState(false)
+  const [scanNotice, setScanNotice] = useState<'not_receipt' | 'failed' | null>(null)
+  const [scanNote, setScanNote] = useState<string | null>(null)
+  const [scanLoaded, setScanLoaded] = useState(false)
+  // Highlighted fields, each with the value the scan left in it: a highlight
+  // goes out for good the first time the person changes that field.
+  const [scanFlags, setScanFlags] = useState<Partial<Record<ScanField, string>>>({})
+  const scanValues: Record<ScanField, string> = {
+    amount,
+    currency: currencyCode,
+    date,
+    description,
+    category: `${categoryId}:${subcategoryId}`,
+    reimbursement: `${reimbursementEnabled}:${reimbursementAmount}`,
+  }
+  // Adjust-state-while-rendering: when a field moves, drop the highlights whose
+  // value no longer matches.
+  const scanValuesKey = JSON.stringify(scanValues)
+  const [seenScanValuesKey, setSeenScanValuesKey] = useState(scanValuesKey)
+  if (seenScanValuesKey !== scanValuesKey) {
+    setSeenScanValuesKey(scanValuesKey)
+    const kept = Object.fromEntries(
+      Object.entries(scanFlags).filter(([field, value]) => scanValues[field as ScanField] === value),
+    )
+    if (Object.keys(kept).length !== Object.keys(scanFlags).length) setScanFlags(kept)
+  }
+  const flagged = (field: ScanField): boolean => scanFlags[field] !== undefined
+  const onScanOutcome = (outcome: ScanOutcome): void => {
+    if (outcome.kind !== 'draft') {
+      // Not a receipt / couldn't read it: the form stays exactly as it was.
+      setScanNotice(outcome.kind)
+      return
+    }
+    const { prefill } = outcome
+    form.applyDraft(prefill)
+    // What each field holds once the draft is in (null = left as it was).
+    const loaded: Record<ScanField, string> = {
+      amount: prefill.amount,
+      currency: prefill.currencyCode ?? currencyCode,
+      date: prefill.date ?? date,
+      description: prefill.description,
+      category: `${prefill.categoryId}:${prefill.subcategoryId}`,
+      reimbursement: `${prefill.reimbursementAmount !== null}:${prefill.reimbursementAmount ?? ''}`,
+    }
+    setScanFlags(Object.fromEntries(outcome.highlighted.map((field) => [field, loaded[field]])))
+    setScanNotice(null)
+    setScanNote(outcome.note)
+    setScanLoaded(true)
+  }
+  const scanBlock = (
+    <>
+      {showScan && (
+        <ReceiptScanButton
+          categories={categories}
+          accountCurrencies={(selectedAccount?.activeCurrencies ?? ['ARS']) as ('ARS' | 'USD')[]}
+          onBusyChange={setScanning}
+          onOutcome={onScanOutcome}
+        />
+      )}
+      {scanNotice && <Alert variant="warning">{t(`receipt_scan.${scanNotice}`)}</Alert>}
+      {scanLoaded && (
+        <Alert variant="info" title={scanNote ? t('receipt_scan.review') : undefined}>
+          {scanNote ?? t('receipt_scan.review')}
+        </Alert>
+      )}
+    </>
+  )
 
   // The host owns every close path — the X calls its `onClose`, and Radix routes
   // Esc and scrim clicks to the same handler — so it is the host that guards the
@@ -1005,7 +1086,9 @@ export const MovementForm = ({
   const hero = showAmountHero ? (
     <div
       data-tour="amount"
-      className={`rounded-[18px] border border-border bg-card transition-shadow focus-within:border-[#C9CFD7] focus-within:shadow-[0_0_0_4px_rgba(11,26,43,0.05)] ${
+      className={`rounded-[18px] border bg-card transition-shadow focus-within:border-[#C9CFD7] ${
+        flagged('amount') ? 'border-warning' : 'border-border'
+      } focus-within:shadow-[0_0_0_4px_rgba(11,26,43,0.05)] ${
         isMobile ? 'px-4 pb-4 pt-3.5' : 'px-[22px] pb-[22px] pt-5'
       }`}
     >
@@ -1023,8 +1106,10 @@ export const MovementForm = ({
               type="button"
               onClick={cycleCurrency}
               disabled={currencyOptions.length < 2}
-              className="inline-flex items-center gap-1 rounded-[9px] border border-border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100"
-              style={{ backgroundColor: FIELD_BG }}
+              className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100 ${
+                flagged('currency') ? 'border-warning' : 'border-border'
+              }`}
+              style={{ backgroundColor: flagged('currency') ? 'var(--warning-soft)' : FIELD_BG }}
             >
               {effectiveCurrency}
               {currencyOptions.length > 1 && <ChevronDown className="size-3" aria-hidden />}
@@ -1061,8 +1146,10 @@ export const MovementForm = ({
                 type="button"
                 onClick={cycleCurrency}
                 disabled={currencyOptions.length < 2}
-                className="inline-flex items-center gap-1 rounded-[9px] border border-border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100"
-                style={{ backgroundColor: FIELD_BG }}
+                className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100 ${
+                  flagged('currency') ? 'border-warning' : 'border-border'
+                }`}
+                style={{ backgroundColor: flagged('currency') ? 'var(--warning-soft)' : FIELD_BG }}
               >
                 {effectiveCurrency}
                 {currencyOptions.length > 1 && <ChevronDown className="size-3" aria-hidden />}
@@ -1235,7 +1322,7 @@ export const MovementForm = ({
     d.setDate(d.getDate() - 1)
     return formatDateISO(d)
   })()
-  const dateRow = isMobile ? (
+  const dateRowInner = isMobile ? (
     // Mobile-web: Hoy / Ayer quick chips + a calendar trigger for any date.
     <div className="flex items-center gap-3 px-4 py-3">
       <DatePicker
@@ -1291,6 +1378,7 @@ export const MovementForm = ({
       }
     />
   )
+  const dateRow = <div className={flagged('date') ? 'bg-warning-soft' : undefined}>{dateRowInner}</div>
 
   // Source account row (create) — extracted so the mobile and desktop branches
   // of `fieldGroup` reuse the exact same JSX in a different order.
@@ -1354,7 +1442,11 @@ export const MovementForm = ({
     ) : null
 
   const categoryRowWrapped =
-    tab === 'income' || tab === 'expense' ? <div data-tour="category">{categoryRow}</div> : null
+    tab === 'income' || tab === 'expense' ? (
+      <div data-tour="category" className={flagged('category') ? 'bg-warning-soft' : undefined}>
+        {categoryRow}
+      </div>
+    ) : null
 
   // Mobile-web: frequent-classification chips (#31 item 1) above the category
   // row — one tap pre-fills category (+ subcategory). Create-only and only when
@@ -1812,7 +1904,12 @@ export const MovementForm = ({
   const descriptionField = isMobile ? (
     // Mobile-web: the description is optional and secondary — a slim single line
     // (small inline icon, no eyebrow, less padding) instead of the tall card.
-    <div className="rounded-[15px] border border-border bg-card px-4 py-2.5" data-tour="description">
+    <div
+      className={`rounded-[15px] border px-4 py-2.5 ${
+        flagged('description') ? 'border-warning bg-warning-soft' : 'border-border bg-card'
+      }`}
+      data-tour="description"
+    >
       <div className="flex items-center gap-2.5">
         <FileText className="size-4 shrink-0 text-text-soft" aria-hidden />
         {descriptionInput(
@@ -1822,7 +1919,12 @@ export const MovementForm = ({
       {descriptionHints}
     </div>
   ) : (
-    <div className="rounded-[15px] border border-border bg-card px-4 py-3" data-tour="description">
+    <div
+      className={`rounded-[15px] border px-4 py-3 ${
+        flagged('description') ? 'border-warning bg-warning-soft' : 'border-border bg-card'
+      }`}
+      data-tour="description"
+    >
       <div className="flex items-center gap-3">
         <span
           className="flex size-9 shrink-0 items-center justify-center rounded-[11px] text-text-muted"
@@ -1941,17 +2043,19 @@ export const MovementForm = ({
         {isMobile && (
           <div className="flex gap-2">
             {showReimbursementToggle && (
-              <AdvChip
-                icon={<Undo2 aria-hidden />}
-                label={t('reimbursement.chip')}
-                active={reimbursementEnabled}
-                disabled={reimbursementReadOnly}
-                onClick={() => {
-                  const on = !reimbursementEnabled
-                  setReimbursementEnabled(on)
-                  if (on) setReimbursementAccountId(pickReimbursementAccount(accountId))
-                }}
-              />
+              <span className={flagged('reimbursement') ? 'rounded-full bg-warning-soft p-0.5' : 'contents'}>
+                <AdvChip
+                  icon={<Undo2 aria-hidden />}
+                  label={t('reimbursement.chip')}
+                  active={reimbursementEnabled}
+                  disabled={reimbursementReadOnly}
+                  onClick={() => {
+                    const on = !reimbursementEnabled
+                    setReimbursementEnabled(on)
+                    if (on) setReimbursementAccountId(pickReimbursementAccount(accountId))
+                  }}
+                />
+              </span>
             )}
             {showSharedToggle && sharedMembers && (
               <AdvChip
@@ -1972,7 +2076,13 @@ export const MovementForm = ({
           </div>
         )}
         {showReimbursementToggle && (!isMobile || reimbursementEnabled || reimbursementReadOnly) && (
-          <div className={isMobile ? 'rounded-[15px] border border-border bg-card px-4 py-3.5' : 'px-4 py-3.5'}>
+          <div
+            className={
+              isMobile
+                ? `rounded-[15px] border bg-card px-4 py-3.5 ${flagged('reimbursement') ? 'border-warning' : 'border-border'}`
+                : `px-4 py-3.5 ${flagged('reimbursement') ? 'bg-warning-soft' : ''}`
+            }
+          >
             {!isMobile && (
             <div className="flex items-center gap-3">
               <span
@@ -2774,6 +2884,7 @@ export const MovementForm = ({
   // ── Shared body ──────────────────────────────────────────────────────────────
   const body = (
     <>
+      {scanBlock}
       {hero}
       {contextCard}
       {adjustmentSign}
@@ -2799,7 +2910,7 @@ export const MovementForm = ({
       loading={isPending}
       // Edit only: "Guardar cambios" with nothing changed is a no-op that still
       // fires the mutation, invalidates the cache and closes as if it had saved.
-      disabled={isEdit && !isDirty}
+      disabled={(isEdit && !isDirty) || scanning}
       data-tour={isEdit ? undefined : 'submit'}
       className="h-[52px] flex-1 rounded-[14px] text-[15.5px] font-bold tracking-[-0.01em]"
     >
@@ -2845,7 +2956,7 @@ export const MovementForm = ({
   // ── Render: drawer shell vs inline page ─────────────────────────────────────
   if (isDrawer) {
     return (
-      <form ref={formRef} onSubmit={(e) => { e.preventDefault(); hookSubmit() }} onKeyDown={handleKeyDown} className="flex min-h-0 flex-1 flex-col">
+      <form ref={formRef} onSubmit={(e) => { e.preventDefault(); if (!scanning) hookSubmit() }} onKeyDown={handleKeyDown} className="flex min-h-0 flex-1 flex-col">
         <header className={`shrink-0 border-b border-border bg-card px-5 pt-[22px] sm:px-7 ${isMobile ? 'pb-3' : 'pb-4'}`}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -2882,7 +2993,7 @@ export const MovementForm = ({
   }
 
   return (
-    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); hookSubmit() }} onKeyDown={handleKeyDown} className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); if (!scanning) hookSubmit() }} onKeyDown={handleKeyDown} className="flex flex-col gap-4">
       {typeSelector}
       {body}
       {formError && <p className="text-sm text-destructive">{formError}</p>}

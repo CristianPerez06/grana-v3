@@ -23,6 +23,7 @@ import { DateField } from '../ui/DateField'
 import { Segmented } from '../ui/Segmented'
 import { FormError } from '../ui/FormError'
 import { Spinner } from '../ui/Spinner'
+import { Alert } from '../ui/Alert'
 import { AccountSelectField, AccountFamilySelect, CategorySelectField } from './form-pickers'
 import { SelectSheet } from '../ui/SelectSheet'
 import { SheetRow } from '../ui/SelectField'
@@ -32,6 +33,9 @@ import { formatShortDate } from './detail/format'
 import { createMovementMutators } from '../../lib/transactions/mutators'
 import { invalidateAfterMovementMutation } from '../../lib/transactions/invalidate'
 import { useQueryClient } from '@tanstack/react-query'
+import { ReceiptScanButton } from './ReceiptScanButton'
+import { receiptScanConfig } from '../../lib/receipt-scan/client'
+import type { ScanField, ScanOutcome } from '@grana/receipt-scan'
 
 // Tabs: only Gasto/Ingreso are primary; the rest live behind "Otros" (design
 // D1). `PRIMARY_TABS` comes from the hook; `form.secondaryTabs` are the ones
@@ -133,6 +137,59 @@ export function MovementForm({
   const [splitOtherMode, setSplitOtherMode] = useState(false)
   const [splitDraft, setSplitDraft] = useState<string | null>(null)
 
+  // ── Receipt scan (PoC, native only — spec `receipt-scan`) ─────────────────
+  // Offered on a fresh expense when the build carries the service config.
+  const scanConfig = useMemo(() => receiptScanConfig(), [])
+  const [scanning, setScanning] = useState(false)
+  const [scanNotice, setScanNotice] = useState<'not_receipt' | 'failed' | null>(null)
+  const [scanNote, setScanNote] = useState<string | null>(null)
+  const [scanLoaded, setScanLoaded] = useState(false)
+  // Highlighted fields, each with the value the scan left in it: a highlight
+  // goes out for good the first time the person changes that field.
+  const [scanFlags, setScanFlags] = useState<Partial<Record<ScanField, string>>>({})
+  const scanValues: Record<ScanField, string> = {
+    amount: form.amount,
+    currency: form.currencyCode,
+    date: form.date,
+    description: form.description,
+    category: `${form.categoryId}:${form.subcategoryId}`,
+    reimbursement: `${form.reimbursementEnabled}:${form.reimbursementAmount}`,
+  }
+  // Adjust-state-while-rendering (React's pattern for deriving from a change):
+  // whenever a field moves, drop the highlights whose value no longer matches.
+  const scanValuesKey = JSON.stringify(scanValues)
+  const [seenScanValuesKey, setSeenScanValuesKey] = useState(scanValuesKey)
+  if (seenScanValuesKey !== scanValuesKey) {
+    setSeenScanValuesKey(scanValuesKey)
+    const kept = Object.fromEntries(
+      Object.entries(scanFlags).filter(([field, value]) => scanValues[field as ScanField] === value),
+    )
+    if (Object.keys(kept).length !== Object.keys(scanFlags).length) setScanFlags(kept)
+  }
+  const flagged = (field: ScanField): boolean => scanFlags[field] !== undefined
+  const onScanOutcome = (outcome: ScanOutcome): void => {
+    if (outcome.kind !== 'draft') {
+      // Not a receipt / couldn't read it: the form stays exactly as it was.
+      setScanNotice(outcome.kind)
+      return
+    }
+    const { prefill } = outcome
+    form.applyDraft(prefill)
+    // What each field holds once the draft is in (null = left as it was).
+    const loaded: Record<ScanField, string> = {
+      amount: prefill.amount,
+      currency: prefill.currencyCode ?? form.currencyCode,
+      date: prefill.date ?? form.date,
+      description: prefill.description,
+      category: `${prefill.categoryId}:${prefill.subcategoryId}`,
+      reimbursement: `${prefill.reimbursementAmount !== null}:${prefill.reimbursementAmount ?? ''}`,
+    }
+    setScanFlags(Object.fromEntries(outcome.highlighted.map((field) => [field, loaded[field]])))
+    setScanNotice(null)
+    setScanNote(outcome.note)
+    setScanLoaded(true)
+  }
+
   // Quick-date chips: Hoy / Ayer cover the ~95% of cases without the calendar.
   const todayStr = formatDateISO(getTodayAR())
   const yesterdayStr = (() => {
@@ -163,7 +220,8 @@ export function MovementForm({
   // paid consumption / locked madre shows no amount field — web does the same).
   const showAmount = isEdit ? !!editable?.amount : true
   // Nothing to save yet: in edit the CTA waits for a real change.
-  const submitDisabled = form.isSubmitting || (isEdit && !form.isDirty)
+  const submitDisabled = form.isSubmitting || scanning || (isEdit && !form.isDirty)
+  const showScan = !isEdit && form.tab === 'expense' && scanConfig !== null
   // Source account: immutable context in edit, EXCEPT a statement payment whose
   // debit account can move (`editable.account`). In create, hide the selector
   // when there is a single eligible account (D2) — but transfer/exchange always
@@ -418,6 +476,25 @@ export function MovementForm({
         />
       )}
 
+      {/* Receipt scan: the action, the wait, and what came of it. */}
+      {showScan && scanConfig && (
+        <ReceiptScanButton
+          config={scanConfig}
+          categories={categories}
+          accountCurrencies={form.activeCurrencies}
+          onBusyChange={setScanning}
+          onOutcome={onScanOutcome}
+        />
+      )}
+      {scanNotice && (
+        <Alert variant="warning">{t(`transactions.receipt_scan.${scanNotice}`)}</Alert>
+      )}
+      {scanLoaded && (
+        <Alert variant="info" title={scanNote ? t('transactions.receipt_scan.review') : undefined}>
+          {scanNote ?? t('transactions.receipt_scan.review')}
+        </Alert>
+      )}
+
       {/* Locked amount (a paid card consumption, an installment parent with a paid
           cuota): the same card, read-only — no input, no calculator, currency as a
           static chip. Mirror of web's locked hero. */}
@@ -451,7 +528,11 @@ export function MovementForm({
       {/* Amount hero — big centered number, faded currency glyph, currency chip,
           and a calculator trigger beneath the chip. Mirror of web's hero. */}
       {showAmount && (
-        <View className="rounded-2xl border border-border bg-card px-4 pb-4 pt-3.5">
+        <View
+          className={`rounded-2xl border bg-card px-4 pb-4 pt-3.5 ${
+            flagged('amount') ? 'border-warning' : 'border-border'
+          }`}
+        >
           {/* Eyebrow top-left and chip+calculator pinned top-right (both absolute,
               so they don't drag the number down); the number is centered inside a
               min-height so it has room above and below, not on the bottom border. */}
@@ -465,7 +546,9 @@ export function MovementForm({
                 disabled={form.currencyOptions.length < 2}
                 accessibilityRole="button"
                 accessibilityLabel={t('transactions.form.currency_label')}
-                className="flex-row items-center gap-1 rounded-lg border border-border bg-border-soft px-2.5 py-1"
+                className={`flex-row items-center gap-1 rounded-lg border px-2.5 py-1 ${
+                  flagged('currency') ? 'border-warning bg-warning-soft' : 'border-border bg-border-soft'
+                }`}
               >
                 <Text className="text-xs font-bold text-text">{form.currencyCode}</Text>
                 {form.currencyOptions.length > 1 && (
@@ -589,14 +672,16 @@ export function MovementForm({
 
         {/* Category — slim "pick other" trigger inside the card (grouped). */}
         {showCategory && (
-          <CategorySelectField
-            grouped
-            categories={form.transactionCategories}
-            categoryId={form.categoryId}
-            subcategoryId={form.subcategoryId}
-            onPick={form.pickCategory}
-            selectionIsActiveChip={form.frequentChips.some((c) => c.active)}
-          />
+          <View className={flagged('category') ? 'bg-warning-soft' : ''}>
+            <CategorySelectField
+              grouped
+              categories={form.transactionCategories}
+              categoryId={form.categoryId}
+              subcategoryId={form.subcategoryId}
+              onPick={form.pickCategory}
+              selectionIsActiveChip={form.frequentChips.some((c) => c.active)}
+            />
+          </View>
         )}
 
         {/* Source account (grouped row). Immutable context in edit, except a
@@ -775,7 +860,11 @@ export function MovementForm({
             `DateField` presents its picker over the layout, so opening it leaves
             this row (and the chips) exactly where they are. */}
         {showDate && (
-          <View className="flex-row items-center justify-between gap-3 px-4 py-3">
+          <View
+            className={`flex-row items-center justify-between gap-3 px-4 py-3 ${
+              flagged('date') ? 'bg-warning-soft' : ''
+            }`}
+          >
             <DateField bare value={form.date} onChange={form.setDate} />
             <View className="flex-row items-center gap-1.5">
               {(
@@ -847,7 +936,11 @@ export function MovementForm({
 
       {/* Description (relabelled "Motivo del ajuste" for adjustments) */}
       {showDescription && (
-      <View className="flex-col gap-1.5">
+      <View
+        className={`flex-col gap-1.5 ${
+          flagged('description') ? '-m-2 rounded-xl bg-warning-soft p-2' : ''
+        }`}
+      >
         <Label>
           {showAdjustment
             ? t('transactions.drawer.adjust_reason')
@@ -912,6 +1005,7 @@ export function MovementForm({
       {(showReimbursement || (showShared && members) || showRepeat) && (
         <View className="flex-row flex-wrap gap-2">
           {showReimbursement && (
+            <View className={flagged('reimbursement') ? 'rounded-full bg-warning-soft p-0.5' : ''}>
             <AdvChip
               renderIcon={(c) => <Undo2 size={15} color={c} />}
               label={t('transactions.reimbursement.chip')}
@@ -923,6 +1017,7 @@ export function MovementForm({
                 if (on) form.setReimbursementAccountId(pickReimbursementAccount(form.accountId))
               }}
             />
+            </View>
           )}
           {showShared && members && (
             <AdvChip
@@ -946,7 +1041,11 @@ export function MovementForm({
       {/* Reimbursement params (shown when its chip is on, or a read-only summary
           for an already received/cancelled one in edit). */}
       {showReimbursement && (form.reimbursementEnabled || form.reimbursementReadOnly) && (
-        <View className="flex-col gap-3 rounded-xl border border-border bg-card p-4">
+        <View
+          className={`flex-col gap-3 rounded-xl border bg-card p-4 ${
+            flagged('reimbursement') ? 'border-warning' : 'border-border'
+          }`}
+        >
           {/* Received/cancelled reintegro: read-only summary (target + amount),
               managed from its own confirm/cancel flow. */}
           {form.reimbursementReadOnly && edit?.reimbursement && (

@@ -212,12 +212,16 @@ Con `eas.json` ya apuntando al environment `production`, hay que crear las varia
 
 ### 4.1 Qué variables necesita la app
 
-Hoy son dos, ambas Supabase, ambas con prefijo `EXPO_PUBLIC_` (ver `apps/mobile/lib/supabase.ts`):
+Hoy son cuatro, todas con prefijo `EXPO_PUBLIC_`. Dos son de Supabase (ver `apps/mobile/lib/supabase.ts`) y dos del escaneo de tickets (ver `apps/mobile/lib/receipt-scan/client.ts`):
 
 | Variable | Para qué |
 |----------|----------|
 | `EXPO_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase. |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (`sb_publishable_…`); el nombre `ANON_KEY` es histórico. La security boundary real es RLS en la base, no esta key. |
+| `EXPO_PUBLIC_RECEIPT_SCAN_URL` | Dirección del servicio que lee tickets (`https://grana-receipt-reader.vercel.app`, sin barra final). Sin ella, el botón «Escanear ticket» no aparece. |
+| `EXPO_PUBLIC_RECEIPT_SCAN_KEY` | Clave compartida del PoC; el mismo valor que `RECEIPT_POC_KEY` en el servicio. Sin ella, el botón no aparece. |
+
+> **Sobre la clave del escaneo**: a diferencia de la de Supabase, detrás de esta clave no hay RLS: quien la extraiga de la app puede mandar fotos al servicio, y cada lectura cuesta. Lo que pone el techo es el tope de gasto mensual (USD 5) del workspace de Anthropic del PoC. Si se filtra, se genera otra (`openssl rand -hex 32`), se cambia en Vercel (con redeploy) y acá, y se compila de nuevo. Antes de publicar en las tiendas se reemplaza por la sesión de Grana.
 
 > **Sobre el prefijo `EXPO_PUBLIC_`**: Expo inlinea estas variables en el bundle JS que se shipea al dispositivo. Cualquiera con la app puede extraerlas. Por eso `--visibility plaintext` es correcto en EAS — no hay nada que ocultar a nivel del CI/dashboard que no sea ya visible en el cliente. La seguridad real vive en Supabase: RLS (Row Level Security) sobre cada tabla, y rotación de la publishable key si alguna vez se considera comprometida.
 
