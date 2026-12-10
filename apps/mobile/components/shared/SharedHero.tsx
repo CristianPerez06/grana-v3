@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react-native'
 import type { BalanceCurrency } from '@grana/money-logic'
 import {
   householdSpendingSplit,
   householdSpendingTrend,
   type SharedExpenseItem,
 } from '../../lib/shared/queries'
+import { colors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
 import { fmtMoney } from './money'
 import { CAT_FALLBACK } from './ui'
@@ -32,6 +34,30 @@ const LEAD: BalanceCurrency = 'ARS'
 const MEMBER_COLORS = ['#3A6B8A', '#B56A5A', '#8A6E98']
 
 const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
+
+// The month-over-month direction, as a badge. Same reasoning and the same three
+// looks as web's: spending MORE is not painted as a warning (Grana's only warm
+// token carries alert semantics, and a household that spent more in December
+// than in November did nothing wrong — it is December), while spending less
+// gets the green the card already uses for money that came back.
+const TREND_ICON = { more: ArrowUpRight, less: ArrowDownRight, same: Minus } as const
+const TREND_BADGE = {
+  more: 'bg-white/15',
+  less: 'bg-emerald-soft',
+  same: 'bg-white/10',
+} as const
+const TREND_INK = { more: 'white', less: colors.mint, same: colors.navyMuted } as const
+
+const TrendBadge = ({ kind }: { kind: keyof typeof TREND_ICON }) => {
+  const Icon = TREND_ICON[kind]
+  return (
+    <View
+      className={`h-[22px] w-[22px] items-center justify-center rounded-full ${TREND_BADGE[kind]}`}
+    >
+      <Icon size={14} strokeWidth={3} color={TREND_INK[kind]} />
+    </View>
+  )
+}
 
 const sumBy = (
   items: SharedExpenseItem[],
@@ -107,7 +133,9 @@ export function SharedHero({ items, priorItems, prevMonthLabel, members }: Props
     }
   }, [items, priorItems, members, t])
 
-  const trendLine =
+  // The direction is drawn as an arrow, so the full sentence travels anyway, as
+  // the block's `accessibilityLabel`: an arrow says nothing to a screen reader.
+  const trendSentence =
     d.trend.kind === 'no_prior'
       ? d.netARS > 0.01
         ? t('shared.dashboard.trend_no_prior', { month: prevMonthLabel })
@@ -120,25 +148,64 @@ export function SharedHero({ items, priorItems, prevMonthLabel, members }: Props
 
   return (
     <View className="overflow-hidden rounded-3xl bg-navy p-5">
+      {/* The card's NAME, alone on its row — it is not a datum and does not
+          compete with one. The month is the month navigator's job, right above. */}
       <Text className="text-[10px] font-bold uppercase tracking-wider text-navy-muted">
         {t('shared.dashboard.household_spend_net')}
       </Text>
-      <Text className="mt-1.5 text-3xl font-extrabold text-white">{fmtMoney(d.netARS, 'ARS')}</Text>
-      {trendLine && (
-        <Text className="mt-1.5 text-xs font-bold text-navy-muted">{trendLine}</Text>
-      )}
-      <Text className="mt-1.5 text-xs font-medium text-navy-muted">
+
+      {/* The two figures on the left (the same question in two currencies), the
+          comparison with last month on the right. Mirror of web's hero. */}
+      <View className="mt-2 flex-row flex-wrap items-start justify-between gap-3">
+        <View className="min-w-0 shrink">
+          <Text className="text-3xl font-extrabold text-white">{fmtMoney(d.netARS, 'ARS')}</Text>
+          {/* Same presentation as the Inicio card's dollar line: a currency pill
+              and the amount, with no word qualifying it. Only when the month
+              actually moved dollars. */}
+          {d.hasUSD && (
+            <View className="mt-2.5 flex-row items-center gap-2.5">
+              <View className="rounded-full bg-emerald-soft px-2.5 py-1">
+                <Text className="text-[11px] font-extrabold text-mint">USD</Text>
+              </View>
+              <Text className="text-[15px] font-bold text-white/90">
+                {fmtMoney(d.netUSD, 'USD')}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {trendSentence && (
+          <View
+            accessible
+            accessibilityLabel={trendSentence}
+            className="shrink-0 items-end"
+          >
+            {d.trend.kind === 'no_prior' ? (
+              <Text className="max-w-[140px] text-right text-[11.5px] font-semibold text-navy-muted">
+                {trendSentence}
+              </Text>
+            ) : (
+              <>
+                <View className="flex-row items-center gap-1.5">
+                  <TrendBadge kind={d.trend.kind} />
+                  <Text className="text-[17px] font-extrabold text-white">
+                    {d.trend.kind === 'same'
+                      ? t('shared.dashboard.trend_same_label')
+                      : `${d.trend.percent}%`}
+                  </Text>
+                </View>
+                <Text className="mt-1 text-[11px] font-semibold text-navy-muted">
+                  {t('shared.dashboard.trend_vs', { month: prevMonthLabel })}
+                </Text>
+              </>
+            )}
+          </View>
+        )}
+      </View>
+
+      <Text className="mt-3 text-xs font-medium text-navy-muted">
         {t('shared.dashboard.your_net_share', { amount: fmtMoney(d.ownNetARS, 'ARS') })}
       </Text>
-      {d.hasUSD && (
-        <View className="mt-2 flex-row items-center gap-2">
-          <View className="rounded-full bg-white/10 px-2 py-0.5">
-            <Text className="text-[10px] font-bold text-white">USD</Text>
-          </View>
-          <Text className="text-xs font-bold text-white">{fmtMoney(d.netUSD, 'USD')}</Text>
-          <Text className="text-[11px] text-navy-muted">{t('shared.dashboard.in_the_month')}</Text>
-        </View>
-      )}
 
       {d.showWhoPaid && (
         <View className="mt-4 border-t border-white/10 pt-4">

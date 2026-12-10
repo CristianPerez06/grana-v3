@@ -2,8 +2,10 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import type { BalanceCurrency } from '@grana/money-logic'
 import { createClient } from '@/lib/supabase/client'
+import { cn } from '@/lib/utils'
 import {
   getSharedAccruedMovements,
   householdSpendingSplit,
@@ -49,6 +51,37 @@ const LEAD: BalanceCurrency = 'ARS'
 const MEMBER_COLORS = ['#3A6B8A', '#B56A5A', '#8A6E98']
 
 const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] || n
+
+// The month-over-month direction, as a badge.
+//
+// Spending MORE is NOT painted as a warning. Grana's only warm token is
+// `--warning`, and it carries alert semantics: something is wrong and the user
+// should fix it. A household that spent more in December than in November is
+// not a household that did something wrong — it is December. So "more" is
+// neutral and the arrow alone carries the direction, which is all it has to do.
+// "Less" does get the card's green: it is the same green the reimbursement line
+// already uses for money that came back, and spending less is unambiguously
+// good news. Good news and no news, not good news and bad news.
+const TREND_ICON = { more: ArrowUpRight, less: ArrowDownRight, same: Minus } as const
+const TREND_BADGE = {
+  more: 'bg-white/15 text-white',
+  less: 'bg-emerald-400/15 text-emerald-300',
+  same: 'bg-white/10 text-navy-muted',
+} as const
+
+const TrendBadge = ({ kind }: { kind: keyof typeof TREND_ICON }) => {
+  const Icon = TREND_ICON[kind]
+  return (
+    <span
+      className={cn(
+        'inline-flex size-[22px] flex-none items-center justify-center rounded-full',
+        TREND_BADGE[kind],
+      )}
+    >
+      <Icon size={14} strokeWidth={3} />
+    </span>
+  )
+}
 
 const prevMonth = ({ year, month }: SharedMonth): SharedMonth =>
   month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 }
@@ -123,6 +156,8 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
   const hasUSD = spendOf('USD') > 0.01 || reimbOf('USD') > 0.01
 
   // ── Comparación con el mes anterior ───────────────────────────────────────
+  // The direction is drawn as an arrow, so the full sentence travels anyway, as
+  // the block's accessible text: an arrow says nothing to a screen reader.
   const trend = prior.data
     ? householdSpendingTrend(
         netOf(LEAD),
@@ -130,7 +165,7 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
       )
     : null
   const priorLabel = monthLabel(toYm(previous)).split(' ')[0].toLowerCase()
-  const trendLine =
+  const trendSentence =
     trend === null
       ? null
       : trend.kind === 'no_prior'
@@ -170,24 +205,71 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
 
   return (
     <article className="bg-hero-navy text-white relative overflow-hidden rounded-3xl border border-navy-border p-5 shadow-[0_24px_60px_-42px_rgba(11,26,43,0.48)] sm:p-6">
-      {/* The chip is pinned to the corner and the title wraps inside its own
-          box, rather than both wrapping as flex items: with flex-wrap the chip
-          fell to the next line at phone width and, alone on that line, landed
-          at the LEFT — a dollar figure floating above an unrelated peso one. */}
-      <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
-          {t('dashboard.household_spend_net')}
-        </p>
-        <span className="inline-flex flex-none items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold">
-          <span className="text-emerald-300">USD</span>
-          <span className="tabular-nums text-white">{fmtMoney(netOf('USD'), 'USD')}</span>
-          <span className="text-navy-muted">{t('dashboard.net_in_usd')}</span>
-        </span>
-      </div>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:gap-x-8">
-        <span className="text-[28px] font-black leading-none tabular-nums text-white sm:text-[38px]">
-          {fmtMoney(netOf('ARS'), 'ARS')}
-        </span>
+      {/* The card's NAME, alone on its row. It is not a datum, and every time it
+          shared a row with one it lost: next to the USD figure it either got cut
+          or pushed that figure onto a line of its own, where it landed at the
+          left edge above an unrelated peso amount. */}
+      <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-navy-muted">
+        {t('dashboard.household_spend_net')}
+      </p>
+
+      {/* Two figures on one side, two qualifiers on the other.
+          Left: the same question in two currencies — what the month cost the
+          household, in pesos and in dollars.
+          Right: how that compares with last month, and what it is made of.
+          In that order, so the narrowest phone drops the composition to a line
+          of its own and never splits a pair. */}
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3 sm:gap-x-8">
+        <div>
+          <span className="block text-[28px] font-black leading-none tabular-nums text-white sm:text-[38px]">
+            {fmtMoney(netOf('ARS'), 'ARS')}
+          </span>
+          {/* The dollar net, presented like the Inicio card's: a currency pill
+              and the amount, with no word qualifying it — the title already said
+              "neto" two lines up. Only when the month actually moved dollars: a
+              permanent USD $0,00 is a claim about nothing. */}
+          {hasUSD && (
+            <span className="mt-2.5 flex items-center gap-2.5">
+              <span className="rounded-full bg-emerald-400/20 px-2.5 py-1 text-[11px] font-extrabold leading-none text-emerald-300">
+                USD
+              </span>
+              <span className="text-[16px] font-bold tabular-nums text-white/90">
+                {fmtMoney(netOf('USD'), 'USD')}
+              </span>
+            </span>
+          )}
+        </div>
+
+        {trend && trendSentence && (
+          <div className="flex flex-col items-end">
+            {/* The sentence a screen reader gets, in full. The arrow replaced the
+                word "más" on screen only. */}
+            <span className="sr-only">{trendSentence}</span>
+            {trend.kind === 'no_prior' ? (
+              <span
+                aria-hidden
+                className="max-w-[150px] text-right text-[11.5px] font-semibold leading-snug text-navy-muted"
+              >
+                {trendSentence}
+              </span>
+            ) : (
+              <>
+                <span aria-hidden className="flex items-center gap-1.5">
+                  <TrendBadge kind={trend.kind} />
+                  <span className="text-[17px] font-extrabold leading-none tabular-nums text-white">
+                    {trend.kind === 'same'
+                      ? t('dashboard.trend_same_label')
+                      : `${trend.percent}%`}
+                  </span>
+                </span>
+                <span aria-hidden className="mt-1 text-[11px] font-semibold text-navy-muted">
+                  {t('dashboard.trend_vs', { month: priorLabel })}
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
         {/* Two columns, not two right-aligned rows: the labels have different
             lengths, so aligning their right edges left the short one ("Gastaron")
             starting a few pixels in — it read as a stray indent. The grid aligns
@@ -201,10 +283,8 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
           </b>
         </div>
       </div>
-      {trendLine && (
-        <p className="mt-2.5 text-[12.5px] font-bold text-navy-muted">{trendLine}</p>
-      )}
-      <p className="mt-2 text-xs font-medium text-navy-muted">
+
+      <p className="mt-3.5 text-xs font-medium text-navy-muted">
         {t('dashboard.your_net_share', { amount: fmtMoney(netShareOf('ARS'), 'ARS') })}
       </p>
       {netShareOf('USD') > 0.01 && (

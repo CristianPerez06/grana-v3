@@ -31,14 +31,24 @@ const BarSection = ({ rows }: { rows: number }) => (
 export function HeroSkeleton() {
   return (
     <View className="overflow-hidden rounded-3xl bg-navy p-5">
+      {/* Title alone; then the two figures on the left against the comparison on
+          the right; then the own share. */}
       <SkeletonBlock className="h-3 w-40 rounded" />
-      <View className="mt-3">
-        <SkeletonBlock className="h-9 w-52 rounded" />
+      <View className="mt-2 flex-row items-start justify-between gap-3">
+        <View>
+          <SkeletonBlock className="h-9 w-44 rounded" />
+          <View className="mt-2.5">
+            <SkeletonBlock className="h-6 w-28 rounded-full" />
+          </View>
+        </View>
+        <View className="items-end">
+          <SkeletonBlock className="h-[22px] w-20 rounded" />
+          <View className="mt-1">
+            <SkeletonBlock className="h-3 w-24 rounded" />
+          </View>
+        </View>
       </View>
       <View className="mt-3">
-        <SkeletonBlock className="h-3.5 w-44 rounded" />
-      </View>
-      <View className="mt-2.5">
         <SkeletonBlock className="h-3 w-36 rounded" />
       </View>
       <BarSection rows={2} />

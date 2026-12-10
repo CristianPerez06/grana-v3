@@ -10,10 +10,20 @@ export const HeroSkeleton = () => (
     className="bg-hero-navy relative flex min-h-[210px] flex-col overflow-hidden rounded-3xl border border-navy-border p-6 shadow-[0_24px_60px_-42px_rgba(11,26,43,0.48)]"
     aria-busy="true"
   >
+    {/* Title alone; then the two figures on the left against the comparison on
+        the right; then the own share. */}
     <span className="h-3 w-40 rounded bg-navy-soft animate-pulse" />
-    <span className="mt-4 h-10 w-48 rounded bg-navy-soft animate-pulse" />
-    <span className="mt-3 h-3.5 w-44 rounded bg-navy-soft animate-pulse" />
-    <span className="mt-2.5 h-3 w-36 rounded bg-navy-soft animate-pulse" />
+    <div className="mt-3 flex items-start justify-between gap-4">
+      <div>
+        <span className="block h-9 w-44 rounded bg-navy-soft animate-pulse" />
+        <span className="mt-2.5 block h-5 w-28 rounded-full bg-navy-soft animate-pulse" />
+      </div>
+      <div className="flex flex-col items-end">
+        <span className="h-[22px] w-20 rounded bg-navy-soft animate-pulse" />
+        <span className="mt-1 h-3 w-24 rounded bg-navy-soft animate-pulse" />
+      </div>
+    </div>
+    <span className="mt-3.5 block h-3 w-36 rounded bg-navy-soft animate-pulse" />
 
     {/* Quién puso la plata: heading, bar, two legend rows. */}
     <div className="mt-5 border-t border-navy-border pt-4">

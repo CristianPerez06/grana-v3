@@ -2128,6 +2128,8 @@
       "trend_less": "{pct}% less than {month}",
       "trend_same": "Same as {month}",
       "trend_no_prior": "No spending in {month} to compare",
+      "trend_vs": "than in {month}",
+      "trend_same_label": "Same",
       "view_all": "See all",
       "soon": "Soon",
       "upcoming_title": "Upcoming commitments",
