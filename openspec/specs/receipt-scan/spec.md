@@ -108,7 +108,7 @@ Cuando el servicio responde `ok`, la app SHALL cargar el borrador en el formular
 - `category` y `subcategory` → Categoría y Subcategoría, buscadas por `canonical_name` en el catálogo de la persona. Una subcategoría sin categoría usa la categoría a la que pertenece.
 - `reimbursement.amount` → Reintegro encendido con ese monto, como reintegro pendiente con el destino por defecto del formulario.
 
-El escaneo SHALL reemplazar esos campos aunque la persona ya hubiera escrito algo en ellos, y MUST NOT tocar la cuenta, las cuotas, la recurrencia ni el compartido. Los demás datos del borrador (CUIT, ítems, modo de pago, cuotas) MUST NOT llenar ningún campo. La app MUST NOT guardar el gasto por su cuenta: el borrador cuenta como cambios sin guardar, y el gasto se guarda solo cuando la persona toca Guardar, con las mismas validaciones de siempre.
+El escaneo SHALL reemplazar esos campos aunque la persona ya hubiera escrito algo en ellos, y MUST NOT tocar la cuenta, las cuotas, la recurrencia ni el compartido. Cualquier otro dato que traiga el borrador MUST NOT llenar ningún campo. La app MUST NOT guardar el gasto por su cuenta: el borrador cuenta como cambios sin guardar, y el gasto se guarda solo cuando la persona toca Guardar, con las mismas validaciones de siempre.
 
 #### Scenario: Ticket legible
 
