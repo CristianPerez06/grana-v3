@@ -265,7 +265,7 @@ export default function SettleScreen() {
                     {selected ? selected.name : t('shared.settle.account_label')}
                   </Text>
                   {selected && (
-                    <Text numberOfLines={1} className="text-xs text-text-soft">
+                    <Text numberOfLines={1} className="text-xs font-semibold text-text-muted">
                       {fmtMoney(selected.balance, activeCurrency)}
                     </Text>
                   )}
