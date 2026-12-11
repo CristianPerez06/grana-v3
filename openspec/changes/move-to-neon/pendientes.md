@@ -33,4 +33,4 @@ Estado al 2026-12-09: la base `production` de Neon tiene el esquema y una copia 
 - [x] **Especificaciones:** corregir donde dicen «Supabase» y solo quieren decir «la base». (9.4)
 - [x] **Comentario en el ticket #217** sobre dónde quedaron las plantillas de email y cuánto dura el código. (9.5)
 - [x] **Borrar `docs/supabase-to-neon-lessons.md`.** (9.6)
-- [ ] **Todos los chequeos:** `pnpm verify` y `pnpm openspec:check` pasan en la rama. (9.7)
+- [x] **Todos los chequeos:** `pnpm verify` y `pnpm openspec:check` pasan en la rama. (9.7) *Verde el 2026-12-11.*
