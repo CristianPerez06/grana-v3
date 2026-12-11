@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from 'lucide-react-native'
-import { activityParamsRecord } from '@grana/transactions'
 import type { BalanceCurrency } from '@grana/money-logic'
 import {
   householdSpendingSplit,
@@ -13,6 +12,7 @@ import { colors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
 import { fmtMoney } from './money'
 import { CAT_FALLBACK } from './ui'
+import { activityRoute } from '../../lib/transactions/activity-route'
 
 type Member = { userId: string; fullName: string }
 
@@ -286,10 +286,7 @@ export function SharedHero({ items, priorItems, prevMonthLabel, members, month }
           <View className="mt-3 border-t border-white/10 pt-3">
             <Pressable
               onPress={() =>
-                router.push({
-                  pathname: '/activity',
-                  params: activityParamsRecord({ month, shared: true }),
-                })
+                router.push(activityRoute({ month, shared: true }))
               }
               accessibilityRole="button"
               className="flex-row items-center justify-center gap-2 rounded-xl bg-white/5 py-2.5"

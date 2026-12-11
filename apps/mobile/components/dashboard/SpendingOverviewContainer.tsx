@@ -8,7 +8,6 @@ import {
   NO_OTHERS_CAP,
   type CategoryBreakdown,
 } from '@grana/money-logic'
-import { activityParamsRecord } from '@grana/transactions'
 import { UNCATEGORIZED_ID } from '@grana/dashboard'
 import {
   useHasUsdAccount,
@@ -19,6 +18,7 @@ import { useT } from '../../lib/locale-context'
 import { CategorySpendingOverview, type CategorySpendingCredit } from './CategorySpendingOverview'
 import { CategorySpendingOverviewSkeleton } from './CategorySpendingOverviewSkeleton'
 import { useDashboardMonth } from './DashboardMonthContext'
+import { activityRoute } from '../../lib/transactions/activity-route'
 
 /**
  * «¿En qué se fue?» on the dashboard (change `movements-become-activity`; spec
@@ -112,9 +112,8 @@ export function SpendingOverviewContainer() {
       onSetMode={setMode}
       onSetCurrency={setCurrency}
       onSelectCategory={(categoryId) =>
-        router.push({
-          pathname: '/activity',
-          params: activityParamsRecord({
+        router.push(
+          activityRoute({
             month,
             categoryId,
             // Always explicit: the list has to add up to the tapped slice, and
@@ -122,7 +121,7 @@ export function SpendingOverviewContainer() {
             currency,
             ...(mode === 'ingresos' ? { type: 'income' as const } : {}),
           }),
-        })
+        )
       }
     />
   )

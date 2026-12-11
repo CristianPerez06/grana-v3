@@ -6193,6 +6193,8 @@ Un parámetro con un valor que no se entiende (un mes mal escrito, una categorí
 
 Entrar a Actividad **sin** parámetros —desde la pestaña— SHALL abrir siempre en el estado por defecto (Desde y Hasta en el mes actual, sin otros filtros), aunque la visita anterior haya llegado con filtros.
 
+Cada **entrada** a Actividad desde otra pantalla SHALL abrir con los filtros que trae, **aunque sean los mismos de la visita anterior** y aunque la persona los haya cambiado durante esa visita. En la app nativa la pestaña sigue viva en segundo plano, así que cada entrada SHALL distinguirse de la anterior; volver desde el detalle de un movimiento NO es una entrada y conserva la lista como estaba.
+
 #### Scenario: Llegar con mes y categoría
 
 - **WHEN** el usuario abre `/activity` con el mes `2026-11`, la categoría «Comida» y la moneda ARS
@@ -6215,6 +6217,11 @@ Entrar a Actividad **sin** parámetros —desde la pestaña— SHALL abrir siemp
 
 - **WHEN** el usuario llegó a Actividad desde Hogar con «Compartido» y el mes `2026-11`, abrió un movimiento y toca volver
 - **THEN** regresa a Actividad con «Compartido» y noviembre de 2026 todavía aplicados
+
+#### Scenario: Volver a entrar con los mismos filtros los vuelve a poner
+
+- **WHEN** el usuario llegó a Actividad desde Hogar con «Compartido» y el mes `2026-11`, quitó el chip «Compartido», volvió a Hogar y tocó de nuevo «Ver todo»
+- **THEN** Actividad abre otra vez con «Compartido» y noviembre de 2026 aplicados
 
 #### Scenario: Entrar desde la pestaña limpia lo que trajo la visita anterior
 

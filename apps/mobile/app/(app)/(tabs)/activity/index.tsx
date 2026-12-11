@@ -10,7 +10,6 @@ import { Repeat, Search, SlidersHorizontal, Users, X } from 'lucide-react-native
 import { getTodayAR, formatDateISO } from '@grana/money-logic'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import {
-  activityQuery,
   DEFAULT_MOVEMENTS_LIMIT,
   monthOf,
   parseActivityParams,
@@ -53,6 +52,7 @@ import { useLocale, useT } from '../../../../lib/locale-context'
 import { usePreferences, useShowCents } from '../../../../lib/preferences-context'
 import { colors } from '../../../../lib/colors'
 import type { Locale } from '../../../../lib/locale'
+import { activityVisitKey } from '../../../../lib/transactions/activity-route'
 
 // Hermes has no full `Intl`, so the month-year label (date chip, empty-state
 // copy) is composed from a hand-rolled table (same approach as MovementList /
@@ -89,13 +89,13 @@ const SEARCH_DEBOUNCE_MS = 300
 // full history for the running balance.
 // Actividad reads its params ONCE, as the seed of its filter state (spec
 // `transactions`: «Actividad abre con los filtros que trae la dirección»); it
-// never writes them back. The feed is keyed by them, so arriving again with
-// other filters — or clean, from the tab, which passes empty params — mounts a
-// fresh state instead of keeping the previous visit's.
+// never writes them back. The feed is keyed by them plus the entry's visit mark
+// (`activityVisitKey`), so every entry — even one with the same filters as the
+// last — mounts a fresh state instead of keeping the previous visit's.
 export default function ActivityScreen() {
   const raw = useLocalSearchParams<Record<string, string | string[]>>()
   const arrival = useMemo(() => parseActivityParams(raw), [raw])
-  return <ActivityFeed key={activityQuery(arrival)} arrival={arrival} />
+  return <ActivityFeed key={activityVisitKey(raw, arrival)} arrival={arrival} />
 }
 
 function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
