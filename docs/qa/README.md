@@ -9,6 +9,12 @@ Estas guías convierten las specs funcionales del repo en recorridos manuales ej
 los escenarios, una columna de **Estado** para ir marcando resultados y un registro de los fixes
 que surgen del QA. Es el documento que se mantiene actualizado.
 
+## Deuda de QA
+
+**[`pruebas-pendientes.md`](./pruebas-pendientes.md)** — lo que se mergeó sin correr la prueba
+que le correspondía: el motivo, lo que se juega si está mal y los pasos para cerrarla. Lista
+corta; una entrada se borra cuando la prueba se corrió.
+
 ## Origen / referencia
 
 - `instancia-01-base-funcional.md` (+ `.docx`): primer borrador hecho por Codex, dividido por
