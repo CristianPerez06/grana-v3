@@ -43,6 +43,9 @@ type Props = {
   onDone?: () => void
 }
 
+// Same glyphs as the movement form's amount hero.
+const CURRENCY_SYMBOL: Record<BalanceCurrency, string> = { ARS: '$', USD: 'U$D' }
+
 const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] ?? ''
 const accountPrimaryName = (a: SettleAccount): string => a.institutionName?.trim() || a.name
 const accountSecondaryName = (a: SettleAccount): string | null => {
@@ -148,8 +151,11 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
     `rounded-xl border px-3 py-1.5 text-center text-[13px] font-extrabold transition-colors ${
       on ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-border bg-card text-text-muted hover:bg-muted'
     }`
-  // Label and control share a row; a fixed label width keeps the controls aligned.
-  const rowLabelCls = 'w-24 shrink-0'
+  // Label and control share a row; on desktop a fixed label width keeps the
+  // controls aligned.
+  // On a phone the label takes its natural width: a fixed column leaves too
+  // little room for the account's balance and for the date + Hoy/Ayer.
+  const rowLabelCls = isMobile ? 'shrink-0' : 'w-24 shrink-0'
 
   // Drawer: scrollable body + fixed footer, spacing copied from the movement
   // drawer (py-5 / gap-4, tighter on a phone). Page: one plain column.
@@ -215,7 +221,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
           {t('settle.you_owe_total', { amount: fmt(owedNow), name: partner })}
         </p>
         <div className="mt-1 flex items-center justify-center gap-1">
-          <span className="text-[22px] font-black text-text-soft sm:text-[28px]">$</span>
+          <span className="text-[22px] font-black text-text-soft sm:text-[28px]">{CURRENCY_SYMBOL[currency]}</span>
           <MoneyAmountInput
             value={amount}
             onChange={setAmount}
@@ -243,7 +249,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
           <button
             type="button"
             onClick={() => setPickerOpen((v) => !v)}
-            className={`flex w-full items-center gap-3 rounded-xl border bg-card px-3 py-2 text-left transition-colors ${
+            className={`flex w-full items-center gap-2.5 rounded-xl border bg-card px-3 py-2 text-left transition-colors ${
               pickerOpen ? 'border-emerald-500' : 'border-border'
             }`}
           >
@@ -291,16 +297,18 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
       {/* Date — on its label's row, with Today / Yesterday as in the movement form */}
       <div className="flex items-center gap-3">
         <Label className={rowLabelCls}>{t('settle.date_label')}</Label>
-        <div className="min-w-0 flex-1">
+        {/* Sized to its content, not stretched across the row. */}
+        <div className="shrink-0">
           <DatePicker
             value={date}
             onChange={setDate}
             min={appStartDate ?? undefined}
             modal={inDrawer}
             compact={isMobile}
+            className="w-auto"
           />
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {dateChips.map((o) => {
             const active = date === o.value
             return (
@@ -323,19 +331,19 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
       {amt > 0 && selectedAccount && (
         <div className="flex flex-col gap-2">
           <Label>{t('settle.what_happens')}</Label>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-            <div className="rounded-[14px] border-[1.5px] border-border p-3.5 text-center">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
+            <div className="rounded-[14px] border-[1.5px] border-border px-2 py-3 text-center sm:p-3.5">
               <p className="truncate text-[11px] font-bold text-text-muted">{accountPrimaryName(selectedAccount)}</p>
               <p className="mt-1 text-[15px] font-extrabold tabular-nums text-text-soft line-through">{fmt(accBal)}</p>
-              <p className={`mt-0.5 text-[20px] font-extrabold tracking-tight tabular-nums ${accAfter < 0 ? 'text-[#C2705C]' : 'text-text'}`}>
+              <p className={`mt-0.5 whitespace-nowrap text-[18px] font-extrabold tracking-tight tabular-nums sm:text-[20px] ${accAfter < 0 ? 'text-[#C2705C]' : 'text-text'}`}>
                 {fmtSigned(accAfter)}
               </p>
             </div>
             <ArrowRight size={20} className="shrink-0 text-text-soft" />
-            <div className="rounded-[14px] border-[1.5px] border-border p-3.5 text-center">
+            <div className="rounded-[14px] border-[1.5px] border-border px-2 py-3 text-center sm:p-3.5">
               <p className="truncate text-[11px] font-bold text-text-muted">{t('settle.debt_with', { name: partner })}</p>
               <p className="mt-1 text-[15px] font-extrabold tabular-nums text-text-soft line-through">{fmt(owedNow)}</p>
-              <p className={`mt-0.5 text-[20px] font-extrabold tracking-tight tabular-nums ${remaining < 0.01 ? 'text-income' : 'text-text'}`}>
+              <p className={`mt-0.5 whitespace-nowrap text-[18px] font-extrabold tracking-tight tabular-nums sm:text-[20px] ${remaining < 0.01 ? 'text-income' : 'text-text'}`}>
                 {fmt(remaining)}
               </p>
             </div>
@@ -369,16 +377,11 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
           {error}
         </Alert>
       )}
-      <div className="flex gap-3">
-        {onDone && (
-          <Button type="button" variant="secondary" onPress={onDone} className="w-auto px-5">
-            {t('settle.cancel')}
-          </Button>
-        )}
-        <Button type="submit" loading={submitting} disabled={!accountId || amt <= 0} className="flex-1">
-          <Send size={16} /> {t('settle.pay_to', { amount: fmt(amt), name: partner })}
-        </Button>
-      </div>
+      {/* Pay only, like the movement drawer's footer: the header's X closes,
+          and a Cancel beside it leaves no room for «Pagar US$ … a …» on a phone. */}
+      <Button type="submit" loading={submitting} disabled={!accountId || amt <= 0}>
+        <Send size={16} /> {t('settle.pay_to', { amount: fmt(amt), name: partner })}
+      </Button>
     </>
   )
 

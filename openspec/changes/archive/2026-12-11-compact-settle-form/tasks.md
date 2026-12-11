@@ -6,13 +6,17 @@
       (1880×916 al 125 %) y 390×844 no — en el teléfono sobraban 90 px con una moneda y 150 px
       con dos, y el botón de pagar quedaba afuera.
 - [x] 2. Armazón del alta de movimiento en el drawer: encabezado, cuerpo `py-5`/`gap-4`
-      (`py-3`/`gap-2.5` en el teléfono) y pie fijo con Cancelar + Pagar. El error del servidor
-      pasa al pie.
+      (`py-3`/`gap-2.5` en el teléfono) y pie fijo con Pagar (sin Cancelar, como el alta de
+      movimiento). El error del servidor pasa al pie.
 - [x] 3. Pagar desde y Fecha en la línea de su título; Hoy / Ayer en la fecha (Ayer se oculta si
       cae antes del alta).
 - [x] 4. Total / Mitad en una línea; el aviso sólo con resto o inversión. Qué pasa al pagar se
       probó en renglones y volvió a sus dos tarjetas con flecha, a pedido: entra igual.
 - [x] 5. La página `/shared/settle` (sin drawer) sigue siendo una columna simple.
+
+- [x] 5b. Segunda vuelta tras la prueba manual: fecha ajustada a su contenido, rótulos con ancho
+      natural en el teléfono, montos de las tarjetas que entran en dólares a 360 px, símbolo `U$D`,
+      sin Cancelar en el pie y sin «Los dólares siguen su propia cuenta».
 
 ## Nativo
 
@@ -22,9 +26,11 @@
 
 ## QA
 
-- [x] 7. Web, medido con Storybook temporal: sin scroll en 1880×916, 1504×733 y 390×844, con una y
+- [x] 7. Web, medido con Storybook temporal: sin scroll en 1880×916, 1504×733, 390×844 y 360×800, con una y
       con dos monedas, en pago parcial, pago de más, con Ayer, en USD y en el estado «Enviado».
-      La página suelta se revisó en captura.
+      La página suelta se revisó en captura. A 360×800 se verificó además que nada se recorte ni
+      desborde a lo ancho, en pesos y en dólares (16 de 16). Única excepción de alto: 1504×733, dos
+      monedas, pago parcial — sobran 21 px de margen inferior, con el botón de pagar fijo a la vista.
 - [x] 8. Nativo, montando la pantalla real con datos simulados: precarga (sólo pesos, sólo
       dólares, las dos y el cambio de moneda), lo escrito no se pisa, Total / Mitad, Hoy / Ayer,
       el aviso de abajo y la explicación de quién confirma. 8 de 8.

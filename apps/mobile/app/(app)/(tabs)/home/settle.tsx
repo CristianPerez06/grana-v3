@@ -245,7 +245,11 @@ export default function SettleScreen() {
                 accessibilityRole="button"
                 className="flex-row items-center gap-3 px-4 py-3"
               >
-                <Text className="w-24 text-sm text-text-muted">{t('shared.settle.pay_from')}</Text>
+                {/* Labels take their natural width here, not web's fixed column:
+                    the grouped card sits inside the screen padding, so a 360px
+                    phone leaves ~280px per row — with a fixed column the date
+                    and the Hoy/Ayer chips no longer fit on one line. */}
+                <Text className="text-sm text-text-muted">{t('shared.settle.pay_from')}</Text>
                 <View className="min-w-0 flex-1">
                   <Text numberOfLines={1} className={`text-sm font-semibold ${selected ? 'text-text' : 'text-text-soft'}`}>
                     {selected ? selected.name : t('shared.settle.account_label')}
@@ -262,11 +266,9 @@ export default function SettleScreen() {
               </Pressable>
               <View className="h-px bg-border-soft" />
               <View className="flex-row items-center gap-3 px-4 py-3">
-                <Text className="w-24 text-sm text-text-muted">{t('shared.settle.date_label')}</Text>
-                <View className="min-w-0 flex-1">
-                  <DateField bare value={date} onChange={setDate} placeholder={t('common.pick_date')} />
-                </View>
-                <View className="flex-row items-center gap-1.5">
+                <Text className="text-sm text-text-muted">{t('shared.settle.date_label')}</Text>
+                <DateField bare value={date} onChange={setDate} placeholder={t('common.pick_date')} />
+                <View className="ml-auto flex-row items-center gap-1.5">
                   {[
                     { key: 'today', label: t('transactions.form.date_today'), value: formatDateISO(getTodayAR()) },
                     { key: 'yesterday', label: t('transactions.form.date_yesterday'), value: yesterdayISO() },
@@ -295,7 +297,7 @@ export default function SettleScreen() {
             {amt > 0 && selected && (
               <View className="flex-col gap-2">
                 <Text className="text-sm text-text-muted">{t('shared.settle.what_happens')}</Text>
-                <View className="flex-row items-center gap-3">
+                <View className="flex-row items-center gap-2">
                   {[
                     {
                       key: 'account',
@@ -314,14 +316,21 @@ export default function SettleScreen() {
                   ].map((c, i) => (
                     <Fragment key={c.key}>
                       {i > 0 && <ArrowRight size={20} color={colors.textSoft} />}
-                      <View className="flex-1 items-center rounded-[14px] border-[1.5px] border-border bg-card p-3.5">
+                      <View className="flex-1 items-center rounded-[14px] border-[1.5px] border-border bg-card px-2 py-3">
                         <Text numberOfLines={1} className="text-[11px] font-bold text-text-muted">
                           {c.label}
                         </Text>
                         <Text className="mt-1 text-[15px] font-extrabold text-text-soft line-through">
                           {c.before}
                         </Text>
-                        <Text numberOfLines={1} className={`mt-0.5 text-[20px] font-extrabold tracking-tight ${c.tone}`}>
+                        {/* Shrinks to fit rather than clip: a dollar amount
+                            on a 360px phone is wider than half the row. */}
+                        <Text
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.7}
+                          className={`mt-0.5 text-[18px] font-extrabold tracking-tight ${c.tone}`}
+                        >
                           {c.after}
                         </Text>
                       </View>
