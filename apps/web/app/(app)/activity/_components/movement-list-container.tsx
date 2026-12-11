@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { MovementList } from "@/lib/transactions/components/movement-list";
@@ -40,6 +40,7 @@ export function MovementListContainer() {
   const drawer = useMovementDrawer();
   const tCommon = useTranslations("common");
   const t = useTranslations("transactions");
+  const locale = useLocale();
 
   const adapted = useMemo(
     () => adaptFiltersForQuery(filters, { showShared }),
@@ -168,7 +169,7 @@ export function MovementListContainer() {
       emptyCta = t("empty.welcome.cta");
     } else if (hasAny === true && drillMonth) {
       const [yy, mm] = drillMonth.split("-").map(Number);
-      const monthLabel = new Date(yy, mm - 1, 1).toLocaleDateString("es-AR", {
+      const monthLabel = new Date(yy, mm - 1, 1).toLocaleDateString(locale === "en" ? "en-US" : "es-AR", {
         month: "long",
         year: "numeric",
       });
