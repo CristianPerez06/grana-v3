@@ -7,11 +7,11 @@ Estado al 2026-12-09: la base `production` de Neon tiene el esquema y una copia 
 ## 1. Probar (usuario)
 
 - [x] **Web: registrarse y recuperar la contraseña.** Registro con código de 6 dígitos y recuperación hasta elegir la contraseña nueva, en la versión de Vercel. (4.6, 4.7)
-- [ ] **Celular: entrar, salir y cambiar de cuenta.** Con el APK de EAS: entrar, cerrar y reabrir la app, volver después de más de 15 minutos en segundo plano, cerrar sesión y entrar con otra cuenta. Nunca deben aparecer datos de la cuenta anterior. (5.4, 5.9)
-- [ ] **Celular: las pantallas de cuenta.** Registro, código, recuperación y contraseña nueva. (5.5)
-- [ ] **Celular: cambiar la contraseña.** Desde Ajustes; la app sigue en la misma sesión. (5.6)
+- [ ] **Celular: entrar, salir y cambiar de cuenta.** Con el APK de EAS: entrar, cerrar y reabrir la app, volver después de más de 15 minutos en segundo plano, cerrar sesión y entrar con otra cuenta. Nunca deben aparecer datos de la cuenta anterior. (5.4, 5.9) *Entrar, cerrar y reabrir: probado en Android con el build de desarrollo. Falta lo de 15 minutos, cambiar de cuenta y el iPhone.*
+- [x] **Celular: las pantallas de cuenta.** Registro, código, recuperación y contraseña nueva. (5.5)
+- [x] **Celular: cambiar la contraseña.** Desde Ajustes; la app sigue en la misma sesión. (5.6)
 - [ ] **Cuenta copiada.** Con `cristian.ap84@gmail.com`: «Olvidé mi contraseña», elegir una nueva, entrar y ver las cuentas, movimientos y saldos como en Supabase, con una sola Billetera. (7.4)
-- [ ] **El email de recuperación llega** a una dirección externa. (7.5)
+- [x] **El email de recuperación llega** a una dirección externa. (7.5)
 - [ ] **Registrarse con un email que ya tiene cuenta**, en web y en el celular: la app va a la pantalla del código con el aviso, no llega ningún email, y la cuenta sigue entrando con su contraseña. (7.6)
 
 ## 2. Medir
@@ -20,17 +20,17 @@ Estado al 2026-12-09: la base `production` de Neon tiene el esquema y una copia 
 
 ## 3. Documentación del repo
 
-- [ ] **Guía de configuración.** `SUPABASE_SETUP.md` pasa a ser `NEON_SETUP.md`, y se actualiza el `README.md`. (8.1)
-- [ ] **Instrucciones del repo (`AGENTS.md`).** Cómo se aplica un cambio a la base en Neon, las plantillas de email, y la regla: nunca `auth.uid()` directo, siempre `current_user_id()`. (8.2)
-- [ ] **Contexto de OpenSpec** (`openspec/config.yaml`): que ya no diga que la base es Supabase. (8.3)
-- [ ] **Instrucciones para la IA** (`.claude/skills`, `.agents/skills`): sin pasos de Supabase que ya no existen. (8.4)
+- [x] **Guía de configuración.** `SUPABASE_SETUP.md` pasa a ser `NEON_SETUP.md`, y se actualiza el `README.md`. (8.1)
+- [x] **Instrucciones del repo (`AGENTS.md`).** Cómo se aplica un cambio a la base en Neon, las plantillas de email, y la regla: nunca `auth.uid()` directo, siempre `current_user_id()`. (8.2)
+- [x] **Contexto de OpenSpec** (`openspec/config.yaml`): que ya no diga que la base es Supabase. (8.3)
+- [x] **Instrucciones para la IA** (`.claude/skills`, `.agents/skills`): sin pasos de Supabase que ya no existen. (8.4)
 
 ## 4. Cierre antes de juntar la rama
 
-- [ ] **Pasos del día del cambio real**, agregados a `database/scripts/cutover-from-supabase.md`. (9.1)
-- [ ] **Esa lista, como checklist en el ticket #218.** (9.2)
+- [x] **Pasos del día del cambio real**, agregados a `database/scripts/cutover-from-supabase.md`. (9.1)
+- [x] **Esa lista, como checklist en el ticket #218.** (9.2)
 - [ ] **Variables definitivas en Vercel (Production y Preview) y en Expo `production`.** Las de Preview y Expo ya están cargadas para las pruebas; faltan las de Production en Vercel, que se cargan el día del cambio. (9.3, usuario)
-- [ ] **Especificaciones:** corregir donde dicen «Supabase» y solo quieren decir «la base». (9.4)
-- [ ] **Comentario en el ticket #217** sobre dónde quedaron las plantillas de email y cuánto dura el código. (9.5)
-- [ ] **Borrar `docs/supabase-to-neon-lessons.md`.** (9.6)
+- [x] **Especificaciones:** corregir donde dicen «Supabase» y solo quieren decir «la base». (9.4)
+- [x] **Comentario en el ticket #217** sobre dónde quedaron las plantillas de email y cuánto dura el código. (9.5)
+- [x] **Borrar `docs/supabase-to-neon-lessons.md`.** (9.6)
 - [ ] **Todos los chequeos:** `pnpm verify` y `pnpm openspec:check` pasan en la rama. (9.7)

@@ -42,5 +42,5 @@ Unos 35 requirements más, repartidos en otras specs, nombran «Supabase» solo 
 - **Paquetes compartidos**: `@grana/supabase` pasa a ser `@grana/backend`. Las ~355 consultas y los 25 llamados a funciones mantienen su forma.
 - **Web**: sign-in, sesión por cookies, el guardián de rutas y las acciones de servidor.
 - **Nativo**: sign-in, guardado de la sesión en el almacén seguro del teléfono, y los chequeos de sesión.
-- **Repo**: `SUPABASE_SETUP.md`, los `.env.example`, los valores de relleno de CI, `AGENTS.md` y `openspec/config.yaml` siguen la mudanza. `docs/supabase-to-neon-lessons.md` se borra al terminar.
+- **Repo**: `SUPABASE_SETUP.md`, los `.env.example`, los valores de relleno de CI, `AGENTS.md` y `openspec/config.yaml` siguen la mudanza. `docs/supabase-to-neon-lessons.md` se borra al terminar (queda en el historial de git).
 - **Tests**: unos 55 archivos de test usan un doble del cliente de Supabase y se adaptan al cliente nuevo.

@@ -1,6 +1,6 @@
 ## Context
 
-Motivo y alcance: ver `proposal.md`. Lecciones de la misma mudanza en Pinpoint: `docs/supabase-to-neon-lessons.md` (temporal, se borra al terminar) y, en el repo de Pinpoint, `openspec/changes/archive/2026-12-08-move-to-neon/`.
+Motivo y alcance: ver `proposal.md`. Lecciones de la misma mudanza en Pinpoint: `docs/supabase-to-neon-lessons.md` (borrado al cerrar este change; queda en el historial de git) y, en el repo de Pinpoint, `openspec/changes/archive/2026-12-08-move-to-neon/`.
 
 Cómo usa Grana a Supabase hoy, medido el 2026-12-08:
 
