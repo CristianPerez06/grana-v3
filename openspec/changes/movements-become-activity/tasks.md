@@ -6,7 +6,7 @@
 ## 2. Base de datos
 
 - [x] 2.1 Escribir `database/migrations/<n>_movements_page_payer_and_share.sql`: `CREATE OR REPLACE` de `get_movements_page` con el filtro `paidBy` (`me`/`other` contra `public.current_user_id()`), `onlyShared` prevaleciendo sobre `excludeShared`, y `payer_user_id` + `own_share` en cada fila; conservar el `GRANT … TO authenticated`. Verificar con `database/validate_schema.sql` en `development`
-- [ ] 2.2 Aplicar en `development` y refrescar el esquema de la Data API; verificar con una llamada a la RPC con `onlyShared` + `paidBy` desde la consola que devuelve las filas esperadas
+- [x] 2.2 Aplicar en `development` y refrescar el esquema de la Data API; verificar con una llamada a la RPC con `onlyShared` + `paidBy` desde la consola que devuelve las filas esperadas
 - [x] 2.3 Actualizar a mano `packages/backend/src/types.ts` contra el SQL aplicado; verificar con `pnpm typecheck` y `pnpm typecheck:mobile`
 
 ## 3. Paquetes compartidos
@@ -42,6 +42,6 @@
 ## 7. Cierre
 
 - [x] 7.1 `pnpm verify` en verde
-- [ ] 7.2 QA a mano en web de escritorio, web a ancho de teléfono y app nativa: Hogar → Ver todos → detalle → volver; Inicio → categoría → la lista suma la porción; pestaña Actividad abre limpia; enlace viejo `/transactions` redirige. Dejar los comandos para que la persona corra la app nativa
+- [x] 7.2 QA a mano en web de escritorio, web a ancho de teléfono y app nativa: Hogar → Ver todos → detalle → volver; Inicio → categoría → la lista suma la porción; pestaña Actividad abre limpia; enlace viejo `/transactions` redirige. Dejar los comandos para que la persona corra la app nativa
 - [ ] 7.3 Archivar: barrido editorial de `/transactions` → `/activity` y «Movimientos» (sección) → «Actividad» en `openspec/specs/**` sin cambiar comportamiento; actualizar `Purpose` de `spending-by-category` y `dashboard`; actualizar `AGENTS.md` (referencias a `/transactions` como implementación de referencia, tabla de módulos). Verificar con `pnpm openspec:check`
 - [ ] 7.4 Aplicar la migración en `production` cuando se publique el código, y refrescar su esquema de la Data API
