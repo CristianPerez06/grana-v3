@@ -78,3 +78,25 @@ La lógica de cuándo cargar el campo está cubierta por tests; lo que falta es 
    Nunca queda vacío ni con el número de la otra moneda.
 4. Escribir un monto a mano y esperar unos segundos en la pantalla → el número escrito no se
    reemplaza solo.
+
+---
+
+## Saldar entra en una pantalla en la app nativa
+
+- **Anotado:** 2026-12-11
+- **Origen:** rama `feature/compact-settle-form`; change archivado
+  `openspec/changes/archive/2026-12-11-compact-settle-form/` (tarea 9, destildada)
+- **Plataforma:** solo app nativa. Web se midió en escritorio y en el teléfono, sin scroll
+
+**Por qué se mergeó sin esto.** Es un cambio de distribución: no escribe en la base ni cambia
+ningún número. El comportamiento de la pantalla (precarga, Hoy / Ayer, avisos) está probado; lo
+único que no se puede medir fuera del aparato es la altura real.
+
+**Qué se juega si está mal.** Que en algún teléfono chico todavía haya que scrollear un poco para
+llegar al botón Pagar. Molesto, no grave.
+
+**Qué hay que probar** (en un teléfono, desde Hogar → Saldar, debiendo en las dos monedas):
+
+1. Con una cuenta elegida, se ve todo hasta el botón Pagar sin scrollear.
+2. Pagar desde y Fecha están en la misma línea que su título; Hoy y Ayer cambian la fecha.
+3. Total / Mitad ocupan una línea; con Total no aparece el aviso de abajo, con un monto menor sí.
