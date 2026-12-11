@@ -3,7 +3,9 @@
 ## Purpose
 
 Define cómo está carveado el repo de Grana V3 y dónde vive cada cosa: la layout del monorepo pnpm con `apps/` y `packages/`, la frontera entre ambos decidida por acoplamiento a plataforma (la lógica isomórfica vive en el package de dominio; sólo el glue acoplado queda por app), y la política web↔mobile de dos implementaciones nativas independientes sostenidas por contratos de props compartidos en lugar de JSX compartido. Responde la pregunta "¿esto va en `packages/` o en `apps/web/lib/`?". No cubre el design system (ver `ui-foundations`) ni las convenciones de trabajo sobre el repo (ver `project-conventions`).
+
 ## Requirements
+
 ### Requirement: El repo está organizado como monorepo pnpm con apps/ y packages/
 
 El repo SHALL estar organizado como un monorepo manejado por pnpm workspaces, con la siguiente layout:
@@ -11,11 +13,11 @@ El repo SHALL estar organizado como un monorepo manejado por pnpm workspaces, co
 - `apps/` SHALL contener una carpeta por aplicación desplegable. Hoy son `apps/web/` (Next.js) y `apps/mobile/` (Expo). Apps futuras SHALL agregarse bajo `apps/` siguiendo el mismo patrón. Cada `apps/<name>/` SHALL tener su propio `package.json`, su propio toolchain (Next config, Expo config, etc.), y SHALL ser autónomo a nivel build.
 - `packages/` SHALL contener una carpeta por paquete compartido entre apps. Cada `packages/<name>/` SHALL tener su propio `package.json` con `name: "@grana/<name>"` y SHALL exportar vía `main`/`exports`. Los paquetes se agrupan hoy en tres familias, **descritas como orientación y no como inventario**:
   - **Dominio / feature** — un paquete por área de producto, con sus queries, cálculos y tipos (por ejemplo `@grana/accounts`, `@grana/cards`, `@grana/transactions`).
-  - **Cross-cutting** — infraestructura que atraviesa features (por ejemplo `@grana/supabase`, `@grana/validation`, `@grana/money-logic`).
+  - **Cross-cutting** — infraestructura que atraviesa features (por ejemplo `@grana/backend`, `@grana/validation`, `@grana/money-logic`).
   - **Design system** — contratos y tokens compartidos entre plataformas (`@grana/ui-contracts`, `@grana/ui-tokens`; las reglas de composición viven en `ui-foundations`).
 
   La lista autoritativa de paquetes SHALL ser el contenido de `packages/` más los globs de `pnpm-workspace.yaml`, NO una enumeración en esta spec. Este requirement NO SHALL mantener un índice de paquetes: agregar uno nuevo no requiere editarlo.
-- La raíz del repo SHALL contener: `package.json` (scripts orquestadores + dev tooling compartido), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.base.json` (base de TypeScript compartida por apps y paquetes), `openspec/`, `supabase/` (backend, no es app), `AGENTS.md`, `CLAUDE.md` (puntero a `AGENTS.md`), y los archivos meta (`.gitignore`, `.env.example`, README, etc.).
+- La raíz del repo SHALL contener: `package.json` (scripts orquestadores + dev tooling compartido), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.base.json` (base de TypeScript compartida por apps y paquetes), `openspec/`, `database/` (esquema de la base: migraciones, validaciones y scripts; no es app), `AGENTS.md`, `CLAUDE.md` (puntero a `AGENTS.md`), y los archivos meta (`.gitignore`, `.env.example`, README, etc.).
 - Código de producto SHALL NOT vivir en la raíz. Todo `app/`, `components/`, `lib/` y similares SHALL vivir dentro de un `apps/<name>/` o `packages/<name>/`.
 
 La regla de qué va en `apps/` vs `packages/`:
@@ -53,6 +55,12 @@ La regla de qué va en `apps/` vs `packages/`:
 - **WHEN** un colaborador crea un archivo de código de producto directamente en la raíz del repo (p. ej. en una nueva carpeta `lib/` o `components/` raíz)
 - **THEN** el archivo viola la convención
 - **AND** debe moverse a la app o paquete apropiado
+
+#### Scenario: Una migración nueva se agrega bajo database/
+
+- **WHEN** un colaborador necesita cambiar el esquema de la base
+- **THEN** agrega un archivo numerado bajo `database/migrations/`
+- **AND** no agrega nada bajo `database/history/`, que guarda las migraciones anteriores a la mudanza a Neon y nunca se aplica
 
 ### Requirement: La paridad web↔mobile se sostiene por contratos de props compartidos
 
@@ -159,4 +167,3 @@ Los tests que sólo ejercitan lógica pura (los que importan de `@grana/money-lo
 - **WHEN** un read se mueve de un package a otro y su test invariante sólo importa de `@grana/money-logic`
 - **THEN** el test NO necesita moverse: no depende del package del read
 - **AND** si se mueve, es por vecindad de lectura y no por una dependencia rota
-

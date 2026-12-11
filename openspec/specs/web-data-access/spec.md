@@ -3,54 +3,68 @@
 ## Purpose
 
 Define la arquitectura del read path de `apps/web`: los reads van directos browser → la API de datos (PostgREST) vía TanStack Query, con query functions que reciben el client inyectado (compartibles con mobile y otros consumers); los reads compuestos/calientes se implementan como funciones RPC de Postgres; las mutaciones permanecen como server actions; RLS es la frontera de autorización de los reads; la sesión se valida localmente (claims del JWT) en el proxy; y ningún write bloquea el read path.
+
 ## Requirements
-### Requirement: Los reads de las rutas web van directo del browser a Supabase
 
-Las rutas client de `apps/web` SHALL obtener sus datos de lectura consultando Supabase (PostgREST) directamente desde el browser vía TanStack Query, usando el browser client (`lib/supabase/client.ts`, sesión compartida por cookies con el server). Las server actions NO SHALL usarse como `queryFn` de queries de lectura — quedan reservadas para mutaciones (donde la serialización de React es aceptable) y conservan `revalidatePath` + invalidación TanStack.
+### Requirement: Los reads de las rutas web van directo del browser a la API de datos
 
-Las query functions de lectura SHALL ser client-agnósticas: reciben el client Supabase como primer parámetro (`(supabase, …)`) en lugar de crearlo internamente, de modo que web (browser client), mobile (client nativo) y cualquier otro consumer puedan reutilizarlas sin cambios.
+Las rutas client de `apps/web` SHALL obtener sus datos de lectura consultando la API de datos de la base (PostgREST) directamente desde el browser vía TanStack Query, usando el browser client (`lib/backend/client.ts`). Las server actions NO SHALL usarse como `queryFn` de queries de lectura — quedan reservadas para mutaciones (donde la serialización de React es aceptable) y conservan `revalidatePath` + invalidación TanStack.
+
+El browser client SHALL identificarse ante la API de datos con un pase de corta duración que le pide al propio sitio, y que el sitio entrega a partir de la cookie de sesión. El browser MUST NOT pedir un pase por cada query: SHALL conservar el que tiene hasta poco antes de que venza, y las queries que arrancan juntas SHALL compartir un solo pedido de pase. El pase conservado MUST NOT sobrevivir a la sesión de la persona a la que se le entregó.
+
+Las query functions de lectura SHALL ser client-agnósticas: reciben el client de datos como primer parámetro (`(db, …)`) en lugar de crearlo internamente, de modo que web (browser client), mobile (client nativo) y cualquier otro consumer puedan reutilizarlas sin cambios.
 
 Los query keys y los `staleTime` por familia centralizados en `lib/query-client.ts` SHALL conservarse al migrar una query de transporte: cambiar el mecanismo de fetch NO SHALL cambiar la identidad de cache ni su política de frescura.
 
-Esta capability define el patrón canónico; las rutas existentes migran ruta por ruta en changes dedicados. Rutas migradas a la fecha: `/transactions`, `/accounts/[id]`, `/dashboard`, `/transactions/recurring`. Con la migración de `/transactions/recurring` no queda ningún server action de lectura usado como `queryFn` en el repo (`app/_actions/queries.ts` eliminado).
+Esta capability define el patrón canónico. Todas las rutas con lecturas client lo siguen: no queda ningún server action de lectura usado como `queryFn` en el repo.
 
 #### Scenario: El mount de /transactions fetchea en paralelo
 
 - **WHEN** el usuario hace un cold-load de `/transactions`
-- **THEN** las queries de las secciones (listado, breakdown, filter options, pending blocks, sugerencia) se disparan como requests HTTP concurrentes browser → Supabase
+- **THEN** las queries de las secciones (listado, breakdown, filter options, pending blocks, sugerencia) se disparan como requests HTTP concurrentes browser → API de datos
 - **AND** ninguna espera en una cola de server actions: el tiempo de datos del mount queda gobernado por la cadena más lenta, no por la suma de todas
 
 #### Scenario: El mount de /accounts/[id] fetchea en paralelo
 
 - **WHEN** el usuario hace un cold-load de `/accounts/[id]`
-- **THEN** las queries de las secciones (account detail, historial ascendente de movimientos, filter options, pending reimbursements, linked recurrence ids, institutions) se disparan como requests HTTP concurrentes browser → Supabase
+- **THEN** las queries de las secciones (account detail, historial ascendente de movimientos, filter options, pending reimbursements, linked recurrence ids, institutions) se disparan como requests HTTP concurrentes browser → API de datos
 - **AND** ninguna espera en una cola de server actions: el tiempo de datos del mount queda gobernado por la cadena más lenta, no por la suma de todas
 
 #### Scenario: La navegación de mes en /dashboard refetchea sin cola de actions
 
 - **WHEN** el usuario cambia el mes seleccionado en `/dashboard` y los islands "Balance del mes" y "En qué se fue" refetchean su mes
-- **THEN** ambos refetches se disparan como requests HTTP concurrentes browser → Supabase
+- **THEN** ambos refetches se disparan como requests HTTP concurrentes browser → API de datos
 - **AND** ninguno espera en una cola de server actions: el cambio de mes queda gobernado por el refetch más lento, no por la suma de ambos
 - **AND** el mes actual sigue sirviéndose del `initialData` server-rendered sin refetch
 
 #### Scenario: El botón de creación de /transactions/recurring fetchea sus catálogos directo
 
 - **WHEN** el usuario abre `/transactions/recurring` y el botón "Crear recurrencia" carga sus catálogos (accounts y categories)
-- **THEN** ambas queries se disparan como requests HTTP browser → Supabase invocando `getAccounts`/`getAllCategories` con el browser client, no vía server actions
+- **THEN** ambas queries se disparan como requests HTTP browser → API de datos invocando `getAccounts`/`getAllCategories` con el browser client, no vía server actions
 - **AND** conservan los query keys `accountsList` y `categoriesTree` y su política de frescura previa
 - **AND** el botón permanece visible y disabled hasta que ambos catálogos resuelven (chrome-always-visible)
 
 #### Scenario: Una query function migrada es reutilizable desde mobile
 
-- **WHEN** una query function de lectura migra al patrón de esta capability
-- **THEN** su firma recibe el client Supabase como primer parámetro y no importa `@/lib/supabase/server`
+- **WHEN** una query function de lectura sigue el patrón de esta capability
+- **THEN** su firma recibe el client de datos como primer parámetro y no importa ningún módulo de servidor de `apps/web`
 - **AND** puede invocarse sin modificación con el client de `apps/mobile`
 
 #### Scenario: Las mutaciones siguen siendo server actions
 
-- **WHEN** el usuario registra, edita o elimina un movimiento desde una ruta migrada
+- **WHEN** el usuario registra, edita o elimina un movimiento desde una ruta con lecturas client
 - **THEN** la operación ejecuta una server action (no una llamada directa del browser)
 - **AND** la action conserva su `revalidatePath` y la invalidación de queries TanStack existente
+
+#### Scenario: Un mount con varias queries pide un solo pase
+
+- **WHEN** el usuario hace un cold-load de una ruta que dispara varias queries a la vez
+- **THEN** el browser le pide al sitio un único pase y todas las queries lo comparten
+
+#### Scenario: El pase no pasa de una sesión a la siguiente
+
+- **WHEN** una persona cierra sesión y otra inicia sesión en el mismo navegador sin recargar la página
+- **THEN** ninguna lectura de la segunda persona usa el pase de la primera
 
 ### Requirement: Los reads compuestos calientes se implementan como funciones RPC de Postgres
 
@@ -439,4 +453,3 @@ La consecuencia observable es que **ninguna pantalla ofrece una fila de catálog
 - **WHEN** la misma mutación de catálogo existe en web y en mobile sobre query keys distintas
 - **THEN** cada plataforma invalida la key con la que cachea ese catálogo
 - **AND** ninguna queda sirviendo el catálogo viejo porque la otra sí invalidó
-
