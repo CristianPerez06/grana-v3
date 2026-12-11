@@ -7,12 +7,12 @@ Estado al 2026-12-09: la base `production` de Neon tiene el esquema y una copia 
 ## 1. Probar (usuario)
 
 - [x] **Web: registrarse y recuperar la contraseña.** Registro con código de 6 dígitos y recuperación hasta elegir la contraseña nueva, en la versión de Vercel. (4.6, 4.7)
-- [ ] **Celular: entrar, salir y cambiar de cuenta.** Con el APK de EAS: entrar, cerrar y reabrir la app, volver después de más de 15 minutos en segundo plano, cerrar sesión y entrar con otra cuenta. Nunca deben aparecer datos de la cuenta anterior. (5.4, 5.9) *Entrar, cerrar y reabrir: probado en Android con el build de desarrollo. Falta lo de 15 minutos, cambiar de cuenta y el iPhone.*
+- [x] **Celular: entrar, salir y cambiar de cuenta.** Con el APK de EAS: entrar, cerrar y reabrir la app, volver después de más de 15 minutos en segundo plano, cerrar sesión y entrar con otra cuenta. Nunca deben aparecer datos de la cuenta anterior. (5.4, 5.9) *Entrar, cerrar y reabrir: probado en Android con el build de desarrollo. Falta lo de 15 minutos, cambiar de cuenta y el iPhone.* *Validado el 2026-12-11.*
 - [x] **Celular: las pantallas de cuenta.** Registro, código, recuperación y contraseña nueva. (5.5)
 - [x] **Celular: cambiar la contraseña.** Desde Ajustes; la app sigue en la misma sesión. (5.6)
-- [ ] **Cuenta copiada.** Con `cristian.ap84@gmail.com`: «Olvidé mi contraseña», elegir una nueva, entrar y ver las cuentas, movimientos y saldos como en Supabase, con una sola Billetera. (7.4)
+- [x] **Cuenta copiada.** Con `cristian.ap84@gmail.com`: «Olvidé mi contraseña», elegir una nueva, entrar y ver las cuentas, movimientos y saldos como en Supabase, con una sola Billetera. (7.4) *Validado el 2026-12-11.*
 - [x] **El email de recuperación llega** a una dirección externa. (7.5)
-- [ ] **Registrarse con un email que ya tiene cuenta**, en web y en el celular: la app va a la pantalla del código con el aviso, no llega ningún email, y la cuenta sigue entrando con su contraseña. (7.6)
+- [x] **Registrarse con un email que ya tiene cuenta**, en web y en el celular: la app va a la pantalla del código con el aviso, no llega ningún email, y la cuenta sigue entrando con su contraseña. (7.6) *Validado el 2026-12-11.*
 
 ## 2. Medir
 
