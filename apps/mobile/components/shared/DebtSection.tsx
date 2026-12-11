@@ -48,6 +48,7 @@ function BreakdownRow({
   youId,
   nameOf,
   settledText,
+  emphasis = false,
 }: {
   label: string
   debt: PairwiseDebt
@@ -55,23 +56,30 @@ function BreakdownRow({
   youId: string
   nameOf: (id: string) => string
   settledText: string
+  /** The line that carries the sum, set apart from its two terms. */
+  emphasis?: boolean
 }) {
   return (
     <View className="flex-row items-baseline gap-2">
-      <Text numberOfLines={1} className="flex-1 text-[11.5px] font-semibold text-text-soft">
+      <Text
+        numberOfLines={1}
+        className={`flex-1 ${
+          emphasis ? 'text-[12px] font-bold text-text' : 'text-[12px] font-semibold text-text-soft'
+        }`}
+      >
         {label}
       </Text>
       {debt.kind === 'settled' ? (
-        <Text className="text-[11.5px] font-semibold text-text-muted">{settledText}</Text>
+        <Text className="text-[12px] font-semibold text-text-muted">{settledText}</Text>
       ) : (
         <>
           {/* Each line carries its own direction: the month can move the balance
               the opposite way to what was already owed. */}
-          <Text className="text-[10px] font-extrabold tracking-wide text-text-muted">
+          <Text className="text-[10.5px] font-extrabold tracking-wide text-text-muted">
             {initial(nameOf(debt.from))} → {initial(nameOf(debt.to))}
           </Text>
           <Text
-            className={`text-[12.5px] font-bold ${
+            className={`${emphasis ? 'text-[15px] font-black' : 'text-[13.5px] font-bold'} ${
               debt.to === youId ? 'text-positive' : 'text-negative'
             }`}
           >
@@ -195,32 +203,52 @@ export function DebtSection({ roll, youId, youName, partnerName }: Props) {
       </View>
 
       {decomposed.length > 0 && (
-        <View className="mt-4 flex-col gap-3 border-t border-border-soft pt-4">
-          {decomposed.map((c) => (
-            <View key={c} className="flex-col gap-1.5">
-              {(decomposed.length > 1 || c !== 'ARS') && (
-                <Text className="text-[9.5px] font-extrabold uppercase tracking-wide text-text-soft">
-                  {c}
-                </Text>
-              )}
-              <BreakdownRow
-                label={t('shared.dashboard.debt_until', { month: lastMonthLabel })}
-                debt={roll[c].opening}
-                currency={c}
-                youId={youId}
-                nameOf={nameOf}
-                settledText={t('shared.dashboard.debt_was_even')}
-              />
-              <BreakdownRow
-                label={thisMonthLabel}
-                debt={roll[c].month}
-                currency={c}
-                youId={youId}
-                nameOf={nameOf}
-                settledText={t('shared.dashboard.debt_unchanged')}
-              />
-            </View>
-          ))}
+        /* A surface of its own, named: the same lines as bare text read as a
+            stray footnote next to the avatars and the figure. Same panel as web. */
+        <View className="mt-4 rounded-2xl border border-border bg-border-soft p-4">
+          <Text className="text-[10px] font-extrabold uppercase tracking-wide text-text-soft">
+            {t('shared.dashboard.debt_breakdown_title')}
+          </Text>
+          <View className="mt-2.5 flex-col gap-3.5">
+            {decomposed.map((c) => (
+              <View key={c} className="flex-col gap-1.5">
+                {(decomposed.length > 1 || c !== 'ARS') && (
+                  <Text className="text-[9.5px] font-extrabold uppercase tracking-wide text-text-soft">
+                    {c}
+                  </Text>
+                )}
+                <BreakdownRow
+                  label={t('shared.dashboard.debt_until', { month: lastMonthLabel })}
+                  debt={roll[c].opening}
+                  currency={c}
+                  youId={youId}
+                  nameOf={nameOf}
+                  settledText={t('shared.dashboard.debt_was_even')}
+                />
+                <BreakdownRow
+                  label={thisMonthLabel}
+                  debt={roll[c].month}
+                  currency={c}
+                  youId={youId}
+                  nameOf={nameOf}
+                  settledText={t('shared.dashboard.debt_unchanged')}
+                />
+                {/* The sum, under a rule: what shows the two lines above add up
+                    to the figure in the headline. */}
+                <View className="mt-0.5 border-t border-border pt-2">
+                  <BreakdownRow
+                    label={t('shared.dashboard.debt_today_row')}
+                    debt={roll[c].closing}
+                    currency={c}
+                    youId={youId}
+                    nameOf={nameOf}
+                    settledText={t('shared.dashboard.settled')}
+                    emphasis
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
         </View>
       )}
 

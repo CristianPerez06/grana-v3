@@ -30,6 +30,7 @@ const BreakdownRow = ({
   userId,
   nameOf,
   settledText,
+  emphasis = false,
 }: {
   label: string
   debt: PairwiseDebt
@@ -38,25 +39,31 @@ const BreakdownRow = ({
   nameOf: (id: string) => string
   /** What the line says when there is nothing to show — words, not a zero. */
   settledText: string
+  /** The line that carries the sum, set apart from its two terms. */
+  emphasis?: boolean
 }) => (
   <div className="flex items-baseline gap-2">
-    <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-text-soft">
+    <span
+      className={`min-w-0 flex-1 truncate ${
+        emphasis ? 'text-[12px] font-bold text-text' : 'text-[12px] font-semibold text-text-soft'
+      }`}
+    >
       {label}
     </span>
     {debt.kind === 'settled' ? (
-      <span className="shrink-0 text-[11.5px] font-semibold text-text-muted">{settledText}</span>
+      <span className="shrink-0 text-[12px] font-semibold text-text-muted">{settledText}</span>
     ) : (
       <>
         {/* Each line carries its own direction: the month can move the balance
             the opposite way to what was already owed, and that is exactly what
             a single undecomposed figure hides. */}
-        <span className="shrink-0 text-[10px] font-extrabold tracking-wide text-text-muted">
+        <span className="shrink-0 text-[10.5px] font-extrabold tracking-wide text-text-muted">
           {initial(nameOf(debt.from))}
           <span className="px-[3px]">→</span>
           {initial(nameOf(debt.to))}
         </span>
         <span
-          className={`shrink-0 text-[12.5px] font-bold tabular-nums ${
+          className={`shrink-0 tabular-nums ${emphasis ? 'text-[15px] font-black' : 'text-[13.5px] font-bold'} ${
             debt.to === userId ? 'text-income' : 'text-expense'
           }`}
         >
@@ -217,10 +224,14 @@ export const DebtSection = async () => {
         </div>
 
         {decomposed.length > 0 && (
-          <div className="w-full border-t border-border-soft pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-            {/* Capped so the label and its figure stay visually paired instead of
-                drifting to opposite edges of a wide card. */}
-            <div className="flex flex-col gap-3 lg:max-w-xs">
+          /* A surface of its own, named: beside a composed object (two avatars
+             around a figure) the same lines as bare text read as a stray
+             footnote. */
+          <div className="w-full rounded-2xl border border-border bg-surface-sunken p-4">
+            <span className="text-[10px] font-extrabold uppercase tracking-wide text-text-soft">
+              {t('dashboard.debt_breakdown_title')}
+            </span>
+            <div className="mt-2.5 flex flex-col gap-3.5">
               {decomposed.map((c) => (
                 <div key={c} className="flex flex-col gap-1.5">
                   {(decomposed.length > 1 || c !== 'ARS') && (
@@ -244,6 +255,20 @@ export const DebtSection = async () => {
                     nameOf={nameOf}
                     settledText={t('dashboard.debt_unchanged')}
                   />
+                  {/* The sum, under a rule. This is what connects the block to
+                      the figure beside it — the reference an arrow would have
+                      had to draw, except it also shows the arithmetic. */}
+                  <div className="mt-0.5 border-t border-border pt-2">
+                    <BreakdownRow
+                      label={t('dashboard.debt_today_row')}
+                      debt={roll[c].closing}
+                      currency={c}
+                      userId={userId}
+                      nameOf={nameOf}
+                      settledText={t('dashboard.settled')}
+                      emphasis
+                    />
+                  </div>
                 </div>
               ))}
             </div>

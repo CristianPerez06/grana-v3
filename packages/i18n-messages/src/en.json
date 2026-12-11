@@ -2108,6 +2108,8 @@
       "reimb_label": "Reimbursements",
       "debt_today_title": "What you owe today",
       "debt_until": "through {month}",
+      "debt_breakdown_title": "Where it comes from",
+      "debt_today_row": "today",
       "debt_unchanged": "no change",
       "debt_was_even": "were even",
       "owes_to": "{from} owes {to}",

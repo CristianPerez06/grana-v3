@@ -2108,6 +2108,8 @@
       "reimb_label": "Reintegros",
       "debt_today_title": "Qué se deben hoy",
       "debt_until": "hasta {month}",
+      "debt_breakdown_title": "De dónde sale",
+      "debt_today_row": "hoy",
       "debt_unchanged": "sin cambios",
       "debt_was_even": "estaban al día",
       "owes_to": "{from} le debe a {to}",

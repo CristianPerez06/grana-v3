@@ -342,6 +342,8 @@ La descomposición SHALL existir **por cada moneda activa** del hogar: cuando el
 
 El monto de cada renglón NO SHALL desbordar la card: cuando falta ancho, lo que se recorta SHALL ser el rótulo del renglón, nunca la cifra.
 
+La descomposición SHALL vivir en una **superficie propia con un rótulo que la nombre**, y SHALL **cerrar con el saldo de hoy**: debajo de sus dos renglones, separada por una regla, una tercera línea repite el saldo del titular. Esa suma —y no una flecha dibujada— es lo que vincula el bloque con la cifra que explica. Las mismas líneas como texto suelto, al lado de un objeto compuesto como el titular, se leen como una nota al pie extraviada.
+
 Esta card SHALL permanecer anclada a "hoy" y fuera del navegador de mes, y los rótulos de la descomposición SHALL nombrar el mes ("diciembre", "hasta noviembre") en vez de decir "este mes", para que no haya ambigüedad cuando el navegador esté en otro mes.
 
 #### Scenario: En escritorio la descomposición va al costado
@@ -370,6 +372,12 @@ Esta card SHALL permanecer anclada a "hoy" y fuera del navegador de mes, y los r
 
 - **WHEN** el hogar no tiene actividad en dólares
 - **THEN** la card no muestra una descomposición en dólares
+
+#### Scenario: La descomposición cierra con el saldo del titular
+
+- **WHEN** el usuario mira la descomposición
+- **THEN** debajo de sus dos renglones, separada por una regla, aparece el saldo de hoy
+- **AND** ese saldo es el mismo que muestra el titular de la card
 
 #### Scenario: Los rótulos nombran el mes
 
