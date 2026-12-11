@@ -849,7 +849,7 @@ El sistema SHALL aplicar Row Level Security sobre `transactions` de forma que `u
 #### Scenario: RLS bloquea acceso cross-user a transacciones no compartidas
 
 - **WHEN** un usuario autenticado realiza una query directa contra `transactions` sin filtro de `user_id`
-- **THEN** Supabase retorna las filas donde `user_id = auth.uid()` más las filas compartidas (`is_shared = true`) de su hogar, y ninguna otra
+- **THEN** la base retorna las filas donde `user_id = auth.uid()` más las filas compartidas (`is_shared = true`) de su hogar, y ninguna otra
 
 #### Scenario: Un miembro lee el gasto compartido del otro
 
@@ -859,7 +859,7 @@ El sistema SHALL aplicar Row Level Security sobre `transactions` de forma que `u
 #### Scenario: Un miembro no puede modificar el gasto del otro
 
 - **WHEN** B intenta editar o eliminar un gasto compartido cuyo `user_id` es el de A
-- **THEN** Supabase rechaza la operación de escritura
+- **THEN** la base rechaza la operación de escritura
 
 #### Scenario: Un miembro lee el reintegro compartido del otro
 
@@ -3297,9 +3297,9 @@ El sistema SHALL precargar el movimiento real al abrir el drawer en modo edició
 
 El sistema SHALL alojar el estado, las cascadas (tab → cuentas elegibles / moneda / toggles válidos), los validadores y el submit dispatcher del formulario de movimientos en un hook React compartido `useMovementForm` en el package `@grana/movement-form`. El hook SHALL recibir un objeto `Mutators` (tipo top-level exportado por el package) que cada plataforma binde a sus actions de movimiento — web a las server actions de Next, mobile a wrappers que componen las thin mutations compartidas + los orquestadores compartidos. La JSX SHALL quedar en cada app (web/mobile) y consumir el hook.
 
-Las mutaciones que orquestan varias filas o tablas con rollback (`registerInstallments`, `registerCardPurchase`, `createRecurrenceFromMovement`) SHALL vivir en `@grana/transactions-mutations` como funciones puras que reciben un cliente Supabase ya autenticado y un input ya validado, devolviendo `{ ok, formError?, fieldErrors?, id?/parentId? }`.
+Las mutaciones que orquestan varias filas o tablas con rollback (`registerInstallments`, `registerCardPurchase`, `createRecurrenceFromMovement`) SHALL vivir en `@grana/transactions-mutations` como funciones puras que reciben un cliente de datos ya autenticado y un input ya validado, devolviendo `{ ok, formError?, fieldErrors?, id?/parentId? }`.
 
-Las **thin mutations** (creates/updates simples: `createIncome`, `createExpense`, `createTransfer`, `createAdjustment`, `createExchange`, `updateTransaction`, `updateTransfer`, `updateAdjustment`, `updateExchange`, `updateInstallmentParent`) SHALL vivir también en `@grana/transactions-mutations` como funciones isomórficas con la **misma frontera** que los orquestadores: reciben un cliente Supabase **ya autenticado** (más el `userId` resuelto) y un input **ya validado**, devuelven `{ ok, id?, formError?, fieldErrors? }`, y NO SHALL redeclararse inline en cada plataforma. El pre-check de moneda activa (`verifyActiveCurrency`) SHALL acompañarlas en el package (lógica de dominio reusable). Auth (`getAuthenticatedUserId` / `supabase.auth.getUser`) y cache invalidation (`revalidatePath` en web / TanStack en mobile) SHALL quedar en el shell de cada plataforma — ni el orquestador ni la thin mutation conocen ninguno de los dos. Web SHALL consumir las thin mutations vía wrappers thin (validate + auth + delegate + `revalidateAfterMovementMutation`), preservando la firma pública de las server actions y los query keys previos; el comportamiento de `/transactions` y de los call-sites de alta/edición SHALL ser idéntico.
+Las **thin mutations** (creates/updates simples: `createIncome`, `createExpense`, `createTransfer`, `createAdjustment`, `createExchange`, `updateTransaction`, `updateTransfer`, `updateAdjustment`, `updateExchange`, `updateInstallmentParent`) SHALL vivir también en `@grana/transactions-mutations` como funciones isomórficas con la **misma frontera** que los orquestadores: reciben un cliente de datos **ya autenticado** (más el `userId` resuelto) y un input **ya validado**, devuelven `{ ok, id?, formError?, fieldErrors? }`, y NO SHALL redeclararse inline en cada plataforma. El pre-check de moneda activa (`verifyActiveCurrency`) SHALL acompañarlas en el package (lógica de dominio reusable). Auth (`getAuthenticatedUserId` / `getUserId()` del cliente de datos) y cache invalidation (`revalidatePath` en web / TanStack en mobile) SHALL quedar en el shell de cada plataforma — ni el orquestador ni la thin mutation conocen ninguno de los dos. Web SHALL consumir las thin mutations vía wrappers thin (validate + auth + delegate + `revalidateAfterMovementMutation`), preservando la firma pública de las server actions y los query keys previos; el comportamiento de `/transactions` y de los call-sites de alta/edición SHALL ser idéntico.
 
 #### Scenario: Web binde el hook a sus server actions
 
@@ -3310,14 +3310,14 @@ Las **thin mutations** (creates/updates simples: `createIncome`, `createExpense`
 #### Scenario: Mobile binde el hook a wrappers sobre las mutations compartidas
 
 - **WHEN** la pantalla nativa de alta monta `useMovementForm`
-- **THEN** pasa un objeto `Mutators` cuyos slots componen `validate(schema) → supabase.auth.getUser() → la thin mutation / el orquestador de @grana/transactions-mutations → { ok, ... }`
+- **THEN** pasa un objeto `Mutators` cuyos slots componen `validate(schema) → getUserId() del cliente de datos → la thin mutation / el orquestador de @grana/transactions-mutations → { ok, ... }`
 - **AND** wirea `onMutationSuccess` a la invalidación de TanStack Query nativa y `onSuccess` a la navegación de vuelta al feed
 - **AND** no redeclara el cuerpo `.insert({...})` de ninguna mutation — lo importa del package
 
 #### Scenario: Los orquestadores son la única fuente de verdad de la danza de rollback
 
 - **WHEN** un nuevo consumer (mobile, una server action distinta, un script) necesita registrar cuotas o un consumo simple en tarjeta
-- **THEN** importa la función desde `@grana/transactions-mutations` y le pasa su propio cliente Supabase
+- **THEN** importa la función desde `@grana/transactions-mutations` y le pasa su propio cliente de datos
 - **AND** el orquestador ejecuta la misma secuencia atómica con rollback de parent/children/shared splits y devuelve `{ ok, parentId | id, formError?, fieldErrors? }`
 
 #### Scenario: Las thin mutations no se duplican entre plataformas
@@ -3393,7 +3393,7 @@ La fila SHALL ordenarse cronológicamente como cualquier otra fila del listado, 
 
 La fila SHALL ser **no navegable** (sin `detail_href`): un click NO SHALL abrir un detalle de movimiento.
 
-La fila SHALL quedar **excluida del recurrence-link lookup** del listado: el identificador sintético de la fila NO SHALL formar parte del input de la query que resuelve qué movimientos están vinculados a una recurrencia (esa query rechazaría un id sintético al castearlo a `uuid`). La regla es independiente del transporte de la query (server action o lectura directa browser → Supabase).
+La fila SHALL quedar **excluida del recurrence-link lookup** del listado: el identificador sintético de la fila NO SHALL formar parte del input de la query que resuelve qué movimientos están vinculados a una recurrencia (esa query rechazaría un id sintético al castearlo a `uuid`). La regla es independiente del transporte de la query (server action o lectura directa browser → API de datos).
 
 El running balance del listado scoped a cuenta SHALL incluir la fila "Saldo inicial" como punto de partida: el saldo inmediatamente posterior a la fila SHALL ser el `initial_balance` de esa moneda, y los running balances de los movimientos siguientes SHALL acumularse a partir de ahí.
 
@@ -3784,7 +3784,7 @@ El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS pat
 
 ### Requirement: Las opciones de filtro de movimientos viven en `@grana/transactions`
 
-El read que resuelve las opciones de la hoja de filtros —cuentas activas con su avatar resuelto, categorías activas, y subcategorías de la categoría seleccionada— SHALL vivir en `@grana/transactions` como isomórfico (`GranaSupabaseClient` como primer parámetro), consumido por **web y mobile**. Es una sola implementación: web SHALL importarlo del package y re-exportarlo desde `apps/web/lib/transactions/queries.ts` para no tocar sus call-sites, con comportamiento idéntico.
+El read que resuelve las opciones de la hoja de filtros —cuentas activas con su avatar resuelto, categorías activas, y subcategorías de la categoría seleccionada— SHALL vivir en `@grana/transactions` como isomórfico (`GranaDbClient` como primer parámetro), consumido por **web y mobile**. Es una sola implementación: web SHALL importarlo del package y re-exportarlo desde `apps/web/lib/transactions/queries.ts` para no tocar sus call-sites, con comportamiento idéntico.
 
 El package SHALL resolver por sí mismo el `select` de subcategorías en vez de depender de un helper de `apps/web`. La función homónima de `apps/web/lib/categories/queries.ts` SHALL permanecer donde está, porque tiene consumidores propios ajenos a los filtros.
 
@@ -3995,7 +3995,7 @@ La cuenta nueva SHALL ser una cuenta de débito (efectivo o banco, no de crédit
 
 La app nativa SHALL exponer una pantalla de detalle `/transactions/[txId]` para cada movimiento. La pantalla SHALL ser thin consumer de los reads del grafo de la transacción extraídos a `@grana/transactions` (`getTransactionDetail`, `getInstallmentFamily`, `getReimbursementsForExpense`) más el mirror thin de `getMovementSharedInfo` en mobile, y SHALL reusar los VMs/tono compartidos (`toFinancialMovement`, `resolveMovementView`, `Tone`) y las keys `transactions.detail.*` de `@grana/i18n-messages` (cero i18n nuevo).
 
-Los reads del grafo de la transacción SHALL vivir en `@grana/transactions` como isomórficos (`GranaSupabaseClient`), reusando `TRANSACTION_SELECT` / `attachLinkedExpenses` ya compartidos; **web SHALL consumirlos desde el package** (una sola implementación, sin cambio de comportamiento — los tests web siguen verdes). El read mobile SHALL usar el mismo anon-key/RLS path que web; el detalle es **legible cross-user** (un movimiento compartido lo ven ambos miembros del hogar).
+Los reads del grafo de la transacción SHALL vivir en `@grana/transactions` como isomórficos (`GranaDbClient`), reusando `TRANSACTION_SELECT` / `attachLinkedExpenses` ya compartidos; **web SHALL consumirlos desde el package** (una sola implementación, sin cambio de comportamiento — los tests web siguen verdes). El read mobile SHALL usar el mismo camino que web, con el pase de la sesión y RLS; el detalle es **legible cross-user** (un movimiento compartido lo ven ambos miembros del hogar).
 
 La **presentación** SHALL reflejar la anatomía web con primitivos nativos (no el HTML): un **topbar** (`PageHeader` nativo) con back que resuelve el origen (`?from=account:<id>` / `?from=card:<id>` / feed), un **hero tonal** y una **grilla de tiles** en una columna. El chrome (topbar) SHALL estar visible desde el primer paint (el skeleton de carga NO SHALL taparlo).
 
@@ -4101,7 +4101,7 @@ El borrado y la edición SHALL usar el mismo anon-key/RLS path que web (las muta
 
 ### Requirement: El grafo de recurrencias es isomórfico en `@grana/recurrences`
 
-Los reads, el generador de instancias, la detección de sugerencias y las mutations de recurrencias SHALL vivir en el package `@grana/recurrences` sobre `GranaSupabaseClient`, consumidos por **web y mobile** (una sola implementación). El package SHALL exponer: los reads (`getRecurrences`, `getRecurrenceDetail`, `getPendingRecurrenceInstances`, `getTopRecurrenceSuggestion`, `getRecurrenceLinkForTransaction`, y los auxiliares de listado/conteo), el **generador perezoso** `generateDueRecurrenceInstances`, la **detección** `detectRecurrenceSuggestions`, y las **mutations** de ciclo de vida e instancias (`createRecurrence`, `confirmRecurrenceInstance`, `skipRecurrenceInstance`, `updateRecurrence`, `pauseRecurrence`, `resumeRecurrence`, `deleteRecurrence`, `acceptRecurrenceSuggestion`, `dismissRecurrenceSuggestion`) más los tipos del dominio.
+Los reads, el generador de instancias, la detección de sugerencias y las mutations de recurrencias SHALL vivir en el package `@grana/recurrences` sobre `GranaDbClient`, consumidos por **web y mobile** (una sola implementación). El package SHALL exponer: los reads (`getRecurrences`, `getRecurrenceDetail`, `getPendingRecurrenceInstances`, `getTopRecurrenceSuggestion`, `getRecurrenceLinkForTransaction`, y los auxiliares de listado/conteo), el **generador perezoso** `generateDueRecurrenceInstances`, la **detección** `detectRecurrenceSuggestions`, y las **mutations** de ciclo de vida e instancias (`createRecurrence`, `confirmRecurrenceInstance`, `skipRecurrenceInstance`, `updateRecurrence`, `pauseRecurrence`, `resumeRecurrence`, `deleteRecurrence`, `acceptRecurrenceSuggestion`, `dismissRecurrenceSuggestion`) más los tipos del dominio.
 
 Las funciones SHALL tomar `(supabase, userId, …)` y devolver data o un resultado `{ ok, … }`, **sin auth ni revalidación** (que quedan en el shell de cada plataforma). `confirmRecurrenceInstance` SHALL delegar en los thin creates de `@grana/transactions-mutations` al materializar una instancia; la matemática de fechas SHALL seguir en `@grana/money-logic`. `createRecurrenceFromMovement` SHALL permanecer en `@grana/transactions-mutations` (no se duplica su owner).
 

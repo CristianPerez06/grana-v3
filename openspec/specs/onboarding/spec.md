@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Define el wizard post-signup que toma a un usuario recién registrado y lo lleva a un estado inicial coherente del producto antes de aterrizar en el dashboard. Cubre tres pantallas (`welcome`, `initial-balance`, `done`) con persistencia por paso (el progreso vive en la base, no en estado de cliente), captura el saldo inicial del usuario sobre su `Billetera`, y termina marcando `profiles.onboarding_completed_at`. El wizard no permite saltar pasos intermedios y se ofrece como espejo funcional en web (Server Components + server actions) y mobile (Expo + llamadas directas a Supabase).
+Define el wizard post-signup que toma a un usuario recién registrado y lo lleva a un estado inicial coherente del producto antes de aterrizar en el dashboard. Cubre tres pantallas (`welcome`, `initial-balance`, `done`) con persistencia por paso (el progreso vive en la base, no en estado de cliente), captura el saldo inicial del usuario sobre su `Billetera`, y termina marcando `profiles.onboarding_completed_at`. El wizard no permite saltar pasos intermedios y se ofrece como espejo funcional en web (Server Components + server actions) y mobile (Expo + llamadas directas a la API de datos).
 ## Requirements
 ### Requirement: El wizard de onboarding tiene tres pantallas con persistencia por paso
 
-El sistema SHALL exponer el onboarding post-signup como tres pantallas separadas (`welcome`, `initial-balance`, `done`) bajo un route group dedicado al wizard. Cada pantalla SHALL persistir su cambio inmediatamente al servidor antes de avanzar (server action en web, llamada directa a Supabase en mobile). El sistema SHALL NOT mantener el estado del wizard en memoria del cliente entre pantallas: si el usuario refresca o cierra la app, el progreso queda guardado en la base de datos y el wizard reanuda donde corresponda. El gate de reanudación se basa en `onboarding_completed_at IS NULL` (no en el modo, que ya no existe).
+El sistema SHALL exponer el onboarding post-signup como tres pantallas separadas (`welcome`, `initial-balance`, `done`) bajo un route group dedicado al wizard. Cada pantalla SHALL persistir su cambio inmediatamente al servidor antes de avanzar (server action en web, llamada directa a la API de datos en mobile). El sistema SHALL NOT mantener el estado del wizard en memoria del cliente entre pantallas: si el usuario refresca o cierra la app, el progreso queda guardado en la base de datos y el wizard reanuda donde corresponda. El gate de reanudación se basa en `onboarding_completed_at IS NULL` (no en el modo, que ya no existe).
 
 #### Scenario: Usuario refresca la pantalla a mitad del wizard (web)
 

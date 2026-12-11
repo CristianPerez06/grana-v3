@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define la tabla `public.profiles` como espejo de `auth.users` con la información de perfil que Grana necesita por encima de lo que provee Supabase Auth. Cada alta de usuario crea automáticamente su fila de profile vía trigger, y el row queda protegido por Row Level Security para que cada usuario solo pueda leer y modificar el suyo. Es la base sobre la que otras capabilities suman campos de perfil (zona horaria financiera, marca de onboarding completado, etc.) mediante migraciones y deltas posteriores.
+Define la tabla `public.profiles` como espejo de `neon_auth."user"` con la información de perfil que Grana necesita por encima de lo que provee el servicio de autenticación. Toda cuenta tiene su fila de profile antes de su primera pantalla autenticada (la crea `ensure_user_bootstrap()`, que la app llama al iniciar sesión), y el row queda protegido por Row Level Security para que cada usuario solo pueda leer y modificar el suyo. Es la base sobre la que otras capabilities suman campos de perfil (zona horaria financiera, marca de onboarding completado, etc.) mediante migraciones y deltas posteriores.
 
 ## Requirements
 

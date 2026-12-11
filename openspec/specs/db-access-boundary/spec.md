@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Define la frontera de acceso a datos a nivel base: qué puede hacer el rol `anon` sobre el schema `public` (nada), qué privilegios de tabla y de función existen por rol, y la invariante de cobertura RLS que impide que una tabla nueva quede expuesta.
+Define la frontera de acceso a datos a nivel base: que sin sesión no se llega a ningún dato de `public`, que todo lo que puede hacer el rol `authenticated` es un permiso explícito por tabla y por función, que un pedido cuya identidad la base no leyó se rechaza en vez de responder vacío, y la invariante de cobertura RLS que impide que una tabla nueva quede expuesta.
 
-Existe porque la garantía era **emergente** y no estructural: se sostenía porque ~58 policies dereferencian `auth.uid()` una por una, sin una sola regla que lo afirmara, y una tabla futura sin `ENABLE ROW LEVEL SECURITY` la habría roto entera. La clave pública del proyecto —la publishable key (`sb_publishable_…`), que reemplazó a la anon key con formato JWT y entra con el rol `anon`— es pública por diseño: web y mobile la inlinean en el bundle. Así que lo único que separa a un visitante anónimo de los datos es lo que esa key habilita. Acá las migraciones se aplican a mano desde el dashboard, sin CLI ni pipeline, por lo que la aserción ejecutable de cobertura es la única defensa automatizada contra una tabla mal configurada.
+Existe porque la garantía era **emergente** y no estructural: se sostenía porque cada policy lee la identidad de quien pide una por una, sin una sola regla que lo afirmara, y una tabla futura sin `ENABLE ROW LEVEL SECURITY` la habría roto entera. Las direcciones de la API de datos son públicas: web y nativo las llevan en el código que se descarga, así que lo único que separa a un visitante de los datos es el pase de una sesión y lo que la base le permite con él. Las migraciones se aplican a mano desde el SQL Editor de cada rama de Neon, sin CLI ni pipeline, por lo que la aserción ejecutable de cobertura (`database/validate_schema.sql`) es la única defensa automatizada contra una tabla mal configurada.
 
 ## Requirements
 

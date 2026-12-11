@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define los flujos de autenticación de Grana: alta de usuario con confirmación vía código OTP de 8 dígitos, inicio de sesión, recuperación de contraseña, cambio de contraseña desde el área autenticada (con verificación de la actual y revocación de las demás sesiones), reenvío de códigos con cooldown, y los templates de email versionados que los soportan. Cubre tanto el cliente web (Next.js + `@supabase/ssr`) como el cliente mobile (Expo + `@supabase/supabase-js` sobre AsyncStorage), y los callbacks que cierran cada flujo en cada plataforma.
+Define los flujos de autenticación de Grana sobre Neon Auth (Better Auth administrado): alta de usuario con confirmación por un código de 6 dígitos enviado por email, inicio de sesión, recuperación de contraseña, cambio de contraseña desde el área autenticada (con verificación de la actual y cierre de las demás sesiones), y reenvío de códigos con cooldown. Las operaciones viven una sola vez en `@grana/backend`; web las corre en acciones de servidor con la sesión en cookies, y nativo con la sesión guardada en `expo-secure-store`. También cubre cómo una cuenta anterior a la mudanza recupera el acceso a sus datos.
 
 ## Requirements
 

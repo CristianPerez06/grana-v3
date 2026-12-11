@@ -34,7 +34,7 @@ Toda decision funcional o tecnica que afecte el comportamiento contable, financi
 
 ### Requirement: La documentación del proyecto debe estar en español
 
-Toda la documentación del proyecto SHALL estar escrita en español. Esto incluye `README.md`, `SUPABASE_SETUP.md` y todos los archivos bajo `openspec/changes/**/*.md` y `openspec/specs/**/*.md` (proposals, design, tasks, specs).
+Toda la documentación del proyecto SHALL estar escrita en español. Esto incluye `README.md`, `NEON_SETUP.md` y todos los archivos bajo `openspec/changes/**/*.md` y `openspec/specs/**/*.md` (proposals, design, tasks, specs).
 
 La regla tiene dos excepciones explícitas:
 

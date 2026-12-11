@@ -8,9 +8,9 @@ Asegura las condiciones de base para que `apps/mobile` (Expo) pueda construir fe
 
 ### Requirement: La app mobile arranca correctamente
 
-`apps/mobile` SHALL ser un proyecto Expo válido que arranque sin errores en el simulador de iOS o en un dispositivo Android. La pantalla raíz SHALL resolver el estado de sesión de Supabase y redirigir al usuario al área correspondiente — sin pasar por una pantalla placeholder.
+`apps/mobile` SHALL ser un proyecto Expo válido que arranque sin errores en el simulador de iOS o en un dispositivo Android. La pantalla raíz SHALL resolver el estado de sesión y redirigir al usuario al área correspondiente — sin pasar por una pantalla placeholder.
 
-La resolución inicial vive en `app/index.tsx`: se llama a `supabase.auth.getSession()` y se emite `<Redirect />` durante el render. El `app/_layout.tsx` raíz suscribe `supabase.auth.onAuthStateChange` y reacciona a `SIGNED_IN` / `SIGNED_OUT` redirigiendo a `(app)/dashboard` o `(auth)/login` respectivamente. Las rutas autenticadas viven bajo el grupo `(app)/`; las no autenticadas, bajo `(auth)/`.
+La resolución inicial vive en `app/index.tsx`: `landingFor()` (`lib/landing.ts`) lee la cuenta guardada en el teléfono y el estado del onboarding, y se emite `<Redirect />` con el destino. El `app/_layout.tsx` raíz se suscribe a `onAccountChange` (`lib/backend.ts`), que avisa cada cambio de quién está logueado: con una cuenta redirige a su destino, sin cuenta a `(auth)/login`. Las rutas autenticadas viven bajo el grupo `(app)/`; las no autenticadas, bajo `(auth)/`.
 
 Una vez aterrizado en `(app)/dashboard`, la pantalla SHALL renderizar el dashboard completo (las cuatro secciones definidas por la capability `dashboard`) y NO un placeholder de texto. La responsabilidad de implementar esa pantalla vive en la capability `dashboard`; el shell solo provee la ruta y el shell de tabs/menú a su alrededor.
 
@@ -39,7 +39,7 @@ Una vez aterrizado en `(app)/dashboard`, la pantalla SHALL renderizar el dashboa
 
 #### Scenario: TypeScript resuelve los path aliases de @grana/*
 
-- **WHEN** un desarrollador agrega `import type { Database } from '@grana/supabase'` en cualquier archivo de `apps/mobile`
+- **WHEN** un desarrollador agrega `import type { Database } from '@grana/backend'` en cualquier archivo de `apps/mobile`
 - **THEN** `tsc --noEmit` no reporta errores de resolución de módulos para ese import
 
 #### Scenario: Metro encuentra los paquetes del workspace
@@ -169,7 +169,7 @@ El `AppMenu` SHALL contener los siguientes items en este orden:
 1. **Tarjetas** (route `/cards`) — item habilitado; al press cierra el sheet y navega a la ruta.
 2. **Configuración** (route `/(app)/settings`) — item habilitado; al press cierra el sheet y navega a `/(app)/settings`. La pantalla destino existe y entrega las tres secciones de paridad con web (Visualización, Idioma, Categorías).
 3. (divisor)
-4. **Salir** — item destructivo que dispara `supabase.auth.signOut()`.
+4. **Salir** — item destructivo que cierra la sesión (`signOut` de `@grana/backend`).
 
 "Ahorros" NO SHALL aparecer en el `AppMenu`: la capability `savings` no está en el roadmap por ahora, así que el item comingSoon se retira en lugar de anunciar una feature que no llega. "Hogar" NO SHALL aparecer en el `AppMenu` (vive en el tab bar). "Mis tarjetas" NO SHALL aparecer como label (se renombra a "Tarjetas").
 

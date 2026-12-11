@@ -605,12 +605,12 @@ El sistema SHALL aplicar Row Level Security sobre `accounts` y `account_currenci
 #### Scenario: RLS bloquea acceso a cuentas de otro usuario
 
 - **WHEN** un usuario autenticado consulta `accounts` sin filtro de `user_id`
-- **THEN** Supabase retorna únicamente las filas donde `user_id = auth.uid()`
+- **THEN** la base retorna únicamente las filas donde `user_id = auth.uid()`
 
 #### Scenario: RLS bloquea acceso a account_currencies de otro usuario
 
 - **WHEN** un usuario autenticado consulta `account_currencies` sin filtro
-- **THEN** Supabase retorna únicamente las filas cuya `account_id` matchea una cuenta propia
+- **THEN** la base retorna únicamente las filas cuya `account_id` matchea una cuenta propia
 
 #### Scenario: Trigger de signup bypassa RLS
 
@@ -771,11 +771,11 @@ Esta receta SHALL seguir el patrón **Variant C** ("chrome en `<ruta>/layout.tsx
 - `apps/web/app/(app)/accounts/layout.tsx` (server component, sync) SHALL montar `<AccountsHeader />` y renderizar `{children}` debajo. El header persiste como chrome del segmento entre transiciones de `{children}` (loading, error, navegación a hijos como `/accounts/[id]`).
 - `apps/web/app/(app)/accounts/loading.tsx` SHALL renderizar los skeletons shape-matched de las dos secciones (active accounts skeleton + archived accounts skeleton) en la misma disposición que el cuerpo de la ruta. Actúa como fallback del `{children}` del layout durante la transición de segmento.
 - `apps/web/app/(app)/accounts/page.tsx` SHALL renderizar el scaffold de `<Suspense>` envuelto por el Client Component error boundary (`AccountsErrorBoundary`), SIN remontar el header (que vive en el layout). El page MAY seguir siendo async para `await getTranslations()` si las strings de los `<SectionFallback>` se resuelven server-side ahí, o MAY migrarlas a containers async dedicados para volverse sync; ambas opciones son válidas siempre que el header no se duplique.
-- El page NO SHALL hacer `await supabase.auth.getUser()` ni `redirect('/login')`: el auth check ya lo cubre `(app)/layout.tsx`.
+- El page NO SHALL preguntar por su cuenta quién está logueado ni hacer `redirect('/login')`: el auth check ya lo cubre `(app)/layout.tsx`.
 
 **Header — comportamiento (sin cambios respecto a la versión previa):**
 
-El `<AccountsHeader />` SHALL ser un Client Component que ejecuta sus propias queries con el cliente browser de Supabase y SHALL exhibir un estado de carga mientras esas queries no resuelven:
+El `<AccountsHeader />` SHALL ser un Client Component que ejecuta sus propias queries con el cliente de datos del browser y SHALL exhibir un estado de carga mientras esas queries no resuelven:
 
 - Título "Cuentas" (sin subtítulo derivado de queries — el header no espera ningún fetch para mostrar su texto principal).
 - El botón "+ Crear cuenta" SHALL renderizarse en estado **disabled** mientras la query del catálogo de instituciones (`institutions`) no resuelva. SHALL aparecer con su tipografía e ícono completos pero sin abrir el drawer al click. Cuando esa query resuelve, SHALL pasar a habilitado y abrir el drawer de creación al click. Si esa query falla, el botón SHALL permanecer disabled para no abrir un drawer sin data.
@@ -1117,7 +1117,7 @@ La app nativa SHALL permitir crear una cuenta (`accounts/new`), editar nombre e 
 
 ### Requirement: El mutator de cuentas en mobile traduce el contrato de error neutro con `useT` (mobile)
 
-Las mutations de cuentas en mobile SHALL ejecutarse por un mutator (`apps/mobile/lib/accounts/mutations.ts`) que resuelve el `userId` (`supabase.auth.getUser()`), inyecta `today` (`getTodayAR()` de `@grana/money-logic`) y el client nativo, invoca la mutation de `@grana/accounts` y mapea el `AccountMutationResult` neutro a un resultado nativo `{ ok } | { ok:false, errorKey, fieldErrors }`. El `messageKey` del paquete SHALL resolverse con `useT` en la pantalla; el `errorCode` PG SHALL mapearse a la misma key que usa web (`23505 → accounts.errors.duplicate`, fallback `accounts.errors.generic`); el `reason` estructurado SHALL preservarse para ramificar UX. En éxito, el mutator SHALL invalidar los query keys de cuentas correspondientes. El mutator NO SHALL depender de `apps/web` ni de server actions.
+Las mutations de cuentas en mobile SHALL ejecutarse por un mutator (`apps/mobile/lib/accounts/mutations.ts`) que resuelve el `userId` (`db.getUserId()`), inyecta `today` (`getTodayAR()` de `@grana/money-logic`) y el client nativo, invoca la mutation de `@grana/accounts` y mapea el `AccountMutationResult` neutro a un resultado nativo `{ ok } | { ok:false, errorKey, fieldErrors }`. El `messageKey` del paquete SHALL resolverse con `useT` en la pantalla; el `errorCode` PG SHALL mapearse a la misma key que usa web (`23505 → accounts.errors.duplicate`, fallback `accounts.errors.generic`); el `reason` estructurado SHALL preservarse para ramificar UX. En éxito, el mutator SHALL invalidar los query keys de cuentas correspondientes. El mutator NO SHALL depender de `apps/web` ni de server actions.
 
 #### Scenario: Un error de dominio se muestra traducido por useT (mobile)
 
