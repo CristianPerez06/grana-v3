@@ -21,6 +21,7 @@ import { MoneyAmountInput } from '@/components/ui/money-amount-input'
 import { AccountAvatar } from '@/components/ui/account-avatar'
 import { Label } from '@/components/ui/label'
 import { DatePicker } from '@/components/ui/date-picker'
+import { todayISO } from '@/lib/date'
 import { FilterSelect } from './filter-select'
 import { translateCategoryLabel, translateSubcategoryLabel } from '@/lib/categories/display'
 import { MOVEMENT_TYPE_KEYS, SUBCATEGORY_NONE_MARKER } from '../filters'
@@ -161,6 +162,7 @@ export const MovementFilters = ({
   const t = useTranslations('transactions')
   const tRoot = useTranslations()
   const locale = useLocale()
+  const today = todayISO()
 
   // System categories/subcategories render localized; user-owned keep their name.
   // A household category carries the "Hogar" mark so it is not mistaken for an
@@ -682,13 +684,17 @@ export const MovementFilters = ({
                 </div>
               )}
 
+              {/* The calendar only offers days that make sense: none after
+                  today (AR financial date), Hasta never before Desde and Desde
+                  never after Hasta. Out-of-range days show disabled — the panel
+                  never accepts one to correct it afterwards. */}
               {showDateRange && (
                 <div className="grid grid-cols-2 gap-3">
                   <DatePicker
                     id="f-date-from"
                     label={t('filters.from')}
                     value={draft.dateFrom ?? ''}
-                    max={draft.dateTo ?? undefined}
+                    max={draft.dateTo && draft.dateTo < today ? draft.dateTo : today}
                     compact
                     onChange={(from) => setDraft((d) => ({ ...d, dateFrom: from || null }))}
                     onClear={() => setDraft((d) => ({ ...d, dateFrom: null }))}
@@ -699,6 +705,7 @@ export const MovementFilters = ({
                     label={t('filters.to')}
                     value={draft.dateTo ?? ''}
                     min={draft.dateFrom ?? undefined}
+                    max={today}
                     compact
                     onChange={(to) => setDraft((d) => ({ ...d, dateTo: to || null }))}
                     onClear={() => setDraft((d) => ({ ...d, dateTo: null }))}

@@ -12,9 +12,11 @@ import {
 // with the native app (spec `transactions`). This is only web's wrapper around
 // them: where the state is kept, next to the two things that are NOT filters —
 //
-//   - `limit`, the page size: pagination. It goes back to the first page only
-//     when a change moves what the list asks for (`movesTheQuery`), so a change
-//     that leaves the query equal never shrinks an expanded list;
+//   - `limit`, the page size of the ACCOUNT DETAIL's «Cargar más». It goes back
+//     to the first page only when a change moves what the list asks for
+//     (`movesTheQuery`), so a change that leaves the query equal never shrinks
+//     an expanded list. Actividad does not read it: it scrolls forever with an
+//     infinite query keyed by the projected filters (`use-activity-feed.ts`);
 //   - `showShared`, «Mostrar/ocultar compartidos»: a persisted view preference.
 
 export type TransactionsView = {

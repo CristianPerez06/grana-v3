@@ -1046,6 +1046,7 @@
     "route": {
       "feed_loading": "Cargando tus movimientos…",
       "feed_error": "No pudimos cargar tus movimientos.",
+      "more_error": "No pudimos cargar más movimientos.",
       "detail_loading": "Cargando el movimiento…",
       "form_loading": "Cargando el formulario…"
     },

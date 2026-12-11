@@ -163,7 +163,7 @@ export function MovementListAccountContainer({ accountId }: Props) {
     )
   }
 
-  const surface = { currencyIsLens, showAccountFilter: false, surface: 'account' as const }
+  const surface = { currencyIsLens, showAccountFilter: false }
   const variant = emptyVariant(filters, surface)
   const recurrenceLinkedIds = linkedQ.data ? new Set(linkedQ.data) : undefined
   // Content filters AND a text search skip rows, so a running balance over what

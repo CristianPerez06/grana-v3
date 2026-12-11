@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Dimensions, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import { parseMoneyInput } from '@grana/validation'
 import {
   clearSheetFilters,
@@ -133,6 +134,8 @@ export function MovementFiltersSheet({
   const [currency, setCurrency] = useState<MovementCurrencyFilter | null>(filters.currency)
   const [amountMin, setAmountMin] = useState(filters.amountMin != null ? String(filters.amountMin) : '')
   const [amountMax, setAmountMax] = useState(filters.amountMax != null ? String(filters.amountMax) : '')
+  // The calendar's upper bound: the AR financial date, never the device clock.
+  const today = formatDateISO(getTodayAR())
   const [dateFrom, setDateFrom] = useState(filters.dateFrom ?? '')
   const [dateTo, setDateTo] = useState(filters.dateTo ?? '')
   const [shared, setShared] = useState(filters.shared === true)
@@ -423,14 +426,18 @@ export function MovementFiltersSheet({
               </View>
             )}
 
-            {/* Date range — only where there is no month navigator */}
+            {/* Date range — only where there is no month navigator. The
+                calendar only offers days that make sense, same as web: none
+                after today (AR financial date), Hasta never before Desde and
+                Desde never after Hasta. */}
             {showDateRange && (
               <View className="flex-row gap-3">
                 <View className="flex-1 gap-1.5">
                   <Label>{t('transactions.filters.from')}</Label>
                   <DateField
                     value={dateFrom}
-                    onChange={(iso) => setDateFrom(dateTo && iso > dateTo ? dateTo : iso)}
+                    max={dateTo && dateTo < today ? dateTo : today}
+                    onChange={setDateFrom}
                     placeholder={t('transactions.filters.from')}
                   />
                 </View>
@@ -438,7 +445,9 @@ export function MovementFiltersSheet({
                   <Label>{t('transactions.filters.to')}</Label>
                   <DateField
                     value={dateTo}
-                    onChange={(iso) => setDateTo(dateFrom && iso < dateFrom ? dateFrom : iso)}
+                    min={dateFrom || undefined}
+                    max={today}
+                    onChange={setDateTo}
                     placeholder={t('transactions.filters.to')}
                   />
                 </View>

@@ -14,10 +14,10 @@ export const QUERY_KEYS = {
   // App start date (user signup) — the floor for the movement date picker.
   appStartDate: ['profile', 'app-start-date'] as const,
 
-  // /activity sections. Keyed on the projected query shape + limit so
-  // unrelated React state (overview mode, etc.) does not invalidate the cache.
-  transactionsPage: (limit: number, filters: MovementFiltersState) =>
-    ['transactions', 'page', limit, filters] as const,
+  // /activity sections. The infinite list is keyed on the projected query
+  // shape alone (no page size): a change that moves the query starts a new list
+  // on its first page, and unrelated React state does not invalidate the cache.
+  transactionsPage: (filters: MovementFiltersState) => ['transactions', 'page', filters] as const,
   transactionsLinkedRecurrenceIds: (txIds: readonly string[]) =>
     ['transactions', 'linked-recurrence-ids', txIds] as const,
   transactionsFilterOptions: (categoryId: string | null) =>

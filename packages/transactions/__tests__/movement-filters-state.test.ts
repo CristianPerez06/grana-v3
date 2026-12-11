@@ -40,16 +40,23 @@ const state = (over: Partial<MovementFiltersState> = {}): MovementFiltersState =
 })
 
 describe('seedFilters', () => {
-  it('without params opens on the current month as Desde/Hasta, and nothing else', () => {
-    const seeded = seedFilters(parseActivityParams({}), '2026-12')
+  it('without params opens with no dates (the whole history), no chips and no count', () => {
+    const seeded = seedFilters(parseActivityParams({}))
+    expect(seeded).toEqual(state())
+    expect(activeFilterChips(seeded)).toEqual([])
+    expect(activeFilterCount(seeded)).toBe(0)
+  })
+
+  it('a link with the current month shows it as a filter: month chip and count 1', () => {
+    const seeded = seedFilters(parseActivityParams({ month: '2026-12' }))
     expect(seeded).toEqual(state({ dateFrom: '2026-12-01', dateTo: '2026-12-31' }))
+    expect(activeFilterChips(seeded).map((c) => c.key)).toEqual(['dateRange'])
     expect(activeFilterCount(seeded)).toBe(1)
   })
 
   it('seeds the dashboard breakdown entry: month, category, subcategory and currency', () => {
     const seeded = seedFilters(
       parseActivityParams({ month: '2026-11', category: CAT, subcategory: SUB, currency: 'USD' }),
-      '2026-12',
     )
     expect(seeded).toMatchObject({
       dateFrom: '2026-11-01',
@@ -61,13 +68,13 @@ describe('seedFilters', () => {
   })
 
   it('seeds the Hogar entry with Compartido and Pagó', () => {
-    const seeded = seedFilters(parseActivityParams({ shared: '1', paidBy: 'other' }), '2026-12')
+    const seeded = seedFilters(parseActivityParams({ shared: '1', paidBy: 'other' }))
     expect(seeded.shared).toBe(true)
     expect(seeded.paidBy).toBe('other')
   })
 
   it('drops Pagó without Compartido and a subcategory without a category', () => {
-    const seeded = seedFilters(parseActivityParams({ paidBy: 'me', subcategory: SUB }), '2026-12')
+    const seeded = seedFilters(parseActivityParams({ paidBy: 'me', subcategory: SUB }))
     expect(seeded.paidBy).toBeNull()
     expect(seeded.subcategoryId).toBeNull()
   })
@@ -233,26 +240,25 @@ describe('derived reads', () => {
     expect(isPureCategoryDrill({ ...drill, dateTo: '2026-11-15' })).toBe(false)
   })
 
-  it('in Actividad a whole month is the period; in the account detail any date narrows', () => {
+  it('dates are a filter, also when they cover one whole month: no empty-month variant', () => {
     const month = state({ dateFrom: '2026-11-01', dateTo: '2026-11-30' })
-    expect(emptyVariant(month, { surface: 'activity' })).toBe('none')
-    expect(emptyVariant(month, { surface: 'account' })).toBe('filter')
-    expect(emptyVariant({ ...month, dateTo: '2026-11-15' }, { surface: 'activity' })).toBe('filter')
+    expect(emptyVariant(month)).toBe('filter')
+    expect(emptyVariant({ ...month, dateTo: '2026-11-15' })).toBe('filter')
+    expect(emptyVariant(state())).toBe('none')
   })
 
   it('a search alone is the search variant; the lens is no filter', () => {
-    expect(emptyVariant(state({ query: 'coto' }), { surface: 'activity' })).toBe('search')
-    expect(emptyVariant(state({ currency: 'USD' }), { surface: 'account', currencyIsLens: true })).toBe('none')
+    expect(emptyVariant(state({ query: 'coto' }))).toBe('search')
+    expect(emptyVariant(state({ currency: 'USD' }), { currencyIsLens: true })).toBe('none')
   })
 
-  it('the empty state clears a search alone without losing the month, and filters with the search', () => {
+  it('the empty state clears the dates with the other filters and the search', () => {
     const month = { dateFrom: '2026-11-01', dateTo: '2026-11-30' }
-    expect(clearEmptyState(state({ ...month, query: 'coto' }), { surface: 'activity' })).toEqual(state(month))
+    expect(clearEmptyState(state(month))).toEqual(state())
+    expect(clearEmptyState(state({ ...month, query: 'coto' }))).toEqual(state())
+    expect(clearEmptyState(state({ query: 'coto' }))).toEqual(state())
     expect(
-      clearEmptyState(state({ ...month, query: 'coto', type: 'income' }), { surface: 'activity' }),
-    ).toEqual(state())
-    expect(
-      clearEmptyState(state({ currency: 'USD', type: 'income' }), { surface: 'account', currencyIsLens: true }),
+      clearEmptyState(state({ currency: 'USD', type: 'income' }), { currencyIsLens: true }),
     ).toEqual(state({ currency: 'USD' }))
   })
 

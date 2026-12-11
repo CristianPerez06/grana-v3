@@ -1,19 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { useEffect, useMemo, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { MovementList } from "@/lib/transactions/components/movement-list";
 import { MovementListSkeleton } from "@/lib/transactions/components/movement-list-skeleton";
 import { Button } from "@/components/ui/button";
 import { formatDateISO, getTodayAR } from "@/lib/date";
 import { createClient } from "@/lib/backend/client";
-import {
-  getGlobalMovementsPage,
-  getMonthCategoryLines,
-  hasAnyTransaction,
-} from "@/lib/transactions/queries";
+import { getMonthCategoryLines, hasAnyTransaction } from "@/lib/transactions/queries";
+import { useActivityFeed } from "@/lib/transactions/use-activity-feed";
 import { getRecurrenceLinkedTransactionIds } from "@/lib/recurrences/queries";
 import { QUERY_KEYS } from "@/lib/transactions/query-keys";
 import { useMovementDrawer } from "@/lib/transactions/movement-drawer-context";
@@ -30,17 +26,16 @@ import {
 } from "@grana/transactions";
 
 /**
- * Client container for `<MovementList>` plus the "Load more" action and the
+ * Client container for `<MovementList>` plus the infinite scroll and the
  * empty-state variant resolution. Reads filters from React state, queries the
  * paginated list + linked recurrence ids + has-any-ever signal, and renders
  * the list with empty-state callbacks wired to the filter reducer.
  */
 export function MovementListContainer() {
-  const { filters, limit, showShared, apply, loadMore } = useTransactionsFilters();
+  const { filters, showShared, apply } = useTransactionsFilters();
   const drawer = useMovementDrawer();
-  const tCommon = useTranslations("common");
+  const tError = useTranslations("error");
   const t = useTranslations("transactions");
-  const locale = useLocale();
 
   const adapted = useMemo(
     () => adaptFiltersForQuery(filters, { showShared }),
@@ -64,15 +59,7 @@ export function MovementListContainer() {
   const overviewCurrency: "ARS" | "USD" =
     filters.currency === "USD" ? "USD" : "ARS";
 
-  const pageQ = useQuery({
-    queryKey: QUERY_KEYS.transactionsPage(limit, adapted),
-    queryFn: () =>
-      getGlobalMovementsPage(createClient(), {
-        limit,
-        filters: adapted,
-      }),
-    enabled: !pureCategoryDrill,
-  });
+  const pageQ = useActivityFeed(adapted, { enabled: !pureCategoryDrill });
 
   const linesQ = useQuery({
     queryKey: QUERY_KEYS.categoryLines(
@@ -97,12 +84,15 @@ export function MovementListContainer() {
     () =>
       pureCategoryDrill
         ? (linesQ.data?.movements ?? [])
-        : (pageQ.data?.movements ?? []),
+        : (pageQ.data?.pages.flatMap((page) => page.movements) ?? []),
     [pureCategoryDrill, linesQ.data, pageQ.data],
   );
   // The reconciliation list returns every composing row (a category-month is
   // small), so it never paginates.
-  const hasMore = pureCategoryDrill ? false : (pageQ.data?.hasMore ?? false);
+  const hasMore = !pureCategoryDrill && pageQ.hasNextPage;
+  const loadingMore = !pureCategoryDrill && pageQ.isFetchingNextPage;
+  const moreFailed = !pureCategoryDrill && pageQ.isFetchNextPageError;
+  const { fetchNextPage } = pageQ;
 
   const movementIds = useMemo(() => movements.map((m) => m.id), [movements]);
 
@@ -122,8 +112,9 @@ export function MovementListContainer() {
     return chips;
   }, [pureCategoryDrill, linesQ.data, t]);
 
-  // hasAny is only needed for the "none" empty variant (welcome vs. month-empty
-  // copy). Cached for the session, so this is effectively free after first hit.
+  // hasAny is only needed for the "none" empty variant: with no filters and no
+  // search the list is the whole history, so empty means a first-time user.
+  // Cached for the session, so this is effectively free after first hit.
   const hasAnyQ = useQuery({
     queryKey: QUERY_KEYS.transactionsHasAny,
     queryFn: () => hasAnyTransaction(createClient()),
@@ -142,8 +133,29 @@ export function MovementListContainer() {
   };
   const arrival = useActivityArrival();
 
+  // Infinite scroll: an invisible marker at the end of the list asks for the
+  // next page when it comes within ~600px of the viewport. The observer is
+  // rebuilt after each page lands, so a marker that is STILL in view (a short
+  // page) asks again. A failed page stops here until «Reintentar».
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasMore || loadingMore || moreFailed) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void fetchNextPage();
+      },
+      { rootMargin: "0px 0px 600px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, moreFailed, fetchNextPage, movements.length]);
+
   if (activeQ.isPending) return <MovementListSkeleton />;
-  if (activeQ.error || !activeQ.data) {
+  // Only when NOTHING loaded: a later page that fails keeps the rows already on
+  // screen and offers «Reintentar» at the end (an infinite query reports that
+  // failure as its error too, with the loaded pages still in `data`).
+  if (!activeQ.data) {
     // Generic inline fallback; group 8 upgrades to <RouteError> with retry.
     return (
       <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-text-muted">
@@ -151,32 +163,18 @@ export function MovementListContainer() {
       </div>
     );
   }
-  // Dates covering one whole month are the screen's period, not a narrowing:
-  // an empty month keeps «No hay movimientos en {mes}».
-  const variant = emptyVariant(filters, { surface: "activity" });
+  // The dates are a filter like any other: there is no empty-month variant.
+  const variant = emptyVariant(filters);
   const showAccount = false; // sin filter-options aquí; el container de filtros decide
 
-  // Empty-state messaging for the 'none' variant: welcome (first time ever)
-  // vs. month-empty (has history in other months).
+  // Empty-state messaging for the 'none' variant: the welcome (first time ever).
   let emptyTitle: string | undefined;
   let emptyBody: string | undefined;
   let emptyCta: string | undefined;
-  if (variant === "none" && movements.length === 0) {
-    const hasAny = hasAnyQ.data;
-    if (hasAny === false) {
-      emptyTitle = t("empty.welcome.title");
-      emptyBody = t("empty.welcome.body");
-      emptyCta = t("empty.welcome.cta");
-    } else if (hasAny === true && drillMonth) {
-      const [yy, mm] = drillMonth.split("-").map(Number);
-      const monthLabel = new Date(yy, mm - 1, 1).toLocaleDateString(locale === "en" ? "en-US" : "es-AR", {
-        month: "long",
-        year: "numeric",
-      });
-      emptyTitle = t("empty.month.title", { month: monthLabel });
-      emptyBody = t("empty.month.body");
-      emptyCta = t("empty.month.cta");
-    }
+  if (variant === "none" && movements.length === 0 && hasAnyQ.data === false) {
+    emptyTitle = t("empty.welcome.title");
+    emptyBody = t("empty.welcome.body");
+    emptyCta = t("empty.welcome.cta");
   }
 
   const recurrenceLinkedIds = linkedQ.data ? new Set(linkedQ.data) : undefined;
@@ -201,7 +199,7 @@ export function MovementListContainer() {
         onClear:
           variant === "none"
             ? undefined
-            : () => apply(clearEmptyState(filters, { surface: "activity" })),
+            : () => apply(clearEmptyState(filters)),
         title: emptyTitle,
         body: emptyBody,
         cta: emptyCta,
@@ -223,21 +221,22 @@ export function MovementListContainer() {
         </div>
       )}
 
-      {hasMore && (
-        <div className="flex justify-center">
-          <Button asChild variant="secondary">
-            <Link
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                loadMore();
-              }}
-            >
-              {tCommon("load_more")}
-            </Link>
+      {loadingMore && (
+        <div className="overflow-hidden pt-2 rounded-2xl border border-border bg-card">
+          <MovementListSkeleton />
+        </div>
+      )}
+
+      {moreFailed && (
+        <div className="flex flex-col items-center gap-3 text-center text-sm text-text-muted">
+          <p>{t("route.more_error")}</p>
+          <Button variant="secondary" onPress={() => void fetchNextPage()}>
+            {tError("retry_action")}
           </Button>
         </div>
       )}
+
+      {hasMore && <div ref={sentinelRef} aria-hidden="true" />}
     </div>
   );
 }

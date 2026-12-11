@@ -28,10 +28,9 @@ export type MovementEmptyState = {
   /** The active search term, for the 'search' message. */
   query?: string
   /**
-   * Optional overrides for the 'none' variant copy. Set by the page when it
-   * resolves between welcome (first time ever) and month-vacío (history
-   * elsewhere). When absent, the component falls back to the generic 'none'
-   * strings.
+   * Optional overrides for the 'none' variant copy. Actividad sets them to the
+   * welcome (first time ever). When absent, the component falls back to the
+   * generic 'none' strings.
    */
   title?: string
   body?: string

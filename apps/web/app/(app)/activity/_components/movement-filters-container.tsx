@@ -12,11 +12,9 @@ import {
 } from '@grana/transactions'
 import { MovementFilters } from '@/lib/transactions/components/movement-filters'
 import { createClient } from '@/lib/backend/client'
-import {
-  getGlobalMovementsPage,
-  getMovementFilterOptions,
-} from '@/lib/transactions/queries'
+import { getMovementFilterOptions } from '@/lib/transactions/queries'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
+import { useActivityFeed } from '@/lib/transactions/use-activity-feed'
 import { useTransactionsFilters } from '@/lib/transactions/filters-context'
 import { useActivityArrival } from '@/lib/transactions/arrival-context'
 
@@ -33,7 +31,7 @@ const SHOW_SHARED_KEY = 'grana:tx:showShared'
  * results back to the context. The rules themselves are `@grana/transactions`'.
  */
 export function MovementFiltersContainer() {
-  const { filters, limit, showShared, apply, setShowShared } = useTransactionsFilters()
+  const { filters, showShared, apply, setShowShared } = useTransactionsFilters()
 
   // Hydrate the persisted "show shared" preference once on mount. Default is ON
   // (shared shown); only restore when the user previously turned it OFF, so a
@@ -55,7 +53,7 @@ export function MovementFiltersContainer() {
 
   // Which category the OPTIONS catalog is fetched for: the panel's draft while
   // it is open (so a picked category shows its subcategories at once), the
-  // applied one otherwise. Each category fetches its own option set. The movement page query is also read here — TanStack dedupes
+  // applied one otherwise. Each category fetches its own option set. The movement feed is also read here — TanStack dedupes
   // it with the list container by queryKey, so this is a free lookup that lets
   // the toolbar buttons reflect the list's loading state without adding I/O.
   const [optionsCategoryId, setOptionsCategoryId] = useState(filters.categoryId)
@@ -63,17 +61,13 @@ export function MovementFiltersContainer() {
     () => adaptFiltersForQuery(filters, { showShared }),
     [filters, showShared],
   )
-  const [filterOptionsQ, pageQ, householdQ] = useQueries({
+  const pageQ = useActivityFeed(adapted)
+  const [filterOptionsQ, householdQ] = useQueries({
     queries: [
       {
         queryKey: QUERY_KEYS.transactionsFilterOptions(optionsCategoryId),
         queryFn: () =>
           getMovementFilterOptions(createClient(), { categoryId: optionsCategoryId ?? undefined }),
-      },
-      {
-        queryKey: QUERY_KEYS.transactionsPage(limit, adapted),
-        queryFn: () =>
-          getGlobalMovementsPage(createClient(), { limit, filters: adapted }),
       },
       // Same key as the movement drawer's loader, so it is already cached.
       { queryKey: QUERY_KEYS.householdDetail, queryFn: () => getHousehold(createClient()) },

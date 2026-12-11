@@ -19,7 +19,8 @@ import type { ActivityParams, PaidByFilter } from './activity-params'
 //
 // Two things are deliberately NOT part of the state:
 //   - the page size (`limit`): pagination, not a filter. `movesTheQuery` says
-//     when a change has to send the list back to its first page;
+//     when a change has to send the account detail back to its first page
+//     (Actividad keys its infinite list by the projected filters instead);
 //   - «Mostrar/ocultar compartidos»: a persisted VIEW PREFERENCE. It reaches the
 //     query as `adaptFiltersForQuery`'s second argument, never as a chip.
 
@@ -47,9 +48,9 @@ export type MovementFiltersState = {
   amountMin: number | null
   amountMax: number | null
   /**
-   * «Desde / Hasta» (`YYYY-MM-DD`). The period of both surfaces: neither has a
-   * month selector. Actividad seeds them with a whole month; without them the
-   * list reads the whole history.
+   * «Desde / Hasta» (`YYYY-MM-DD`). A filter like any other on both surfaces:
+   * neither has a month selector. Without them the list reads the whole
+   * history; a link with a month seeds them with that whole month.
    */
   dateFrom: string | null
   dateTo: string | null
@@ -92,15 +93,17 @@ export function emptyFilters(): MovementFiltersState {
  * The state an Actividad visit opens with (spec `transactions`: «Actividad abre
  * con los filtros que trae la dirección»). Read ONCE; nothing writes back to the
  * address afterwards. `params` must already be parsed by `parseActivityParams`.
- * There is no month selector: the month that arrived — or `currentMonth`
- * (`YYYY-MM`) — becomes Desde/Hasta, from its first to its last day.
+ * There is no default month: without one in the address the dates stay empty and
+ * the list reads the whole history. A month that arrived — the current one
+ * included — becomes Desde/Hasta, from its first to its last day, and shows as a
+ * filter like any other.
  */
-export function seedFilters(params: ActivityParams, currentMonth: string): MovementFiltersState {
-  const range = resolveMonthRange(params.month ?? currentMonth)
+export function seedFilters(params: ActivityParams): MovementFiltersState {
+  const range = params.month ? resolveMonthRange(params.month) : null
   return normalizeFilters({
     ...emptyFilters(),
-    dateFrom: range.from,
-    dateTo: range.to,
+    dateFrom: range?.from ?? null,
+    dateTo: range?.to ?? null,
     type: params.type ?? null,
     accountId: params.accountId ?? null,
     categoryId: params.categoryId ?? null,
@@ -214,7 +217,7 @@ export function adaptFiltersForQuery(
 /**
  * Whether going from `prev` to `next` changes what the list asks for. Only then
  * does the list go back to its first page: a change that leaves the query equal
- * must not shrink a list the person expanded with «Cargar más».
+ * must not shrink a list the person expanded with «Cargar más» (account detail).
  */
 export function movesTheQuery(
   prev: MovementFiltersState,
@@ -292,8 +295,7 @@ export function activeFilterCount(state: MovementFiltersState, options: FilterSu
 
 /**
  * The month Desde/Hasta cover exactly, or `null` for any other stretch. It is
- * the month the drilled list reads, the one the date chip names, and the one
- * the empty-month copy names.
+ * the month the drilled list reads and the one the date chip names.
  */
 export function wholeMonth(state: MovementFiltersState): string | null {
   return wholeMonthOf(state.dateFrom, state.dateTo)
@@ -323,30 +325,25 @@ export function isPureCategoryDrill(state: MovementFiltersState): boolean {
 export type EmptyVariant = 'filter' | 'search' | 'none'
 
 /**
- * Which empty state a list shows when nothing is left. `surface` decides how
- * the dates read: in Actividad, dates covering one whole month are the screen's
- * period, not a narrowing to undo, so an empty month keeps «No hay movimientos
- * en {mes}»; in the account detail any date is a narrowing.
+ * Which empty state a list shows when nothing is left. The dates are a filter
+ * like any other on every surface — also when they cover one whole month or
+ * arrived through a link — so there is no "empty month" variant: without
+ * filters or search the list is the whole history, and empty means the person
+ * never registered a movement.
  */
-export function emptyVariant(
-  state: MovementFiltersState,
-  options: FilterSurfaceOptions & { surface: 'activity' | 'account' },
-): EmptyVariant {
-  const period =
-    options.surface === 'activity' && wholeMonth(state) ? { ...state, dateFrom: null, dateTo: null } : state
-  if (activeFilterCount(period, options) > 0) return 'filter'
+export function emptyVariant(state: MovementFiltersState, options: FilterSurfaceOptions = {}): EmptyVariant {
+  if (activeFilterCount(state, options) > 0) return 'filter'
   if (hasActiveSearch(state)) return 'search'
   return 'none'
 }
 
 /**
  * What the empty state's action clears: with filters, the filters AND the
- * search (the lens stays); with a search alone, only the search — the period
- * stays, so clearing a search over a month shows that month again.
+ * search, dates included (the lens stays); with a search alone, only the search.
  */
 export function clearEmptyState(
   state: MovementFiltersState,
-  options: FilterSurfaceOptions & { surface: 'activity' | 'account' },
+  options: FilterSurfaceOptions = {},
 ): MovementFiltersState {
   const variant = emptyVariant(state, options)
   if (variant === 'filter') return clearFiltersAndSearch(state, options)

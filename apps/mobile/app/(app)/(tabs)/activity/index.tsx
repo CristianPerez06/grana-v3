@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native'
 import {
   KEYBOARD_BOTTOM_OFFSET,
   KeyboardAwareScrollView,
 } from '../../../../components/layout/keyboard-aware-scroll-view'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Repeat, Search, SlidersHorizontal, Users, X } from 'lucide-react-native'
 import { getTodayAR, formatDateISO } from '@grana/money-logic'
 import {
@@ -13,11 +21,8 @@ import {
   activeFilterCount,
   adaptFiltersForQuery,
   clearEmptyState,
-  DEFAULT_MOVEMENTS_LIMIT,
   emptyVariant,
   isPureCategoryDrill,
-  monthOf,
-  movesTheQuery,
   parseActivityParams,
   pruneActivityParams,
   seedFilters,
@@ -44,26 +49,28 @@ import {
   getMonthCategoryLinesFeed,
   getMovementFilterOptions,
   getMovementsFeedPage,
-  hasAnyTransaction,
 } from '../../../../lib/transactions/queries'
 import { getHousehold } from '../../../../lib/shared/queries'
 import { useLocale, useT } from '../../../../lib/locale-context'
 import { usePreferences, useShowCents } from '../../../../lib/preferences-context'
 import { colors } from '../../../../lib/colors'
-import { filterChipLabel, monthName } from '../../../../lib/transactions/filter-chips'
+import { filterChipLabel } from '../../../../lib/transactions/filter-chips'
 import { activityVisitKey } from '../../../../lib/transactions/activity-route'
 
 /** Same debounce web uses; without it every keystroke is a round-trip to the DB. */
 const SEARCH_DEBOUNCE_MS = 300
 
-// Global Movimientos feed: month-navigable, filterable list + load more, reusing
-// the shared read (`getMovementsFeedPage`) and the native MovementList. The
-// QuickAddFab opens the create form; tapping a row opens the movement detail
-// (`/activity/[txId]`).
+/** How close to the end (in px) the next page is asked for: about one screen. */
+const NEXT_PAGE_THRESHOLD_PX = 800
+
+// Global Movimientos feed: the whole history, filterable, with infinite scroll,
+// reusing the shared read (`getMovementsFeedPage`) and the native MovementList.
+// The QuickAddFab opens the create form; tapping a row opens the movement
+// detail (`/activity/[txId]`).
 //
 // Filters are resolved BY THE DATABASE, never over the page already received:
 // the feed paginates, so filtering the loaded rows would answer "which of these
-// 50 match" instead of "which rows of the month match". The account detail is
+// 50 match" instead of "which rows match". The account detail is
 // the surface that filters in memory, and only because it loads its account's
 // full history for the running balance.
 // Actividad reads its params ONCE, as the seed of its filter state (spec
@@ -87,12 +94,10 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const { showShared, setShowShared } = usePreferences()
 
   const todayISO = formatDateISO(getTodayAR())
-  const currentMonth = monthOf(getTodayAR())
+  const { height: windowHeight } = useWindowDimensions()
 
-  const [filters, setFilters] = useState<MovementFiltersState>(() =>
-    seedFilters(arrival, currentMonth),
-  )
-  const [limit, setLimit] = useState(DEFAULT_MOVEMENTS_LIMIT)
+  // Without a month in the address there are no dates: the whole history.
+  const [filters, setFilters] = useState<MovementFiltersState>(() => seedFilters(arrival))
   const [searchMode, setSearchMode] = useState(false)
   const [searchDraft, setSearchDraft] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -103,18 +108,10 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     arrival.categoryId ?? null,
   )
 
-  // Single mutation point: a filter change that MOVES THE QUERY resets the page
-  // limit in the SAME state update. Doing it in two setStates would fire an
-  // intermediate fetch with the new filter and the old limit — `limit` is part
-  // of the query key.
-  //
-  // The reset is keyed on the projected query, not on "some field changed", so
-  // a change that does not reach the feed never collapses an expanded list.
-  const applyFilters = (next: MovementFiltersState) => {
-    const moves = movesTheQuery(filters, next, { showShared: showShared ?? true })
-    setFilters(next)
-    if (moves) setLimit(DEFAULT_MOVEMENTS_LIMIT)
-  }
+  // Single mutation point for the filters. The feed is keyed by the projected
+  // query, so a change that moves it starts a new list on its first page by
+  // itself, and one that leaves it equal keeps the pages already loaded.
+  const applyFilters = (next: MovementFiltersState) => setFilters(next)
 
   // Debounced search: the draft drives the input, the committed value drives the
   // query key.
@@ -128,7 +125,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   }, [searchDraft])
 
   // The month Desde/Hasta cover exactly (null for any other stretch): the one
-  // the drilled list reads and the one the chip and the empty copy name.
+  // the drilled list reads and the one the chip names.
   const wholeMonth = wholeMonthOf(filters)
 
   const adapted = useMemo(
@@ -147,9 +144,15 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const drilling = isPureCategoryDrill(filters)
   const drillCurrency: 'ARS' | 'USD' = filters.currency === 'USD' ? 'USD' : 'ARS'
 
-  const feedQuery = useQuery({
-    queryKey: ['transactions', 'feed', { filters: adapted, limit }] as const,
-    queryFn: () => getMovementsFeedPage(adapted, limit),
+  // Infinite scroll (spec `transactions`: «El listado global está paginado»):
+  // pages of 50 asked once each by offset, with no ceiling. Keyed by the
+  // projected filters alone; the `['transactions']` invalidations refetch the
+  // loaded pages in order.
+  const feedQuery = useInfiniteQuery({
+    queryKey: ['transactions', 'feed', { filters: adapted }] as const,
+    queryFn: ({ pageParam }) => getMovementsFeedPage(adapted, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last) => (last.hasMore ? last.nextOffset : undefined),
     enabled: !drilling && showShared !== null,
   })
 
@@ -173,7 +176,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   })
 
   // One list, two sources. The drilled read returns a whole month of one
-  // category, so it does not paginate and never offers "cargar más".
+  // category, so it does not paginate.
   const listQuery = drilling ? drillQuery : feedQuery
   // Plain derivation: the React Compiler memoizes it (a manual `useMemo` here
   // tripped its "memoization could not be preserved" check).
@@ -219,27 +222,40 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     otherName,
   }
 
-  const movements = (drilling ? drillQuery.data?.movements : feedQuery.data?.movements) ?? []
-  const isEmpty = listQuery.isSuccess && movements.length === 0
-  // Dates covering one whole month are the screen's period, not a narrowing to
-  // undo: an empty month keeps «No hay movimientos en {mes}».
-  const variant = emptyVariant(filters, { surface: 'activity' })
+  const movements =
+    (drilling
+      ? drillQuery.data?.movements
+      : feedQuery.data?.pages.flatMap((page) => page.movements)) ?? []
+  const hasData = drilling ? drillQuery.data !== undefined : feedQuery.data !== undefined
+  const isEmpty = hasData && movements.length === 0
+  // The dates are a filter like any other: there is no empty-month variant.
+  // Without filters or search the list is the whole history, so empty means the
+  // person never registered a movement — the welcome.
+  const variant = emptyVariant(filters)
   const hasFilters = variant === 'filter'
   const narrowed = variant !== 'none'
-
-  // Only needed to pick between the welcome and month-empty copies. Skipped when
-  // the list was narrowed by the user: in that case the cause is already known,
-  // so the query would be I/O spent on an answer nobody reads.
-  const hasAnyQuery = useQuery({
-    queryKey: ['transactions', 'has-any'] as const,
-    queryFn: hasAnyTransaction,
-    enabled: isEmpty && !narrowed,
-  })
 
   const clearAll = () => {
     setSearchDraft('')
     setSearchMode(false)
-    applyFilters(clearEmptyState(filters, { surface: 'activity' }))
+    applyFilters(clearEmptyState(filters))
+  }
+
+  // Next page: asked from the scroller when less than about a screen is left
+  // below. The scroller's throttle is fixed by the library (16ms), so the check
+  // is kept cheap and does nothing while a page is in flight or has failed.
+  const canLoadMore =
+    !drilling && feedQuery.hasNextPage && !feedQuery.isFetchingNextPage && !feedQuery.isFetchNextPageError
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!canLoadMore) return
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent
+    const distanceToEnd = contentSize.height - (contentOffset.y + layoutMeasurement.height)
+    if (distanceToEnd < NEXT_PAGE_THRESHOLD_PX) void feedQuery.fetchNextPage()
+  }
+  // Content that does not reach past the screen never scrolls, so nothing would
+  // ask for the next page: ask as soon as it lands while rows remain.
+  const onContentSizeChange = (_width: number, height: number) => {
+    if (canLoadMore && height < windowHeight + NEXT_PAGE_THRESHOLD_PX) void feedQuery.fetchNextPage()
   }
 
   const emptyState = !isEmpty
@@ -259,15 +275,10 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
             onPress: clearAll,
           },
         }
-      : hasAnyQuery.data === false || !wholeMonth
-        ? {
-            title: t('transactions.empty.welcome.title'),
-            body: t('transactions.empty.welcome.body'),
-          }
-        : {
-            title: t('transactions.empty.month.title', { month: monthName(wholeMonth, locale) }),
-            body: t('transactions.empty.month.body'),
-          }
+      : {
+          title: t('transactions.empty.welcome.title'),
+          body: t('transactions.empty.welcome.body'),
+        }
 
   const activeCount = activeFilterCount(filters)
 
@@ -280,9 +291,8 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     onRemove: () => applyFilters(chip.clear(filters)),
   }))
 
-  // Pagination restarts when the visible set changes, like web's reducer.
+  // The visible set changes: the projected query moves, so the feed starts over.
   const toggleShared = () => {
-    setLimit(DEFAULT_MOVEMENTS_LIMIT)
     void setShowShared(!(showShared ?? true))
   }
 
@@ -327,6 +337,8 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-4 px-6 py-6 pb-28"
+        onScroll={onScroll}
+        onContentSizeChange={onContentSizeChange}
       >
         {/* Notices first, above the filters — same order as web's Actividad. */}
         <RecurrenceSuggestionBanner />
@@ -416,7 +428,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
           <View className="overflow-hidden rounded-2xl border border-border bg-card">
             <MovementListSkeleton />
           </View>
-        ) : listQuery.isError ? (
+        ) : !hasData ? (
           <View className="rounded-[20px] border border-dashed border-border p-8">
             <Text className="text-center text-sm text-text-muted">
               {t('transactions.route.feed_error')}
@@ -432,16 +444,26 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
               </View>
             )}
             {/* The drilled list is a whole month of one category: it does not
-                paginate, so there is nothing to load more of. */}
-            {!drilling && feedQuery.data?.hasMore && (
-              <Pressable
-                onPress={() => setLimit(feedQuery.data.nextLimit)}
-                className="items-center rounded-xl border border-border bg-card py-3"
-              >
-                <Text className="text-sm font-semibold text-text">
-                  {t('common.load_more')}
+                paginate. A later page that fails keeps the rows on screen and
+                offers «Reintentar» instead of replacing them. */}
+            {!drilling && feedQuery.isFetchingNextPage && (
+              <View className="overflow-hidden rounded-2xl border border-border bg-card">
+                <MovementListSkeleton />
+              </View>
+            )}
+            {!drilling && feedQuery.isFetchNextPageError && (
+              <View className="items-center gap-3">
+                <Text className="text-center text-sm text-text-muted">
+                  {t('transactions.route.more_error')}
                 </Text>
-              </Pressable>
+                <Pressable
+                  onPress={() => void feedQuery.fetchNextPage()}
+                  accessibilityRole="button"
+                  className="items-center rounded-xl border border-border bg-card px-5 py-3"
+                >
+                  <Text className="text-sm font-semibold text-text">{t('error.retry_action')}</Text>
+                </Pressable>
+              </View>
             )}
           </>
         )}

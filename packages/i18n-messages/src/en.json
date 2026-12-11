@@ -1046,6 +1046,7 @@
     "route": {
       "feed_loading": "Loading your transactions…",
       "feed_error": "We couldn't load your transactions.",
+      "more_error": "We couldn't load more transactions.",
       "detail_loading": "Loading the transaction…",
       "form_loading": "Loading the form…"
     },

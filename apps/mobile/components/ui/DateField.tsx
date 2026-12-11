@@ -27,6 +27,16 @@ type Props = {
    * grouped field card row. Omit for the standalone bordered field.
    */
   bare?: boolean
+  /**
+   * Earliest / latest selectable day (`YYYY-MM-DD`), same names as web's
+   * `DatePicker`. Days outside are disabled by the OS picker itself, never
+   * accepted and corrected afterwards. How they look is the platform's: the iOS
+   * spinner shows them dimmed and rolls back to the nearest valid day, the
+   * Android dialog does not let them be tapped — an allowed divergence (OS date
+   * picker) under the Web↔Mobile policy.
+   */
+  min?: string
+  max?: string
 }
 
 // `YYYY-MM-DD` ⇄ Date using LOCAL components so a date-only value never shifts a
@@ -59,7 +69,17 @@ function dateToISO(date: Date): string {
 // The value commits live as the spinner moves (unchanged from the in-flow
 // version), so the sheet's only affordance is "close" — there is no cancel that
 // reverts. The header echoes the selection because the scrim covers the trigger.
-export function DateField({ value, onChange, placeholder, invalid, open, onOpenChange, bare }: Props) {
+export function DateField({
+  value,
+  onChange,
+  placeholder,
+  invalid,
+  open,
+  onOpenChange,
+  bare,
+  min,
+  max,
+}: Props) {
   const t = useT()
   const locale = useLocale()
   const [internalShow, setInternalShow] = useState(false)
@@ -87,6 +107,8 @@ export function DateField({ value, onChange, placeholder, invalid, open, onOpenC
   }
 
   const borderClass = invalid ? 'border-error' : 'border-border'
+  const minimumDate = min ? isoToDate(min) : undefined
+  const maximumDate = max ? isoToDate(max) : undefined
 
   return (
     <View className="flex-col">
@@ -138,6 +160,8 @@ export function DateField({ value, onChange, placeholder, invalid, open, onOpenC
               value={isoToDate(value)}
               mode="date"
               display="spinner"
+              minimumDate={minimumDate}
+              maximumDate={maximumDate}
               onChange={handleChange}
             />
           </View>
@@ -150,6 +174,8 @@ export function DateField({ value, onChange, placeholder, invalid, open, onOpenC
             value={isoToDate(value)}
             mode="date"
             display="default"
+            minimumDate={minimumDate}
+            maximumDate={maximumDate}
             onChange={handleChange}
           />
         )
