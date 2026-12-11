@@ -7,6 +7,7 @@ import { formatDateISO, getTodayAR, type BalanceCurrency } from '@grana/money-lo
 import { getHousehold, getHouseholdDebt } from '../../../../lib/shared/queries'
 import { useAccountsList } from '../../../../lib/accounts/queries'
 import { registerSettlement } from '../../../../lib/shared/mutators'
+import { initialSettleAmount, settleAmountFor } from '../../../../lib/shared/settle-amount'
 import { FormScreen } from '../../../../components/layout/FormScreen'
 import { MoneyAmountInput } from '../../../../components/ui/MoneyAmountInput'
 import { DateField } from '../../../../components/ui/DateField'
@@ -52,6 +53,19 @@ export default function SettleScreen() {
   const owedNow = owed[activeCurrency] ?? 0
 
   const [amount, setAmount] = useState('')
+  // «Total precarga la deuda» (design handoff), same as web. The debt arrives
+  // asynchronously, so the field is seeded once, when it lands — not from the
+  // first render, where `activeCurrency` is still the 'ARS' fallback and the
+  // debt is 0. Adjusting state during render (not in an effect) so the first
+  // paint of the form already shows the amount.
+  const [seeded, setSeeded] = useState(false)
+  if (!seeded) {
+    const seed = initialSettleAmount(owed, currency, amount)
+    if (seed !== null) {
+      setSeeded(true)
+      setAmount(seed)
+    }
+  }
   const [date, setDate] = useState(formatDateISO(getTodayAR()))
   const [accountId, setAccountId] = useState<string | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -151,7 +165,10 @@ export default function SettleScreen() {
                 value={activeCurrency}
                 onValueChange={(v) => {
                   setCurrency(v as BalanceCurrency)
-                  setAmount('')
+                  // An explicit switch DOES overwrite: the other currency's
+                  // number would be wrong here, and an empty field is not what
+                  // web does. Show this currency's debt.
+                  setAmount(settleAmountFor(owed, v as BalanceCurrency))
                 }}
                 options={currencies.map((c) => ({ value: c, label: c }))}
               />

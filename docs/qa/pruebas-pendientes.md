@@ -48,3 +48,33 @@ no se justificaba.
 3. En ese mismo recorrido, confirmar que el **selector de mes sí** volvió al mes actual.
 4. Entrar a Tarjetas con el ojo activado → los importes de Tarjetas se ven normales. El ojo es
    del Inicio.
+
+---
+
+## Saldar abre con la deuda cargada en la app nativa
+
+- **Anotado:** 2026-12-11
+- **Origen:** rama `bugfix/prefill-settle-amount-native`; change archivado
+  `openspec/changes/archive/2026-12-11-prefill-settle-amount/` (tarea 6, destildada)
+- **Plataforma:** solo app nativa. Web ya se comportaba así y no se tocó
+
+**Por qué se mergeó sin esto.** El cambio sólo decide con qué número abre el campo de monto. No
+escribe en la base y no registra nada por su cuenta: la persona sigue teniendo que tocar «Pagar».
+La lógica de cuándo cargar el campo está cubierta por tests; lo que falta es verlo en el teléfono.
+
+**Qué se juega si está mal.**
+
+- Lo más probable: el campo sigue abriendo vacío. Molesto, no grave — está el botón Total.
+- Lo que sí importa: que abra con **la deuda de la otra moneda**, o con un `0` en pesos a alguien
+  que sólo debe dólares. Ahí se podría pagar un número equivocado sin darse cuenta.
+
+**Qué hay que probar** (en un teléfono, con la app instalada, desde Hogar → Saldar):
+
+1. Debiendo sólo en pesos → no hay selector de moneda y el monto abre con la deuda en pesos.
+2. Debiendo sólo en dólares → no hay selector y el monto abre con la deuda en dólares, no con un
+   `0` ni en pesos.
+3. Debiendo en las dos → aparece el selector ARS/USD y el monto abre con la deuda en pesos.
+   Tocar USD → el monto pasa a la deuda en dólares. Tocar ARS → vuelve a la deuda en pesos.
+   Nunca queda vacío ni con el número de la otra moneda.
+4. Escribir un monto a mano y esperar unos segundos en la pantalla → el número escrito no se
+   reemplaza solo.
