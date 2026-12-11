@@ -340,7 +340,8 @@ El alcance de esta extracción es **el slice account-scoped** (reads) + el **tip
 #### Scenario: Las superficies del feed sin segundo consumer siguen web-only
 
 - **WHEN** se completa la extracción del read del feed global
-- **THEN** el breakdown por categoría, los filter options, la máquina de estado de filtros (`filters-state.ts`), los pending blocks y la sugerencia de categoría siguen en `apps/web/lib/transactions/`, importando el contrato `MovementFilters` y el tipo `FinancialMovement` del package
+- **THEN** el breakdown por categoría, los filter options, los pending blocks y la sugerencia de categoría siguen en `apps/web/lib/transactions/`, importando el contrato `MovementFilters` y el tipo `FinancialMovement` del package
+- **AND** las reglas de los filtros de movimientos ya tienen segundo consumer y viven en `@grana/transactions` (`movement-filters-state.ts`, ver spec `transactions`); en web queda solo `filters-state.ts`, que guarda ese estado junto a la página y la preferencia de compartidos
 - **AND** la extracción no rompe ni cambia el comportamiento de la ruta `/activity`
 
 ### Requirement: Los reads que alimentan un saldo o un agregado monetario son completos por construcción

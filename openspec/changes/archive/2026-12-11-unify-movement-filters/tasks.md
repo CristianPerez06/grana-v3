@@ -31,9 +31,9 @@
 ## 4. Cierre
 
 - [x] 4.1 Verificación completa: `pnpm lint`, `pnpm lint:mobile`, `pnpm typecheck`, `pnpm typecheck:mobile`, `pnpm test` y `pnpm openspec:check`. Correr `pnpm build` en un worktree aparte.
-- [ ] 4.2 Prueba a mano del usuario, en web (escritorio y ancho de teléfono) y en nativo:
+- [x] 4.2 Prueba a mano del usuario, en web (escritorio y ancho de teléfono) y en nativo:
   - el panel espera a «Aplicar»;
   - «Sin subcategoría» funciona en el celular;
   - los chips y el número del botón coinciden en las dos apps con los mismos filtros;
   - la lista expandida no se achica ante un cambio que no la mueve.
-- [ ] 4.3 Archivar el change en la rama: sincronizar los specs y verificar con `pnpm openspec:check`.
+- [x] 4.3 Archivar el change en la rama: sincronizar los specs y verificar con `pnpm openspec:check`.
