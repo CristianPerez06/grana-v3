@@ -10,14 +10,15 @@
       pasa al pie.
 - [x] 3. Pagar desde y Fecha en la línea de su título; Hoy / Ayer en la fecha (Ayer se oculta si
       cae antes del alta).
-- [x] 4. Total / Mitad en una línea; qué pasa al pagar en renglones; el aviso sólo con resto o
-      inversión.
+- [x] 4. Total / Mitad en una línea; el aviso sólo con resto o inversión. Qué pasa al pagar se
+      probó en renglones y volvió a sus dos tarjetas con flecha, a pedido: entra igual.
 - [x] 5. La página `/shared/settle` (sin drawer) sigue siendo una columna simple.
 
 ## Nativo
 
 - [x] 6. La misma distribución con las filas agrupadas del formulario de movimiento nativo, y la
       explicación de quién confirma, que faltaba.
+      Qué pasa al pagar pasa a las mismas dos tarjetas con flecha que web.
 
 ## QA
 

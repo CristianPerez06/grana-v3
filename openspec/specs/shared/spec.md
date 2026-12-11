@@ -395,8 +395,8 @@ El formulario de saldar SHALL entrar **sin scroll** en el caso común, con el bo
 - **Pagar desde** y **Fecha** SHALL ir en la misma línea que su título.
 - La fecha SHALL ofrecer los atajos **Hoy** y **Ayer**, como el alta de movimiento, además del calendario. Ayer no se ofrece cuando cae antes de la fecha de alta del usuario.
 - Los montos rápidos (**Total** y **Mitad**) SHALL ocupar una sola línea cada uno, con el monto al lado del rótulo.
-- **Qué pasa al pagar** SHALL mostrarse como un renglón por saldo afectado (la cuenta y la deuda), cada uno con el valor de antes tachado y el de después.
-- El aviso de abajo SHALL aparecer sólo cuando dice algo que el renglón de la deuda no dice: el **resto** que queda por pagar, o la **inversión** cuando se paga de más. Cuando la deuda queda saldada, el `$0` del renglón ya lo muestra y el aviso no se repite.
+- **Qué pasa al pagar** SHALL conservar sus dos tarjetas (la cuenta y la deuda), con el valor de antes tachado y el de después, y una flecha entre ellas, en las dos plataformas: el espacio para eso se gana en el resto del formulario.
+- El aviso de abajo SHALL aparecer sólo cuando dice algo que la tarjeta de la deuda no dice: el **resto** que queda por pagar, o la **inversión** cuando se paga de más. Cuando la deuda queda saldada, el `$0` de la tarjeta ya lo muestra y el aviso no se repite.
 - La explicación de que el otro miembro confirma en qué cuenta lo recibió SHALL mostrarse en las dos plataformas.
 
 #### Scenario: Saldar total desde el drawer
@@ -463,7 +463,7 @@ El formulario de saldar SHALL entrar **sin scroll** en el caso común, con el bo
 #### Scenario: Saldar todo no repite el aviso
 
 - **WHEN** el monto cubre exactamente la deuda
-- **THEN** el renglón de la deuda muestra `$0` y no aparece el aviso de abajo
+- **THEN** la tarjeta de la deuda muestra `$0` y no aparece el aviso de abajo
 - **AND** con un monto menor aparece «Seguís debiéndole…», y con uno mayor aparece la inversión
 
 ### Requirement: El receptor asigna la cuenta donde recibió la liquidación

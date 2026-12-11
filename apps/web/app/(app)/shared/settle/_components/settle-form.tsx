@@ -226,7 +226,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
         </div>
       </div>
 
-      {/* montos rápidos — una sola línea por chip */}
+      {/* Quick amounts — one line per chip */}
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setAmount(String(owedNow))} className={chipCls(amt === owedNow)}>
           {t('settle.quick_total')} <span className="font-bold opacity-70">· {fmt(owedNow)}</span>
@@ -236,7 +236,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
         </button>
       </div>
 
-      {/* pagar desde — picker con saldo por cuenta, en la línea de su título */}
+      {/* Pay from — account picker with its balance, on its label's row */}
       <div className="flex items-center gap-3">
         <Label className={rowLabelCls}>{t('settle.pay_from')}</Label>
         <div className="relative min-w-0 flex-1">
@@ -288,7 +288,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
         </div>
       </div>
 
-      {/* fecha — en la línea de su título, con Hoy / Ayer como en el alta de movimiento */}
+      {/* Date — on its label's row, with Today / Yesterday as in the movement form */}
       <div className="flex items-center gap-3">
         <Label className={rowLabelCls}>{t('settle.date_label')}</Label>
         <div className="min-w-0 flex-1">
@@ -319,41 +319,34 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
         </div>
       </div>
 
-      {/* qué pasa al pagar — un renglón por cuenta afectada: antes → después */}
+      {/* qué pasa al pagar — dos cards (cuenta + deuda), antes→después */}
       {amt > 0 && selectedAccount && (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <Label>{t('settle.what_happens')}</Label>
-          <div className="divide-y divide-border rounded-xl border border-border bg-card">
-            {[
-              {
-                label: accountPrimaryName(selectedAccount),
-                before: fmt(accBal),
-                after: fmtSigned(accAfter),
-                tone: accAfter < 0 ? 'text-[#C2705C]' : 'text-text',
-              },
-              {
-                label: t('settle.debt_with', { name: partner }),
-                before: fmt(owedNow),
-                after: fmt(remaining),
-                tone: remaining < 0.01 ? 'text-income' : 'text-text',
-              },
-            ].map((r) => (
-              <div key={r.label} className="flex items-center gap-3 px-3.5 py-2.5">
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-text-muted">{r.label}</span>
-                <span className="shrink-0 text-[13px] font-bold tabular-nums text-text-soft line-through">{r.before}</span>
-                <ArrowRight size={14} className="shrink-0 text-text-soft" />
-                <span className={`shrink-0 text-[15px] font-extrabold tabular-nums ${r.tone}`}>{r.after}</span>
-              </div>
-            ))}
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+            <div className="rounded-[14px] border-[1.5px] border-border p-3.5 text-center">
+              <p className="truncate text-[11px] font-bold text-text-muted">{accountPrimaryName(selectedAccount)}</p>
+              <p className="mt-1 text-[15px] font-extrabold tabular-nums text-text-soft line-through">{fmt(accBal)}</p>
+              <p className={`mt-0.5 text-[20px] font-extrabold tracking-tight tabular-nums ${accAfter < 0 ? 'text-[#C2705C]' : 'text-text'}`}>
+                {fmtSigned(accAfter)}
+              </p>
+            </div>
+            <ArrowRight size={20} className="shrink-0 text-text-soft" />
+            <div className="rounded-[14px] border-[1.5px] border-border p-3.5 text-center">
+              <p className="truncate text-[11px] font-bold text-text-muted">{t('settle.debt_with', { name: partner })}</p>
+              <p className="mt-1 text-[15px] font-extrabold tabular-nums text-text-soft line-through">{fmt(owedNow)}</p>
+              <p className={`mt-0.5 text-[20px] font-extrabold tracking-tight tabular-nums ${remaining < 0.01 ? 'text-income' : 'text-text'}`}>
+                {fmt(remaining)}
+              </p>
+            </div>
           </div>
         </div>
       )}
 
       {negative?.negative && <NegativeBalanceNotice projected={negative.projected} currency={currency} />}
 
-      {/* restante — sólo cuando dice algo que la fila de la deuda no dice: un
-          resto por pagar, o la inversión cuando se paga de más. Saldada, el $0
-          en verde ya lo muestra. */}
+      {/* Only when it says something the debt card doesn't: a remainder, or the
+          flip when paying more. Settled, the green $0 already says it. */}
       {amt > 0 && (excess > 0.01 || remaining >= 0.01) && (
         <div className="flex items-center gap-2 rounded-xl bg-slate-soft px-3 py-2 text-[13px] font-semibold text-slate">
           <Check size={16} className="shrink-0" />

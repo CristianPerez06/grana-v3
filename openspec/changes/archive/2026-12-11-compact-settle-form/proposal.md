@@ -18,13 +18,14 @@ es el patrón que el spec le pide.
   servidor aparece en el pie, al lado del botón, en vez de arriba y fuera de la vista.
 - «Pagar desde» y «Fecha» en la misma línea que su título. La fecha suma Hoy / Ayer.
 - Total y Mitad en una sola línea cada uno.
-- «Qué pasa al pagar» pasa de dos tarjetas altas a dos renglones.
+- «Qué pasa al pagar» conserva sus dos tarjetas con la flecha: se probó en renglones y se
+  descartó por cómo se leía. Entra igual, por lo que se ganó en el resto.
 - El aviso verde «queda saldada» se deja de mostrar cuando repite el `$0`. Sigue para el resto y
   para la inversión.
 
 **Nativo:** la misma distribución, con las filas agrupadas del formulario de movimiento nativo:
 monto grande como en web, Total / Mitad en una línea, cuenta y fecha en una tarjeta de dos filas
-con Hoy / Ayer, qué pasa al pagar en renglones, el mismo criterio para el aviso, y la explicación
+con Hoy / Ayer, qué pasa al pagar en dos tarjetas con flecha (antes eran renglones sueltos), el mismo criterio para el aviso, y la explicación
 de que el otro miembro confirma la cuenta, que en nativo faltaba.
 
 Sin textos nuevos: Hoy y Ayer usan las claves que ya usa el alta de movimiento.

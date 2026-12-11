@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -290,11 +290,12 @@ export default function SettleScreen() {
               </View>
             </View>
 
-            {/* Qué pasa al pagar — one row per affected balance: before → after. */}
+            {/* Qué pasa al pagar — two cards (account + debt), before → after,
+                with an arrow between: the same block as web. */}
             {amt > 0 && selected && (
-              <View className="flex-col gap-1.5">
+              <View className="flex-col gap-2">
                 <Text className="text-sm text-text-muted">{t('shared.settle.what_happens')}</Text>
-                <View className="overflow-hidden rounded-2xl border border-border bg-card">
+                <View className="flex-row items-center gap-3">
                   {[
                     {
                       key: 'account',
@@ -310,18 +311,21 @@ export default function SettleScreen() {
                       after: fmtMoney(remaining, activeCurrency),
                       tone: remaining < 0.01 ? 'text-positive' : 'text-text',
                     },
-                  ].map((r, i) => (
-                    <View
-                      key={r.key}
-                      className={`flex-row items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-border-soft' : ''}`}
-                    >
-                      <Text numberOfLines={1} className="min-w-0 flex-1 text-[12.5px] font-bold text-text-muted">
-                        {r.label}
-                      </Text>
-                      <Text className="text-[13px] font-bold text-text-soft line-through">{r.before}</Text>
-                      <ArrowRight size={14} color={colors.textSoft} />
-                      <Text className={`text-[15px] font-extrabold ${r.tone}`}>{r.after}</Text>
-                    </View>
+                  ].map((c, i) => (
+                    <Fragment key={c.key}>
+                      {i > 0 && <ArrowRight size={20} color={colors.textSoft} />}
+                      <View className="flex-1 items-center rounded-[14px] border-[1.5px] border-border bg-card p-3.5">
+                        <Text numberOfLines={1} className="text-[11px] font-bold text-text-muted">
+                          {c.label}
+                        </Text>
+                        <Text className="mt-1 text-[15px] font-extrabold text-text-soft line-through">
+                          {c.before}
+                        </Text>
+                        <Text numberOfLines={1} className={`mt-0.5 text-[20px] font-extrabold tracking-tight ${c.tone}`}>
+                          {c.after}
+                        </Text>
+                      </View>
+                    </Fragment>
                   ))}
                 </View>
               </View>
@@ -329,7 +333,7 @@ export default function SettleScreen() {
 
             {goesNegative && <Alert variant="warning">{fmtMoney(accAfter, activeCurrency)}</Alert>}
 
-            {/* Only when it says something the debt row doesn't: a remainder, or
+            {/* Only when it says something the debt card doesn't: a remainder, or
                 the flip when paying more. Settled, the green $0 already says it. */}
             {amt > 0 && (excess > 0.01 || remaining >= 0.01) && (
               <View className="flex-row items-center gap-2 rounded-xl bg-slate-soft px-3 py-2">
