@@ -1,10 +1,10 @@
 // Transactions read layer for mobile. The feed read (the get_movements_page RPC
 // wrapper, the FinancialMovement mapper and the MovementFilters contract) lives
 // in `@grana/transactions`, shared with web. These wrappers inject the native
-// Supabase client and keep the app's app-level signatures. Types are re-exported
+// Data API client and keep the app's app-level signatures. Types are re-exported
 // so the rest of the mobile app keeps importing them from here.
 
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import {
   getGlobalMovementsPage,
   getInstallmentFamily,
@@ -45,7 +45,7 @@ export async function getMovementsFeedPage(
   filters: MovementFilters,
   limit: number,
 ): Promise<MovementsFeedPage> {
-  return getGlobalMovementsPage(supabase, { limit, filters })
+  return getGlobalMovementsPage(db, { limit, filters })
 }
 
 // ── Drilled reconciliation list ───────────────────────────────────────────────
@@ -69,7 +69,7 @@ export async function getMonthCategoryLinesFeed(
   currency: 'ARS' | 'USD',
   subcategoryId?: string,
 ): Promise<MonthCategoryLines> {
-  return getMonthCategoryLines(supabase, month, categoryId, currency, subcategoryId)
+  return getMonthCategoryLines(db, month, categoryId, currency, subcategoryId)
 }
 
 // Option catalog for the filters sheet (active accounts + active categories +
@@ -81,14 +81,14 @@ export type { MovementFilterOptions } from '@grana/transactions'
 export async function getMovementFilterOptions(
   categoryId: string | null,
 ): Promise<MovementFilterOptions> {
-  return getMovementFilterOptionsImpl(supabase, {
+  return getMovementFilterOptionsImpl(db, {
     categoryId: categoryId ?? undefined,
   })
 }
 
 // Welcome vs. month-empty empty-state discriminator (LIMIT 1, constant cost).
 export async function hasAnyTransaction(): Promise<boolean> {
-  return hasAnyTransactionImpl(supabase)
+  return hasAnyTransactionImpl(db)
 }
 
 // Pending reimbursements across all accounts (unscoped), for the feed's
@@ -96,7 +96,7 @@ export async function hasAnyTransaction(): Promise<boolean> {
 // variant (`lib/accounts/queries.ts`).
 export type { PendingReimbursementVM }
 export async function getPendingReimbursementsFeed(): Promise<PendingReimbursementVM[]> {
-  return getPendingReimbursementsImpl(supabase)
+  return getPendingReimbursementsImpl(db)
 }
 
 // The movement detail graph, keyed by `txId`. Composes the extracted
@@ -104,17 +104,15 @@ export async function getPendingReimbursementsFeed(): Promise<PendingReimburseme
 // mirroring the web detail page's fan-out. Returns null when the movement is not
 // found (or RLS-invisible) so the screen renders its not-found state.
 export async function getMovementDetail(txId: string): Promise<MovementDetailData | null> {
-  const transaction = await getTransactionDetail(supabase, txId)
+  const transaction = await getTransactionDetail(db, txId)
   if (!transaction) return null
 
   const movement = toFinancialMovement(transaction)
 
   // Owner (payer) gate for the edit/delete affordances: a shared movement is
   // readable cross-user but only its owner manages it (mirror of web's page).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  const canManage = transaction.user_id === user?.id
+  const userId = await db.getUserId()
+  const canManage = transaction.user_id === userId
 
   // Reimbursements hang off the simple expense or the installment parent (madre);
   // for a child row we look them up on the parent.
@@ -123,12 +121,12 @@ export async function getMovementDetail(txId: string): Promise<MovementDetailDat
 
   const [family, reimbursements] = await Promise.all([
     transaction.is_parent
-      ? getInstallmentFamily(supabase, transaction.id)
+      ? getInstallmentFamily(db, transaction.id)
       : transaction.parent_id
-        ? getInstallmentFamily(supabase, transaction.parent_id)
+        ? getInstallmentFamily(db, transaction.parent_id)
         : Promise.resolve(null),
     reimbursementExpenseId
-      ? getReimbursementsForExpense(supabase, reimbursementExpenseId)
+      ? getReimbursementsForExpense(db, reimbursementExpenseId)
       : Promise.resolve([]),
   ])
 

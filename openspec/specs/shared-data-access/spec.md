@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Define la capa de datos agnóstica de plataforma del dominio Compartido (hogar): el paquete `@grana/shared`. Concentra las lecturas (parametrizadas por un cliente de Supabase, con la matemática derivada en `@grana/money-logic`) y los núcleos de mutación (validación + RPC atómica, sin glue de plataforma) para que web y mobile consuman la MISMA lógica —web agrega `revalidatePath` en sus server actions, mobile invalida react-query— sin duplicar reads ni writes. Fija además el hogar canónico de los tipos compartidos (`Household` en `@grana/ui-contracts`) y mantiene el paquete libre de UI para no introducir una segunda versión de React en el monorepo.
+Define la capa de datos agnóstica de plataforma del dominio Compartido (hogar): el paquete `@grana/shared`. Concentra las lecturas (parametrizadas por un cliente de datos, con la matemática derivada en `@grana/money-logic`) y los núcleos de mutación (validación + RPC atómica, sin glue de plataforma) para que web y mobile consuman la MISMA lógica —web agrega `revalidatePath` en sus server actions, mobile invalida react-query— sin duplicar reads ni writes. Fija además el hogar canónico de los tipos compartidos (`Household` en `@grana/ui-contracts`) y mantiene el paquete libre de UI para no introducir una segunda versión de React en el monorepo.
 ## Requirements
 ### Requirement: El dominio Compartido expone sus lecturas desde un paquete `@grana/shared` agnóstico de plataforma
 
-El monorepo SHALL exponer las lecturas del dominio Compartido (hogar, deuda, proyección, cuenta corriente, liquidaciones pendientes, movimientos compartidos, reparto de un movimiento) desde un paquete `@grana/shared` consumible por `apps/web` y `apps/mobile`. Cada lectura SHALL recibir el cliente de Supabase como parámetro (no crear su propio cliente ni depender de un runtime de plataforma) y SHALL derivar la matemática de deuda/proyección delegando en `@grana/money-logic`, sin recalcular en la capa de lectura.
+El monorepo SHALL exponer las lecturas del dominio Compartido (hogar, deuda, proyección, cuenta corriente, liquidaciones pendientes, movimientos compartidos, reparto de un movimiento) desde un paquete `@grana/shared` consumible por `apps/web` y `apps/mobile`. Cada lectura SHALL recibir el cliente de datos como parámetro (no crear su propio cliente ni depender de un runtime de plataforma) y SHALL derivar la matemática de deuda/proyección delegando en `@grana/money-logic`, sin recalcular en la capa de lectura.
 
 Las funciones de lectura SHALL cubrir al menos: `getHousehold`, `getHouseholdDebt`, `getHouseholdOutlook`, `getCurrentAccount`, `getPendingSettlements`, `getSharedAccruedMovements`, `getMovementSharedInfo`, `getSharedExpenses`.
 
@@ -15,7 +15,7 @@ Cuando una lectura necesite el nombre de un conviviente, SHALL obtenerlo invocan
 #### Scenario: Una lectura recibe el cliente y no lo construye
 
 - **WHEN** un desarrollador invoca cualquier lectura de `@grana/shared`
-- **THEN** la función acepta el cliente de Supabase como argumento
+- **THEN** la función acepta el cliente de datos como argumento
 - **AND** no importa ni inicializa un cliente propio de web o de mobile
 
 #### Scenario: La deuda se deriva, no se persiste ni recalcula en la lectura
@@ -92,7 +92,7 @@ El tipo `Household` (y `HouseholdMember`) SHALL definirse una sola vez, en `@gra
 
 Toda lectura de `@grana/shared` cuyo resultado alimente un agregado monetario del hogar —la deuda neta, el saldo de la cuenta corriente, el extracto, la proyección de lo que se viene, y el devengado del mes ("Gastaron juntos", el desglose por categoría y el NETO)— SHALL ser **completa por construcción**: su corrección NO SHALL depender de que el hogar quede por debajo de un techo implícito del servidor.
 
-PostgREST aplica un `max-rows` server-side (1000 por defecto en Supabase). Un `.select()` sin cota explícita que lo supere se **trunca en silencio**: devuelve `error === null` y menos filas de las que matchean, sin señal alguna para el caller. Un saldo derivado de ese resultado es un número plausible y equivocado. Sin `ORDER BY` es además **no determinístico** qué filas se pierden, de modo que el mismo hogar puede producir dos saldos distintos en dos requests consecutivos. Es el mismo modo de falla que el spec `web-data-access` ya gobierna para los saldos de cuenta; este requirement lo enuncia sobre el dominio Compartido para que no haya que inferirlo.
+PostgREST aplica un `max-rows` server-side (en Supabase era 1000 por defecto; la API de datos de Neon tiene su propio tope). Un `.select()` sin cota explícita que lo supere se **trunca en silencio**: devuelve `error === null` y menos filas de las que matchean, sin señal alguna para el caller. Un saldo derivado de ese resultado es un número plausible y equivocado. Sin `ORDER BY` es además **no determinístico** qué filas se pierden, de modo que el mismo hogar puede producir dos saldos distintos en dos requests consecutivos. Es el mismo modo de falla que el spec `web-data-access` ya gobierna para los saldos de cuenta; este requirement lo enuncia sobre el dominio Compartido para que no haya que inferirlo.
 
 Por lo tanto, las lecturas que alimentan la deuda y el devengado del hogar SHALL iterar con `.range()` hasta agotar el conjunto y SHALL fijar un `.order()` determinístico que haga estable el paginado, de modo que la completitud sea una propiedad del código y no del tamaño del dataset. El tamaño de página SHALL ser una constante del cliente independiente del `max-rows` del servidor: un techo servidor más chico SHALL costar round-trips adicionales y NO SHALL truncar.
 

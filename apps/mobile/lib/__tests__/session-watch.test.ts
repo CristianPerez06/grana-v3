@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * When the phone asks whether its session still stands. `AppState` and the
- * Supabase client cannot run under Node, so both are doubles; what the client
- * does with the answer is pinned in `session-ending.test.ts`.
+ * When the phone asks whether its session still stands, and what it does with
+ * the answer. `AppState` cannot run under Node, so it is a double, and so is
+ * the question: `confirmSession` itself is pinned in `@grana/backend`.
  */
 
 type Module = typeof import('../session-watch')
@@ -35,9 +35,12 @@ describe('registerSessionWatch', () => {
 
   function setup() {
     const appState = fakeAppState()
-    const auth = { getUser: vi.fn(() => Promise.resolve()) }
-    mod.registerSessionWatch(appState, auth)
-    return { appState, auth }
+    const auth = {
+      getUser: vi.fn((): Promise<'present' | 'gone' | 'unknown'> => Promise.resolve('present')),
+    }
+    const endHere = vi.fn(() => Promise.resolve())
+    mod.registerSessionWatch(appState, { confirm: auth.getUser, endHere })
+    return { appState, auth, endHere }
   }
 
   it('asks once when the app opens', () => {
@@ -90,13 +93,32 @@ describe('registerSessionWatch', () => {
 
   it('registers a single watch even when called twice', () => {
     const appState = fakeAppState()
-    const auth = { getUser: vi.fn(() => Promise.resolve()) }
-    mod.registerSessionWatch(appState, auth)
-    mod.registerSessionWatch(appState, auth)
+    const auth = { getUser: vi.fn(() => Promise.resolve('present' as const)) }
+    const target = { confirm: auth.getUser, endHere: vi.fn(() => Promise.resolve()) }
+    mod.registerSessionWatch(appState, target)
+    mod.registerSessionWatch(appState, target)
 
     vi.advanceTimersByTime(mod.CHECK_EVERY_MS)
 
     expect(appState.listeners).toHaveLength(1)
     expect(auth.getUser).toHaveBeenCalledTimes(2)
+  })
+
+  it('ends the session here when the service says it is gone', async () => {
+    const { auth, endHere } = setup()
+    auth.getUser.mockResolvedValue('gone')
+    vi.advanceTimersByTime(mod.CHECK_EVERY_MS)
+    await vi.runAllTicks()
+    await Promise.resolve()
+    expect(endHere).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the session when the service could not be asked', async () => {
+    const { auth, endHere } = setup()
+    auth.getUser.mockResolvedValue('unknown')
+    vi.advanceTimersByTime(mod.CHECK_EVERY_MS)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(endHere).not.toHaveBeenCalled()
   })
 })

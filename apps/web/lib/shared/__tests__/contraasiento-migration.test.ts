@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
  */
 
 const sql = readFileSync(
-  resolve(__dirname, '../../../../../supabase/migrations/0044_settlement_contraasiento.sql'),
+  resolve(__dirname, '../../../../../database/history/supabase-migrations/0044_settlement_contraasiento.sql'),
   'utf-8',
 )
 

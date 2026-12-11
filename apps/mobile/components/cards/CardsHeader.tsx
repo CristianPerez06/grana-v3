@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router'
 import { Plus } from 'lucide-react-native'
 import { useQuery } from '@tanstack/react-query'
 import { PageHeader } from '../ui/PageHeader'
-import { supabase } from '../../lib/supabase'
+import { db } from '../../lib/backend'
 import { getTodayAR } from '../../lib/date'
 import { useLocale, useT } from '../../lib/locale-context'
 
@@ -19,7 +19,7 @@ export const CardsHeader = () => {
   const countQuery = useQuery({
     queryKey: ['cards', 'count'] as const,
     queryFn: async (): Promise<number> => {
-      const { count, error } = await supabase
+      const { count, error } = await db
         .from('accounts')
         .select('id', { count: 'exact', head: true })
         .eq('type', 'credit')

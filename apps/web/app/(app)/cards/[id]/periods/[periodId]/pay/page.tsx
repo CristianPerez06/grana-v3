@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getCreditCardDetail, getCardPeriodDetail } from '@/lib/cards/queries'
 import { getAccounts } from '@/lib/accounts/queries'
 import { suggestNextPeriodDates } from '@/lib/cards/utils'
@@ -22,8 +22,8 @@ const PayPeriodPage = async ({ params, searchParams }: Props) => {
   const { from } = await searchParams
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const [cardDetail, period, accountGroups] = await Promise.all([
     getCreditCardDetail(supabase, id),

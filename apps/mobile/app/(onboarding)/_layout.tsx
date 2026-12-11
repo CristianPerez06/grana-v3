@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Stack, useRouter } from 'expo-router'
-import { supabase } from '../../lib/supabase'
+import { storedAccount } from '../../lib/backend'
 
 export default function OnboardingLayout() {
   const router = useRouter()
@@ -8,9 +8,9 @@ export default function OnboardingLayout() {
   useEffect(() => {
     let cancelled = false
     const check = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
+      const account = await storedAccount()
       if (cancelled) return
-      if (!session) router.replace('/(auth)/login')
+      if (!account) router.replace('/(auth)/login')
     }
     check()
     return () => {

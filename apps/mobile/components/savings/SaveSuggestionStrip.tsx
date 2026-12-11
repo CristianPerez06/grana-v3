@@ -13,7 +13,7 @@ import {
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import { useT } from '../../lib/locale-context'
-import { supabase } from '../../lib/supabase'
+import { db } from '../../lib/backend'
 import {
   MOBILE_GUIDANCE_IDS,
   getGuidanceStatus,
@@ -54,7 +54,7 @@ export const SaveSuggestionStrip = ({ year, month }: { year: number; month: numb
       },
       {
         queryKey: ['savings', 'sums'] as const,
-        queryFn: () => getAvailableSums(supabase),
+        queryFn: () => getAvailableSums(db),
       },
       // El último ingreso de CADA moneda. La consulta siempre recibió la moneda
       // por parámetro; el que no se la pasaba era este componente, así que un
@@ -66,11 +66,11 @@ export const SaveSuggestionStrip = ({ year, month }: { year: number; month: numb
       // event to tell it, which is what would make it fragile.
       {
         queryKey: ['savings', 'latest-income', 'ARS', todayISO] as const,
-        queryFn: () => getLatestIncome(supabase, 'ARS', todayISO),
+        queryFn: () => getLatestIncome(db, 'ARS', todayISO),
       },
       {
         queryKey: ['savings', 'latest-income', 'USD', todayISO] as const,
-        queryFn: () => getLatestIncome(supabase, 'USD', todayISO),
+        queryFn: () => getLatestIncome(db, 'USD', todayISO),
       },
     ],
   })
@@ -95,7 +95,7 @@ export const SaveSuggestionStrip = ({ year, month }: { year: number; month: numb
   // ingreso del que salió, y cruzarlo mezclaría dos monedas que no se mezclan.
   const historyQuery = useQuery({
     queryKey: ['savings', 'history', currency ?? 'none'] as const,
-    queryFn: () => getReserveHistory(supabase, currency!),
+    queryFn: () => getReserveHistory(db, currency!),
     enabled: currency != null,
   })
 
@@ -110,7 +110,7 @@ export const SaveSuggestionStrip = ({ year, month }: { year: number; month: numb
 
   const priorIncomeQuery = useQuery({
     queryKey: ['savings', 'latest-income', currency ?? 'none', lastSaveDate ?? 'none'] as const,
-    queryFn: () => getLatestIncome(supabase, currency!, lastSave!.date),
+    queryFn: () => getLatestIncome(db, currency!, lastSave!.date),
     enabled: currency != null && lastSaveDate != null,
   })
 

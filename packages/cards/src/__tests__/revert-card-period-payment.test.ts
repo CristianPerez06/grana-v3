@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { describeRevertedCharges, revertCardPeriodPayment } from '../revert-card-period-payment'
 
 // The mutation is a thin wrapper over one RPC (all the work happens in a single
@@ -14,7 +14,7 @@ function makeSupabase(result: RpcResult) {
       calls.push({ fn, args })
       return Promise.resolve(result)
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
   return { supabase, calls }
 }
 

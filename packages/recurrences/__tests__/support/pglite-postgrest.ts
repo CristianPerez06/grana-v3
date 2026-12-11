@@ -1,6 +1,6 @@
 import { types } from '@electric-sql/pglite'
 import type { PGlite } from '@electric-sql/pglite'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 
 /**
  * The slice of PostgREST the generator actually uses, over PGlite.
@@ -408,7 +408,7 @@ class UpdateQuery implements PromiseLike<{ data: unknown[] | null; error: QueryE
 export function pglitePostgrest(
   db: PGlite,
   options: { maxRows?: number; unstableTies?: boolean } = {},
-): GranaSupabaseClient {
+): GranaDbClient {
   const maxRows = options.maxRows ?? 1000
   const unstableTies = options.unstableTies ?? false
   return {
@@ -455,5 +455,5 @@ export function pglitePostgrest(
         update: (payload: Record<string, unknown>) => new UpdateQuery(db, table, payload),
       }
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 }

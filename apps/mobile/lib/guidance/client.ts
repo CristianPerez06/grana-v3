@@ -1,10 +1,10 @@
-import { supabase } from '../supabase'
+import { db } from '../backend'
 
 /**
  * Native client for `user_guidance_events`.
  *
  * Web reaches this table through server actions; mobile has none, so it goes
- * straight to Supabase — RLS scopes every row to the caller, so the surface is
+ * straight to the Data API — RLS scopes every row to the caller, so the surface is
  * the same one the actions have.
  *
  * The catalog of ids lives on the web side (`apps/web/lib/guidance/catalog.ts`).
@@ -25,7 +25,7 @@ export type GuidanceStatus = {
 }
 
 export async function getGuidanceStatus(id: MobileGuidanceId): Promise<GuidanceStatus | null> {
-  const { data } = await supabase
+  const { data } = await db
     .from('user_guidance_events')
     .select('seen_at, dismissed_at, completed_at')
     .eq('guidance_id', id)
@@ -44,12 +44,11 @@ export async function markGuidance(
   id: MobileGuidanceId,
   status: 'seen' | 'dismissed',
 ): Promise<void> {
-  const { data } = await supabase.auth.getUser()
-  const userId = data.user?.id
-  if (!userId) return
+  const userId = await db.getUserId()
+    if (!userId) return
 
   const now = new Date().toISOString()
-  await supabase.from('user_guidance_events').upsert(
+  await db.from('user_guidance_events').upsert(
     {
       user_id: userId,
       guidance_id: id,

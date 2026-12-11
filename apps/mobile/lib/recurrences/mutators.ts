@@ -22,12 +22,12 @@ import {
   type LinkErrorCode,
   type BlockingSettlements,
 } from '@grana/recurrences'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import { getHousehold } from '../shared/queries'
 
 // The mobile binding of the recurrence lifecycle/instance mutations. The shared
 // impls in `@grana/recurrences` own validation + the DB write; this shell only
-// resolves auth (`supabase.auth.getUser`) and localizes the result. Cache
+// resolves who is signed in (`db.getUserId()`) and localizes the result. Cache
 // invalidation lives in the screen's success handler, not here.
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
@@ -37,10 +37,8 @@ export type RecurrenceMutationOutcome =
   | { ok: false; formError: string }
 
 async function currentUserId(): Promise<string | null> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  return user?.id ?? null
+  const userId = await db.getUserId()
+  return userId ?? null
 }
 
 // Map the package result to a fully-localized outcome. A `mapErrorCode` (a
@@ -136,7 +134,7 @@ async function recurrenceHousehold(): Promise<RecurrenceHousehold> {
 export async function generateDueInstances(): Promise<GenerationResult> {
   const userId = await currentUserId()
   if (!userId) return { created: 0, remaining: 0, error: null }
-  return generateDueRecurrenceInstances(supabase, userId)
+  return generateDueRecurrenceInstances(db, userId)
 }
 
 export async function pauseRecurrence(
@@ -145,7 +143,7 @@ export async function pauseRecurrence(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await pauseRecurrenceImpl(supabase, userId, id), t)
+  return localize(await pauseRecurrenceImpl(db, userId, id), t)
 }
 
 export async function resumeRecurrence(
@@ -154,7 +152,7 @@ export async function resumeRecurrence(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await resumeRecurrenceImpl(supabase, userId, id), t)
+  return localize(await resumeRecurrenceImpl(db, userId, id), t)
 }
 
 export async function deleteRecurrence(
@@ -163,7 +161,7 @@ export async function deleteRecurrence(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await deleteRecurrenceImpl(supabase, userId, id), t)
+  return localize(await deleteRecurrenceImpl(db, userId, id), t)
 }
 
 // Create a rule from scratch (no movement today). The package materializes the
@@ -175,7 +173,7 @@ export async function createRecurrence(
   const userId = await currentUserId()
   if (!userId) return authError(t)
   const household = await recurrenceHousehold()
-  return localizeForm(await createRecurrenceImpl(supabase, userId, input, household), t)
+  return localizeForm(await createRecurrenceImpl(db, userId, input, household), t)
 }
 
 // Edit a rule's mutable fields (amount/frequency/end_date/description). `patch`
@@ -187,7 +185,7 @@ export async function updateRecurrence(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localizeForm(await updateRecurrenceImpl(supabase, userId, id, patch), t)
+  return localizeForm(await updateRecurrenceImpl(db, userId, id, patch), t)
 }
 
 export async function confirmRecurrenceInstance(
@@ -198,7 +196,7 @@ export async function confirmRecurrenceInstance(
   const userId = await currentUserId()
   if (!userId) return authError(t)
   return localize(
-    await confirmRecurrenceInstanceImpl(supabase, userId, instanceId, overrides),
+    await confirmRecurrenceInstanceImpl(db, userId, instanceId, overrides),
     t,
   )
 }
@@ -209,7 +207,7 @@ export async function skipRecurrenceInstance(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await skipRecurrenceInstanceImpl(supabase, userId, instanceId), t)
+  return localize(await skipRecurrenceInstanceImpl(db, userId, instanceId), t)
 }
 
 export async function acceptRecurrenceSuggestion(
@@ -218,7 +216,7 @@ export async function acceptRecurrenceSuggestion(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await acceptRecurrenceSuggestionImpl(supabase, userId, input), t)
+  return localize(await acceptRecurrenceSuggestionImpl(db, userId, input), t)
 }
 
 export async function dismissRecurrenceSuggestion(
@@ -227,7 +225,7 @@ export async function dismissRecurrenceSuggestion(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await dismissRecurrenceSuggestionImpl(supabase, userId, input), t)
+  return localize(await dismissRecurrenceSuggestionImpl(db, userId, input), t)
 }
 
 // ── Vincular, desvincular y registrar antes del vencimiento ───────────────────
@@ -241,7 +239,7 @@ export async function getRecurrenceLinkCandidates(
   dueDate: string,
   widen = false,
 ): Promise<LinkCandidate[]> {
-  return getRecurrenceLinkCandidatesImpl(supabase, { recurrenceId, dueDate, widen })
+  return getRecurrenceLinkCandidatesImpl(db, { recurrenceId, dueDate, widen })
 }
 
 export async function linkMovementToRecurrence(
@@ -255,7 +253,7 @@ export async function linkMovementToRecurrence(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await linkMovementToRecurrenceImpl(supabase, args), t)
+  return localize(await linkMovementToRecurrenceImpl(db, args), t)
 }
 
 export async function unlinkMovementFromRecurrence(
@@ -264,7 +262,7 @@ export async function unlinkMovementFromRecurrence(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await unlinkMovementFromRecurrenceImpl(supabase, { instanceId, userId }), t)
+  return localize(await unlinkMovementFromRecurrenceImpl(db, { instanceId, userId }), t)
 }
 
 export async function registerRecurrenceAhead(
@@ -279,5 +277,5 @@ export async function registerRecurrenceAhead(
 ): Promise<RecurrenceMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await registerRecurrenceAheadImpl(supabase, userId, args), t)
+  return localize(await registerRecurrenceAheadImpl(db, userId, args), t)
 }

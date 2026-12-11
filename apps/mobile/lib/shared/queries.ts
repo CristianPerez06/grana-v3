@@ -1,10 +1,10 @@
 // Shared/Compartido read layer for mobile. The query bodies and debt/ledger
 // derivation live in `@grana/shared` (shared with web); these wrappers inject
-// the native Supabase client and keep the app's signatures. Types are
+// the native Data API client and keep the app's signatures. Types are
 // re-exported so the rest of the mobile app keeps importing them from here.
 // Same pattern as `lib/cards/queries.ts` and `lib/transactions/queries.ts`.
 
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import {
   getHousehold as getHouseholdImpl,
   getHouseholdDebt as getHouseholdDebtImpl,
@@ -38,34 +38,34 @@ export type {
 
 /** The current user's active household (members + default split), or null. */
 export function getHousehold(): Promise<Household | null> {
-  return getHouseholdImpl(supabase)
+  return getHouseholdImpl(db)
 }
 
 /** Net pairwise debt per currency at `asOf` (defaults to today). */
 export function getHouseholdDebt(asOf?: string): Promise<DebtByCurrency | null> {
-  return getHouseholdDebtImpl(supabase, asOf)
+  return getHouseholdDebtImpl(db, asOf)
 }
 
 /** The debt per currency plus where it came from (opening + month = today). */
 export function getHouseholdDebtRollforward(
   asOf?: string,
 ): Promise<DebtRollforwardByCurrency | null> {
-  return getHouseholdDebtRollforwardImpl(supabase, asOf)
+  return getHouseholdDebtRollforwardImpl(db, asOf)
 }
 
 /** The household current account (extracto + ecuación + saldo + projection). */
 export function getCurrentAccount(): Promise<CurrentAccountData | null> {
-  return getCurrentAccountImpl(supabase)
+  return getCurrentAccountImpl(db)
 }
 
 /** Settlements awaiting the current user (receiver) to assign an account. */
 export function getPendingSettlements(): Promise<PendingSettlement[]> {
-  return getPendingSettlementsImpl(supabase)
+  return getPendingSettlementsImpl(db)
 }
 
 /** Shared movements of the household scoped by DEVENGADO for the month. */
 export function getSharedAccruedMovements(month: string): Promise<SharedExpenseItem[]> {
-  return getSharedAccruedMovementsImpl(supabase, month)
+  return getSharedAccruedMovementsImpl(db, month)
 }
 
 /** Split info for a movement detail (own share + other members' shares). */
@@ -73,7 +73,7 @@ export function getMovementSharedInfo(
   transactionId: string,
   isParent: boolean,
 ): Promise<MovementSharedInfo | null> {
-  return getMovementSharedInfoImpl(supabase, transactionId, isParent)
+  return getMovementSharedInfoImpl(db, transactionId, isParent)
 }
 
 // Pure derivations: no Supabase client to inject, so they pass straight through.

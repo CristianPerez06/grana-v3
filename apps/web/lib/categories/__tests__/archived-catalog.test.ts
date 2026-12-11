@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { getAllCategories } from '../queries'
-import type { DbClient } from '@/lib/supabase/db-client'
+import type { DbClient } from '@/lib/backend/db-client'
 
 // ── PostgREST fake ───────────────────────────────────────────────────────────
 // Applies the filters the query actually sends, and THROWS on any predicate it

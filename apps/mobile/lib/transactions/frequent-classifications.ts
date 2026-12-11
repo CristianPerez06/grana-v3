@@ -6,7 +6,7 @@ import {
   type FrequentClassification,
   type FrequentLeafRow,
 } from '@grana/movement-form/frequent-classifications'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 
 // Native twin of the web `getFrequentClassifications` action (#31 item 1). Same
 // window and shared ranker, so both platforms feed the hook identically.
@@ -27,19 +27,17 @@ type Row = {
  * caller. Returns `[]` on no auth / no history.
  */
 export async function getFrequentClassifications(): Promise<FrequentClassification[]> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return []
+  const userId = await db.getUserId()
+  if (!userId) return []
 
   const cutoff = addDaysToISO(formatDateISO(getTodayAR()), -WINDOW_DAYS)
 
-  const { data } = await supabase
+  const { data } = await db
     .from('transactions')
     .select(
       'category_id, subcategory_id, date, type, category:categories(is_active, canonical_name), subcategory:subcategories(is_active, canonical_name)',
     )
-    .eq('user_id', user.id)
+    .eq('user_id', userId)
     .in('type', ['expense', 'income'])
     .eq('is_parent', false)
     .not('category_id', 'is', null)

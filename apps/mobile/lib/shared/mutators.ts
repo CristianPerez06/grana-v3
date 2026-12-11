@@ -10,7 +10,7 @@ import {
   updateHouseholdConfigCore,
   type SharedMutationResult,
 } from '@grana/shared'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import { invalidateAfterSharedMutation, invalidateAfterSettlement } from './invalidation'
 
 // Native analogue of the web `'use server'` actions in `app/_actions/shared.ts`.
@@ -22,11 +22,9 @@ import { invalidateAfterSharedMutation, invalidateAfterSettlement } from './inva
 // them, so there is no translation layer.
 
 async function requireUserId(): Promise<string> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error('Unauthorized')
-  return user.id
+  const userId = await db.getUserId()
+  if (!userId) throw new Error('Unauthorized')
+  return userId
 }
 
 export type { SharedMutationResult }
@@ -36,7 +34,7 @@ export async function createHousehold(
   input: unknown,
 ): Promise<SharedMutationResult & { id?: string }> {
   const userId = await requireUserId()
-  const res = await createHouseholdCore(supabase, userId, input)
+  const res = await createHouseholdCore(db, userId, input)
   if (res.ok) invalidateAfterSharedMutation(queryClient)
   return res
 }
@@ -46,7 +44,7 @@ export async function joinHousehold(
   input: unknown,
 ): Promise<SharedMutationResult> {
   await requireUserId() // require an authenticated session
-  const res = await joinHouseholdCore(supabase, input)
+  const res = await joinHouseholdCore(db, input)
   if (res.ok) invalidateAfterSharedMutation(queryClient)
   return res
 }
@@ -55,7 +53,7 @@ export async function createInvite(
   queryClient: QueryClient,
 ): Promise<SharedMutationResult & { code?: string }> {
   const userId = await requireUserId()
-  const res = await createInviteCore(supabase, userId)
+  const res = await createInviteCore(db, userId)
   if (res.ok) invalidateAfterSharedMutation(queryClient)
   return res
 }
@@ -65,14 +63,14 @@ export async function updateHouseholdConfig(
   input: unknown,
 ): Promise<SharedMutationResult> {
   const userId = await requireUserId()
-  const res = await updateHouseholdConfigCore(supabase, userId, input)
+  const res = await updateHouseholdConfigCore(db, userId, input)
   if (res.ok) invalidateAfterSharedMutation(queryClient)
   return res
 }
 
 export async function leaveHousehold(queryClient: QueryClient): Promise<SharedMutationResult> {
   const userId = await requireUserId()
-  const res = await leaveHouseholdCore(supabase, userId)
+  const res = await leaveHouseholdCore(db, userId)
   if (res.ok) invalidateAfterSharedMutation(queryClient)
   return res
 }
@@ -82,7 +80,7 @@ export async function registerSettlement(
   input: unknown,
 ): Promise<SharedMutationResult & { id?: string }> {
   const userId = await requireUserId()
-  const res = await registerSettlementCore(supabase, userId, input)
+  const res = await registerSettlementCore(db, userId, input)
   if (res.ok) invalidateAfterSettlement(queryClient)
   return res
 }
@@ -92,7 +90,7 @@ export async function assignSettlementAccount(
   input: unknown,
 ): Promise<SharedMutationResult> {
   const userId = await requireUserId()
-  const res = await assignSettlementAccountCore(supabase, userId, input)
+  const res = await assignSettlementAccountCore(db, userId, input)
   if (res.ok) invalidateAfterSettlement(queryClient)
   return res
 }
@@ -102,7 +100,7 @@ export async function deleteSettlement(
   settlementId: string,
 ): Promise<SharedMutationResult> {
   const userId = await requireUserId()
-  const res = await deleteSettlementCore(supabase, userId, settlementId)
+  const res = await deleteSettlementCore(db, userId, settlementId)
   if (res.ok) invalidateAfterSettlement(queryClient)
   return res
 }

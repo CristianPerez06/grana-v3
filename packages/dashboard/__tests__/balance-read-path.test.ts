@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { GranaDbClient } from '@grana/backend'
 import {
   buildMonthBalanceSeries,
   calculateTransactionSums,
@@ -114,7 +114,7 @@ function makeSupabase(db: { accounts: FakeAccount[]; transactions: FakeTx[] }) {
       }
       throw new Error(`unexpected rpc: ${fn}`)
     },
-  } as unknown as SupabaseClient
+  } as unknown as GranaDbClient
 }
 
 const txRow = (
@@ -352,7 +352,7 @@ describe('getDashboardHero — temporal cut wiring', () => {
           }),
         }),
       }),
-    } as unknown as SupabaseClient
+    } as unknown as GranaDbClient
 
     const hero = await getDashboardHero(supabase)
 

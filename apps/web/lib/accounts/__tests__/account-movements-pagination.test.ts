@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { PGlite } from '@electric-sql/pglite'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { getAccountMovementsAscending } from '@grana/transactions'
 import {
   balanceSumsFromRows,
@@ -93,7 +93,7 @@ function makeCappedSupabase(rows: Row[]) {
   }
 
   return {
-    client: { from: () => builder() } as unknown as GranaSupabaseClient,
+    client: { from: () => builder() } as unknown as GranaDbClient,
     calls,
   }
 }

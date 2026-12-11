@@ -1,4 +1,4 @@
-import type { Database } from '@grana/supabase'
+import type { Database } from '@grana/backend'
 import type {
   LastExpectedOccurrence,
   RecurrenceFrequencyLabel,

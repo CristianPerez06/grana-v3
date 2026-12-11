@@ -12,11 +12,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@grana/backend": "workspace:*",
     "@grana/money-logic": "workspace:*",
-    "@grana/supabase": "workspace:*",
     "@grana/ui-contracts": "workspace:*",
-    "@grana/validation": "workspace:*",
-    "@supabase/supabase-js": "^2.105.4"
+    "@grana/validation": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^3.0.0"

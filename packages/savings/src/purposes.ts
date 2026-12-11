@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   Money,
   purposeAllocationSchema,
@@ -21,7 +21,7 @@ const UNIQUE_VIOLATION = '23505'
  * una lista que el usuario crea a mano, de a uno, y que en la práctica tiene
  * unidades. El historial crece solo con el uso; esto no.
  */
-export async function listPurposes(supabase: GranaSupabaseClient): Promise<Purpose[]> {
+export async function listPurposes(supabase: GranaDbClient): Promise<Purpose[]> {
   const { data, error } = await supabase
     .from('savings_purpose')
     .select('id, name, icon')
@@ -45,7 +45,7 @@ export async function listPurposes(supabase: GranaSupabaseClient): Promise<Purpo
  * vez de un "ya existe" que deja al usuario buscándolo.
  */
 async function conflictingName(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   name: string,
 ): Promise<string | null> {
   const { data } = await supabase
@@ -75,7 +75,7 @@ const withTrimmedName = (input: unknown): unknown =>
     : input
 
 export async function createPurpose(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
 }): Promise<SavingsMutationResult<SavingsPurposeInput>> {
@@ -105,7 +105,7 @@ export async function createPurpose(args: {
 }
 
 export async function renamePurpose(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   purposeId: string
   input: unknown
 }): Promise<SavingsMutationResult<SavingsPurposeInput>> {
@@ -147,7 +147,7 @@ export async function renamePurpose(args: {
  * El aviso con el monto es de la UI, no de acá: este paquete no traduce.
  */
 export async function deletePurpose(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   purposeId: string
 }): Promise<SavingsMutationResult> {
   const { error } = await args.supabase
@@ -180,7 +180,7 @@ export async function deletePurpose(args: {
  * base, que es el que no se puede olvidar.
  */
 async function writeAllocation(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   direction: 'allocate' | 'unallocate'
@@ -243,7 +243,7 @@ async function writeAllocation(args: {
 
 /** Destinar a un propósito parte de lo que está guardado sin destino. */
 export async function allocateToPurpose(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today?: Date
@@ -259,7 +259,7 @@ export async function allocateToPurpose(args: {
  * el para qué.
  */
 export async function unallocateFromPurpose(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today?: Date

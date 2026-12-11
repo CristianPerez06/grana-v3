@@ -84,7 +84,7 @@ const anchors = async (db: PGlite) => {
 /** The 8.1L branch of `validate_schema.sql`, cut out the way 8.1K's test does. */
 function seedIdentityBranchOfValidateSchema(): string {
   const file = readFileSync(
-    resolve(__dirname, '../../../supabase/validate_schema.sql'),
+    resolve(__dirname, '../../../database/validate_schema.sql'),
     'utf-8',
   )
   const start = file.indexOf('-- ── 8.1L ·')

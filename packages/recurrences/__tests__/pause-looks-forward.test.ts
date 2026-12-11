@@ -414,7 +414,7 @@ describe('the old behaviour, so the fix is not mistaken for a no-op', () => {
 describe('validate_schema.sql 8.1N', () => {
   function contractOfValidateSchema(): string {
     const sql = readFileSync(
-      resolve(__dirname, '../../../supabase/validate_schema.sql'),
+      resolve(__dirname, '../../../database/validate_schema.sql'),
       'utf-8',
     )
     const open = sql.indexOf('-- ┌── BEGIN 8.1N CONTRACT')
@@ -452,7 +452,7 @@ describe('validate_schema.sql 8.1N', () => {
 describe('0071’s scope, read off the file', () => {
   const file = () =>
     readFileSync(
-      resolve(__dirname, '../../../supabase/migrations/0071_pause_looks_forward.sql'),
+      resolve(__dirname, '../../../database/history/supabase-migrations/0071_pause_looks_forward.sql'),
       'utf-8',
     )
 

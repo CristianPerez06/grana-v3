@@ -14,7 +14,7 @@ import {
   type MonthSpendingSplit,
   type SpendingPace,
 } from '@grana/dashboard'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { useShowCents } from '@/lib/preferences-context'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { cn } from '@/lib/utils'

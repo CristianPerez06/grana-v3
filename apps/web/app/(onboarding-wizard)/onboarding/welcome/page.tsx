@@ -2,20 +2,18 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { redirect } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 const WelcomePage = async () => {
   const t = await getTranslations('onboarding.welcome')
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const { data: profile } = await supabase
     .from('profiles')
     .select('full_name')
-    .eq('id', user.id)
+    .eq('id', userId)
     .single()
 
   const firstName = profile?.full_name?.split(' ')[0] ?? ''

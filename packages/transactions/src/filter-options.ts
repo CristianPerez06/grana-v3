@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { resolveAccountAvatar, type ResolvedAccountAvatar } from '@grana/ui-contracts'
 
 // Option catalog for the movement filters sheet, shared by every surface that
@@ -40,7 +40,7 @@ export type MovementFilterOptions = {
 }
 
 export async function getMovementFilterOptions(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   options: { categoryId?: string } = {},
 ): Promise<MovementFilterOptions> {
   const [accountsResult, categoriesResult, subcategoriesResult] = await Promise.all([

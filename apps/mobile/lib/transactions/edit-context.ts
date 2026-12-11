@@ -2,7 +2,7 @@ import { archivedTaxonomyFrom, type MovementEditContext } from '@grana/movement-
 import { getEditableFields } from '@grana/money-logic'
 import { getInstallmentFamily, getTransactionDetail } from '@grana/transactions'
 import { getAccountDetail } from '@grana/accounts'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 
 // Mobile mirror of web's `buildMovementEditContext` (`apps/web/lib/transactions/
 // edit-context.ts`), narrowed to the `MovementEditContext` the shared
@@ -19,18 +19,16 @@ import { supabase } from '../supabase'
 export async function buildMovementEditContext(
   txId: string,
 ): Promise<MovementEditContext | null> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return null
+  const userId = await db.getUserId()
+  if (!userId) return null
 
-  const transaction = await getTransactionDetail(supabase, txId)
+  const transaction = await getTransactionDetail(db, txId)
   if (!transaction) return null
 
   // Only the owner (payer) can edit. A shared movement is readable cross-user
   // (household RLS) but the mutation filters by user_id — without this gate the
   // other member would get the form and a confusing "not found" on save.
-  if (transaction.user_id !== user.id) return null
+  if (transaction.user_id !== userId) return null
 
   const isParent = transaction.is_parent === true
   const isInstallmentChild = !isParent && transaction.parent_id != null
@@ -45,7 +43,7 @@ export async function buildMovementEditContext(
   let hasPaidInstallment = false
   let cardName: string | null = null
   if (isParent) {
-    const family = await getInstallmentFamily(supabase, transaction.id)
+    const family = await getInstallmentFamily(db, transaction.id)
     accountId = family.children[0]?.account_id ?? ''
     hasPaidInstallment = family.children.some((c) => c.status === 'paid')
     cardName = family.children.find((c) => c.source_account)?.source_account?.name ?? null
@@ -69,7 +67,7 @@ export async function buildMovementEditContext(
   // Available balance of the movement's own account, in the movement currency,
   // for the soft negative-balance warning. Parents (credit, off-ledger) skip it.
   const ownerDetail = transaction.account_id
-    ? await getAccountDetail(supabase, transaction.account_id)
+    ? await getAccountDetail(db, transaction.account_id)
     : null
   const availableBalance = ownerDetail?.balances[transaction.currency_code] ?? 0
 
@@ -80,7 +78,7 @@ export async function buildMovementEditContext(
   if (transaction.is_shared && transaction.household_id) {
     let splitTxId = transaction.id
     if (isParent) {
-      const { data: firstChild } = await supabase
+      const { data: firstChild } = await db
         .from('transactions')
         .select('id')
         .eq('parent_id', transaction.id)
@@ -90,13 +88,13 @@ export async function buildMovementEditContext(
         .maybeSingle()
       splitTxId = firstChild?.id ?? transaction.id
     }
-    const { data: splits } = await supabase
+    const { data: splits } = await db
       .from('shared_expense_split')
       .select('user_id, percentage')
       .eq('transaction_id', splitTxId)
     // members[0] in the form is always the current user, so prefill its share
     // from the current user's split row.
-    const mine = splits?.find((s) => s.user_id === user.id)
+    const mine = splits?.find((s) => s.user_id === userId)
     shared = { householdId: transaction.household_id, firstPct: mine?.percentage ?? 50 }
   }
 
@@ -105,14 +103,14 @@ export async function buildMovementEditContext(
   // display. Only for reimbursement-editable movements.
   let reimbursement: MovementEditContext['reimbursement'] = null
   if (editableFields.reimbursement) {
-    const { data: reimbs } = await supabase
+    const { data: reimbs } = await db
       .from('transactions')
       .select(
         'id, amount, reimbursement_target, received_at, cancelled_at, account_id, card_period_id',
       )
       .eq('type', 'reimbursement')
       .eq('linked_transaction_id', transaction.id)
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .order('created_at', { ascending: true })
     const rows = reimbs ?? []
     const chosen =

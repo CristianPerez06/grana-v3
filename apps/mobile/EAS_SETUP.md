@@ -13,7 +13,7 @@ EAS es el pipeline oficial de Expo para builds nativos en la nube, gestión de c
 | Bundle ID iOS / Android package | `ar.com.grana.app` | Refleja el mercado argentino (asume control del dominio `grana.com.ar`). El identificador no se puede cambiar una vez publicado en las stores. |
 | Perfiles de build | Solo `production` por ahora | Equipo chico, un solo flujo. Iteración día-a-día corre con `expo start` contra `.env` local; EAS se usa solo cuando hace falta un build nativo. Se agregan más perfiles cuando lo justifique CI, testers externos, o store launch (ver Fase 3 para el detalle). |
 | Distribución | `internal` (sideload APK en Android, simulator en iOS hasta tener Apple Dev) | Sin pasar por TestFlight / Play Store mientras estemos iterando. |
-| Manejo de env vars | Un único environment `production` en EAS | Mientras haya un solo Supabase project, una sola env. Cuando se separe data (e.g., Supabase staging) se agregan más environments. |
+| Manejo de env vars | Un único environment `production` en EAS, apuntando a la rama `production` de Neon | El desarrollo diario usa la rama `development` desde `apps/mobile/.env` local, sin EAS. Se agregan environments cuando haga falta un build distribuido contra otra rama. |
 | Plan de Expo | Free tier | Suficiente para uso solo. Upgrade solo si justificado. |
 
 ## Sobre las cuentas de Apple / Google
@@ -137,11 +137,11 @@ El cambio en `app.json` va a un branch `feature/eas-bootstrap` (o similar — si
 
 ### 3.1 Decisión: arrancar con un único perfil
 
-El standard de EAS es tener tres perfiles (`development`, `preview`, `production`) para cubrir dev-client, dogfooding interno y store builds. Para un equipo chico con un solo Supabase project, eso es overhead sin payoff:
+El standard de EAS es tener tres perfiles (`development`, `preview`, `production`) para cubrir dev-client, dogfooding interno y store builds. Para un equipo chico, eso es overhead sin payoff:
 
 - Iteración día-a-día corre con `expo start` contra `apps/mobile/.env` local — no requiere build de EAS.
 - Builds nativos vía EAS solo se necesitan cuando se agregan módulos nativos o cuando se quiere probar la app en hardware real.
-- Tres perfiles con la misma env apuntando al mismo Supabase es config noise.
+- Tres perfiles con la misma env apuntando a la misma rama de Neon es config noise.
 
 Arrancamos con un único perfil llamado `production`, configurado para distribución interna. Cuando aparezca una segunda audiencia (CI automatizado, testers externos, store launch) se agregan los perfiles que correspondan.
 
@@ -208,31 +208,30 @@ Eso es **esperado en esta fase**: el environment quedó fijado correctamente en 
 
 ## Fase 4 — Crear env vars en el environment `production` de EAS
 
-Con `eas.json` ya apuntando al environment `production`, hay que crear las variables que la app necesita en runtime. Sin esto, el build se ejecuta pero la app crashea al startup porque `process.env.EXPO_PUBLIC_SUPABASE_URL` resuelve a `undefined`.
+Con `eas.json` ya apuntando al environment `production`, hay que crear las variables que la app necesita en runtime. Sin esto, el build se ejecuta pero la app crashea al startup porque `process.env.EXPO_PUBLIC_NEON_AUTH_URL` resuelve a `undefined`.
 
 ### 4.1 Qué variables necesita la app
 
-Hoy son cuatro, todas con prefijo `EXPO_PUBLIC_`. Dos son de Supabase (ver `apps/mobile/lib/supabase.ts`) y dos del escaneo de tickets (ver `apps/mobile/lib/receipt-scan/client.ts`):
+Hoy son cinco, todas con prefijo `EXPO_PUBLIC_`. Tres son de Neon (ver `apps/mobile/lib/config.ts` y `NEON_SETUP.md`) y dos del escaneo de tickets (ver `apps/mobile/lib/receipt-scan/client.ts`):
 
 | Variable | Para qué |
 |----------|----------|
-| `EXPO_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase. |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (`sb_publishable_…`); el nombre `ANON_KEY` es histórico. La security boundary real es RLS en la base, no esta key. |
+| `EXPO_PUBLIC_NEON_AUTH_URL` | Dirección del sign-in de la rama de Neon, termina en `/auth`. |
+| `EXPO_PUBLIC_NEON_DATA_API_URL` | Dirección de la API de datos de la rama, termina en `/rest/v1`. Sin un pase de una persona logueada no devuelve nada. |
+| `EXPO_PUBLIC_WEB_ORIGIN` | La dirección del sitio web. El sign-in solo responde a direcciones de confianza y el teléfono no tiene una propia: manda esta. En `production`, el sitio real. |
 | `EXPO_PUBLIC_RECEIPT_SCAN_URL` | Dirección del servicio que lee tickets (`https://grana-receipt-reader.vercel.app`, sin barra final). Sin ella, el botón «Escanear ticket» no aparece. |
 | `EXPO_PUBLIC_RECEIPT_SCAN_KEY` | Clave compartida del PoC; el mismo valor que `RECEIPT_POC_KEY` en el servicio. Sin ella, el botón no aparece. |
 
-> **Sobre la clave del escaneo**: a diferencia de la de Supabase, detrás de esta clave no hay RLS: quien la extraiga de la app puede mandar fotos al servicio, y cada lectura cuesta. Lo que pone el techo es el tope de gasto mensual (USD 5) del workspace de Anthropic del PoC. Si se filtra, se genera otra (`openssl rand -hex 32`), se cambia en Vercel (con redeploy) y acá, y se compila de nuevo. Antes de publicar en las tiendas se reemplaza por la sesión de Grana.
+> **Sobre la clave del escaneo**: a diferencia de las direcciones de Neon, detrás de esta clave no hay una sesión ni reglas de acceso: quien la extraiga de la app puede mandar fotos al servicio, y cada lectura cuesta. Lo que pone el techo es el tope de gasto mensual (USD 5) del workspace de Anthropic del PoC. Si se filtra, se genera otra (`openssl rand -hex 32`), se cambia en Vercel (con redeploy) y acá, y se compila de nuevo. Antes de publicar en las tiendas se reemplaza por la sesión de Grana.
 
-> **Sobre el prefijo `EXPO_PUBLIC_`**: Expo inlinea estas variables en el bundle JS que se shipea al dispositivo. Cualquiera con la app puede extraerlas. Por eso `--visibility plaintext` es correcto en EAS — no hay nada que ocultar a nivel del CI/dashboard que no sea ya visible en el cliente. La seguridad real vive en Supabase: RLS (Row Level Security) sobre cada tabla, y rotación de la publishable key si alguna vez se considera comprometida.
+> **Sobre el prefijo `EXPO_PUBLIC_`**: Expo inlinea estas variables en el bundle JS que se shipea al dispositivo. Cualquiera con la app puede extraerlas. Por eso `--visibility plaintext` es correcto en EAS — no hay nada que ocultar a nivel del CI/dashboard que no sea ya visible en el cliente. La seguridad real vive en la base: cada pedido lleva el pase de la persona logueada y las reglas de acceso (RLS) de cada tabla deciden qué ve. Las direcciones de Neon no son secretas.
 
 ### 4.2 De dónde sacar los valores
 
 Dos fuentes equivalentes:
 
-- **`apps/mobile/.env` local** — si ya configuraste `expo start` para que conecte a Supabase, los valores ya están ahí.
-- **Dashboard de Supabase**:
-  - `Project URL` (Project Settings → Data API) → `EXPO_PUBLIC_SUPABASE_URL`
-  - `Publishable key` (Project Settings → API Keys, empieza con `sb_publishable_`) → `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Las claves de la pestaña **Legacy API Keys** están desactivadas.
+- **`apps/mobile/.env` local** — ojo: apunta a la rama `development`. Para EAS van las direcciones de `production`.
+- **Consola de Neon**, en la rama `production`: la dirección del sign-in desde la página de Auth y la de la API de datos desde su página (ver `NEON_SETUP.md` § 2).
 
 ### 4.3 Crear las variables con `eas env:create`
 
@@ -241,8 +240,8 @@ Desde la raíz del repo, sustituyendo los valores en línea (no los pasees por c
 ```bash
 pnpm --filter mobile exec eas env:create \
   --environment production \
-  --name EXPO_PUBLIC_SUPABASE_URL \
-  --value '<tu URL>' \
+  --name EXPO_PUBLIC_NEON_AUTH_URL \
+  --value '<dirección del sign-in>' \
   --type string \
   --visibility plaintext \
   --scope project \
@@ -250,8 +249,17 @@ pnpm --filter mobile exec eas env:create \
 
 pnpm --filter mobile exec eas env:create \
   --environment production \
-  --name EXPO_PUBLIC_SUPABASE_ANON_KEY \
-  --value '<tu publishable key>' \
+  --name EXPO_PUBLIC_NEON_DATA_API_URL \
+  --value '<dirección de la API de datos>' \
+  --type string \
+  --visibility plaintext \
+  --scope project \
+  --non-interactive
+
+pnpm --filter mobile exec eas env:create \
+  --environment production \
+  --name EXPO_PUBLIC_WEB_ORIGIN \
+  --value '<dirección del sitio web>' \
   --type string \
   --visibility plaintext \
   --scope project \
@@ -263,7 +271,7 @@ Flags relevantes:
 | Flag | Valor | Por qué |
 |------|-------|---------|
 | `--environment` | `production` | Coincide con el `environment` declarado en `eas.json`. |
-| `--type` | `string` | Las dos son strings simples (no archivos). |
+| `--type` | `string` | Son strings simples (no archivos). |
 | `--visibility` | `plaintext` | Visible en logs de build y en `env:list`. Suficiente para `EXPO_PUBLIC_*`, que igual termina en el bundle del cliente. |
 | `--scope` | `project` | Variables atadas a este proyecto EAS, no compartidas con otros proyectos de la cuenta. |
 | `--non-interactive` | (flag) | Falla rápido si falta un flag, en lugar de abrir prompts. Ideal para scripts y docs reproducibles. |
@@ -276,13 +284,12 @@ Flags relevantes:
 pnpm --filter mobile exec eas env:list --environment production --format short
 ```
 
-Tiene que listar `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
+Tiene que listar las tres de Neon (`EXPO_PUBLIC_NEON_AUTH_URL`, `EXPO_PUBLIC_NEON_DATA_API_URL`, `EXPO_PUBLIC_WEB_ORIGIN`) y las dos del escaneo. Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
 
 ### 4.5 Cuándo (re)crear estas vars
 
 - **Nueva máquina del equipo** — no hace falta tocar nada. EAS las resuelve en cloud, cualquier `eas build` desde cualquier máquina las picks up.
-- **Cambia el Supabase project** — actualizar con `eas env:update` (mismo formato, sustituye el valor).
-- **Rotación de la publishable key** — idem `eas env:update`. Las builds anteriores ya distribuidas siguen usando la key vieja hasta que se rebuildeen.
+- **Cambia la rama o el proyecto de Neon** — actualizar con `eas env:update` (mismo formato, sustituye el valor). Las builds ya distribuidas siguen apuntando a la dirección vieja hasta que se rebuildeen.
 - **Se agrega un environment nuevo** (e.g., `staging`, `preview`) — repetir el flow para el environment nuevo. EAS no copia env vars entre environments automáticamente.
 
 ---
@@ -316,7 +323,7 @@ Cada uno expande a `eas build --profile production --platform <p> [--local]`. De
 La primera vez para cada plataforma:
 
 1. **Prompt de keystore (solo Android)** — EAS pregunta si querés generar un Android Keystore nuevo. Responder **yes**. El keystore queda guardado en el dashboard de EAS y se reutiliza en todos los builds futuros. Importante porque Android rechaza updates de la app si el APK nuevo está firmado con un keystore distinto al instalado.
-2. **Prompt de export compliance (solo iOS)** — EAS pregunta si la app solo usa encryption estándar/exento. Responder **yes** para Grana — solo HTTPS/TLS, Keychain, Supabase auth (todo exento de US export compliance). EAS persiste la respuesta en `app.json` (`ios.infoPlist.ITSAppUsesNonExemptEncryption: false`) y el prompt no vuelve a aparecer.
+2. **Prompt de export compliance (solo iOS)** — EAS pregunta si la app solo usa encryption estándar/exento. Responder **yes** para Grana — solo HTTPS/TLS, Keychain, sign-in propio (todo exento de US export compliance). EAS persiste la respuesta en `app.json` (`ios.infoPlist.ITSAppUsesNonExemptEncryption: false`) y el prompt no vuelve a aparecer.
 3. **Upload** — EAS empaqueta y sube el repo (~30-60 segundos).
 4. **Cola y build** — el job entra a la cola del free tier y arranca cuando hay capacidad. Duración típica: **10-20 minutos** (los primeros builds son más lentos por cold cache).
 
@@ -346,7 +353,7 @@ Build verde ≠ app funcional — un APK puede compilar y crashear al startup si
 
 1. La app abre con el ícono y nombre **Grana**.
 2. La primera screen renderiza sin red box ni crash native.
-3. La pantalla de login alcanza Supabase — intentar loguear con credenciales incorrectas y confirmar que el error sea el de "credenciales inválidas", **no** un error de red. Un error de red implicaría que `EXPO_PUBLIC_SUPABASE_URL` o `_ANON_KEY` no entraron al bundle.
+3. La pantalla de login alcanza Neon — intentar loguear con credenciales incorrectas y confirmar que el error sea el de "credenciales inválidas", **no** un error de red. Un error de red implicaría que las direcciones de Neon no entraron al bundle; un rechazo genérico, que `EXPO_PUBLIC_WEB_ORIGIN` no es una dirección de confianza de la rama.
 
 ### 6.4 Gotchas que tropezamos y cómo se resolvieron
 

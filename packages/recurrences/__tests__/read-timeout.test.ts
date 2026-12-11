@@ -6,7 +6,7 @@ import {
   reviewFeedState,
   withReadTimeout,
 } from '../src'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 
 /**
  * A read that never comes back is not an empty list — and until this deadline
@@ -64,14 +64,14 @@ describe('withReadTimeout', () => {
 })
 
 /** A client whose request never settles: a phone with the network off. */
-function hangingClient(): GranaSupabaseClient {
+function hangingClient(): GranaDbClient {
   const builder = {
     select: () => builder,
     eq: () => builder,
     order: () => builder,
     range: () => new Promise(() => {}),
   }
-  return { from: () => builder } as unknown as GranaSupabaseClient
+  return { from: () => builder } as unknown as GranaDbClient
 }
 
 describe('getPendingRecurrenceInstances — the deadline is wired to the read', () => {

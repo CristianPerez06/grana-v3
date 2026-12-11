@@ -1,6 +1,6 @@
 import { getCommittedOutlookForMonth, type CommittedOutlook } from '@grana/dashboard'
 import { getTodayAR } from '@/lib/date'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { CommittedSection } from './committed-section'
 
 // "Compromisos" — resolves the CURRENT month server-side and hands it to the

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { ChevronRight, Repeat } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { countPendingSharedRecurrenceInstances } from '@/lib/recurrences/queries'
 import { formatDateISO, getTodayAR } from '@/lib/date'
 

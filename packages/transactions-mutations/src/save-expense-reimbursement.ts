@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   saveExpenseReimbursementSchema,
   validateActionInput,
@@ -7,7 +7,7 @@ import {
 import { insertDeclaredReimbursement } from './internal/declared-reimbursement'
 
 export type SaveExpenseReimbursementArgs = {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today: Date

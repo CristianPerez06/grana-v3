@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { formatDateISO, getTodayAR, type BalanceCurrency } from '@grana/money-logic'
 import {
   Money,
@@ -31,7 +31,7 @@ import type { SavingsMutationResult } from './types'
  * objetivo hasta la fase 4, así que no hay contra qué toparlo.
  */
 async function writeReserve(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   schema: typeof reserveAvailabilitySchema
@@ -137,7 +137,7 @@ async function writeReserve(args: {
  * gastable.
  */
 export async function reserveAvailability(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today?: Date
@@ -151,7 +151,7 @@ export async function reserveAvailability(args: {
  * destino porque guardar nunca sacó la plata de ninguna.
  */
 export async function releaseAvailability(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today?: Date

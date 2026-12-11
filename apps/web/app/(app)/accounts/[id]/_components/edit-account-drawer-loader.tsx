@@ -3,7 +3,7 @@
 import { type ReactNode } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { getAccountDetail, getInstitutions } from '@/lib/accounts/queries'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { EditAccountDrawerProvider } from './edit-account-drawer'
 

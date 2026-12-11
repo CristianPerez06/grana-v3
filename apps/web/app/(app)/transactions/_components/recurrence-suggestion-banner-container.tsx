@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { RecurrenceSuggestionBanner } from '@/lib/recurrences/components/recurrence-suggestion-banner'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { getTopRecurrenceSuggestion } from '@/lib/recurrences/queries'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 

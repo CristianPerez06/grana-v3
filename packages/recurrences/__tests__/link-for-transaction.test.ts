@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { getRecurrenceLinkForTransaction, occurrenceAfterDelete } from '../src/queries'
 
 /**
@@ -8,13 +8,13 @@ import { getRecurrenceLinkForTransaction, occurrenceAfterDelete } from '../src/q
  * client that hands back the row PostgREST would; the decision is pure.
  */
 
-const fakeClient = (row: unknown): GranaSupabaseClient => {
+const fakeClient = (row: unknown): GranaDbClient => {
   const chain = {
     select: () => chain,
     eq: () => chain,
     maybeSingle: async () => ({ data: row, error: null }),
   }
-  return { from: () => chain } as unknown as GranaSupabaseClient
+  return { from: () => chain } as unknown as GranaDbClient
 }
 
 const CINE = {

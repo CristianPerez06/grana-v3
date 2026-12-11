@@ -2,7 +2,7 @@ import '../global.css'
 import '../lib/yup-locale'
 
 import { useEffect, useState } from 'react'
-import { LogBox, View } from 'react-native'
+import { View } from 'react-native'
 import { Slot, useRouter } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import {
@@ -15,23 +15,14 @@ import {
 import { QueryClientProvider } from '@tanstack/react-query'
 import { KeyboardProvider, KeyboardToolbar } from 'react-native-keyboard-controller'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { supabase } from '../lib/supabase'
-import { hasRecoveryClaim } from '../lib/recovery'
+import { onAccountChange } from '../lib/backend'
+import { landingFor } from '../lib/landing'
 import { createQueryClient } from '../lib/query-client'
 import { registerFocusManager } from '../lib/focus-manager-setup'
 import { LocaleProvider } from '../lib/locale-context'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 registerFocusManager()
-
-// A session stored months ago opens the app with a refresh token the service no
-// longer knows. supabase-js logs that with `console.error` and then removes the
-// session itself, so `SIGNED_OUT` takes the person to sign-in: expected, not a
-// failure (issue #201). Only that exact message is hidden, and only from the
-// development overlay — Metro still prints it, and a network or any other auth
-// error keeps showing. Release builds have no overlay, so this changes nothing
-// a person using the app sees.
-LogBox.ignoreLogs(['Invalid Refresh Token'])
 
 export default function RootLayout() {
   const router = useRouter()
@@ -50,34 +41,20 @@ export default function RootLayout() {
   }, [fontsLoaded])
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN') {
-        if (hasRecoveryClaim(session?.access_token)) return
-        if (!session) {
-          router.replace('/(app)/dashboard')
-          return
-        }
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('onboarding_completed_at')
-          .eq('id', session.user.id)
-          .maybeSingle()
-        if (!profile?.onboarding_completed_at) {
-          router.replace('/(onboarding)/welcome')
-        } else {
-          router.replace('/(app)/dashboard')
-        }
-      } else if (event === 'SIGNED_OUT') {
-        router.replace('/(auth)/login')
-        // Whatever ended the session — the menu button, another device, a
-        // refresh the service refused — the next person to sign in must not
-        // read this one's data from the cache: query keys carry no user id.
-        // After the redirect, so the (app) screens are gone and don't refetch.
-        queryClient.clear()
+    // `lib/backend.ts` announces every change of who is signed in: a sign-in
+    // that worked, a sign-out, or a session the service says is gone.
+    return onAccountChange((next) => {
+      if (next) {
+        void landingFor().then((landing) => router.replace(landing))
+        return
       }
+      router.replace('/(auth)/login')
+      // Whatever ended the session — the menu button, another device, a
+      // password change elsewhere — the next person to sign in must not read
+      // this one's data from the cache: query keys carry no user id. After the
+      // redirect, so the (app) screens are gone and don't refetch.
+      queryClient.clear()
     })
-
-    return () => subscription.unsubscribe()
   }, [router, queryClient])
 
   if (!fontsLoaded) return null

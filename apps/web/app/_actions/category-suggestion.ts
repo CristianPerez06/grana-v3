@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import {
   normalizeDescription,
   categoryTypeMatches,
@@ -22,15 +22,15 @@ export async function suggestCategoryFromHistory(
   if (!normalized) return null
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
+  const userId = await supabase.getUserId()
+  if (!userId) return null
 
   const { data } = await supabase
     .from('transactions')
     .select(
       'category:categories(id, name, type, canonical_name, user_id), subcategory:subcategories(id, name, canonical_name, user_id)',
     )
-    .eq('user_id', user.id)
+    .eq('user_id', userId)
     .ilike('description', normalized)
     .not('category_id', 'is', null)
     .eq('is_parent', false)

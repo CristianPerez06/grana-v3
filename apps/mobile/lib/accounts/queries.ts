@@ -8,7 +8,7 @@ import {
   getAccountMovementsAscending,
   getPendingReimbursements,
 } from '@grana/transactions'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import { accountKeys } from './query-keys'
 
 // TanStack reads over the shared packages — mirror of lib/dashboard/queries.ts.
@@ -18,21 +18,21 @@ import { accountKeys } from './query-keys'
 export function useAccountsList() {
   return useQuery({
     queryKey: accountKeys.list,
-    queryFn: () => getCashAndBankAccounts(supabase),
+    queryFn: () => getCashAndBankAccounts(db),
   })
 }
 
 export function useArchivedAccounts() {
   return useQuery({
     queryKey: accountKeys.archived,
-    queryFn: () => getCashAndBankAccounts(supabase, { archivedOnly: true }),
+    queryFn: () => getCashAndBankAccounts(db, { archivedOnly: true }),
   })
 }
 
 export function useAccountDetail(id: string) {
   return useQuery({
     queryKey: accountKeys.detail(id),
-    queryFn: () => getAccountDetail(supabase, id),
+    queryFn: () => getAccountDetail(db, id),
     enabled: Boolean(id),
   })
 }
@@ -40,14 +40,14 @@ export function useAccountDetail(id: string) {
 export function useInstitutions() {
   return useQuery({
     queryKey: accountKeys.institutions,
-    queryFn: () => getInstitutions(supabase),
+    queryFn: () => getInstitutions(db),
   })
 }
 
 export function useAccountMovements(id: string) {
   return useQuery({
     queryKey: accountKeys.movements(id),
-    queryFn: () => getAccountMovementsAscending(supabase, id),
+    queryFn: () => getAccountMovementsAscending(db, id),
     enabled: Boolean(id),
   })
 }
@@ -55,7 +55,7 @@ export function useAccountMovements(id: string) {
 export function usePendingReimbursements(id: string) {
   return useQuery({
     queryKey: accountKeys.pendingReimbursements(id),
-    queryFn: () => getPendingReimbursements(supabase, id),
+    queryFn: () => getPendingReimbursements(db, id),
     enabled: Boolean(id),
   })
 }

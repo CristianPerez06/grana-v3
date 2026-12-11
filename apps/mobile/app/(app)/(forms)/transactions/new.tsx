@@ -13,7 +13,7 @@ import { MovementFormSkeleton } from '../../../../components/transactions/Moveme
 import { getAllCategories } from '../../../../lib/categories'
 import { getFrequentClassifications } from '../../../../lib/transactions/frequent-classifications'
 import { getHousehold } from '../../../../lib/shared/queries'
-import { supabase } from '../../../../lib/supabase'
+import { db } from '../../../../lib/backend'
 import { useT } from '../../../../lib/locale-context'
 
 // `/transactions/new` — the alta screen. Loads the form's data inputs (all
@@ -35,15 +35,13 @@ export default function NewMovementScreen() {
   // covered by staleTime on the next screen mount.
   const accountsQ = useQuery({
     queryKey: ['movement-form', 'accounts'] as const,
-    queryFn: () => getAccounts(supabase, { today: getTodayAR() }),
+    queryFn: () => getAccounts(db, { today: getTodayAR() }),
   })
   const categoriesQ = useQuery({
     queryKey: ['categories', 'all'] as const,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      return user ? getAllCategories(user.id) : []
+      const userId = await db.getUserId()
+      return userId ? getAllCategories(userId) : []
     },
   })
   const householdQ = useQuery({

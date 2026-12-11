@@ -29,11 +29,11 @@ import {
   type SeededRecurrenceResolution,
 } from '@grana/recurrences'
 import { getHousehold } from '@grana/shared'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 
 // The mobile binding of the movement form's `Mutators` contract. The shared
 // impls in `@grana/transactions-mutations` own validation + the DB write; this
-// shell only resolves auth (`supabase.auth.getUser`) and localizes the generic
+// shell only resolves who is signed in (`db.getUserId()`) and localizes the generic
 // Postgres `errorCode` an update surfaces (the web twin does the same with
 // `translatePostgresError`). Cache invalidation lives in the screen's
 // `onMutationSuccess`, not here — the mutator never touches the query client.
@@ -41,10 +41,8 @@ import { supabase } from '../supabase'
 type Translate = (key: string, values?: Record<string, string | number>) => string
 
 async function currentUserId(): Promise<string | null> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  return user?.id ?? null
+  const userId = await db.getUserId()
+  return userId ?? null
 }
 
 export function createMovementMutators(t: Translate): Mutators {
@@ -75,55 +73,55 @@ export function createMovementMutators(t: Translate): Mutators {
     createIncome: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return createIncomeImpl(supabase, userId, input)
+      return createIncomeImpl(db, userId, input)
     },
     createExpense: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return createExpenseImpl(supabase, userId, input, getTodayAR())
+      return createExpenseImpl(db, userId, input, getTodayAR())
     },
     createTransfer: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return createTransferImpl(supabase, userId, input)
+      return createTransferImpl(db, userId, input)
     },
     createAdjustment: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return createAdjustmentImpl(supabase, userId, input)
+      return createAdjustmentImpl(db, userId, input)
     },
     createExchange: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return createExchangeImpl(supabase, userId, input)
+      return createExchangeImpl(db, userId, input)
     },
 
     // ── Thin updates ──
     updateTransaction: async (id, _accountId, patch) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return localize(await updateTransactionImpl(supabase, userId, id, patch, getTodayAR()))
+      return localize(await updateTransactionImpl(db, userId, id, patch, getTodayAR()))
     },
     updateTransfer: async (id, _sourceAccountId, _destinationAccountId, patch) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return localize(await updateTransferImpl(supabase, userId, id, patch))
+      return localize(await updateTransferImpl(db, userId, id, patch))
     },
     updateAdjustment: async (id, _accountId, patch) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return localize(await updateAdjustmentImpl(supabase, userId, id, patch))
+      return localize(await updateAdjustmentImpl(db, userId, id, patch))
     },
     updateExchange: async (id, patch) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return localize(await updateExchangeImpl(supabase, userId, id, patch))
+      return localize(await updateExchangeImpl(db, userId, id, patch))
     },
     updateInstallmentParent: async (id, patch) => {
       const userId = await currentUserId()
       if (!userId) return authError()
       const result = await updateInstallmentParent({
-        supabase,
+        supabase: db,
         userId,
         parentId: id,
         input: patch,
@@ -137,31 +135,31 @@ export function createMovementMutators(t: Translate): Mutators {
       const userId = await currentUserId()
       if (!userId) return authError()
       const input = { expense_id: id, ...(patch as Record<string, unknown>) }
-      return saveExpenseReimbursementImpl({ supabase, userId, input, today: getTodayAR() })
+      return saveExpenseReimbursementImpl({ supabase: db, userId, input, today: getTodayAR() })
     },
 
     // ── Orchestrators (shared) ──
     registerCardPurchase: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return registerCardPurchase({ supabase, userId, input, today: getTodayAR() })
+      return registerCardPurchase({ supabase: db, userId, input, today: getTodayAR() })
     },
     registerInstallments: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return registerInstallments({ supabase, userId, input, today: getTodayAR() })
+      return registerInstallments({ supabase: db, userId, input, today: getTodayAR() })
     },
     createRecurrenceFromMovement: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
-      return createRecurrenceFromMovement({ supabase, userId, input })
+      return createRecurrenceFromMovement({ supabase: db, userId, input })
     },
     createRecurrenceDirect: async (input) => {
       const userId = await currentUserId()
       if (!userId) return authError()
       // Shared-rule validation needs the household context, same as the web shell.
-      const household = await getHousehold(supabase)
-      return createRecurrence(supabase, userId, input, household)
+      const household = await getHousehold(db)
+      return createRecurrence(db, userId, input, household)
     },
 
     // ── Read-only suggestion ──
@@ -192,7 +190,7 @@ export type DeleteMovementOutcome =
 export async function deleteMovement(id: string, t: Translate): Promise<DeleteMovementOutcome> {
   const userId = await currentUserId()
   if (!userId) return { ok: false, formError: t('transactions.errors.generic') }
-  const result = await deleteMovementExplained(supabase, userId, id, {
+  const result = await deleteMovementExplained(db, userId, id, {
     today: formatDateISO(getTodayAR()),
   })
   if (result.ok) return { ok: true }
@@ -220,7 +218,7 @@ export async function resolveSeededRecurrenceAndDelete(
   const userId = await currentUserId()
   if (!userId) return { ok: false, formError: t('transactions.errors.generic') }
   const result = await deleteMovementResolvingRecurrence({
-    supabase,
+    supabase: db,
     userId,
     transactionId,
     recurrenceId,
@@ -260,7 +258,7 @@ export async function confirmReimbursement(
   const userId = await currentUserId()
   if (!userId) return { ok: false, formError: t('transactions.errors.generic') }
   return localizeReimbursement(
-    await confirmReimbursementImpl(supabase, userId, input, getTodayAR()),
+    await confirmReimbursementImpl(db, userId, input, getTodayAR()),
     t,
   )
 }
@@ -273,5 +271,5 @@ export async function cancelReimbursement(
 ): Promise<ReimbursementMutationOutcome> {
   const userId = await currentUserId()
   if (!userId) return { ok: false, formError: t('transactions.errors.generic') }
-  return localizeReimbursement(await cancelReimbursementImpl(supabase, userId, { id }), t)
+  return localizeReimbursement(await cancelReimbursementImpl(db, userId, { id }), t)
 }

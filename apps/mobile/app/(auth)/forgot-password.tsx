@@ -7,12 +7,14 @@ import { FormError } from '../../components/ui/FormError'
 import { FormField } from '../../components/ui/FormField'
 import { AuthShell } from '../../components/layout/AuthShell'
 import { AUTH_INPUT_CLASS } from '../../lib/auth-class-names'
-import { supabase } from '../../lib/supabase'
-import { mapSupabaseError } from '../../lib/supabase-errors'
+import { requestPasswordReset } from '@grana/backend'
+import { clients } from '../../lib/backend'
+import { useT } from '../../lib/locale-context'
 import { translateValidationMessage } from '../../lib/yup-locale'
 
 export default function ForgotPasswordScreen() {
   const router = useRouter()
+  const t = useT()
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | null>(null)
@@ -31,11 +33,11 @@ export default function ForgotPasswordScreen() {
     }
 
     setLoading(true)
-    const { error } = await supabase.auth.resetPasswordForEmail(email)
+    const outcome = await requestPasswordReset(clients.auth, { email })
     setLoading(false)
 
-    if (error) {
-      setFormError(mapSupabaseError(error))
+    if (!outcome.ok) {
+      setFormError(t(outcome.errorKey))
       return
     }
 

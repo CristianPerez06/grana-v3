@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { normalizeMoneyAmount, type ReimbursementDeclarationInput } from '@grana/validation'
 import { formatDateISO } from '@grana/money-logic'
 import { applySharedSplits, type SharedSplitSpec } from './shared-splits'
@@ -22,7 +22,7 @@ import { applySharedSplits, type SharedSplitSpec } from './shared-splits'
  * (consolidation pending in task 7.6).
  */
 export async function insertDeclaredReimbursement(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   params: {
     userId: string
     expenseId: string

@@ -9,7 +9,7 @@ import {
 } from '@grana/money-logic'
 import { getAccountDetail } from '@/lib/accounts/queries'
 import { getAccountMovementsAscending } from '@/lib/transactions/queries'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { useTransactionsFilters } from '@/lib/transactions/filters-context'
 

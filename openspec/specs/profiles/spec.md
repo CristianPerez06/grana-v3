@@ -2,37 +2,23 @@
 
 ## Purpose
 
-Define la tabla `public.profiles` como espejo de `auth.users` con la información de perfil que Grana necesita por encima de lo que provee Supabase Auth. Cada alta de usuario crea automáticamente su fila de profile vía trigger, y el row queda protegido por Row Level Security para que cada usuario solo pueda leer y modificar el suyo. Es la base sobre la que otras capabilities suman campos de perfil (zona horaria financiera, marca de onboarding completado, etc.) mediante migraciones y deltas posteriores.
+Define la tabla `public.profiles` como espejo de `neon_auth."user"` con la información de perfil que Grana necesita por encima de lo que provee el servicio de autenticación. Toda cuenta tiene su fila de profile antes de su primera pantalla autenticada (la crea `ensure_user_bootstrap()`, que la app llama al iniciar sesión), y el row queda protegido por Row Level Security para que cada usuario solo pueda leer y modificar el suyo. Es la base sobre la que otras capabilities suman campos de perfil (zona horaria financiera, marca de onboarding completado, etc.) mediante migraciones y deltas posteriores.
 
 ## Requirements
 
 ### Requirement: La tabla profiles refleja a los usuarios de auth
 
-El sistema SHALL mantener una tabla `public.profiles` con una fila por cada fila de `auth.users`. La tabla SHALL contener `id` (uuid primary key referenciando `auth.users(id)` con `on delete cascade`), `full_name` (text, not null), `email` (text, not null, unique) y `created_at` (timestamptz, not null, default `now()`).
+El sistema SHALL mantener una tabla `public.profiles` con una fila por cada cuenta del servicio de autenticación (tabla `neon_auth."user"`). La tabla SHALL contener `id` (uuid primary key referenciando `neon_auth."user"(id)` con `on delete cascade`), `full_name` (text, not null), `email` (text, not null, unique) y `created_at` (timestamptz, not null, default `now()`).
 
 #### Scenario: Un nuevo usuario de auth obtiene su fila en profiles
 
-- **WHEN** se inserta una fila en `auth.users` (vía signup)
-- **THEN** se inserta una fila correspondiente en `public.profiles` con el mismo `id`, el `full_name` tomado de `auth.users.raw_user_meta_data->>'full_name'` (string vacío si falta) y el mismo `email`
+- **WHEN** se crea una cuenta en el servicio de autenticación (vía signup)
+- **THEN** existe una fila en `public.profiles` con el mismo `id`, el `full_name` tomado del nombre con el que se registró (string vacío si falta) y el mismo `email`
 
 #### Scenario: Eliminar el usuario de auth cascadea hacia profiles
 
-- **WHEN** se elimina una fila de `auth.users`
+- **WHEN** se elimina una fila de `neon_auth."user"`
 - **THEN** la fila correspondiente en `public.profiles` se elimina automáticamente
-
-### Requirement: Creación automática de profile vía trigger
-
-El sistema SHALL implementar `handle_new_user` como una función PL/pgSQL con `security definer` y `search_path=public`, y SHALL registrarla como un trigger `AFTER INSERT ... FOR EACH ROW` sobre `auth.users`.
-
-#### Scenario: El trigger dispara en signup
-
-- **WHEN** Supabase Auth completa un signup que inserta en `auth.users`
-- **THEN** el trigger ejecuta `handle_new_user`, que inserta en `public.profiles` sin requerir una llamada separada del lado de la app
-
-#### Scenario: El trigger usa privilegios elevados
-
-- **WHEN** la función del trigger inserta en `public.profiles`
-- **THEN** la inserción tiene éxito aunque `public.profiles` no tenga ninguna policy de insert para el rol authenticated (porque la función corre como `security definer`)
 
 ### Requirement: Row Level Security sobre profiles
 
@@ -129,3 +115,24 @@ El impacto directo de la exposición previa era acotado — el hogar tiene máxi
 
 - **WHEN** un usuario autenticado `U1` invoca el RPC y existe un usuario `U3` con quien no comparte hogar
 - **THEN** el resultado no incluye ninguna fila con `id = U3`
+
+### Requirement: Toda cuenta tiene su profile antes de su primera pantalla autenticada
+
+El sistema SHALL garantizar que toda cuenta del servicio de autenticación tenga su fila en `public.profiles` antes de que la app lea ese profile por primera vez. La creación SHALL correr con privilegios elevados, porque `public.profiles` no tiene ninguna policy de insert para el rol `authenticated`, y SHALL ser idempotente: una cuenta que ya tiene profile MUST NOT recibir otro ni ver el suyo sobrescrito.
+
+La app MUST NOT insertar en `public.profiles` directamente.
+
+#### Scenario: Cuenta nueva
+
+- **WHEN** una persona se registra, confirma su email e inicia sesión por primera vez
+- **THEN** existe su fila en `public.profiles` antes de que se muestre la primera pantalla del wizard de onboarding
+
+#### Scenario: La creación no depende de una policy de insert
+
+- **WHEN** se crea el profile de una cuenta nueva
+- **THEN** la inserción tiene éxito aunque `public.profiles` no tenga ninguna policy de insert para el rol `authenticated`
+
+#### Scenario: Una cuenta que ya tiene profile no recibe otro
+
+- **WHEN** una persona con una cuenta anterior a la mudanza a Neon, cuyo profile fue copiado, vuelve a iniciar sesión
+- **THEN** sigue teniendo exactamente un profile, con el mismo `full_name`, `financial_timezone` y `onboarding_completed_at` que tenía

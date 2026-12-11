@@ -13,7 +13,7 @@ import {
   type AccountMutationResult,
 } from '@grana/accounts'
 import { getTodayAR } from '@grana/money-logic'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import { invalidateAfterCardMutation, invalidateAfterCardPayment } from './invalidation'
 
 // Native analogue of the web shell `createCreditCard` in
@@ -70,11 +70,9 @@ function mapAccountResult<T>(result: AccountMutationResult<T>): ActionResult {
 }
 
 async function requireUserId(): Promise<string> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error('Unauthorized')
-  return user.id
+  const userId = await db.getUserId()
+  if (!userId) throw new Error('Unauthorized')
+  return userId
 }
 
 export async function createCreditCard(
@@ -83,7 +81,7 @@ export async function createCreditCard(
 ): Promise<ActionResult> {
   const userId = await requireUserId()
   const result = mapResult(
-    await createCreditCardMutation({ supabase, userId, input, today: getTodayAR() }),
+    await createCreditCardMutation({ supabase: db, userId, input, today: getTodayAR() }),
     'cards.errors.create_failed',
   )
   if (result.ok) invalidateAfterCardMutation(queryClient)
@@ -98,7 +96,7 @@ export async function updateCreditCard(
   input: unknown,
 ): Promise<ActionResult> {
   const userId = await requireUserId()
-  const result = mapResult(await updateCreditCardMutation({ supabase, userId, id, input }))
+  const result = mapResult(await updateCreditCardMutation({ supabase: db, userId, id, input }))
   if (result.ok) invalidateAfterCardMutation(queryClient)
   return result
 }
@@ -109,7 +107,7 @@ export async function updatePeriodDates(
   input: unknown,
 ): Promise<ActionResult> {
   const userId = await requireUserId()
-  const result = mapResult(await updatePeriodDatesMutation({ supabase, userId, periodId, input }))
+  const result = mapResult(await updatePeriodDatesMutation({ supabase: db, userId, periodId, input }))
   if (result.ok) invalidateAfterCardPayment(queryClient)
   return result
 }
@@ -125,7 +123,7 @@ export async function payCardPeriod(
 ): Promise<ActionResult> {
   const userId = await requireUserId()
   const result = mapResult(
-    await payCardPeriodMutation({ supabase, userId, input, today: getTodayAR() }),
+    await payCardPeriodMutation({ supabase: db, userId, input, today: getTodayAR() }),
   )
   if (result.ok) invalidateAfterCardPayment(queryClient)
   return result
@@ -139,7 +137,7 @@ export async function payCardPeriod(
 export async function archiveCard(queryClient: QueryClient, id: string): Promise<ActionResult> {
   const userId = await requireUserId()
   const result = mapAccountResult(
-    await archiveAccountMutation({ supabase, userId, id, today: getTodayAR() }),
+    await archiveAccountMutation({ supabase: db, userId, id, today: getTodayAR() }),
   )
   if (result.ok) invalidateAfterCardMutation(queryClient)
   return result
@@ -147,14 +145,14 @@ export async function archiveCard(queryClient: QueryClient, id: string): Promise
 
 export async function reactivateCard(queryClient: QueryClient, id: string): Promise<ActionResult> {
   const userId = await requireUserId()
-  const result = mapAccountResult(await reactivateAccountMutation({ supabase, userId, id }))
+  const result = mapAccountResult(await reactivateAccountMutation({ supabase: db, userId, id }))
   if (result.ok) invalidateAfterCardMutation(queryClient)
   return result
 }
 
 export async function deleteCard(queryClient: QueryClient, id: string): Promise<ActionResult> {
   const userId = await requireUserId()
-  const result = mapAccountResult(await deleteAccountMutation({ supabase, userId, id }))
+  const result = mapAccountResult(await deleteAccountMutation({ supabase: db, userId, id }))
   if (result.ok) invalidateAfterCardMutation(queryClient)
   return result
 }

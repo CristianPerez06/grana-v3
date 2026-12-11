@@ -88,9 +88,9 @@ Todo cálculo o comparación monetaria de la aplicación SHALL usar el tipo `Mon
 
 El tipo `Money` provee métodos seguros: `add`, `subtract`, `multiply`, `divide`, `toNumber`, `toFixed`, `isZero`, `isNegative`, `compare`. Los helpers compartidos MAY convertir el resultado a `number` cuando están construyendo un modelo de lectura para UI o normalizando un valor justo antes de persistir.
 
-Los campos monetarios MAY cruzar bordes de UI/API como `number` o `string` cuando sea necesario por formularios, Supabase o formateo visual, pero la conversión a `number` SHALL ocurrir **únicamente en el borde de presentación o persistencia**. Entre lectura, cálculo y comparación de montos, el código SHALL usar `Money`.
+Los campos monetarios MAY cruzar bordes de UI/API como `number` o `string` cuando sea necesario por formularios, la API de datos o formateo visual, pero la conversión a `number` SHALL ocurrir **únicamente en el borde de presentación o persistencia**. Entre lectura, cálculo y comparación de montos, el código SHALL usar `Money`.
 
-Los valores monetarios en DB se almacenan como `NUMERIC(18,2)` y `fx_rate_to_ars` se almacena como `NUMERIC(18,6)`. Los tipos generados de Supabase pueden transportar esos valores como `number`; esa representación se considera un borde de IO, no una autorización para hacer aritmética binaria. Al escribir a DB, las server actions SHALL normalizar los montos con la escala correspondiente.
+Los valores monetarios en DB se almacenan como `NUMERIC(18,2)` y `fx_rate_to_ars` se almacena como `NUMERIC(18,6)`. Los tipos TypeScript de la base pueden transportar esos valores como `number`; esa representación se considera un borde de IO, no una autorización para hacer aritmética binaria. Al escribir a DB, las server actions SHALL normalizar los montos con la escala correspondiente.
 
 #### Scenario: Suma de dos montos sin error de punto flotante
 
@@ -103,15 +103,15 @@ Los valores monetarios en DB se almacenan como `NUMERIC(18,2)` y `fx_rate_to_ars
 - **WHEN** se divide `Money(100)` en 3 cuotas usando `Money.divide(3)`
 - **THEN** las cuotas suman exactamente `Money(100)` (el residuo se asigna a la primera cuota)
 
-#### Scenario: Supabase transporta numeric como number en el borde
+#### Scenario: La API de datos transporta numeric como number en el borde
 
-- **WHEN** una query de Supabase retorna un campo `NUMERIC(18,2)` tipado como `number`
+- **WHEN** una query a la API de datos retorna un campo `NUMERIC(18,2)` tipado como `number`
 - **THEN** el código puede pasarlo a la UI para display sin cálculo intermedio
 - **AND** si necesita sumarlo, restarlo, compararlo contra cero o persistirlo de nuevo, lo convierte mediante `Money` o un helper monetario compartido
 
 #### Scenario: Una query convierte a number solo al devolver datos para display
 
-- **WHEN** una query de saldos lee `numeric(18,2)` desde Supabase
+- **WHEN** una query de saldos lee `numeric(18,2)` desde la base
 - **THEN** acumula los montos con `Money`
 - **AND** convierte a `number` recién al construir el modelo de lectura que consume la UI
 
@@ -137,8 +137,8 @@ Los valores monetarios en DB se almacenan como `NUMERIC(18,2)` y `fx_rate_to_ars
 
 - **WHEN** un colaborador revisa el baseline monetario de la V3
 - **THEN** encuentra cubiertos con helpers decimales: cálculo de balances de cuentas, totales de tarjetas/períodos, inputs monetarios de formularios, normalización previa a persistencia, cuotas y comparación contra saldo cero
-- **AND** considera aceptables los usos residuales de `number` en bordes de IO/display, formateo de una fila individual, cálculo de porcentajes visuales, y tipos generados de Supabase
-- **AND** mantiene como pendiente consciente cualquier migración futura para representar `NUMERIC` como `string` o `Money` en tipos generados/curados de Supabase
+- **AND** considera aceptables los usos residuales de `number` en bordes de IO/display, formateo de una fila individual, cálculo de porcentajes visuales, y tipos TypeScript de la base
+- **AND** mantiene como pendiente consciente cualquier migración futura para representar `NUMERIC` como `string` o `Money` en tipos generados/curados de la base
 
 ### Requirement: Fecha contable y zona horaria financiera
 
@@ -200,7 +200,7 @@ SHALL mantenerse como la convención del repo, y todo código nuevo que conviert
 fechas SHALL declarar cuál de las dos convenciones usa.
 
 La regla aplica también —y sobre todo— al **código de test**. Un doble que se haga
-pasar por el cliente de Supabase SHALL entregar una columna `date` con la misma
+pasar por el cliente de datos SHALL entregar una columna `date` con la misma
 representación que entrega PostgREST: el texto `YYYY-MM-DD`. SHALL NOT entregar un
 objeto `Date`, ni un texto derivado de reformatear uno, porque eso le da al andamio
 una opinión propia sobre qué día es que el cliente real no tiene. Un doble infiel en
@@ -229,10 +229,10 @@ independencia del huso.
 - **WHEN** el mismo read corre en un proceso en hora universal
 - **THEN** el valor leído SHALL ser `2026-06-23`, idéntico al de Buenos Aires
 
-#### Scenario: Un doble de test del cliente de Supabase entrega una fecha
+#### Scenario: Un doble de test del cliente de datos entrega una fecha
 
 - **WHEN** un test lee una columna `date` a través de un doble que simula al cliente
-  de Supabase
+  de datos
 - **THEN** el doble SHALL entregar el texto `YYYY-MM-DD`, la misma representación que
   entrega PostgREST
 - **AND** SHALL NOT entregar un objeto `Date` ni un texto reformateado a partir de uno

@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { otpCodeSchema } from '@grana/validation'
-import { supabase } from '../../lib/supabase'
-import { mapSupabaseError } from '../../lib/supabase-errors'
+import {
+  requestPasswordReset,
+  resendSignupCode,
+  verifyResetCode,
+  verifySignupCode,
+} from '@grana/backend'
+import { clients, throwawayAuthClient } from '../../lib/backend'
+import { useT } from '../../lib/locale-context'
+import { holdReset } from '../../lib/recovery'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { FormError } from '../ui/FormError'
@@ -18,6 +25,7 @@ type Props = {
 }
 
 export function OtpVerifyForm({ email, type, onVerified }: Props) {
+  const t = useT()
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -37,20 +45,24 @@ export function OtpVerifyForm({ email, type, onVerified }: Props) {
     try {
       await otpCodeSchema.validate({ code })
     } catch {
-      setError('El código debe tener exactamente 8 dígitos.')
+      setError('El código debe tener exactamente 6 dígitos.')
       return
     }
     setSubmitting(true)
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      email,
-      token: code,
-      type,
-    })
+    // Signup confirms through a client with a jar of its own, so the session
+    // the service opens on confirming never touches the phone's. Recovery
+    // checks the code without spending it and holds it, in memory, for the
+    // new-password screen.
+    const outcome =
+      type === 'signup'
+        ? await verifySignupCode(throwawayAuthClient(), { email, code })
+        : await verifyResetCode(clients.auth, { email, code })
     setSubmitting(false)
-    if (verifyError) {
-      setError(mapSupabaseError(verifyError))
+    if (!outcome.ok) {
+      setError(t(outcome.errorKey))
       return
     }
+    if (type === 'recovery') holdReset({ email, code })
     await onVerified()
   }
 
@@ -58,13 +70,13 @@ export function OtpVerifyForm({ email, type, onVerified }: Props) {
     setError(null)
     setNotice(null)
     setResending(true)
-    const { error: resendError } =
+    const outcome =
       type === 'signup'
-        ? await supabase.auth.resend({ email, type: 'signup' })
-        : await supabase.auth.resetPasswordForEmail(email)
+        ? await resendSignupCode(clients.auth, { email })
+        : await requestPasswordReset(clients.auth, { email })
     setResending(false)
-    if (resendError) {
-      setError(mapSupabaseError(resendError))
+    if (!outcome.ok) {
+      setError(t(outcome.errorKey))
       return
     }
     setNotice('Te enviamos un código nuevo.')
@@ -81,9 +93,9 @@ export function OtpVerifyForm({ email, type, onVerified }: Props) {
         label="Código"
         value={code}
         onChangeText={setCode}
-        placeholder="12345678"
+        placeholder="123456"
         keyboardType="number-pad"
-        maxLength={8}
+        maxLength={6}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="one-time-code"

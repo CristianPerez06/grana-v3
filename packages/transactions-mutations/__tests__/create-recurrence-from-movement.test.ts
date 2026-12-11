@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { createRecurrenceFromMovement } from '../src/create-recurrence-from-movement'
 
 /**
@@ -12,7 +12,7 @@ const baseInput = {
   frequency: 'monthly',
 }
 
-const noopClient = {} as unknown as GranaSupabaseClient
+const noopClient = {} as unknown as GranaDbClient
 
 describe('createRecurrenceFromMovement — orchestrator smoke tests', () => {
   it('returns fieldErrors when input is missing required fields', async () => {
@@ -40,7 +40,7 @@ describe('createRecurrenceFromMovement — orchestrator smoke tests', () => {
           }),
         }
       },
-    } as unknown as GranaSupabaseClient
+    } as unknown as GranaDbClient
 
     const result = await createRecurrenceFromMovement({
       supabase: client,
@@ -82,7 +82,7 @@ describe('createRecurrenceFromMovement — orchestrator smoke tests', () => {
           }),
         }
       },
-    } as unknown as GranaSupabaseClient
+    } as unknown as GranaDbClient
 
     const result = await createRecurrenceFromMovement({
       supabase: client,
@@ -101,7 +101,7 @@ describe('createRecurrenceFromMovement — orchestrator smoke tests', () => {
     tx: Record<string, unknown>,
     splitRows: { user_id: string; percentage: number }[],
     onInsert: (payload: Record<string, unknown>) => void,
-  ): GranaSupabaseClient {
+  ): GranaDbClient {
     return {
       from(table: string) {
         if (table === 'transactions') {
@@ -131,7 +131,7 @@ describe('createRecurrenceFromMovement — orchestrator smoke tests', () => {
         }
         throw new Error(`unexpected table ${table}`)
       },
-    } as unknown as GranaSupabaseClient
+    } as unknown as GranaDbClient
   }
 
   const expenseSeed = {

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, View } from 'react-native'
+import { useState } from 'react'
+import { View } from 'react-native'
+import { setNewPassword } from '@grana/backend'
 import { useRouter } from 'expo-router'
 import { resetSchema, ValidationError } from '@grana/validation'
 import { Button } from '../../components/ui/Button'
@@ -7,29 +8,25 @@ import { FormError } from '../../components/ui/FormError'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { AuthShell } from '../../components/layout/AuthShell'
 import { AUTH_INPUT_CLASS } from '../../lib/auth-class-names'
-import { supabase } from '../../lib/supabase'
-import { hasRecoveryClaim } from '../../lib/recovery'
-import { mapSupabaseError } from '../../lib/supabase-errors'
+import { clients } from '../../lib/backend'
+import { useT } from '../../lib/locale-context'
+import { dropReset, heldReset } from '../../lib/recovery'
 import { translateValidationMessage } from '../../lib/yup-locale'
 
 type FieldErrors = Partial<Record<'password' | 'confirmPassword', string>>
 
 export default function NewPasswordScreen() {
   const router = useRouter()
-  const [checking, setChecking] = useState(true)
-  const [hasRecovery, setHasRecovery] = useState(false)
+  const t = useT()
+  // The code verified on the previous screen, held in memory. Without one —
+  // the app was closed in between, or the screen opened directly — the screen
+  // shows the «invalid or expired» card. No session is involved.
+  const [reset] = useState(heldReset)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setHasRecovery(hasRecoveryClaim(data.session?.access_token))
-      setChecking(false)
-    })
-  }, [])
 
   async function handleSubmit() {
     setFieldErrors({})
@@ -52,30 +49,23 @@ export default function NewPasswordScreen() {
       return
     }
 
+    if (!reset) return
     setLoading(true)
-    const { error: updateError } = await supabase.auth.updateUser({ password })
-    if (updateError) {
-      setLoading(false)
-      setFormError(mapSupabaseError(updateError))
+    const outcome = await setNewPassword(clients.auth, reset, { password })
+    setLoading(false)
+    if (!outcome.ok) {
+      setFormError(t(outcome.errorKey))
       return
     }
 
-    await supabase.auth.signOut()
+    dropReset()
     router.replace({
       pathname: '/(auth)/login',
       params: { message: 'password_updated' },
     })
   }
 
-  if (checking) {
-    return (
-      <View className="flex-1 items-center justify-center bg-page">
-        <ActivityIndicator />
-      </View>
-    )
-  }
-
-  if (!hasRecovery) {
+  if (!reset) {
     return (
       <AuthShell
         title="Sesión inválida"

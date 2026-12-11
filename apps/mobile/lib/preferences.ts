@@ -5,7 +5,7 @@
 // independientes por plataforma — togglear en una no se refleja en la otra.
 // Cuando se haga el change que migra estas preferencias a una columna en
 // `users` (o a una tabla `user_preferences`), ambos clientes pasan a leer
-// del cliente Supabase compartido y la divergencia desaparece.
+// del cliente de datos compartido y la divergencia desaparece.
 
 import * as SecureStore from 'expo-secure-store'
 

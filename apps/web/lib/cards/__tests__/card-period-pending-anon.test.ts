@@ -24,7 +24,7 @@ const BANK = '00000000-0000-0000-0000-0000000b0001'
 const PERIOD = '00000000-0000-0000-0000-0000000d0001'
 
 const migration = readFileSync(
-  resolve(__dirname, '../../../../../supabase/migrations/0067_card_period_pending_anon_boundary.sql'),
+  resolve(__dirname, '../../../../../database/history/supabase-migrations/0067_card_period_pending_anon_boundary.sql'),
   'utf-8',
 )
 

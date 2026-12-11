@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { canUndo, canUnlink, recurrenceLinkLabelKey } from '../src/review-surface'
 import { blockingAction, describeBlockingSettlements } from '../src/link'
 
@@ -119,7 +119,7 @@ describe('blockingAction', () => {
 
 describe('describeBlockingSettlements', () => {
   const clientReturning = (rows: unknown[]) =>
-    ({ rpc: async () => ({ data: rows }) }) as unknown as GranaSupabaseClient
+    ({ rpc: async () => ({ data: rows }) }) as unknown as GranaDbClient
 
   it('pregunta por RPC y traduce la respuesta a una acción', async () => {
     const client = clientReturning([row('s1', 'pending_receipt', EL_OTRO)])
@@ -143,7 +143,7 @@ describe('describeBlockingSettlements', () => {
     // traba es una pendiente.
     const client = {
       rpc: async () => ({ data: null, error: { message: 'boom' } }),
-    } as unknown as GranaSupabaseClient
+    } as unknown as GranaDbClient
     expect(await describeBlockingSettlements(client, { transactionId: MOV, userId: YO })).toEqual({
       action: 'unknown',
       multiple: false,

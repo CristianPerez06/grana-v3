@@ -1,5 +1,5 @@
 import { getHousehold, getHouseholdDebt } from '@grana/shared'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { SharedStrip, type SharedNet } from './shared-strip'
 
 // Up to two initials from a full name; "?" when empty.

@@ -13,7 +13,7 @@ import {
 } from '@grana/savings'
 import { getAvailableTotals } from '@grana/dashboard'
 import { formatDateISO } from '@grana/money-logic'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 
 /**
  * Native mirror of the web reads. The keys match the web ones on purpose: both
@@ -25,7 +25,7 @@ import { supabase } from '../supabase'
 export function useAvailableTotals(asOfISO: string, enabled = true) {
   return useQuery({
     queryKey: ['dashboard', 'available', asOfISO] as const,
-    queryFn: () => getAvailableTotals(supabase, asOfISO),
+    queryFn: () => getAvailableTotals(db, asOfISO),
     enabled,
   })
 }
@@ -41,7 +41,7 @@ export function useSavingsDetail(enabled: boolean, monthStart: Date, today: Date
     queries: [
       {
         queryKey: ['savings', 'sums'] as const,
-        queryFn: () => getAvailableSums(supabase),
+        queryFn: () => getAvailableSums(db),
         enabled,
         staleTime: 0,
       },
@@ -49,7 +49,7 @@ export function useSavingsDetail(enabled: boolean, monthStart: Date, today: Date
         // Las dos monedas en UNA lista: el detalle ya no está partido por
         // moneda, así que su historial tampoco.
         queryKey: ['savings', 'history', 'all'] as const,
-        queryFn: () => getReserveHistory(supabase),
+        queryFn: () => getReserveHistory(db),
         enabled,
         staleTime: 0,
       },
@@ -59,7 +59,7 @@ export function useSavingsDetail(enabled: boolean, monthStart: Date, today: Date
         // implementación del mismo número, con floats crudos y sin corte
         // temporal.
         queryKey: ['savings', 'flow', formatDateISO(monthStart)] as const,
-        queryFn: () => getReserveFlowSums(supabase, monthStart, today),
+        queryFn: () => getReserveFlowSums(db, monthStart, today),
         enabled,
         staleTime: 0,
       },
@@ -67,7 +67,7 @@ export function useSavingsDetail(enabled: boolean, monthStart: Date, today: Date
         // El corte por propósito, de la misma lectura normativa que usa el piso
         // del write path. La suma de estos grupos ES el `reserved` de arriba.
         queryKey: ['savings', 'purpose-sums'] as const,
-        queryFn: () => getPurposeSums(supabase),
+        queryFn: () => getPurposeSums(db),
         enabled,
         staleTime: 0,
       },
@@ -75,7 +75,7 @@ export function useSavingsDetail(enabled: boolean, monthStart: Date, today: Date
         // Lectura aparte y NO de plata: incluye los propósitos que todavía no
         // tienen nada guardado, que no aparecen en el corte.
         queryKey: ['savings', 'purposes'] as const,
-        queryFn: () => listPurposes(supabase),
+        queryFn: () => listPurposes(db),
         enabled,
         staleTime: 0,
       },
@@ -111,19 +111,19 @@ export function useSavingsOperationData(enabled: boolean) {
     queries: [
       {
         queryKey: ['savings', 'sums'] as const,
-        queryFn: () => getAvailableSums(supabase),
+        queryFn: () => getAvailableSums(db),
         enabled,
         staleTime: 0,
       },
       {
         queryKey: ['savings', 'purpose-sums'] as const,
-        queryFn: () => getPurposeSums(supabase),
+        queryFn: () => getPurposeSums(db),
         enabled,
         staleTime: 0,
       },
       {
         queryKey: ['savings', 'purposes'] as const,
-        queryFn: () => listPurposes(supabase),
+        queryFn: () => listPurposes(db),
         enabled,
         staleTime: 0,
       },
@@ -150,7 +150,7 @@ export function usePurposeHistory(
 ) {
   return useQuery({
     queryKey: ['savings', 'allocations', currency, purposeId ?? 'none'] as const,
-    queryFn: () => getAllocationHistory(supabase, currency, purposeId as string),
+    queryFn: () => getAllocationHistory(db, currency, purposeId as string),
     enabled: enabled && purposeId != null,
     staleTime: 0,
   })

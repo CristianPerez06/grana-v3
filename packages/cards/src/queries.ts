@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   derivePeriodStatus,
   derivePeriodVariant,
@@ -38,7 +38,7 @@ export function derivePeriodAlert(
  * consumos). Returns whether any period was created, so the caller re-reads.
  */
 export async function rollActiveCardsToToday(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   cards: Array<{ id: string; is_active: boolean }>,
   periods: Array<{ account_id: string; start_date: string; end_date: string; due_date: string }>,
   today: Date,
@@ -79,7 +79,7 @@ export async function rollActiveCardsToToday(
 // ─── Debt check for archive/delete guards ─────────────────────────────────────
 
 export async function getCreditCardDebtCheck(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
   today: Date,
 ): Promise<CreditCardDebtCheck> {
@@ -140,7 +140,7 @@ export async function getCreditCardDebtCheck(
 // ─── getCreditCards ───────────────────────────────────────────────────────────
 
 export async function getCreditCards(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   options: { today: Date; includeArchived?: boolean; archivedOnly?: boolean },
 ): Promise<CreditCardSummary[]> {
   const { today } = options

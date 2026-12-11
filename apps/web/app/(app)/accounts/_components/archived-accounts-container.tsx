@@ -3,7 +3,7 @@ import { getCashAndBankAccounts } from '@/lib/accounts/queries'
 import type { AccountWithBalances } from '@/lib/accounts/types'
 import { SectionFallback } from '@/components/ui/section-fallback'
 import { AccountSection } from './account-section'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 export const ArchivedAccountsContainer = async () => {
   let archived: AccountWithBalances[]

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import type { BalanceCurrency } from '@grana/money-logic'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { cn } from '@/lib/utils'
 import {
   getSharedAccruedMovements,

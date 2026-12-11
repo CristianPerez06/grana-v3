@@ -19,7 +19,7 @@ import { formatDateISO, getTodayAR } from '@/lib/date'
 import { getAccountDetail } from '@/lib/accounts/queries'
 import { getAccountMovementsAscending } from '@/lib/transactions/queries'
 import { getRecurrenceLinkedTransactionIds } from '@/lib/recurrences/queries'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
 import {

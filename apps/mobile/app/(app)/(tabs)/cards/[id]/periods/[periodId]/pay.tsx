@@ -8,7 +8,7 @@ import { getCashAndBankAccounts } from '@grana/accounts'
 import { suggestNextPeriodDates } from '@grana/money-logic'
 import { getCreditCardDetail, getCardPeriodDetail } from '../../../../../../../lib/cards/queries'
 import { getTodayAR } from '../../../../../../../lib/date'
-import { supabase } from '../../../../../../../lib/supabase'
+import { db } from '../../../../../../../lib/backend'
 import { useT } from '../../../../../../../lib/locale-context'
 import { useShowCents } from '../../../../../../../lib/preferences-context'
 import { colors } from '../../../../../../../lib/colors'
@@ -37,7 +37,7 @@ export default function PayStatementScreen() {
       const [cardDetail, period, accounts] = await Promise.all([
         getCreditCardDetail(id),
         getCardPeriodDetail(periodId),
-        getCashAndBankAccounts(supabase),
+        getCashAndBankAccounts(db),
       ])
       return { cardDetail, period, accounts }
     },

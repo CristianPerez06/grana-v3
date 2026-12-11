@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   createIncome,
   createExpense,
@@ -34,7 +34,7 @@ function stubClient(opts: {
   currencyActive: boolean
   insertedId?: string
   insertError?: { message: string }
-}): GranaSupabaseClient {
+}): GranaDbClient {
   return {
     from(table: string) {
       if (table === 'account_currencies') {
@@ -66,10 +66,10 @@ function stubClient(opts: {
       }
       throw new Error(`unexpected table ${table}`)
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 }
 
-const noopClient = {} as unknown as GranaSupabaseClient
+const noopClient = {} as unknown as GranaDbClient
 
 describe('thin-mutations — createIncome', () => {
   it('returns fieldErrors when required fields are missing', async () => {
@@ -149,7 +149,7 @@ function updateClient(opts: {
   newAccountType?: string | null
   currencyActive?: boolean
   capture?: { updated?: Record<string, unknown> }
-}): GranaSupabaseClient {
+}): GranaDbClient {
   return {
     from(table: string) {
       if (table === 'transactions') {
@@ -199,7 +199,7 @@ function updateClient(opts: {
       }
       throw new Error(`unexpected table ${table}`)
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 }
 
 const NEW_ACCOUNT = '44444444-4444-4444-8444-444444444444'
@@ -279,7 +279,7 @@ function cascadeClient(opts: {
     reimbDate?: unknown
     reimbFilter?: Record<string, unknown>
   }
-}): GranaSupabaseClient {
+}): GranaDbClient {
   return {
     from(table: string) {
       if (table !== 'transactions') throw new Error(`unexpected table ${table}`)
@@ -310,7 +310,7 @@ function cascadeClient(opts: {
         },
       }
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 }
 
 describe('thin-mutations — updateTransaction reimbursement date cascade', () => {
@@ -373,7 +373,7 @@ function cardRedateClient(opts: {
   existing: Record<string, unknown>
   periods: Array<Record<string, unknown>>
   updates: RecordedUpdate[]
-}): GranaSupabaseClient {
+}): GranaDbClient {
   return {
     from(table: string) {
       const filter: Record<string, unknown> = {}
@@ -416,7 +416,7 @@ function cardRedateClient(opts: {
       }
       return chain
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 }
 
 describe('thin-mutations — updateTransaction statement reimbursement follows the period', () => {

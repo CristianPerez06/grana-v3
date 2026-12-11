@@ -579,17 +579,17 @@ El sistema SHALL aplicar Row Level Security sobre las tablas del módulo (`house
 #### Scenario: Lectura acotada al propio hogar
 
 - **WHEN** un usuario consulta `shared_expense_split` o `settlement`
-- **THEN** Supabase retorna únicamente las filas cuyo `household_id` corresponde al hogar del usuario
+- **THEN** la base retorna únicamente las filas cuyo `household_id` corresponde al hogar del usuario
 
 #### Scenario: Un extraño no ve datos del hogar
 
 - **WHEN** un usuario que no pertenece a un hogar consulta sus datos compartidos
-- **THEN** Supabase no retorna ninguna fila de ese hogar
+- **THEN** la base no retorna ninguna fila de ese hogar
 
 #### Scenario: Un no-miembro no puede enumerar invitaciones ajenas
 
 - **WHEN** un usuario logueado consulta `household_invite` de un hogar del que no es miembro
-- **THEN** Supabase no retorna ninguna invitación (la lectura de invitaciones está acotada a miembros)
+- **THEN** la base no retorna ninguna invitación (la lectura de invitaciones está acotada a miembros)
 
 ### Requirement: El dueño de un split de gasto compartido es miembro del hogar
 
