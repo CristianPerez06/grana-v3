@@ -38,6 +38,11 @@
 - [x] 8. Nativo, montando la pantalla real con datos simulados: precarga (sólo pesos, sólo
       dólares, las dos y el cambio de moneda), lo escrito no se pisa, Total / Mitad, Hoy / Ayer,
       el aviso de abajo y la explicación de quién confirma. 8 de 8.
+- [x] 8b. Nativo, tras la revisión en el simulador (iPhone 16 Pro): abría sin cuenta elegida —sin
+      «Qué pasa al pagar» y con el botón deshabilitado—, la Mitad de $31.993 decía $15.996 (web dice
+      $15.997: el motor del iPhone redondea el .5 al par) y faltaba la calculadora. Ahora abre con la
+      primera cuenta, el formateador de montos redondea antes de pasar el número al motor (test que
+      falla sin el arreglo) y la calculadora está junto al monto. Montando la pantalla real: 5 de 5.
 - [ ] 9. Ver en un teléfono que la pantalla nativa entra sin scroll. **Destildada a propósito**: la
       altura real sólo se mide en el aparato. Anotada en `docs/qa/pruebas-pendientes.md`.
 

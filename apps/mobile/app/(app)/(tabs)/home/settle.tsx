@@ -20,6 +20,7 @@ import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
 import { useT } from '../../../../lib/locale-context'
 import { fmtMoney } from '../../../../components/shared/money'
 import { CARD } from '../../../../components/shared/ui'
+import { MoneyCalculator } from '../../../../components/ui/MoneyCalculator'
 import { colors } from '../../../../lib/colors'
 
 const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
@@ -90,7 +91,10 @@ export default function SettleScreen() {
       balance: a.balances[activeCurrency] ?? 0,
     }))
   }, [accountsQuery.data, activeCurrency])
-  const selected = accounts.find((a) => a.id === accountId) ?? null
+  // Same default as web: the first account is preselected, so the form opens
+  // ready to pay and «Qué pasa al pagar» shows right away.
+  const effectiveAccountId = accountId ?? accounts[0]?.id ?? null
+  const selected = accounts.find((a) => a.id === effectiveAccountId) ?? null
 
   const amt = parseMoneyInput(amount) ?? 0
   const accAfter = selected ? selected.balance - amt : 0
@@ -101,14 +105,14 @@ export default function SettleScreen() {
   const half = Math.round((owedNow / 2) * 100) / 100
 
   const submit = async () => {
-    if (!accountId || amt <= 0) return
+    if (!effectiveAccountId || amt <= 0) return
     setError(null)
     setSubmitting(true)
     try {
       const res = await registerSettlement(queryClient, {
         currency_code: activeCurrency,
         amount: amt,
-        account_id: accountId,
+        account_id: effectiveAccountId,
         date,
       })
       if (res.ok) setSent({ amount: amt, currency: activeCurrency })
@@ -187,9 +191,14 @@ export default function SettleScreen() {
 
             {/* Amount hero — the big number IS the input, as on web. Same type
                 and width rule as the movement form's hero. */}
-            <View className="items-center">
+            <View className="relative items-center">
               {/* No «Le debés …» line: the Total chip already shows the debt
-                  (same as web on a phone), and the amount gets the room. */}
+                  (same as web on a phone), and the amount gets the room. The
+                  calculator sits pinned right, as in the movement form, so it
+                  doesn't push the number off center. */}
+              <View className="absolute right-0 top-0 bottom-0 justify-center">
+                <MoneyCalculator seed={amount} onResult={setAmount} />
+              </View>
               <View className="min-h-[56px] flex-row items-center justify-center">
                 <Text className="text-[34px] font-bold text-text-soft">
                   {CURRENCY_SYMBOL[activeCurrency]}
@@ -369,7 +378,7 @@ export default function SettleScreen() {
               variant="primary"
               onPress={submit}
               loading={submitting}
-              disabled={!accountId || amt <= 0}
+              disabled={!effectiveAccountId || amt <= 0}
             >
               {t('shared.settle.pay_to', {
                 amount: fmtMoney(amt, activeCurrency),

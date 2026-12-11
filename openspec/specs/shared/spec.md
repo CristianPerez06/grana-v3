@@ -405,6 +405,9 @@ El formulario de saldar SHALL entrar **sin scroll** en el caso común, con el bo
 - **Qué pasa al pagar** SHALL conservar sus dos tarjetas (la cuenta y la deuda), con el valor de antes tachado y el de después, y una flecha entre ellas, en las dos plataformas: el espacio para eso se gana en el resto del formulario.
 - El aviso de abajo SHALL aparecer sólo cuando dice algo que la tarjeta de la deuda no dice: el **resto** que queda por pagar, o la **inversión** cuando se paga de más. Cuando la deuda queda saldada, el `$0` de la tarjeta ya lo muestra y el aviso no se repite.
 - La explicación de que el otro miembro confirma en qué cuenta lo recibió SHALL mostrarse en las dos plataformas.
+- El formulario SHALL abrir con la **primera cuenta ya elegida**, en las dos plataformas, para que «Qué pasa al pagar» y el botón de pagar estén listos desde el primer momento; la persona la cambia si paga desde otra.
+- El monto SHALL ofrecer la **calculadora** a su lado, en las dos plataformas, como el alta de movimiento.
+- Un mismo monto SHALL leerse igual en web y en la app nativa: el redondeo para mostrarlo es siempre «la mitad hacia arriba» (la Mitad de $31.993 se lee $15.997 en las dos), sin depender de cómo redondea el motor de cada plataforma.
 
 #### Scenario: Saldar total desde el drawer
 
@@ -466,6 +469,17 @@ El formulario de saldar SHALL entrar **sin scroll** en el caso común, con el bo
 
 - **WHEN** A toca «Ayer» en la fila de la fecha
 - **THEN** la fecha pasa a ser la de ayer, y «Hoy» la devuelve a hoy
+
+#### Scenario: Abre con una cuenta elegida
+
+- **WHEN** A abre saldar teniendo una o más cuentas
+- **THEN** la primera cuenta aparece elegida en «Pagar desde», «Qué pasa al pagar» se muestra y el botón de pagar está habilitado
+- **AND** si A elige otra cuenta, la liquidación sale de esa
+
+#### Scenario: La Mitad se lee igual en web y en la app nativa
+
+- **WHEN** A debe $31.993 y mira el chip Mitad
+- **THEN** lee `$ 15.997` tanto en web como en la app nativa
 
 #### Scenario: Saldar todo no repite el aviso
 
