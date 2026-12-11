@@ -44,7 +44,7 @@ import { getCardPeriodsWithStatus, getOrCreatePeriodForDate } from './internal/c
 // returns `{ ok, id?, formError?, errorCode?, fieldErrors? }`.
 //
 // The fn owns validation + the DB write; it does NOT resolve auth and does NOT
-// invalidate cache. Auth (`getAuthenticatedUserId` on web / `auth.getUser` on
+// invalidate cache. Auth (`getAuthenticatedUserId` on web / `db.getUserId()` on
 // mobile) and cache invalidation (`revalidatePath` on web / TanStack on mobile)
 // stay in each platform's shell. Generic Postgres errors are surfaced as
 // `errorCode` so the shell can localize them (web via `translatePostgresError`,

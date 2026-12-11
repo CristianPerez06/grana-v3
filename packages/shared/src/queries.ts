@@ -423,7 +423,7 @@ export async function getHouseholdDebt(
  *  `closing` is the very figure `getHouseholdDebt` returns, so a surface that
  *  shows the decomposition reads this instead of both. */
 export async function getHouseholdDebtRollforward(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   asOf?: string,
 ): Promise<DebtRollforwardByCurrency | null> {
   const household = await getHousehold(supabase)

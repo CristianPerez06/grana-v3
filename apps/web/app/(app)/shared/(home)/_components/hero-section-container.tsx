@@ -41,12 +41,10 @@ export const HeroSectionContainer = async () => {
     )
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const userId = await supabase.getUserId()
 
   const members: HeroMember[] = [...(household?.members ?? [])]
-    .sort((a, b) => Number(b.userId === user?.id) - Number(a.userId === user?.id))
+    .sort((a, b) => Number(b.userId === userId) - Number(a.userId === userId))
     .map((m) => ({ userId: m.userId, fullName: m.fullName }))
 
   return <HeroSection initialData={data} initialPriorData={prior} members={members} />
