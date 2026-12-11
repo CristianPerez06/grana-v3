@@ -6,14 +6,20 @@ import { emailOTPClient } from 'better-auth/client/plugins'
 import { cookies, headers as requestHeaders } from 'next/headers'
 
 import { dataApiUrl, serverConfig } from './config'
+import { createServerPassCache } from './server-pass'
+
+/** One per server process; see `server-pass.ts`. */
+const passes = createServerPassCache()
 
 /**
  * The Data API, for server components, route handlers and server actions.
  *
- * The pass is asked of the sign-in service with this request's cookies, on
- * every query. A server render makes a handful of queries, and asking each time
- * keeps a request from ever carrying a pass minted for whoever was signed in
- * before an action in the same request changed that.
+ * The pass is asked of the sign-in service with this request's cookies, and
+ * kept for that SESSION until shortly before it expires. Asking on every query
+ * — what this did first — made the service rate-limit whole sections (#242).
+ * The pass is tied to the session cookie it was asked with, read at each
+ * query, so a request whose action changed the session never carries a pass
+ * minted for whoever was signed in before.
  *
  * Async for the callers' sake: they were written against a constructor that
  * had to await the cookie store, and `await createClient()` reads the same.
@@ -22,10 +28,13 @@ export async function createClient(): Promise<GranaDbClient> {
   return createGranaClient({
     url: dataApiUrl(),
     getToken: async () => {
-      const { data } = await bridged({ writes: false }).$fetch<{ token: string }>('/token', {
-        method: 'GET',
+      const sessionCookie = (await cookies()).get(SESSION_COOKIE)?.value
+      return passes.get(sessionCookie, async () => {
+        const { data } = await bridged({ writes: false }).$fetch<{ token: string }>('/token', {
+          method: 'GET',
+        })
+        return data?.token ?? null
       })
-      return data?.token ?? null
     },
   })
 }
@@ -48,6 +57,8 @@ export async function currentSession() {
 
 /** Every cookie the sign-in service sets starts with this. */
 const AUTH_COOKIE_PREFIX = '__Secure-neon-auth'
+/** The session itself; the rest of the prefix's cookies are caches of it. */
+const SESSION_COOKIE = `${AUTH_COOKIE_PREFIX}.session_token`
 
 /**
  * The account operations' half, as a plain Better Auth client — the same make

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createClient } from '../client'
+import { createClient, resetBrowserPass } from '../client'
 
 const DATA_API = 'https://data.example/rest/v1'
 
@@ -18,6 +18,7 @@ describe('browser Data API client', () => {
   let token: string
 
   beforeEach(() => {
+    resetBrowserPass()
     vi.stubEnv('NEXT_PUBLIC_NEON_DATA_API_URL', DATA_API)
     tokenRequests = 0
     token = pass(15)
@@ -61,8 +62,17 @@ describe('browser Data API client', () => {
     expect(tokenRequests).toBe(2)
   })
 
-  it('does not share a pass between clients', async () => {
+  // Read paths build a client per query; a pass per client was a pass per
+  // query, and the sign-in service rate-limited them (#242).
+  it('shares the pass between clients of the same session', async () => {
     await createClient().from('profiles').select('id')
+    await createClient().from('profiles').select('id')
+    expect(tokenRequests).toBe(1)
+  })
+
+  it('asks for a new pass once the session pass is dropped', async () => {
+    await createClient().from('profiles').select('id')
+    resetBrowserPass()
     await createClient().from('profiles').select('id')
     expect(tokenRequests).toBe(2)
   })
