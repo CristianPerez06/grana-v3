@@ -8,7 +8,6 @@ import { BalanceCard } from '../../../components/dashboard/BalanceCard'
 import { CommittedSection } from '../../../components/dashboard/CommittedSection'
 import { DashboardHeader } from '../../../components/dashboard/DashboardHeader'
 import { DashboardMonthProvider } from '../../../components/dashboard/DashboardMonthContext'
-import { EyeMaskProvider } from '../../../components/dashboard/EyeMaskContext'
 import { SharedStrip } from '../../../components/dashboard/SharedStrip'
 import { SpentCard } from '../../../components/dashboard/SpentCard'
 import { SaveSuggestionStrip } from '../../../components/savings/SaveSuggestionStrip'
@@ -42,64 +41,66 @@ export default function DashboardScreen() {
     }
   }, [queryClient])
 
-  // Reset client dashboard state when leaving the tab: bump key so the
-  // providers (eye mask + selected month) remount with their defaults on the
-  // next focus. Expo Router keeps tab screens mounted by default, so the
-  // natural unmount-on-leave doesn't happen — we force a remount via key.
-  const [providersKey, setProvidersKey] = useState(0)
+  // Reset the selected month when leaving the tab: bump the key so the month
+  // provider remounts on the current month at the next focus. Expo Router keeps
+  // tab screens mounted by default, so the natural unmount-on-leave doesn't
+  // happen — we force a remount via key.
+  //
+  // The eye toggle used to ride along on this same remount, which is why it
+  // forgot itself on every tab change. It no longer does: its state lives in
+  // the app-wide preferences and persists by design.
+  const [monthKey, setMonthKey] = useState(0)
   useFocusEffect(
     useCallback(() => {
       return () => {
-        setProvidersKey((k) => k + 1)
+        setMonthKey((k) => k + 1)
       }
     }, []),
   )
 
   return (
-    <EyeMaskProvider key={providersKey}>
-      <DashboardMonthProvider currentYear={currentYear} currentMonth={currentMonth}>
-        <View className="flex-1 bg-page">
-          <DashboardHeader todayISO={formatDateISO(today)} />
-          <ScrollView
-            contentContainerClassName="px-6 pt-6 pb-28"
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                tintColor={colors.textSoft}
-                colors={[colors.textSoft]}
-              />
-            }
-          >
-            {/* Each section owns its query and its in-card loading/error state;
-                the shell only places them. A slow or failing section never
-                blocks the others. */}
-            {/* Same four blocks as web, in the same order, single column:
-                saldo → cuánto gastaste → compromisos → compartido. */}
-            <View className="flex-col gap-3">
-              {/* Vencimientos por revisar. Va en el INICIO porque es donde
-                  empieza la sesión: vivía solo en Movimientos y en el hub, así
-                  que un usuario podía tener vencimientos sin revisar y no
-                  enterarse nunca. El aviso de materialización vive en el layout,
-                  porque la generación corre en cualquier pantalla. Una sola
-                  línea que lleva a su pantalla: las filas ya no viven acá. */}
-              <ReviewPendingAlert origin="dashboard" />
-              {/* La sugerencia de guardar, arriba de la card porque su momento es
-                  "acabás de cobrar". Si no corresponde ofrecerla no renderiza
-                  nada y la card sube sola: no es una tarea pendiente. */}
-              <SaveSuggestionStrip
-                year={today.getFullYear()}
-                month={today.getMonth() + 1}
-              />
-              <BalanceCard todayISO={formatDateISO(today)} />
-              <SpentCard />
-              <CommittedSection />
-              <SharedStrip />
-            </View>
-          </ScrollView>
-          <QuickAddFab />
-        </View>
-      </DashboardMonthProvider>
-    </EyeMaskProvider>
+    <DashboardMonthProvider key={monthKey} currentYear={currentYear} currentMonth={currentMonth}>
+      <View className="flex-1 bg-page">
+        <DashboardHeader todayISO={formatDateISO(today)} />
+        <ScrollView
+          contentContainerClassName="px-6 pt-6 pb-28"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.textSoft}
+              colors={[colors.textSoft]}
+            />
+          }
+        >
+          {/* Each section owns its query and its in-card loading/error state;
+              the shell only places them. A slow or failing section never
+              blocks the others. */}
+          {/* Same four blocks as web, in the same order, single column:
+              saldo → cuánto gastaste → compromisos → compartido. */}
+          <View className="flex-col gap-3">
+            {/* Vencimientos por revisar. Va en el INICIO porque es donde
+                empieza la sesión: vivía solo en Movimientos y en el hub, así
+                que un usuario podía tener vencimientos sin revisar y no
+                enterarse nunca. El aviso de materialización vive en el layout,
+                porque la generación corre en cualquier pantalla. Una sola
+                línea que lleva a su pantalla: las filas ya no viven acá. */}
+            <ReviewPendingAlert origin="dashboard" />
+            {/* La sugerencia de guardar, arriba de la card porque su momento es
+                "acabás de cobrar". Si no corresponde ofrecerla no renderiza
+                nada y la card sube sola: no es una tarea pendiente. */}
+            <SaveSuggestionStrip
+              year={today.getFullYear()}
+              month={today.getMonth() + 1}
+            />
+            <BalanceCard todayISO={formatDateISO(today)} />
+            <SpentCard />
+            <CommittedSection />
+            <SharedStrip />
+          </View>
+        </ScrollView>
+        <QuickAddFab />
+      </View>
+    </DashboardMonthProvider>
   )
 }

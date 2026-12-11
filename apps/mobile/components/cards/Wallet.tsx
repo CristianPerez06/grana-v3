@@ -18,7 +18,6 @@ import {
 import { accountColors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
 import { useShowCents } from '../../lib/preferences-context'
-import { useEyeMask } from '../dashboard/EyeMaskContext'
 import { Segmented } from '../ui/Segmented'
 import { WalletFilterChips } from './WalletFilterChips'
 
@@ -26,7 +25,6 @@ type Props = {
   cards: CreditCardSummary[]
 }
 
-const MASK = '••••••'
 
 /** Grouped vs flat. Not a predicate — the predicates live in the chip row. */
 type ViewMode = 'by-bank' | 'list'
@@ -127,7 +125,6 @@ type GroupProps = {
 const BankGroupMobile = ({ group }: GroupProps) => {
   const t = useT()
   const showCents = useShowCents()
-  const { masked } = useEyeMask()
   const [collapsed, setCollapsed] = useState(group.defaultCollapsed)
 
   // The chip only earns its width when there is urgency to report: "al día" and
@@ -165,7 +162,7 @@ const BankGroupMobile = ({ group }: GroupProps) => {
             </Text>
             {group.toPayARS > 0 && (
               <Text className="shrink-0 text-sm font-extrabold tabular-nums text-text">
-                {masked ? MASK : formatARS(group.toPayARS, showCents)}
+                {formatARS(group.toPayARS, showCents)}
               </Text>
             )}
           </View>
@@ -213,7 +210,6 @@ const CompactRowMobile = ({ card, isFirst }: RowProps) => {
   const t = useT()
   const router = useRouter()
   const showCents = useShowCents()
-  const { masked } = useEyeMask()
 
   const period = card.activePeriod
   const pendingARS = period?.pendingAmountARS ?? 0
@@ -254,11 +250,11 @@ const CompactRowMobile = ({ card, isFirst }: RowProps) => {
           numberOfLines={1}
           className={`text-[13px] font-extrabold tabular-nums ${pendingARS === 0 ? 'text-text-soft' : 'text-text'}`}
         >
-          {masked ? MASK : formatARS(pendingARS, showCents)}
+          {formatARS(pendingARS, showCents)}
         </Text>
         {hasUSD && pendingUSD !== 0 && (
           <Text numberOfLines={1} className="text-[10px] font-bold tabular-nums text-text-muted">
-            {masked ? MASK : formatUSD(pendingUSD, showCents)}
+            {formatUSD(pendingUSD, showCents)}
           </Text>
         )}
       </View>
