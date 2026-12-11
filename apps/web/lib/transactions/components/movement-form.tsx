@@ -120,7 +120,7 @@ type Props = {
   /**
    * Presentation chrome. `'drawer'` renders the hi-fi shell (fixed header with
    * eyebrow/title/close + scroll body + fixed footer CTA). `'page'` (default)
-   * renders the same body inline for the standalone `/transactions/[txId]/edit`
+   * renders the same body inline for the standalone `/activity/[txId]/edit`
    * route, where the page already provides its own header. The `'page'`
    * variant is edit-only — the create flow always renders inside the drawer.
    */
@@ -329,7 +329,7 @@ export const MovementForm = ({
 
   // Edit-only: where the form navigates after a successful page-mode save.
   // Drawer mode never reads this (uses `onSuccess` instead).
-  const returnHref = edit?.returnHref ?? '/transactions'
+  const returnHref = edit?.returnHref ?? '/activity'
 
   // Strip the web-only `returnHref` before handing the edit context to the hook
   // (the hook is cross-platform and routing belongs to the caller).

@@ -11,7 +11,7 @@ import { db } from '../backend'
 // rule (`getEditableFields`) is already shared; only this I/O assembly duplicates
 // — it folds into a `@grana/*` package if a second shared consumer forces it.
 //
-// The `/transactions/[txId]/edit` screen loads accounts/categories/household
+// The `/activity/[txId]/edit` screen loads accounts/categories/household
 // itself (mirror of `new.tsx`); this fn returns only the edit context. Returns
 // null when the movement can't be edited through the form (missing, ajeno,
 // reimbursement/settlement, or a parent without a resolvable account) so the

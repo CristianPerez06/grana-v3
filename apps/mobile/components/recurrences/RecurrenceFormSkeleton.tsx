@@ -2,7 +2,7 @@ import { View } from 'react-native'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
-// Loading skeleton for `/transactions/recurring/new` while the accounts,
+// Loading skeleton for `/activity/recurring/new` while the accounts,
 // categories and household catalogs resolve. Mirrors `RecurrenceForm`: type
 // segmented control, amount, account and category selects, description, start
 // date, the frequency card and the submit button.

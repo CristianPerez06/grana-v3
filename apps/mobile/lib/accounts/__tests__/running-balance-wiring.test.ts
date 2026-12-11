@@ -41,20 +41,19 @@ describe('detalle de cuenta nativo', () => {
     expect(section).toMatch(/showDateRange/)
     expect(section).toMatch(/MOVEMENTS_LIMIT_STEP/)
     expect(filters).not.toMatch(/resolveMonthRange/)
-    expect(filters).toMatch(/filters\.dateFrom && tx\.date < filters\.dateFrom/)
+    // Which movement matches is the shared rule, not a native copy.
+    expect(filters).toMatch(/movementMatchesFilters\(movement, filters, \{ accountId, lens \}\)/)
   })
 
   it('oculta el saldo con filtros o búsqueda, pero no por la moneda ni por las fechas', () => {
-    expect(section).toMatch(
-      /activeFilterCount\(\{ \.\.\.filters, currency: null, dateFrom: null, dateTo: null \}\) === 0 &&\s*filters\.query\.trim\(\)\.length === 0/,
-    )
+    expect(section).toMatch(/showRunningBalance = !filtersSkipRows\(filters\)/)
   })
 
   it('con la lente visible la moneda no es un filtro: ni hoja, ni chip, ni cuenta', () => {
     expect(section).toMatch(/showCurrencyLens = running\.currencies\.length > 1/)
     expect(section).toMatch(/showCurrencyFilter=\{!showCurrencyLens\}/)
-    expect(section).toMatch(/filters\.currency && !showCurrencyLens/)
-    expect(section).toMatch(/activeFilterCount\(showCurrencyLens \? \{ \.\.\.filters, currency: null \} : filters\)/)
+    expect(section).toMatch(/currencyIsLens: showCurrencyLens/)
+    expect(section).toMatch(/activeFilterCount\(filters, surface\)/)
   })
 
   it('el tono sale de resolveTone, como en la web, y el signo va pegado', () => {

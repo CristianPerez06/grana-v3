@@ -43,19 +43,19 @@ describe('reviewAlertTone', () => {
 
 describe('review screen navigation', () => {
   it('the alert remembers where the user was', () => {
-    expect(reviewScreenHref('dashboard')).toBe('/transactions/recurring/review?from=dashboard')
+    expect(reviewScreenHref('dashboard')).toBe('/activity/recurring/review?from=dashboard')
   })
 
   it('back returns to the surface the alert was on', () => {
     expect(reviewBackHref('dashboard')).toBe('/dashboard')
-    expect(reviewBackHref('transactions')).toBe('/transactions')
-    expect(reviewBackHref('hub')).toBe('/transactions/recurring')
+    expect(reviewBackHref('transactions')).toBe('/activity')
+    expect(reviewBackHref('hub')).toBe('/activity/recurring')
   })
 
   it('without a known origin, back goes to the hub', () => {
-    expect(reviewBackHref(undefined)).toBe('/transactions/recurring')
-    expect(reviewBackHref(null)).toBe('/transactions/recurring')
-    expect(reviewBackHref('https://evil.example')).toBe('/transactions/recurring')
+    expect(reviewBackHref(undefined)).toBe('/activity/recurring')
+    expect(reviewBackHref(null)).toBe('/activity/recurring')
+    expect(reviewBackHref('https://evil.example')).toBe('/activity/recurring')
   })
 })
 

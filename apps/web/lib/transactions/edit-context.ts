@@ -37,7 +37,7 @@ async function buildFormAccounts(
 
 /**
  * Builds the edit context + category tree for a transaction, shared by the
- * `/transactions/[txId]/edit` page and the in-context edit drawer opened from
+ * `/activity/[txId]/edit` page and the in-context edit drawer opened from
  * the movement detail. Returns null when the movement can't be edited through
  * this form (missing, reimbursement, or a parent without resolvable account) —
  * the caller decides whether to 404 or hide the affordance.

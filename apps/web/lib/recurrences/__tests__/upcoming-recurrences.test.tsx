@@ -36,7 +36,7 @@ vi.mock('next-intl', () => ({
 }))
 
 const { UpcomingRecurrences } = await import(
-  '@/app/(app)/transactions/recurring/_components/upcoming-recurrences'
+  '@/app/(app)/activity/recurring/_components/upcoming-recurrences'
 )
 
 afterEach(cleanup)

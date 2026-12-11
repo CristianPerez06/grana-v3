@@ -38,7 +38,7 @@ vi.mock('@/components/ui/money-calculator-popover', () => ({
 }))
 
 const { RecurrenceEditDrawer } = await import(
-  '@/app/(app)/transactions/recurring/[id]/_components/recurrence-edit-drawer'
+  '@/app/(app)/activity/recurring/[id]/_components/recurrence-edit-drawer'
 )
 
 /** The rule from #142: eleven instalments recorded as one, one position spent. */

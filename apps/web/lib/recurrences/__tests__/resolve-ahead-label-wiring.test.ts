@@ -22,7 +22,7 @@ import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = resolve(__dirname, '../../../../..')
 const SURFACES = [
-  'apps/web/app/(app)/transactions/recurring/_components/resolve-ahead-actions.tsx',
+  'apps/web/app/(app)/activity/recurring/_components/resolve-ahead-actions.tsx',
   'apps/mobile/components/recurrences/ResolveAheadActions.tsx',
   'apps/mobile/components/recurrences/PayAheadSheet.tsx',
 ]

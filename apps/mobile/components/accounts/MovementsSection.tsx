@@ -3,7 +3,6 @@ import { Pressable, Text, TextInput, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { Search, SlidersHorizontal, X } from 'lucide-react-native'
-import { formatARS, formatUSD } from '@grana/i18n-messages'
 import {
   computeRunningBalances,
   formatDateISO,
@@ -13,22 +12,25 @@ import {
   type RunningBalanceRow,
 } from '@grana/money-logic'
 import {
+  activeFilterChips,
+  activeFilterCount,
+  clearEmptyState,
   DEFAULT_MOVEMENTS_LIMIT,
+  emptyFilters,
+  emptyVariant,
+  filtersSkipRows,
   MOVEMENTS_LIMIT_STEP,
+  movesTheQuery,
   toFinancialMovement,
   type FinancialMovement,
+  type MovementFiltersState,
   type TransactionWithDetails,
 } from '@grana/transactions'
-import { useT } from '../../lib/locale-context'
+import { useLocale, useT } from '../../lib/locale-context'
 import { useShowCents } from '../../lib/preferences-context'
 import { colors } from '../../lib/colors'
-import {
-  applyAccountFilters,
-  activeFilterCount,
-  currentMonth,
-  emptyFilters,
-  type AccountMovementFilters,
-} from '../../lib/accounts/movement-filters'
+import { applyAccountFilters } from '../../lib/accounts/movement-filters'
+import { filterChipLabel } from '../../lib/transactions/filter-chips'
 import { getMovementFilterOptions } from '../../lib/transactions/queries'
 import { MovementList } from '../movements/MovementList'
 import { MovementRowsSkeleton } from './MovementRowsSkeleton'
@@ -54,10 +56,11 @@ type Props = {
 // shared `MovementList` the Movimientos tab uses.
 export function MovementsSection({ movements, accountId, currencies, loading }: Props) {
   const t = useT()
+  const locale = useLocale()
   const router = useRouter()
   const showCents = useShowCents()
 
-  const [filters, setFilters] = useState<AccountMovementFilters>(() => emptyFilters(currentMonth()))
+  const [filters, setFilters] = useState<MovementFiltersState>(emptyFilters)
   const [searchMode, setSearchMode] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
@@ -119,12 +122,14 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
       applyAccountFilters(movements, filters, movementById, accountId, lens).slice().reverse(),
     [movements, filters, movementById, accountId, lens],
   )
-  // Continuous list, paged like web («Ver más»). Any filter change starts over.
+  // Continuous list, paged like web («Ver más»). It starts over only when what
+  // is asked for changes: a change that leaves the result equal keeps the rows
+  // the person expanded (spec `transactions`).
   const [limit, setLimit] = useState(DEFAULT_MOVEMENTS_LIMIT)
   const [prevFilters, setPrevFilters] = useState(filters)
   if (prevFilters !== filters) {
     setPrevFilters(filters)
-    setLimit(DEFAULT_MOVEMENTS_LIMIT)
+    if (movesTheQuery(prevFilters, filters)) setLimit(DEFAULT_MOVEMENTS_LIMIT)
   }
   const visible = useMemo(
     () =>
@@ -137,90 +142,27 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
   const hasMore = filtered.length > limit
   const todayISO = formatDateISO(getTodayAR())
   // With the lens shown, the currency is not a filter: no badge count, no chip,
-  // no block in the sheet (the sheet's «Limpiar» does not touch it either).
-  const activeCount = activeFilterCount(showCurrencyLens ? { ...filters, currency: null } : filters)
+  // no block in the sheet (its «Limpiar todo» does not touch it either). The
+  // account filter is not offered here: the list is one account.
+  const surface = { currencyIsLens: showCurrencyLens, showAccountFilter: false }
+  const activeCount = activeFilterCount(filters, surface)
   // Filters and a text search skip rows: a running balance over what is left
-  // would be wrong, so it hides (same rule as the web account detail). The
-  // currency is the exception — it is the lens and skips no row of its ledger.
-  // The date range is navigation, not a content filter: each row's balance is
-  // still the account's balance after it, so it stays (same as web).
-  const showRunningBalance =
-    activeFilterCount({ ...filters, currency: null, dateFrom: null, dateTo: null }) === 0 &&
-    filters.query.trim().length === 0
+  // would be wrong, so it hides — but not for the currency lens or the dates
+  // (shared rule, same as the web account detail).
+  const showRunningBalance = !filtersSkipRows(filters)
+  const variant = emptyVariant(filters, { ...surface, surface: 'account' })
 
-  const categoryLabelFor = (id: string) => {
-    const category = options?.categories.find((c) => c.id === id)
-    if (!category) return null
-    return category.user_id === null
-      ? t(`categories.${category.canonical_name}`)
-      : category.name
-  }
-  const subcategoryLabelFor = (subId: string) => {
-    const sub = options?.subcategories.find((s) => s.id === subId)
-    if (!sub) return null
-    return sub.user_id === null ? t(`subcategories.${sub.canonical_name}`) : sub.name
-  }
+  // Active-filter chips (removable): list, order and removal from the shared
+  // module; only the words are native. The query has its own control.
+  const chips: ActiveFilterChip[] = activeFilterChips(filters, surface).map((chip) => ({
+    key: chip.key,
+    label: filterChipLabel(chip.key, filters, { t, locale, options, showCents }),
+    onRemove: () => setFilters(chip.clear(filters)),
+  }))
 
-  // Active-filter chips (removable). month + query have their own controls.
-  const chips: ActiveFilterChip[] = []
-  if (filters.type) {
-    chips.push({
-      key: 'type',
-      label: t(`transactions.movement_kinds.${filters.type}`),
-      onRemove: () => setFilters((f) => ({ ...f, type: null })),
-    })
-  }
-  if (filters.categoryId) {
-    chips.push({
-      key: 'category',
-      label: categoryLabelFor(filters.categoryId) ?? t('transactions.filters.category'),
-      onRemove: () => setFilters((f) => ({ ...f, categoryId: null, subcategoryId: null })),
-    })
-  }
-  if (filters.categoryId && filters.subcategoryId) {
-    chips.push({
-      key: 'subcategory',
-      label:
-        subcategoryLabelFor(filters.subcategoryId) ?? t('transactions.filters.subcategory'),
-      onRemove: () => setFilters((f) => ({ ...f, subcategoryId: null })),
-    })
-  }
-  if (filters.currency && !showCurrencyLens) {
-    chips.push({
-      key: 'currency',
-      label: filters.currency,
-      onRemove: () => setFilters((f) => ({ ...f, currency: null })),
-    })
-  }
-  if (filters.dateFrom || filters.dateTo) {
-    const fmt = (iso: string) => {
-      const [y, m, d] = iso.split('-')
-      return `${d}/${m}/${y.slice(2)}`
-    }
-    chips.push({
-      key: 'dateRange',
-      label:
-        filters.dateFrom && filters.dateTo
-          ? `${fmt(filters.dateFrom)} – ${fmt(filters.dateTo)}`
-          : filters.dateFrom
-            ? `${t('transactions.filters.from')} ${fmt(filters.dateFrom)}`
-            : `${t('transactions.filters.to')} ${fmt(filters.dateTo!)}`,
-      onRemove: () => setFilters((f) => ({ ...f, dateFrom: null, dateTo: null })),
-    })
-  }
-  if (filters.amountMin != null) {
-    chips.push({
-      key: 'amountMin',
-      label: `≥ ${filters.currency === 'USD' ? formatUSD(filters.amountMin, showCents) : formatARS(filters.amountMin, showCents)}`,
-      onRemove: () => setFilters((f) => ({ ...f, amountMin: null })),
-    })
-  }
-  if (filters.amountMax != null) {
-    chips.push({
-      key: 'amountMax',
-      label: `≤ ${filters.currency === 'USD' ? formatUSD(filters.amountMax, showCents) : formatARS(filters.amountMax, showCents)}`,
-      onRemove: () => setFilters((f) => ({ ...f, amountMax: null })),
-    })
+  const clearAll = () => {
+    setSearchMode(false)
+    setFilters(clearEmptyState(filters, { ...surface, surface: 'account' }))
   }
 
   const toggleSearch = () => {
@@ -308,9 +250,26 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
       {loading ? (
         <MovementRowsSkeleton />
       ) : visible.length === 0 ? (
-        <Text className="py-6 text-center text-sm text-text-muted">
-          {t('accounts.movements_empty')}
-        </Text>
+        // Same empty variants as everywhere else (shared `emptyVariant`): with
+        // filters or a search, say so and offer to clear them.
+        <View className="items-center gap-2 py-6">
+          <Text className="text-center text-sm text-text-muted">
+            {variant === 'filter'
+              ? t('transactions.empty.filter_title')
+              : variant === 'search'
+                ? t('transactions.empty.search_title')
+                : t('accounts.movements_empty')}
+          </Text>
+          {variant !== 'none' && (
+            <Pressable onPress={clearAll} accessibilityRole="button" hitSlop={6}>
+              <Text className="text-sm font-semibold text-emerald">
+                {variant === 'filter'
+                  ? t('transactions.empty.clear_filters')
+                  : t('transactions.empty.clear_search')}
+              </Text>
+            </Pressable>
+          )}
+        </View>
       ) : (
         <View className="-mx-5">
           <MovementList
@@ -319,7 +278,7 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
             todayISO={todayISO}
             runningBalances={showRunningBalance ? running.snapshots : null}
             currencyLens={lens}
-            onPressMovement={(m) => router.push(`/transactions/${m.id}`)}
+            onPressMovement={(m) => router.push(`/activity/${m.id}`)}
           />
         </View>
       )}

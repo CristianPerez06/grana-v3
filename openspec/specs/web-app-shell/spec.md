@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Define el shell de navegación de `apps/web`: layout sidebar-only para la app autenticada, presentación visual del sidebar como island flotante con la paleta de marca, comportamiento responsive con drawer bajo el breakpoint `md`, y resolución del item activo desde la ruta actual. La capability cubre el envoltorio de navegación; los items concretos (Dashboard, Cuentas, Tarjetas, Movimientos, Configuración) los provee cada capability de dominio.
+Define el shell de navegación de `apps/web`: layout sidebar-only para la app autenticada, presentación visual del sidebar como island flotante con la paleta de marca, comportamiento responsive con drawer bajo el breakpoint `md`, y resolución del item activo desde la ruta actual. La capability cubre el envoltorio de navegación; los items concretos (Dashboard, Cuentas, Tarjetas, Actividad, Configuración) los provee cada capability de dominio.
 
 ## Requirements
 
 ### Requirement: La app web tiene un único shell de navegación lateral
 
-`apps/web` SHALL renderizar la navegación de la app autenticada exclusivamente en un sidebar (no en un header). El sidebar SHALL ser el único contenedor de la navegación primaria, secundaria y de la acción de logout. La capability cubre la presentación visual y el comportamiento del shell; los items concretos (Dashboard, Cuentas, Tarjetas, Movimientos, Configuración) son provistos por las capabilities de dominio respectivas.
+`apps/web` SHALL renderizar la navegación de la app autenticada exclusivamente en un sidebar (no en un header). El sidebar SHALL ser el único contenedor de la navegación primaria, secundaria y de la acción de logout. La capability cubre la presentación visual y el comportamiento del shell; los items concretos (Dashboard, Cuentas, Tarjetas, Actividad, Configuración) son provistos por las capabilities de dominio respectivas.
 
 El sidebar SHALL contener, en orden vertical:
 
@@ -109,7 +109,7 @@ Bajo 768px:
 - El sidebar de desktop SHALL ocultarse.
 - NO SHALL renderizarse una topbar con logo y botón hamburger. El componente `TopBarMobile` SHALL ser eliminado del repositorio.
 - NO SHALL renderizarse un drawer lateral de navegación. El `Drawer` de navegación del shell SHALL ser eliminado del repositorio.
-- Una **tab bar fija** SHALL renderizarse anclada al borde inferior del viewport, con exactamente cuatro slots en este orden: `Inicio` (`/dashboard`), `Movimientos` (`/transactions`), `Hogar` (`/shared`) y un botón de menú. Los tres primeros son tabs de navegación; el cuarto es un botón circular visualmente diferenciado que abre el menú.
+- Una **tab bar fija** SHALL renderizarse anclada al borde inferior del viewport, con exactamente cuatro slots en este orden: `Inicio` (`/dashboard`), `Actividad` (`/activity`), `Hogar` (`/shared`) y un botón de menú. Los tres primeros son tabs de navegación; el cuarto es un botón circular visualmente diferenciado que abre el menú.
 - La tab bar SHALL tener fondo `bg-card`, borde superior `border-border-soft`, esquinas superiores redondeadas, y un padding inferior igual a `max(14px, env(safe-area-inset-bottom))`.
 - El slot activo SHALL marcarse con una barra indicadora de 3px sobre el ícono, más color `--positive` en ícono y label. Cuando el menú está abierto, ningún slot de tab SHALL marcarse activo.
 - El botón de menú SHALL abrir un **bottom sheet** que contiene, en orden: la identidad del usuario (nombre y email), los destinos `Cuentas`, `Tarjetas` y `Configuración`, un divisor, y `Logout` en color `--error`. El sheet SHALL cerrarse al tocar el scrim o su botón de cierre.
@@ -123,7 +123,7 @@ En anchos ≥ 768px (`md` y mayores), la tab bar y el menú sheet NO SHALL rende
 - **WHEN** un usuario carga la app en un viewport de 375px de ancho
 - **THEN** el sidebar de desktop NO está visible
 - **AND** NO se renderiza ninguna topbar con botón hamburger
-- **AND** una tab bar fija aparece anclada al borde inferior con cuatro slots: Inicio, Movimientos, Hogar y el botón de menú
+- **AND** una tab bar fija aparece anclada al borde inferior con cuatro slots: Inicio, Actividad, Hogar y el botón de menú
 
 #### Scenario: El botón de menú abre un bottom sheet
 
@@ -140,8 +140,8 @@ En anchos ≥ 768px (`md` y mayores), la tab bar y el menú sheet NO SHALL rende
 
 #### Scenario: Una ruta hija activa la tab padre
 
-- **WHEN** el usuario está en `/transactions/recurring`
-- **THEN** la tab "Movimientos" se muestra activa
+- **WHEN** el usuario está en `/activity/recurring`
+- **THEN** la tab "Actividad" se muestra activa
 - **AND** ninguna otra tab se muestra activa
 
 #### Scenario: Sobre 768px no se renderiza tab bar ni sheet
@@ -281,7 +281,7 @@ El footer (Configuración, Cerrar sesión) SHALL permanecer alcanzable sin impor
 La tab bar de web-mobile SHALL ocultarse en las rutas que no pertenecen a un tab, espejando la regla de `mobile-app-shell`. Son dos conjuntos disjuntos:
 
 - **Secciones chromeless:** todo pathname bajo `/accounts`, `/cards` o `/settings` — exactamente las secciones alcanzadas desde el menú. Ninguna es un tab, así que la barra solo se mostraría desapegada y sin ningún slot marcado.
-- **Pantallas chromeless:** `/transactions/new`, `/shared/settle`, `/shared/settings` y `/shared/cuenta-corriente` — flows que viven dentro del stack de un tab pero se leen como pantalla completa, no como sub-vista del tab.
+- **Pantallas chromeless:** `/activity/new`, `/shared/settle`, `/shared/settings` y `/shared/cuenta-corriente` — flows que viven dentro del stack de un tab pero se leen como pantalla completa, no como sub-vista del tab.
 
 Ocultar la barra es la mitad del contrato. La otra mitad es obligatoria: **la ruta raíz de cada sección chromeless SHALL declarar un `backLink`** en su `PageHeader`, porque sin tab bar es la única salida visible. El `backLink` SHALL apuntar a un href fijo (`/dashboard`), no a un `history.back()`, para que el destino sea el mismo viniendo del menú, de un deep link o de un link del dashboard.
 
@@ -293,9 +293,9 @@ Ocultar la barra es la mitad del contrato. La otra mitad es obligatoria: **la ru
 
 #### Scenario: Un flow de pantalla completa esconde la barra sin salir del tab
 
-- **WHEN** un usuario está en `/transactions` y navega a `/transactions/new`
+- **WHEN** un usuario está en `/activity` y navega a `/activity/new`
 - **THEN** la tab bar NO se renderiza
-- **AND** el `PageHeader` muestra un back-link a `/transactions`
+- **AND** el `PageHeader` muestra un back-link a `/activity`
 
 #### Scenario: Una sección chromeless sin back-link es un defecto
 
@@ -327,7 +327,7 @@ El listener SHALL vivir en el shell, no en cada ruta.
 
 ### Requirement: La acción de crear de una ruta vive en su header, no en un FAB
 
-El único botón flotante del producto SHALL ser el de **registrar un movimiento** (`QuickAddFab`), y SHALL aparecer únicamente en las tres raíces de tab —`/dashboard`, `/transactions` y `/shared`— y en el **detalle de una cuenta** (`/accounts/[id]`). El detalle de cuenta es la excepción deliberada: lista movimientos, registrar uno es justamente la acción del `QuickAddFab`, y ahí el formulario se abre con esa cuenta preseleccionada; en desktop el mismo alta vive en la fila del título de su lista («+ Agregar»), igual que el dashboard lo tiene en su header. No es la creación de la entidad de una ruta del menú —crear una cuenta, una tarjeta, una categoría o una recurrencia— que sigue la regla de abajo.
+El único botón flotante del producto SHALL ser el de **registrar un movimiento** (`QuickAddFab`), y SHALL aparecer únicamente en las tres raíces de tab —`/dashboard`, `/activity` y `/shared`— y en el **detalle de una cuenta** (`/accounts/[id]`). El detalle de cuenta es la excepción deliberada: lista movimientos, registrar uno es justamente la acción del `QuickAddFab`, y ahí el formulario se abre con esa cuenta preseleccionada; en desktop el mismo alta vive en la fila del título de su lista («+ Agregar»), igual que el dashboard lo tiene en su header. No es la creación de la entidad de una ruta del menú —crear una cuenta, una tarjeta, una categoría o una recurrencia— que sigue la regla de abajo.
 
 La acción de crear la entidad que una ruta lista —una cuenta, una tarjeta, una categoría, una subcategoría, una recurrencia— SHALL renderizarse en el slot `actions` del `PageHeader` de esa ruta, **visible en todos los anchos**. NO SHALL alternarse entre un botón de header en desktop y un FAB en mobile.
 
@@ -349,7 +349,7 @@ Mientras la acción no está disponible (catálogos cargando), el botón SHALL r
 
 #### Scenario: El FAB de movimientos sobrevive donde corresponde
 
-- **WHEN** un usuario abre `/dashboard`, `/transactions`, `/shared` o el detalle de una cuenta en un viewport de 375px
+- **WHEN** un usuario abre `/dashboard`, `/activity`, `/shared` o el detalle de una cuenta en un viewport de 375px
 - **THEN** el `QuickAddFab` se renderiza flotante, despejado de la tab bar (en el detalle de cuenta, con la cuenta preseleccionada)
 - **AND** es el único botón flotante de toda la app
 

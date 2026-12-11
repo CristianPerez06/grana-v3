@@ -17,8 +17,8 @@ export const QuickAddFab = ({ presetAccount }: { presetAccount?: string } = {}) 
       onPress={() =>
         router.push(
           presetAccount
-            ? { pathname: '/transactions/new', params: { presetAccount } }
-            : '/transactions/new',
+            ? { pathname: '/activity/new', params: { presetAccount } }
+            : '/activity/new',
         )
       }
       accessibilityRole="button"

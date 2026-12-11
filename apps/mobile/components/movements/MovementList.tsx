@@ -68,13 +68,15 @@ type Props = {
   runningBalances?: Map<string, Record<BalanceCurrency, number>> | null
   /** Account detail currency lens: each row shows only its leg and balance in it. */
   currencyLens?: BalanceCurrency | null
+  /** Passed to every row; see `MovementRow.sharedViewer`. */
+  sharedViewer?: { currentUserId: string | null; otherName: string | null } | null
 }
 
 /**
  * Native movement list, mirror of the web `MovementList` (same name + public
  * props), scoped to what the card statement pane uses. Groups rows by date with
  * Hoy/Ayer/weekday headers. Rows are navigable when `onPressMovement` is passed
- * (the global feed opens `/transactions/[txId]`); otherwise they render flat.
+ * (the global feed opens `/activity/[txId]`); otherwise they render flat.
  */
 export function MovementList({
   movements,
@@ -89,6 +91,7 @@ export function MovementList({
   onPressMovement,
   runningBalances = null,
   currencyLens = null,
+  sharedViewer = null,
 }: Props) {
   const t = useT()
   const locale = useLocale()
@@ -138,6 +141,7 @@ export function MovementList({
         onPress={onPressMovement ? () => onPressMovement(movement) : undefined}
         runningBalanceSnapshot={runningBalances?.get(movement.id) ?? null}
         currencyLens={currencyLens}
+        sharedViewer={sharedViewer}
       />
     </View>
   )

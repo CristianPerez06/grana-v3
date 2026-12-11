@@ -292,7 +292,7 @@ export function MovementDetailView({ data }: { data: MovementDetailData }) {
                   value: (
                     <Pressable
                       accessibilityRole="button"
-                      onPress={() => router.push(`/transactions/${transaction.linked_expense!.id}`)}
+                      onPress={() => router.push(`/activity/${transaction.linked_expense!.id}`)}
                     >
                       <Text className="text-[14.5px] font-bold text-slate">
                         {transaction.linked_expense.description ??
@@ -398,7 +398,7 @@ export function MovementDetailView({ data }: { data: MovementDetailData }) {
       {installmentParentId != null && (
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push(`/transactions/${installmentParentId}`)}
+          onPress={() => router.push(`/activity/${installmentParentId}`)}
           className="rounded-2xl border border-border bg-card px-4 py-3"
         >
           <Text className="text-[13px] font-medium text-text-muted">

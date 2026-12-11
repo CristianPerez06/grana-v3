@@ -1,4 +1,4 @@
-import type { GranaDbClient } from '@grana/backend'
+import type { GranaDbClient, Json } from '@grana/backend'
 import { UNCATEGORIZED_ID } from '@grana/dashboard'
 import {
   cajaCutOrFilter,
@@ -18,6 +18,7 @@ import {
   MOVEMENTS_LIMIT_STEP,
   resolveMonthRange,
   SUBCATEGORY_NONE_MARKER,
+  toMovementsPageFilters,
   type MovementFilters,
 } from './filters'
 
@@ -245,7 +246,7 @@ export async function getPendingReimbursements(
 }
 
 // ── Global movements feed ─────────────────────────────────────────────────────
-// The `/transactions` feed (web) and the mobile Movimientos tab. The whole page
+// The `/activity` feed (web) and the mobile Movimientos tab. The whole page
 // — filters, the isHistoryRow rule, the linked-expense self-join and the limit+1
 // lookahead — is resolved by the `get_movements_page` RPC in ONE round-trip
 // (migration 0029). These functions only translate the `MovementFilters`
@@ -269,27 +270,11 @@ export async function getGlobalMovementsPage(
 }> {
   const { limit = DEFAULT_MOVEMENTS_LIMIT, offset = 0, filters = {} } = options
 
-  // Period resolution: an explicit custom range (`from`/`to`) wins; otherwise
-  // the selected `month` (`YYYY-MM`) resolves to its date range here — the
-  // query owns this translation (the `MovementFilters` contract sends the raw
-  // month), so the list and the per-month breakdowns slice the same window.
-  const monthRange =
-    !filters.from && !filters.to && filters.month ? resolveMonthRange(filters.month) : null
-
+  // Period resolution (custom range wins over `month`) and the shared-filter
+  // precedence live in `toMovementsPageFilters`, so the list and the per-month
+  // breakdowns slice the same window.
   const { data, error } = await supabase.rpc('get_movements_page', {
-    p_filters: {
-      from: filters.from ?? monthRange?.from,
-      to: filters.to ?? monthRange?.to,
-      categoryId: filters.categoryId,
-      subcategoryId: filters.subcategoryId,
-      currency: filters.currency,
-      accountId: filters.accountId,
-      type: filters.type,
-      query: filters.query,
-      amountMin: filters.amountMin,
-      amountMax: filters.amountMax,
-      excludeShared: filters.excludeShared ? true : undefined,
-    },
+    p_filters: toMovementsPageFilters(filters) as Json,
     p_limit: limit,
     p_offset: offset,
   })
@@ -319,7 +304,7 @@ export async function hasAnyTransaction(supabase: GranaDbClient): Promise<boolea
 // The reads that feed a movement's own detail graph: the transaction itself (+
 // linked expense), its installment family, and its reimbursements. Isomorphic
 // (`GranaDbClient`) so both the web detail page and the mobile
-// `/transactions/[txId]` screen consume them from here — one implementation, same
+// `/activity/[txId]` screen consume them from here — one implementation, same
 // select shape (`TRANSACTION_SELECT`) and linked-expense enrich as the feed.
 
 export async function getTransactionDetail(

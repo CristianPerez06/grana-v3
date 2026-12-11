@@ -59,7 +59,7 @@ const mv = (kind: FinancialMovement['kind'], extra: Record<string, unknown> = {}
     category_name: null,
     category_icon: null,
     category_color: null,
-    detail_href: '/transactions/tx-1',
+    detail_href: '/activity/tx-1',
     review_flags: [],
     isShared: false,
     kind,

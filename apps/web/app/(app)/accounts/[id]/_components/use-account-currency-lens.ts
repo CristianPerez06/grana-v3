@@ -33,7 +33,7 @@ export type AccountCurrencyLens = {
  * TanStack dedupes them: no extra fetch.
  */
 export function useAccountCurrencyLens(accountId: string): AccountCurrencyLens {
-  const { filters, dispatch } = useTransactionsFilters()
+  const { filters, apply } = useTransactionsFilters()
 
   const [ascendingQ, accountQ] = useQueries({
     queries: [
@@ -65,6 +65,6 @@ export function useAccountCurrencyLens(accountId: string): AccountCurrencyLens {
     currencies,
     lens: filters.currency ?? currencies?.[0] ?? null,
     show: (currencies?.length ?? 0) > 1,
-    setLens: (currency) => dispatch({ type: 'setCurrency', currency }),
+    setLens: (currency) => apply({ ...filters, currency }),
   }
 }

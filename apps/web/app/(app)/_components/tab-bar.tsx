@@ -27,7 +27,7 @@ type TabSlot = {
  */
 const TAB_SLOTS: TabSlot[] = [
   { href: '/dashboard', labelKey: 'dashboard', icon: Home },
-  { href: '/transactions', labelKey: 'movements', icon: List },
+  { href: '/activity', labelKey: 'movements', icon: List },
   { href: '/shared', labelKey: 'home', icon: Users },
 ]
 

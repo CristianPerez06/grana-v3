@@ -38,7 +38,7 @@ export default function TabsLayout() {
         )}
       >
         <Tabs.Screen name="dashboard" />
-        <Tabs.Screen name="transactions" />
+        <Tabs.Screen name="activity" />
         <Tabs.Screen name="home" />
         <Tabs.Screen name="menu" />
         <Tabs.Screen name="savings" options={{ href: null }} />

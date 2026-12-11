@@ -148,7 +148,7 @@ Excepciones permitidas (no se consideran "strings hardcoded"):
 
 #### Scenario: Cambiar a inglés traduce la página de movimientos
 
-- **WHEN** un usuario autenticado tiene `NEXT_LOCALE=en` y navega a `/transactions`, `/transactions/new` o `/transactions/<id>`
+- **WHEN** un usuario autenticado tiene `NEXT_LOCALE=en` y navega a `/activity`, `/activity/new` o `/activity/<id>`
 - **THEN** la página renderiza encabezados, labels, filtros y CTAs en inglés
 - **AND** los componentes compartidos consumidos por la ruta (`MovementFilters`, `GlobalMovementList`, `PendingRecurrencesBlock`, `RecurrenceSuggestionBanner`) también renderean en inglés
 

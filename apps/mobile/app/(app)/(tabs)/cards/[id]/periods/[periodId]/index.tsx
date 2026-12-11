@@ -59,7 +59,7 @@ export default function StatementDetailScreen() {
       params: { id, periodId },
     })
   const goMovement = (movement: FinancialMovement) =>
-    router.push({ pathname: '/(app)/transactions/[txId]', params: { txId: movement.id } })
+    router.push({ pathname: '/(app)/activity/[txId]', params: { txId: movement.id } })
 
   const movements = period ? period.transactions.map(cardPeriodTransactionToMovement) : []
   const chips = new Map<string, string>()

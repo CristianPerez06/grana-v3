@@ -8,17 +8,18 @@ import { DashboardErrorBoundary } from './dashboard-error-boundary'
 import { SharedStripContainer } from './shared-strip-container'
 import { SpentCardContainer } from './spent-card-container'
 import { SpentCardSkeleton } from './spent-card-skeleton'
+import { SpendingOverviewContainer } from './spending-overview-container'
 import { SaveSuggestionStrip } from '@/lib/savings/components/save-suggestion-strip'
 import { ReviewPendingAlert } from '@/lib/recurrences/components/review-pending-alert'
 
-// Dashboard composition (design handoff `docs/design/dashboard-home/`), four
+// Dashboard composition (design handoff `docs/design/dashboard-home/`), five
 // blocks in fixed order: "Saldo disponible total" (full width) → "Cuánto
-// gastaste" + "Compromisos del próximo mes" → "Compartido" (only with activity).
-// Each block streams behind its own Suspense with a shape-matched skeleton.
+// gastaste" + "Compromisos del próximo mes" → "¿En qué se fue?" (full width) →
+// "Compartido" (only with activity). Each block streams behind its own
+// Suspense with a shape-matched skeleton.
 //
-// "En qué se fue" is deliberately NOT here: the same per-category breakdown is
-// the front page of the Movimientos module, and mirroring it made the dashboard
-// longer without answering anything new.
+// "¿En qué se fue?" lives here since `movements-become-activity`: Actividad is
+// the list, and the breakdown is where you start before going into it.
 export const DashboardContent = async () => {
   const today = getTodayAR()
   const currentYear = today.getFullYear()
@@ -66,6 +67,10 @@ export const DashboardContent = async () => {
             <CommittedSectionContainer />
           </Suspense>
         </div>
+
+        {/* Fila 3 — "¿En qué se fue?" a ancho completo, con el mes del
+            encabezado. Tocar una categoría abre Actividad filtrada. */}
+        <SpendingOverviewContainer />
 
         {/* Compartido — tira condicional con el neto del Hogar (solo con actividad). */}
         <Suspense fallback={null}>

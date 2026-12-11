@@ -57,7 +57,7 @@ El componente SHALL renderizar el `description` (cuando exista) como un párrafo
 
 #### Scenario: description renderiza pegado al título, no separado por el gap del wrapper
 
-- **WHEN** se renderiza `<PageHeader title="Movimientos" description="Historial cronológico de ingresos, gastos, transferencias..." />`
+- **WHEN** se renderiza `<PageHeader title="Actividad" description="Historial cronológico de ingresos, gastos, transferencias..." />`
 - **THEN** el `<h1>` y el párrafo de descripción quedan agrupados en un mismo bloque con `gap-1` entre ellos (tightly coupled)
 - **AND** el gap del wrapper de la página (típicamente `gap-6`) NO se interpone entre título y descripción
 
@@ -92,7 +92,7 @@ Ningún color SHALL estar hardcodeado como hex literal; todos SHALL venir de tok
 
 #### Scenario: Bajo `md` el header es una banda navy full-bleed
 
-- **WHEN** se renderiza `<PageHeader title="Movimientos" />` en un viewport de 375px
+- **WHEN** se renderiza `<PageHeader title="Actividad" />` en un viewport de 375px
 - **THEN** el contenedor del header tiene fondo `bg-navy`
 - **AND** el `<h1>` se renderiza en blanco
 - **AND** el fondo se extiende hasta los bordes izquierdo y derecho del viewport, sin respetar el padding horizontal del wrapper del `<main>`
@@ -159,22 +159,22 @@ El `Text` del título SHALL usar `accessibilityRole="header"` para anuncio corre
 
 #### Scenario: PageHeader mobile pinta el top safe-area inset en navy
 
-- **WHEN** una pantalla mobile bajo `(app)` renderiza `<PageHeader title="Movimientos" />`
+- **WHEN** una pantalla mobile bajo `(app)` renderiza `<PageHeader title="Actividad" />`
 - **THEN** la zona superior de la pantalla, incluyendo el notch / Dynamic Island y la barra de status (reloj, wifi, batería), aparece pintada con `--navy`
 - **AND** la barra de header (donde vive el título) continúa la misma banda navy sin discontinuidad de color
 - **AND** la pantalla NO necesita declarar `<SafeAreaView edges={['top']}>` propia para evitar overlap con el notch
 
 #### Scenario: PageHeader mobile sólo con título
 
-- **WHEN** una pantalla mobile renderiza `<PageHeader title="Movimientos" />`
-- **THEN** la jerarquía visual muestra el texto "Movimientos" en blanco arriba del contenido de la pantalla, sobre fondo navy
+- **WHEN** una pantalla mobile renderiza `<PageHeader title="Actividad" />`
+- **THEN** la jerarquía visual muestra el texto "Actividad" en blanco arriba del contenido de la pantalla, sobre fondo navy
 - **AND** el `Text` correspondiente expone `accessibilityRole="header"`
 - **AND** no hay back link visible (pero el slot reservado de altura sí está presente — ver requirement de altura constante)
 
 #### Scenario: PageHeader mobile con back link
 
-- **WHEN** una pantalla mobile renderiza `<PageHeader title="Detalle" backLink={{ href: "/movimientos", label: "Movimientos" }} />`
-- **THEN** se renderiza un `Link` de `expo-router` con label `← Movimientos` y `href` `/movimientos` arriba del título, con clases `text-sm text-navy-muted`
+- **WHEN** una pantalla mobile renderiza `<PageHeader title="Detalle" backLink={{ href: "/movimientos", label: "Actividad" }} />`
+- **THEN** se renderiza un `Link` de `expo-router` con label `← Actividad` y `href` `/movimientos` arriba del título, con clases `text-sm text-navy-muted`
 - **AND** presionar el back link navega a `/movimientos`
 - **AND** el título "Detalle" aparece debajo del back link en blanco (`text-white`)
 
@@ -186,7 +186,7 @@ El `Text` del título SHALL usar `accessibilityRole="header"` para anuncio corre
 
 #### Scenario: Con un aviso global arriba, el header no vuelve a despejar el inset
 
-- **WHEN** el layout de `(app)` monta el aviso global de materialización y la pantalla debajo renderiza `<PageHeader title="Movimientos" />`
+- **WHEN** el layout de `(app)` monta el aviso global de materialización y la pantalla debajo renderiza `<PageHeader title="Actividad" />`
 - **THEN** el inset superior queda pintado en navy una sola vez, por el aviso
 - **AND** entre el aviso y el título NO aparece una banda navy vacía del alto del notch
 - **AND** el reloj y los íconos de la status bar siguen siendo legibles en blanco
@@ -216,9 +216,9 @@ El header SHALL obtener esa diferencia **midiendo** el espacio que realmente tie
 
 #### Scenario: DashboardHeader tiene la misma altura que PageHeader
 
-- **WHEN** un usuario navega entre la pantalla `/dashboard` (que usa `DashboardHeader`) y la pantalla `/transactions` (que usa `<PageHeader title="Movimientos" />`)
+- **WHEN** un usuario navega entre la pantalla `/dashboard` (que usa `DashboardHeader`) y la pantalla `/activity` (que usa `<PageHeader title="Actividad" />`)
 - **THEN** la altura total del bloque navy superior es idéntica en ambas pantallas
-- **AND** el título "Dashboard" y el título "Movimientos" aparecen a la misma posición vertical
+- **AND** el título "Dashboard" y el título "Actividad" aparecen a la misma posición vertical
 
 #### Scenario: En iOS, la hoja de un formulario no tiene un hueco arriba del encabezado
 
@@ -282,7 +282,7 @@ Excepciones permitidas:
 - `app/(app)/dashboard/page.tsx` — usa `DashboardHeader`.
 - `app/(app)/accounts/[id]/page.tsx` — usa `AccountDetailHeader`.
 - `app/(app)/cards/[id]/page.tsx` — usa `CardHero`.
-- `app/(app)/transactions/[txId]/page.tsx` — usa `GlobalTransactionDetail` con su propio header interno.
+- `app/(app)/activity/[txId]/page.tsx` — usa `GlobalTransactionDetail` con su propio header interno.
 - `app/(app)/accounts/[id]/transactions/[txId]/page.tsx` — usa `TransactionDetailHeader`.
 
 Las páginas del wizard de onboarding (`app/(onboarding-wizard)/**/page.tsx`) y de auth (`app/(auth)/**/page.tsx`) tienen su propio contexto visual y NO están cubiertas por esta regla en esta iteración.
@@ -315,7 +315,7 @@ Las pantallas placeholder (`movimientos.tsx`, `accounts.tsx`, `tarjetas.tsx`) SH
 #### Scenario: Las pantallas placeholder usan PageHeader
 
 - **WHEN** se inspeccionan `apps/mobile/app/(app)/movimientos.tsx`, `accounts.tsx` y `tarjetas.tsx`
-- **THEN** los tres archivos importan y renderizan `<PageHeader>` con `title="Movimientos"`, `"Cuentas"` y `"Tarjetas"` respectivamente
+- **THEN** los tres archivos importan y renderizan `<PageHeader>` con `title="Actividad"`, `"Cuentas"` y `"Tarjetas"` respectivamente
 - **AND** ninguno renderiza un `<Text>` centrado como única vista de la pantalla
 
 #### Scenario: Una nueva pantalla mobile usa PageHeader
@@ -351,11 +351,11 @@ Cada variante SHALL renderizar el componente real con props representativas. La 
 
 ### Requirement: Section header solo se renderiza en la section root (web)
 
-En `apps/web/app/(app)/`, una **section** es un segmento top-level que monta un section header en su `layout.tsx` (TransactionsHeader en `/transactions`, AccountsHeader en `/accounts`, CardsHeader en `/cards`, SettingsHeader en `/settings`). El componente de section header SHALL devolver `null` cuando el `usePathname()` no coincida exactamente con la section root, de modo que las rutas hijas no pinten dos headers apilados.
+En `apps/web/app/(app)/`, una **section** es un segmento top-level que monta un section header en su `layout.tsx` (TransactionsHeader en `/activity`, AccountsHeader en `/accounts`, CardsHeader en `/cards`, SettingsHeader en `/settings`). El componente de section header SHALL devolver `null` cuando el `usePathname()` no coincida exactamente con la section root, de modo que las rutas hijas no pinten dos headers apilados.
 
 Section roots cubiertos por esta regla:
 
-- `/transactions` → `TransactionsHeader` (`apps/web/app/(app)/transactions/_components/transactions-header.tsx`)
+- `/activity` → `TransactionsHeader` (`apps/web/app/(app)/activity/_components/transactions-header.tsx`)
 - `/accounts` → `AccountsHeader` (`apps/web/app/(app)/accounts/_components/accounts-header.tsx`)
 - `/cards` → `CardsHeader` (`apps/web/app/(app)/cards/_components/cards-header.tsx`)
 - `/settings` → `SettingsHeader` (`apps/web/app/(app)/settings/_components/settings-header.tsx`) — ya cumple
@@ -366,7 +366,7 @@ Sub-section headers que ya conmutan por pathname (como `CategoriesHeader` en `/s
 
 #### Scenario: Cada section header devuelve null fuera de su section root
 
-- **WHEN** se navega a cualquier ruta bajo `/transactions/**`, `/accounts/**`, `/cards/**` o `/settings/**` que no sea exactamente la section root
+- **WHEN** se navega a cualquier ruta bajo `/activity/**`, `/accounts/**`, `/cards/**` o `/settings/**` que no sea exactamente la section root
 - **THEN** el componente `*-Header` correspondiente retorna `null`
 - **AND** la página no muestra dos elementos de header apilados (solo el header propio de la page)
 
@@ -390,7 +390,7 @@ Implementaciones explícitamente cubiertas por esta regla (rutas que hoy se desv
 
 - `/cards/[id]` (`apps/web/app/(app)/cards/[id]/page.tsx`): el componente local `Breadcrumb` que renderiza `‹ {label}` SHALL ser reemplazado por el estilo canónico (`← {label}` con las clases canónicas).
 - `/accounts/[id]` (`apps/web/app/(app)/accounts/[id]/_components/account-detail-content.tsx`): el `Link` inline que renderiza `← {label}` con clases distintas SHALL alinearse al markup canónico.
-- `/transactions/[txId]` (`apps/web/app/(app)/transactions/[txId]/_components/tx-header.tsx`): el `TxHeader` SHALL renderizar `← {backLabel}` con el estilo canónico en su slot izquierdo (en lugar de un icon-only `ArrowLeft`), preservando el slot derecho para el actions menu. La justificación previa de "icon-only porque el browser-back carga la semántica" queda revertida en favor de la consistencia con el resto del app.
+- `/activity/[txId]` (`apps/web/app/(app)/activity/[txId]/_components/tx-header.tsx`): el `TxHeader` SHALL renderizar `← {backLabel}` con el estilo canónico en su slot izquierdo (en lugar de un icon-only `ArrowLeft`), preservando el slot derecho para el actions menu. La justificación previa de "icon-only porque el browser-back carga la semántica" queda revertida en favor de la consistencia con el resto del app.
 
 Rutas hijas que ya cumplen (porque usan `<PageHeader backLink={...} />`) NO requieren cambios.
 
@@ -408,8 +408,8 @@ Rutas hijas que ya cumplen (porque usan `<PageHeader backLink={...} />`) NO requ
 
 #### Scenario: TxHeader muestra label en lugar de icon-only
 
-- **WHEN** se navega a `/transactions/[txId]` (con cualquier `from` query param o sin él)
-- **THEN** `TxHeader` renderiza un `<Link>` con texto `← {backLabel}` (ej. `← Movimientos`, `← Visa Galicia`) en su slot izquierdo
+- **WHEN** se navega a `/activity/[txId]` (con cualquier `from` query param o sin él)
+- **THEN** `TxHeader` renderiza un `<Link>` con texto `← {backLabel}` (ej. `← Actividad`, `← Visa Galicia`) en su slot izquierdo
 - **AND** el slot derecho (`actions`) sigue montando el `TxActionsMenu` cuando aplique
 - **AND** el componente NO renderiza únicamente un icono `ArrowLeft` sin label
 

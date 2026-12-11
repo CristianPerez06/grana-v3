@@ -18,9 +18,9 @@ Los query keys y los `staleTime` por familia centralizados en `lib/query-client.
 
 Esta capability define el patrón canónico. Todas las rutas con lecturas client lo siguen: no queda ningún server action de lectura usado como `queryFn` en el repo.
 
-#### Scenario: El mount de /transactions fetchea en paralelo
+#### Scenario: El mount de /activity fetchea en paralelo
 
-- **WHEN** el usuario hace un cold-load de `/transactions`
+- **WHEN** el usuario hace un cold-load de `/activity`
 - **THEN** las queries de las secciones (listado, breakdown, filter options, pending blocks, sugerencia) se disparan como requests HTTP concurrentes browser → API de datos
 - **AND** ninguna espera en una cola de server actions: el tiempo de datos del mount queda gobernado por la cadena más lenta, no por la suma de todas
 
@@ -37,9 +37,9 @@ Esta capability define el patrón canónico. Todas las rutas con lecturas client
 - **AND** ninguno espera en una cola de server actions: el cambio de mes queda gobernado por el refetch más lento, no por la suma de ambos
 - **AND** el mes actual sigue sirviéndose del `initialData` server-rendered sin refetch
 
-#### Scenario: El botón de creación de /transactions/recurring fetchea sus catálogos directo
+#### Scenario: El botón de creación de /activity/recurring fetchea sus catálogos directo
 
-- **WHEN** el usuario abre `/transactions/recurring` y el botón "Crear recurrencia" carga sus catálogos (accounts y categories)
+- **WHEN** el usuario abre `/activity/recurring` y el botón "Crear recurrencia" carga sus catálogos (accounts y categories)
 - **THEN** ambas queries se disparan como requests HTTP browser → API de datos invocando `getAccounts`/`getAllCategories` con el browser client, no vía server actions
 - **AND** conservan los query keys `accountsList` y `categoriesTree` y su política de frescura previa
 - **AND** el botón permanece visible y disabled hasta que ambos catálogos resuelven (chrome-always-visible)
@@ -79,7 +79,7 @@ La página global de movimientos SHALL implementarse bajo este contrato: una fun
 
 #### Scenario: La página de movimientos filtrada resuelve en un roundtrip
 
-- **WHEN** el usuario aplica un filtro de texto, tipo funcional o rango de montos en `/transactions`
+- **WHEN** el usuario aplica un filtro de texto, tipo funcional o rango de montos en `/activity`
 - **THEN** el listado resultante se obtiene con una única invocación RPC que aplica todos los filtros en SQL
 - **AND** el sistema NO pagina chunks descartando filas en el cliente
 
@@ -138,7 +138,7 @@ Las operaciones de escritura lazy que hoy acompañan una carga de página (mater
 
 #### Scenario: El listado no espera la generación de instancias
 
-- **WHEN** el usuario hace un cold-load de `/transactions` con una recurrencia que tiene una instancia debida sin materializar
+- **WHEN** el usuario hace un cold-load de `/activity` con una recurrencia que tiene una instancia debida sin materializar
 - **THEN** la query del listado de movimientos se dispara sin esperar a la generación
 - **AND** la generación corre en paralelo como mutación independiente
 
@@ -148,15 +148,15 @@ Las operaciones de escritura lazy que hoy acompañan una carga de página (mater
 - **THEN** las queries de pending recurrences (y las afectadas) se invalidan
 - **AND** el bloque "A confirmar" muestra la instancia nueva sin que el usuario recargue
 
-#### Scenario: El mount de /transactions/recurring no espera la generación de instancias
+#### Scenario: El mount de /activity/recurring no espera la generación de instancias
 
-- **WHEN** el usuario hace un cold-load de `/transactions/recurring` con una recurrencia que tiene una instancia debida sin materializar
+- **WHEN** el usuario hace un cold-load de `/activity/recurring` con una recurrencia que tiene una instancia debida sin materializar
 - **THEN** el `Promise.all` de lecturas del server component (recurrences, pending instances, accounts) se resuelve sin esperar a `generateDueRecurrenceInstances`
 - **AND** la generación se dispara fire-and-forget al montar (client-side), como mutación independiente
 
-#### Scenario: La instancia generada en /transactions/recurring aparece sin reload
+#### Scenario: La instancia generada en /activity/recurring aparece sin reload
 
-- **WHEN** la generación fire-and-forget de `/transactions/recurring` materializa al menos una instancia nueva (`created > 0`)
+- **WHEN** la generación fire-and-forget de `/activity/recurring` materializa al menos una instancia nueva (`created > 0`)
 - **THEN** la ruta se refresca (`router.refresh()`) y el bloque de pendientes muestra la instancia nueva sin que el usuario recargue
 - **AND** cuando no se materializó nada (`created === 0`) no se dispara ningún refresh
 
@@ -166,7 +166,7 @@ Los reads que computan resultados estables dentro de una sesión y no pertenecen
 
 #### Scenario: La sugerencia no se recomputa al navegar
 
-- **WHEN** el usuario navega fuera de `/transactions` y vuelve dentro de la ventana de frescura
+- **WHEN** el usuario navega fuera de `/activity` y vuelve dentro de la ventana de frescura
 - **THEN** la sugerencia de recurrencia se sirve desde el cache de TanStack sin re-ejecutar la detección
 
 ### Requirement: El read slice cross-dominio de cards vive en `@grana/cards`
@@ -287,13 +287,13 @@ Las query functions de lectura de transactions que el detalle de cuenta consume 
 
 Además del read slice, el paquete SHALL hospedar la **capa display-VM** de movimientos: el tipo `FinancialMovement` (la unión discriminada que representa una fila de movimiento para render — con sus sub-uniones e ítems `MovementReviewFlag`/`ReimbursementState`/`ReimbursementTarget`), el bridge puro `toMovementViewInput` (que adapta un `FinancialMovement` al `MovementViewInput` de `@grana/money-logic`), y `resolveTone` + el tipo `Tone` (kind + signo → tono). El mapeo a clases Tailwind (`toneToClass`) NO SHALL moverse: es render web y se queda en `apps/web/`; cada plataforma mapea `Tone` a su propio sistema de estilos.
 
-El paquete SHALL además hospedar el **read del feed global de movimientos**, porque el segundo consumer que lo requería —la tab Movimientos de mobile— ya existe. Concretamente SHALL exponer: `getGlobalMovementsPage` y `getGlobalMovements` (lectura paginada del feed vía el RPC `get_movements_page`, con el patrón limit+1 lookahead y el mapeo a `FinancialMovement`), el mapper puro `toFinancialMovement` (`TransactionWithDetails` de 8 kinds → `FinancialMovement`) junto con `toInitialBalanceMovement`/`isInitialBalanceMovement`/`INITIAL_BALANCE_ID_PREFIX`, el contrato de filtros `MovementFilters` (más `DEFAULT_MOVEMENTS_LIMIT`/`MAX_MOVEMENTS_LIMIT`/`MOVEMENTS_LIMIT_STEP`, `monthOf`, `shiftMonth`, `movementMatchesText`, `MOVEMENT_TYPE_KEYS` y el re-export de `resolveMonthRange` de `@grana/dashboard`), y `hasAnyTransaction` (para distinguir el empty-state de bienvenida del de mes-vacío). Estos SHALL ser puros (mappers/contrato) o isomórficos (reads que reciben `supabase`), sin `next/*` ni `'use server'`.
+El paquete SHALL además hospedar el **read del feed global de movimientos**, porque el segundo consumer que lo requería —la tab Actividad de mobile— ya existe. Concretamente SHALL exponer: `getGlobalMovementsPage` y `getGlobalMovements` (lectura paginada del feed vía el RPC `get_movements_page`, con el patrón limit+1 lookahead y el mapeo a `FinancialMovement`), el mapper puro `toFinancialMovement` (`TransactionWithDetails` de 8 kinds → `FinancialMovement`) junto con `toInitialBalanceMovement`/`isInitialBalanceMovement`/`INITIAL_BALANCE_ID_PREFIX`, el contrato de filtros `MovementFilters` (más `DEFAULT_MOVEMENTS_LIMIT`/`MAX_MOVEMENTS_LIMIT`/`MOVEMENTS_LIMIT_STEP`, `monthOf`, `shiftMonth`, `movementMatchesText`, `MOVEMENT_TYPE_KEYS` y el re-export de `resolveMonthRange` de `@grana/dashboard`), y `hasAnyTransaction` (para distinguir el empty-state de bienvenida del de mes-vacío). Estos SHALL ser puros (mappers/contrato) o isomórficos (reads que reciben `supabase`), sin `next/*` ni `'use server'`.
 
 Estas funciones SHALL ser client-agnósticas: reciben el cliente de datos como primer parámetro, de modo que web (browser/server client) y mobile (client nativo) puedan reutilizarlas sin cambios. Por ser reads de historial, NO SHALL requerir un parámetro `today`. El paquete NO SHALL importar `next/*`, declarar `'use server'`, crear un cliente de datos, ni invocar `revalidatePath`. La capa display-VM SHALL ser pura (sin I/O, sin JSX) y componer `resolveMovementView` de `@grana/money-logic`, sin duplicarlo.
 
 El cálculo de saldo corriente (`computeRunningBalances`) SHALL seguir viviendo en `@grana/money-logic` (opera sobre rows anónimas en orden de cálculo); `@grana/transactions` provee el read y NO SHALL duplicar ese cálculo — el caller compone read + `computeRunningBalances` + saldos iniciales de la cuenta.
 
-El alcance de esta extracción es **el slice account-scoped** (reads) + el **tipo `FinancialMovement` + sus bridges puros de vista** + el **read del feed global** (feed paginado, mapper de 8 kinds, contrato de filtros). Lo que PUEDE permanecer en `apps/web/lib/transactions/` son las superficies del feed **aún sin segundo consumer**: los reads del breakdown por categoría (`getMonthCategoryBreakdown`, `getMonth{Income,Subcategory}Breakdown`, `hasUsdAccount`), los filter options (`getMovementFilterOptions`), la máquina de estado de filtros acoplada a React web (`filters-state.ts`, `filters-context.tsx`), los pending blocks y la sugerencia de categoría — hasta que un consumer compartido (la barra de filtros / el breakdown de la tab Movimientos de mobile) los requiera. El mapper específico de tarjeta (`cardPeriodTransactionToMovement`, `installmentChip`) vive en `@grana/cards` (co-locado con `CardPeriodDetail`), importando `FinancialMovement` del package. `apps/web` SHALL consumir el slice + el feed extraídos vía re-exports thin, conservando la firma pública web y los query keys previos (`accountMovementsAscending`, `accountPendingReimbursements`, y los del feed global).
+El alcance de esta extracción es **el slice account-scoped** (reads) + el **tipo `FinancialMovement` + sus bridges puros de vista** + el **read del feed global** (feed paginado, mapper de 8 kinds, contrato de filtros). Lo que PUEDE permanecer en `apps/web/lib/transactions/` son las superficies del feed **aún sin segundo consumer**: los reads del breakdown por categoría (`getMonthCategoryBreakdown`, `getMonth{Income,Subcategory}Breakdown`, `hasUsdAccount`), los filter options (`getMovementFilterOptions`), la máquina de estado de filtros acoplada a React web (`filters-state.ts`, `filters-context.tsx`), los pending blocks y la sugerencia de categoría — hasta que un consumer compartido (la barra de filtros / el breakdown de la tab Actividad de mobile) los requiera. El mapper específico de tarjeta (`cardPeriodTransactionToMovement`, `installmentChip`) vive en `@grana/cards` (co-locado con `CardPeriodDetail`), importando `FinancialMovement` del package. `apps/web` SHALL consumir el slice + el feed extraídos vía re-exports thin, conservando la firma pública web y los query keys previos (`accountMovementsAscending`, `accountPendingReimbursements`, y los del feed global).
 
 #### Scenario: `getAccountMovementsAscending` es reutilizable desde mobile
 
@@ -310,14 +310,14 @@ El alcance de esta extracción es **el slice account-scoped** (reads) + el **tip
 
 #### Scenario: El tipo `FinancialMovement` y los bridges de vista son reutilizables desde mobile
 
-- **WHEN** un consumer (el pane de movimientos de la tarjeta nativa, la tab Movimientos, o web) necesita renderizar filas de movimiento
+- **WHEN** un consumer (el pane de movimientos de la tarjeta nativa, la tab Actividad, o web) necesita renderizar filas de movimiento
 - **THEN** importa el tipo `FinancialMovement` y `toMovementViewInput` / `resolveTone` desde `@grana/transactions`
 - **AND** deriva la vista con `resolveMovementView(toMovementViewInput(m), perspective)` de `@grana/money-logic`
 - **AND** no re-declara el tipo `FinancialMovement` ni la lógica de tono en `apps/<app>/lib/`
 
 #### Scenario: El read del feed global es reutilizable desde mobile
 
-- **WHEN** la tab Movimientos de mobile necesita el feed paginado de un mes
+- **WHEN** la tab Actividad de mobile necesita el feed paginado de un mes
 - **THEN** invoca `getGlobalMovementsPage(supabase, { limit, filters: { month } })` desde `@grana/transactions` pasando su propio cliente de datos
 - **AND** obtiene `{ movements, hasMore, nextLimit }` con las filas ya mapeadas a `FinancialMovement` vía `toFinancialMovement`
 - **AND** navega el mes con `shiftMonth`/`monthOf` y distingue el empty-state con `hasAnyTransaction`, todos importados del package
@@ -329,7 +329,7 @@ El alcance de esta extracción es **el slice account-scoped** (reads) + el **tip
 - **THEN** consume un re-export en `apps/web/lib/transactions/{queries,movements,filters}.ts` desde `@grana/transactions`
 - **AND** la firma pública web no cambia
 - **AND** los query keys previos y su política de frescura se conservan
-- **AND** el comportamiento de `/transactions` es idéntico (mismo RPC, mismo mapper, misma paginación)
+- **AND** el comportamiento de `/activity` es idéntico (mismo RPC, mismo mapper, misma paginación)
 
 #### Scenario: El cálculo de saldo corriente no se duplica al extraer el slice
 
@@ -340,8 +340,9 @@ El alcance de esta extracción es **el slice account-scoped** (reads) + el **tip
 #### Scenario: Las superficies del feed sin segundo consumer siguen web-only
 
 - **WHEN** se completa la extracción del read del feed global
-- **THEN** el breakdown por categoría, los filter options, la máquina de estado de filtros (`filters-state.ts`), los pending blocks y la sugerencia de categoría siguen en `apps/web/lib/transactions/`, importando el contrato `MovementFilters` y el tipo `FinancialMovement` del package
-- **AND** la extracción no rompe ni cambia el comportamiento de la ruta `/transactions`
+- **THEN** el breakdown por categoría, los filter options, los pending blocks y la sugerencia de categoría siguen en `apps/web/lib/transactions/`, importando el contrato `MovementFilters` y el tipo `FinancialMovement` del package
+- **AND** las reglas de los filtros de movimientos ya tienen segundo consumer y viven en `@grana/transactions` (`movement-filters-state.ts`, ver spec `transactions`); en web queda solo `filters-state.ts`, que guarda ese estado junto a la página y la preferencia de compartidos
+- **AND** la extracción no rompe ni cambia el comportamiento de la ruta `/activity`
 
 ### Requirement: Los reads que alimentan un saldo o un agregado monetario son completos por construcción
 

@@ -19,6 +19,7 @@ import { useDashboardMonth } from './DashboardMonthContext'
 import { useEyeMask } from './EyeMaskContext'
 import { SpentTile } from './SpentTile'
 import { SpentCardSkeleton } from './SpentCardSkeleton'
+import { activityRoute } from '../../lib/transactions/activity-route'
 
 // Native mirror of the web `spent-card.tsx`: the month's OWN spending split by
 // where it stands (`Gastaste = Ya se pagó + Por pagar`), with the shared
@@ -153,7 +154,14 @@ export const SpentCard = () => {
       <View className="flex-row items-center justify-between">
         <Text className="text-[15px] font-extrabold text-text">{t('dashboard.spent.title')}</Text>
         <Pressable
-          onPress={() => router.push('/transactions')}
+          onPress={() =>
+            // The month chosen in the header travels with it (spec `dashboard`).
+            router.push(
+              activityRoute({
+                month: `${selected.year}-${String(selected.month).padStart(2, '0')}`,
+              }),
+            )
+          }
           accessibilityRole="button"
           hitSlop={12}
         >

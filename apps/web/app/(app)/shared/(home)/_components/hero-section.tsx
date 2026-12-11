@@ -443,6 +443,7 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
             slices={breakdownSlices}
             movements={breakdownMovements}
             fallbackLabel={t('split.shared_label')}
+            month={ym}
             className="border-t border-navy-border pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0"
           />
         </div>
@@ -453,6 +454,7 @@ export const HeroSection = ({ initialData, initialPriorData, members }: Props) =
           slices={breakdownSlices}
           movements={breakdownMovements}
           fallbackLabel={t('split.shared_label')}
+            month={ym}
         />
       )}
     </article>

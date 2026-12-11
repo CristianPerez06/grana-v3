@@ -43,6 +43,39 @@ export type MovementFilters = {
    * by the global module's "show shared" toggle (a persisted view preference).
    */
   excludeShared?: boolean
+  /**
+   * The «Compartido» filter: only the household's shared movements, loaded by
+   * either member. Wins over `excludeShared` — asking for both never empties
+   * the list (spec `transactions`).
+   */
+  onlyShared?: boolean
+  /** «Pagó»: who loaded the shared movement. Ignored without `onlyShared`. */
+  paidBy?: 'me' | 'other'
+}
+
+/**
+ * The `p_filters` payload of the `get_movements_page` RPC for a set of filters.
+ * Pure, so the precedence rules (`onlyShared` over `excludeShared`, `paidBy`
+ * only with `onlyShared`) are pinned by a test instead of by reading the RPC.
+ */
+export function toMovementsPageFilters(filters: MovementFilters): Record<string, unknown> {
+  const monthRange =
+    !filters.from && !filters.to && filters.month ? resolveMonthRange(filters.month) : null
+  return {
+    from: filters.from ?? monthRange?.from,
+    to: filters.to ?? monthRange?.to,
+    categoryId: filters.categoryId,
+    subcategoryId: filters.subcategoryId,
+    currency: filters.currency,
+    accountId: filters.accountId,
+    type: filters.type,
+    query: filters.query,
+    amountMin: filters.amountMin,
+    amountMax: filters.amountMax,
+    excludeShared: filters.excludeShared && !filters.onlyShared ? true : undefined,
+    onlyShared: filters.onlyShared ? true : undefined,
+    paidBy: filters.onlyShared ? filters.paidBy : undefined,
+  }
 }
 
 export const DEFAULT_MOVEMENTS_LIMIT = 50
@@ -64,6 +97,20 @@ export const MOVEMENT_TYPE_KEYS: ReadonlyArray<MovementTypeFilter> = [
 export const monthOf = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 
+/**
+ * The month that a `Desde`/`Hasta` pair covers EXACTLY — from its first day to
+ * its last — or `null` for any other stretch (one bound missing, a partial
+ * month, several months). Actividad uses it twice: the chip names the month
+ * instead of the dates, and the category drill reconciles with the donut only
+ * over a whole month (spec `spending-by-category`).
+ */
+export function wholeMonthOf(from: string | null | undefined, to: string | null | undefined): string | null {
+  if (!from || !to) return null
+  const month = from.slice(0, 7)
+  const range = resolveMonthRange(month)
+  return range.from === from && range.to === to ? month : null
+}
+
 /** Shift a `YYYY-MM` month by `delta` months. */
 export const shiftMonth = (month: string, delta: number): string => {
   const [year, m] = month.split('-').map(Number)
@@ -80,7 +127,7 @@ export const shiftMonth = (month: string, delta: number): string => {
  *
  * This function serves the two account-detail surfaces (web and mobile), which
  * filter in memory because they hold the account's full history. The two feed
- * surfaces (`/transactions`, the native Movimientos tab) paginate, so their match
+ * surfaces (`/activity`, the native Movimientos tab) paginate, so their match
  * runs in the database — filtering a partial page would answer a different
  * question than the user asked.
  *

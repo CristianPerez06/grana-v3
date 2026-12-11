@@ -22,7 +22,12 @@ import {
 } from '@grana/money-logic'
 import { useShowCents } from '@/lib/preferences-context'
 import { translateCategoryLabel, translateSubcategoryLabel } from '@/lib/categories/display'
-import { resolveTone, toMovementViewInput, type FinancialMovement } from '@grana/transactions'
+import {
+  resolveTone,
+  sharedRowInfo,
+  toMovementViewInput,
+  type FinancialMovement,
+} from '@grana/transactions'
 import { toneToClass } from './tone'
 
 /** Lucide icon for the "structure" family (movements with no category). */
@@ -75,6 +80,12 @@ type Props = {
   installmentChip?: string | null
   /** Render the installment chip on its own line below the subtitle (card statement layout). */
   installmentChipBelow?: boolean
+  /**
+   * Who is looking, so a shared row can say who paid («Pagaste» / «Pagó
+   * {nombre}») and show «Tu parte» under the total (spec `shared`). Activity
+   * passes it; surfaces that only list the caller's own account omit it.
+   */
+  sharedViewer?: { currentUserId: string | null; otherName: string | null } | null
 }
 
 export const MovementRow = ({
@@ -86,6 +97,7 @@ export const MovementRow = ({
   currencyLens = null,
   installmentChip = null,
   installmentChipBelow = false,
+  sharedViewer = null,
 }: Props) => {
   const t = useTranslations('transactions')
   const tRoot = useTranslations()
@@ -137,8 +149,17 @@ export const MovementRow = ({
   const accountLabel = (name: string | null, institutionName: string | null | undefined): string =>
     institutionName?.trim() || name || '?'
 
+  const shared = sharedViewer ? sharedRowInfo(movement, sharedViewer.currentUserId) : null
+  const payerLabel = shared
+    ? shared.payer === 'me'
+      ? t('shared_row.paid_by_me')
+      : sharedViewer?.otherName
+        ? t('shared_row.paid_by_other', { name: sharedViewer.otherName })
+        : t('shared_row.paid_by_other_unknown')
+    : null
+
   // Secondary line depends on the family.
-  const secondary = ((): string | null => {
+  const familySecondary = ((): string | null => {
     if (movement.kind === 'transfer' || movement.kind === 'exchange') {
       const sourceLabel = accountLabel(movement.account_name, movement.account_institution_name)
       const destLabel = accountLabel(movement.destination_account_name, movement.destination_account_institution_name)
@@ -169,6 +190,8 @@ export const MovementRow = ({
     }
     return parts.length > 0 ? parts.join(' · ') : null
   })()
+  const secondary =
+    [payerLabel, familySecondary].filter((part): part is string => Boolean(part)).join(' · ') || null
 
   const CategoryEmoji = view.isCategorized && movement.category_icon
   const FallbackIcon =
@@ -179,7 +202,7 @@ export const MovementRow = ({
   // instead of fighting it.
   //   • With running balance (account / card statement): 2 cols on mobile
   //     (running balance hidden), 3 cols ≥md.
-  //   • Without running balance (/transactions, generic list): 2 cols, the
+  //   • Without running balance (/activity, generic list): 2 cols, the
   //     amount column sized to its content.
   const gridCls = hasRunningBalance
     ? 'grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-muted/40 transition-colors'
@@ -269,6 +292,14 @@ export const MovementRow = ({
         {view.receivedLeg && (
           <p className={`text-[13px] font-extrabold tabular-nums ${amountTone}`}>
             +{formatAmount(view.receivedLeg.amount, view.receivedLeg.currencyCode, showCents)}
+          </p>
+        )}
+        {/* Shared row: the total leads, the caller's part is the detail. */}
+        {shared?.ownShare != null && (
+          <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+            {t('shared_row.own_share', {
+              amount: formatAmount(shared.ownShare, view.currencyCode, showCents),
+            })}
           </p>
         )}
         {/* Below md the balance has no column of its own: it sits under the amount. */}

@@ -31,7 +31,7 @@ vi.mock('@/components/ui/drawer', () => ({ Drawer: () => null, useDrawerContaine
 vi.mock('@/lib/preferences-context', () => ({ useShowCents: () => false }))
 
 const { RecurrenceDetail } = await import(
-  '@/app/(app)/transactions/recurring/[id]/_components/recurrence-detail'
+  '@/app/(app)/activity/recurring/[id]/_components/recurrence-detail'
 )
 
 /** The plan from #142, with its limit corrected to the eleven cuotas it is. */
@@ -68,7 +68,7 @@ const plan = {
 } as unknown as Parameters<typeof RecurrenceDetail>[0]['rule']
 
 const show = (rule: typeof plan) =>
-  render(<RecurrenceDetail rule={rule} back={{ href: '/transactions/recurring', label: 'Recurrencias' }} />)
+  render(<RecurrenceDetail rule={rule} back={{ href: '/activity/recurring', label: 'Recurrencias' }} />)
 
 afterEach(cleanup)
 

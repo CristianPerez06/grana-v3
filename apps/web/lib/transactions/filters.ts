@@ -6,6 +6,7 @@ export {
   resolveMonthRange,
   monthOf,
   shiftMonth,
+  wholeMonthOf,
   movementMatchesText,
   SUBCATEGORY_NONE_MARKER,
   DEFAULT_MOVEMENTS_LIMIT,

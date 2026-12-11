@@ -2,55 +2,28 @@
 
 ## Purpose
 
-Define la pantalla `/dashboard` como landing universal post-login y post-onboarding, con la misma composición en web y en la app nativa (rediseño `redesign-dashboard-home-v2`). Cuatro bloques, cada uno respondiendo una pregunta del usuario en su propio lenguaje:
+Define la pantalla `/dashboard` como landing universal post-login y post-onboarding, con la misma composición en web y en la app nativa (rediseño `redesign-dashboard-home-v2`). Cinco bloques, cada uno respondiendo una pregunta del usuario en su propio lenguaje:
 
 - **"Saldo disponible total"** — cuánto tengo y dónde. Una sola card con dos zonas: la oscura con el disponible bimoneda y el reparto por cuenta ("Dónde está"), y la clara con el "Resumen del mes" (Tenías · Entró · Se fué), cuyos tres montos cierran contra el saldo de arriba por construcción.
 - **"Cuánto gastaste"** — en qué se me fue y cuánto debo todavía. Tres tiles con el gasto propio del mes partido por estado de pago (`Ya se pagó + Por pagar = Gastaste`), con desglose por miembro cuando hay actividad compartida, y una tira de ritmo contra los ingresos del mes.
 - **"Compromisos del próximo mes"** — qué se viene. Resúmenes de tarjeta que vencen en el próximo mes calendario y gastos fijos que caen en él, con lo vencido marcado aparte.
+- **"¿En qué se fue?"** — en qué categorías se fue el gasto del mes. El desglose por categoría, normado por `spending-by-category`; tocar una categoría abre Actividad filtrada.
 - **"Compartido"** — cómo estoy con el hogar. Una tira con el neto, en una sola dirección.
 
-El selector de mes del header gobierna las tres primeras (el saldo hace corte mensual); Compromisos no lo sigue, porque su ventana es el próximo mes respecto de hoy.
+El selector de mes del header gobierna las secciones mensuales (el saldo hace corte mensual); Compromisos lo sigue un mes adelante: parado en un mes, muestra el siguiente.
 
-Es read-only: toda interacción navega al módulo correspondiente. El desglose de gastos **por categoría** ya no vive acá — es superficie única de Movimientos (`spending-by-category`)— aunque el dashboard sigue consumiendo su lectura del devengado. El eye toggle de privacidad enmascara los importes en ambas plataformas.
+Es read-only: toda interacción navega al módulo correspondiente, y los atajos a Actividad llevan los filtros que explican lo que se tocó y el mes elegido. El eye toggle de privacidad enmascara los importes en ambas plataformas.
+
 ## Requirements
-### Requirement: La pantalla dashboard es la landing universal post-login y post-onboarding
-
-El sistema SHALL renderizar la pantalla principal de la app en la ruta `/dashboard` bajo el grupo `(app)`, tanto en web como en mobile. La pantalla SHALL ser la única landing tras tres flujos: login exitoso, signup confirmado con onboarding ya completado, y completar el onboarding.
-
-Ambas plataformas SHALL renderizar la misma composición en **cuatro bloques**, en orden fijo:
-
-1. **"Saldo disponible total"** — una sola card de dos zonas: zona oscura con el saldo disponible, la fila USD y el bloque "Dónde está"; zona clara con "Resumen del mes".
-2. **"Cuánto gastaste"** — los tres tiles (Gastaste / Pagaste / Te queda por pagar) y la tira de ritmo.
-3. **"Compromisos del próximo mes"** — el total comprometido con su barra apilada y los dos grupos desplegables.
-4. **"Compartido"** — la tira con el neto del Hogar, condicional a que haya actividad.
-
-El dashboard NO SHALL renderizar la sección "En qué se fue" (dona por categoría, leyenda, créditos por categoría ni toggle ARS/USD) en ninguna plataforma: esa lectura vive en la portada del módulo Movimientos. Tampoco SHALL renderizar la sección "Lo que viene" ni la card de bienvenida `WelcomeFirstMoveCard`.
-
-La sección Tarjetas NO forma parte del dashboard en ninguna plataforma; el resumen de tarjetas vive en `/cards` (web) y se navega desde el `AppMenu` → `/cards` (nativo).
-
-#### Scenario: Usuario aterriza en dashboard tras completar el onboarding
-
-- **WHEN** un usuario completa el flujo de onboarding
-- **THEN** el sistema lo redirige a `/dashboard`
-- **AND** la pantalla renderiza los cuatro bloques en orden fijo
-- **AND** NO renderiza "En qué se fue", "Lo que viene" ni la card de bienvenida
-
-#### Scenario: El desglose por categoría no se duplica en el dashboard
-
-- **WHEN** el usuario quiere ver en qué categorías se fue el gasto del mes
-- **THEN** el dashboard no ofrece esa lectura
-- **AND** la encuentra en la portada del módulo Movimientos
-
----
 
 ### Requirement: El dashboard usa un layout multi-columna en desktop (web)
-
 En desktop, el contenido del dashboard SHALL limitarse a un ancho máximo de 1080px centrado, junto a un sidebar de navegación de 248px, con una separación uniforme entre cards.
 
 La grilla SHALL organizarse en tres franjas:
 
 - **Fila 1**: la card "Saldo disponible total" a **ancho completo**.
 - **Fila 2**: dos columnas —"Cuánto gastaste" y "Compromisos del próximo mes"— con la segunda algo más ancha que la primera. Las dos cards SHALL terminar **alineadas a la misma altura**, empujando la tira de ritmo al pie de su card cuando sobra espacio.
+- **Fila 3**: la card "¿En qué se fue?" a **ancho completo**.
 - **Pie**: la tira "Compartido" a ancho completo, cuando corresponde renderizarla.
 
 Por debajo del ancho máximo de contenido, el layout SHALL colapsar a **una sola columna** y el sidebar SHALL ocultarse. El diseño mobile SHALL ser la referencia para los anchos chicos.
@@ -60,14 +33,13 @@ Por debajo del ancho máximo de contenido, el layout SHALL colapsar a **una sola
 - **WHEN** el usuario abre el dashboard en una ventana más ancha que el contenido máximo
 - **THEN** la card de saldo ocupa el ancho completo y debajo quedan "Cuánto gastaste" y "Compromisos" en dos columnas
 - **AND** las dos cards de la segunda fila terminan a la misma altura
+- **AND** debajo, "¿En qué se fue?" ocupa el ancho completo
 
 #### Scenario: Ventana angosta
 
 - **WHEN** el ancho de la ventana baja del ancho máximo de contenido
 - **THEN** las cards se apilan en una sola columna
 - **AND** el sidebar deja de renderizarse
-
----
 
 ### Requirement: El header del dashboard saluda al usuario y muestra la fecha de hoy
 
@@ -179,7 +151,7 @@ La fecha del header NO SHALL depender de esa query: SHALL calcularse en el serve
 
 #### Scenario: El header persiste durante navegación entre rutas hermanas del shell (web)
 
-- **WHEN** un usuario está en `/transactions` y navega a `/dashboard`
+- **WHEN** un usuario está en `/activity` y navega a `/dashboard`
 - **THEN** durante la transición del segmento, el header del dashboard aparece desde el primer paint del nuevo segmento (proviene de `dashboard/layout.tsx`)
 - **AND** el área del contenido muestra los skeletons shape-matched (de `dashboard/loading.tsx`) mientras el `page.tsx` resuelve
 - **AND** el header NO se reemplaza por un spinner full-screen del layout group `(app)` en ningún momento
@@ -194,12 +166,11 @@ La fecha del header NO SHALL depender de esa query: SHALL calcularse en el serve
 ---
 
 ### Requirement: El selector de mes del dashboard gobierna las secciones mensuales
-
-El dashboard SHALL exponer un selector de mes cuyo estado vive en un context client-side compartido (`DashboardMonthProvider` en web; su espejo nativo en mobile), inicializado en el mes actual derivado de `getTodayAR()`. Su **superficie es la línea de la fecha del header**, idéntica en las dos plataformas: la línea nombra el mes seleccionado y, al activarse, abre la hoja de meses (ver el requirement de la hoja). El dashboard NO SHALL renderizar el pill `‹ Mes Año ›` (`MonthNavigator`) en su header; ese componente sigue existiendo y en uso en la ruta Movimientos, que no cambia.
+El dashboard SHALL exponer un selector de mes cuyo estado vive en un context client-side compartido (`DashboardMonthProvider` en web; su espejo nativo en mobile), inicializado en el mes actual derivado de `getTodayAR()`. Su **superficie es la línea de la fecha del header**, idéntica en las dos plataformas: la línea nombra el mes seleccionado y, al activarse, abre la hoja de meses (ver el requirement de la hoja). El dashboard NO SHALL renderizar el pill `‹ Mes Año ›` (`MonthNavigator`) en su header; ese componente sigue existiendo y en uso en la home de Hogar.
 
 El selector NO SHALL ocupar alto propio: ni una fila full-width —que costaba ~44px de la pantalla donde el alto es el recurso escaso, y que la app nativa ya tuvo y descartó— ni un pill al lado de la fecha, que le robaba el ancho a una línea que necesita todo el suyo.
 
-Cambiar el mes seleccionado SHALL actualizar **en simultáneo la card de saldo completa** —el saldo, el desglose "Dónde está" y "Resumen del mes"—, la card **"Cuánto gastaste"** y la card **"Compromisos del próximo mes"**. El saldo deja de ser "de hoy": se corta al último día del mes seleccionado. Es lo que permite que los tres montos del resumen cierren contra él; dejar el saldo de hoy encima de los flujos de otro mes rompía la única verificación que la card ofrece al usuario.
+Cambiar el mes seleccionado SHALL actualizar **en simultáneo la card de saldo completa** —el saldo, el desglose "Dónde está" y "Resumen del mes"—, la card **"Cuánto gastaste"**, la card **"¿En qué se fue?"** y la card **"Compromisos del próximo mes"**. El saldo deja de ser "de hoy": se corta al último día del mes seleccionado. Es lo que permite que los tres montos del resumen cierren contra él; dejar el saldo de hoy encima de los flujos de otro mes rompía la única verificación que la card ofrece al usuario.
 
 La card de compromisos SHALL seguir al selector con un **desfasaje de un mes**: parado en el mes M, muestra los compromisos del mes **M+1** (ver el requirement de la card "Comprometido"). Ese desfasaje NO es una inconsistencia sino la condición para que los dos montos de la pantalla sean comparables: el saldo corta el último día de M y la ventana de compromisos abre el 1º de M+1, de modo que en **toda** posición del selector las dos lecturas son **disjuntas y contiguas** —sin solape y sin hueco—. Una ventana que cubriera el mismo mes M contaría compromisos cuyo pago ya salió del saldo que la card de arriba muestra.
 
@@ -210,7 +181,7 @@ La navegación de mes NO SHALL modificar la URL/ruta ni provocar una navegación
 #### Scenario: Cambiar el mes mueve la card de saldo entera
 
 - **WHEN** el usuario en agosto 2026 elige julio 2026 desde la hoja de meses
-- **THEN** el saldo, "Dónde está", "Resumen del mes" y "Cuánto gastaste" muestran julio 2026
+- **THEN** el saldo, "Dónde está", "Resumen del mes", "Cuánto gastaste" y "¿En qué se fue?" muestran julio 2026
 - **AND** el saldo es el del cierre de julio, no el de hoy
 - **AND** no hay navegación de ruta ni recarga de pantalla
 
@@ -238,7 +209,6 @@ La navegación de mes NO SHALL modificar la URL/ruta ni provocar una navegación
 - **WHEN** el usuario navega a un mes cuyos datos no están cargados
 - **THEN** cada sección mensual muestra su skeleton in-card (título y chrome visibles) mientras su fetch resuelve
 - **AND** una falla en el fetch de una sección muestra error compacto en esa sección sin romper las otras
----
 
 ### Requirement: La hoja de meses ofrece cada mes alcanzable a un toque
 
@@ -328,41 +298,6 @@ Mientras el header esté en su estado de carga (ver requirement del saludo) **o 
 - **WHEN** un usuario web en viewport `<sm` abre `/dashboard`
 - **THEN** el header NO contiene el botón "Nuevo movimiento" en ningún estado (loading o habilitado)
 - **AND** el acceso primario para registrar un movimiento en ese viewport es el FAB definido en la spec de `transactions`
-
----
-
-### Requirement: La pantalla dashboard es read-only
-
-El dashboard SHALL NOT exponer formularios, botones de creación, edición, eliminación, archivado ni confirmación de movimientos pendientes. Toda interacción que requiera modificar datos SHALL ocurrir en el módulo correspondiente (Cuentas, Tarjetas, Movimientos). Los elementos visibles en el dashboard PUEDEN ser clickeables como atajos de navegación a esos módulos, pero NO ejecutan mutaciones en sí mismos.
-
-#### Scenario: Click en el Hero navega a Cuentas (web)
-
-- **WHEN** el usuario hace click en el importe del Hero "Para gastar"
-- **THEN** el sistema navega a `/accounts`
-
-#### Scenario: Click en "Ver todas" de "Dónde está" navega a Cuentas (web)
-
-- **WHEN** el usuario hace click en el link "Ver todas" de la card "Dónde está"
-- **THEN** el sistema navega a `/accounts`
-- **AND** NO dispara ninguna mutación
-
-#### Scenario: Click en una categoría de "En qué se fue" navega a Movimientos (web)
-
-- **WHEN** el usuario hace click en una fila de la leyenda de "En qué se fue"
-- **THEN** el sistema navega a `/transactions`, que abre con el desglose completo del mes
-- **AND** NO dispara ninguna mutación
-
-#### Scenario: Toque en el Hero navega a Cuentas (mobile)
-
-- **WHEN** el usuario toca el Hero "Para gastar · hoy" en la app nativa
-- **THEN** la app navega con `useRouter().push('/accounts')` a la pantalla de cuentas
-- **AND** NO dispara ninguna mutación
-
-#### Scenario: Toque en una categoría de "En qué se fue" navega a Movimientos (mobile)
-
-- **WHEN** el usuario toca una fila de la leyenda de "En qué se fue" en la app nativa
-- **THEN** la app navega con `useRouter().push('/transactions')` a Movimientos
-- **AND** NO dispara ninguna mutación
 
 ---
 
@@ -738,8 +673,7 @@ Los bloques internos NO SHALL declarar atributos de accesibilidad (heredan al wr
 ---
 
 ### Requirement: Cada sección del dashboard rotula la pregunta que ayuda a responder
-
-Cada bloque del dashboard SHALL llevar un título que nombre la pregunta que responde, en el lenguaje del usuario y no en el del dominio: "Saldo disponible total" y "Dónde está" para cuánto tengo y dónde, "Resumen del mes" para qué pasó este mes, "Cuánto gastaste" para en qué se me fue y cuánto debo todavía, "Compromisos del próximo mes" para qué se viene, y "Compartido" para cómo estoy con el hogar.
+Cada bloque del dashboard SHALL llevar un título que nombre la pregunta que responde, en el lenguaje del usuario y no en el del dominio: "Saldo disponible total" y "Dónde está" para cuánto tengo y dónde, "Resumen del mes" para qué pasó este mes, "Cuánto gastaste" para cuánto gasté y cuánto debo todavía, "¿En qué se fue?" para en qué categorías se me fue, "Compromisos del próximo mes" para qué se viene, y "Compartido" para cómo estoy con el hogar.
 
 El título de la card de compromisos SHALL depender de la posición del navegador, en tres estados y no dos. Con `lens: 'live'` SHALL seguir siendo "Compromisos del próximo mes": es un pronóstico. Con `lens: 'snapshot'` y `windowElapsed: false` SHALL **nombrar la ventana** ("Compromisos de septiembre") y NO SHALL afirmar qué sabía el usuario al corte; la bajada SHALL declarar el punto de observación ("Al cierre de agosto"), que es lo que distingue esa posición. Con `windowElapsed: true` SHALL rotular lo que hubo que pagar en esa ventana, porque ya no anticipa nada y ahí la afirmación de registro sí es la correcta.
 
@@ -762,8 +696,6 @@ Los rótulos de los tres tiles de "Cuánto gastaste" SHALL ser verbos en pasado 
 - **AND** la bajada declara el corte ("Al cierre de agosto"), sin afirmar qué sabía el usuario ese día
 - **WHEN** el usuario navega a un mes cuya ventana ya terminó
 - **THEN** el título nombra lo que hubo que pagar en esa ventana
-
----
 
 ### Requirement: La card "Comprometido" muestra los resúmenes de tarjeta y los gastos fijos del mes próximo (lente COMPROMISO)
 
@@ -1158,7 +1090,7 @@ El dashboard SHALL renderizar una card "Cuánto gastaste" con **tres tiles** de 
 
 De ahí salen los tres montos y las dos aperturas a la vez, y la identidad se sostiene por construcción en vez de por que dos lecturas coincidan.
 
-El conjunto de movimientos que entra SHALL ser el mismo que el del desglose por categoría de Movimientos —mismo corte temporal, mismas exclusiones (la fila madre de una compra en cuotas y el pago de resumen, que cancela deuda y no es gasto nuevo), misma resolución de la parte propia—, de modo que las dos superficies nunca discrepen sobre **qué** cuenta como gasto del usuario aunque lo agrupen distinto.
+El conjunto de movimientos que entra SHALL ser el mismo que el del desglose por categoría de Actividad —mismo corte temporal, mismas exclusiones (la fila madre de una compra en cuotas y el pago de resumen, que cancela deuda y no es gasto nuevo), misma resolución de la parte propia—, de modo que las dos superficies nunca discrepen sobre **qué** cuenta como gasto del usuario aunque lo agrupen distinto.
 
 **Reintegros recibidos — cuándo y dónde.** Un reintegro SHALL contar en el mes en que **se percibió**, no en el del gasto que devuelve, y SHALL restar del cajón donde efectivamente cayó: acreditado a una cuenta baja "Ya se pagó", acreditado a un resumen baja "Por pagar". Restarlo en otro lado rompería la identidad.
 
@@ -1462,3 +1394,69 @@ La apertura SHALL existir en **ambas plataformas** y SHALL respetar la regla bim
 - **WHEN** el usuario mira el "Resumen del mes"
 - **THEN** "Tenías" no ofrece apertura
 
+### Requirement: El dashboard es la landing universal y suma el desglose por categoría
+El sistema SHALL renderizar la pantalla principal de la app en la ruta `/dashboard` bajo el grupo `(app)`, tanto en web como en mobile. La pantalla SHALL ser la única landing tras tres flujos: login exitoso, signup confirmado con onboarding ya completado, y completar el onboarding.
+
+Ambas plataformas SHALL renderizar la misma composición en **cinco bloques**, en orden fijo:
+
+1. **"Saldo disponible total"** — una sola card de dos zonas: zona oscura con el saldo disponible, la fila USD y el bloque "Dónde está"; zona clara con "Resumen del mes".
+2. **"Cuánto gastaste"** — los tres tiles (Gastaste / Pagaste / Te queda por pagar) y la tira de ritmo.
+3. **"Compromisos del próximo mes"** — el total comprometido con su barra apilada y los dos grupos desplegables.
+4. **"¿En qué se fue?"** — el desglose de gastos del mes por categoría (dona, ranking, créditos y toggles), normado por `spending-by-category`.
+5. **"Compartido"** — la tira con el neto del Hogar, condicional a que haya actividad.
+
+El dashboard es la **superficie única** del desglose por categoría: Actividad ya no lo muestra. El dashboard NO SHALL renderizar la sección "Lo que viene" ni la card de bienvenida `WelcomeFirstMoveCard`.
+
+La sección Tarjetas NO forma parte del dashboard en ninguna plataforma; el resumen de tarjetas vive en `/cards` (web) y se navega desde el `AppMenu` → `/cards` (nativo).
+
+#### Scenario: Usuario aterriza en dashboard tras completar el onboarding
+
+- **WHEN** un usuario completa el flujo de onboarding
+- **THEN** el sistema lo redirige a `/dashboard`
+- **AND** la pantalla renderiza los cinco bloques en orden fijo
+- **AND** NO renderiza "Lo que viene" ni la card de bienvenida
+
+#### Scenario: El desglose por categoría vive en el dashboard
+
+- **WHEN** el usuario quiere ver en qué categorías se fue el gasto del mes
+- **THEN** lo encuentra en la card "¿En qué se fue?" del dashboard, después de "Compromisos"
+- **AND** Actividad no muestra esa lectura
+
+### Requirement: El dashboard es read-only y sus atajos llevan a cada módulo con su contexto
+El dashboard SHALL NOT exponer formularios, botones de creación, edición, eliminación, archivado ni confirmación de movimientos pendientes. Toda interacción que requiera modificar datos SHALL ocurrir en el módulo correspondiente (Cuentas, Tarjetas, Actividad). Los elementos visibles en el dashboard PUEDEN ser clickeables como atajos de navegación a esos módulos, pero NO ejecutan mutaciones en sí mismos.
+
+Un atajo a **Actividad** SHALL llevar los filtros que explican lo que la persona tocó (ver el requirement de `transactions` «Actividad abre con los filtros que trae la dirección»), y siempre el **mes elegido en el selector**: llegar a Actividad parado en el mes actual cuando el dashboard mostraba otro rompería la lectura que la persona venía haciendo. El acceso «Ver movimientos» de "Cuánto gastaste" lleva el mes; una categoría de "¿En qué se fue?" lleva lo que norma `spending-by-category`.
+
+#### Scenario: Click en el Hero navega a Cuentas (web)
+
+- **WHEN** el usuario hace click en el importe del Hero "Para gastar"
+- **THEN** el sistema navega a `/accounts`
+
+#### Scenario: Click en "Ver todas" de "Dónde está" navega a Cuentas (web)
+
+- **WHEN** el usuario hace click en el link "Ver todas" de la card "Dónde está"
+- **THEN** el sistema navega a `/accounts`
+- **AND** NO dispara ninguna mutación
+
+#### Scenario: Click en una categoría de "¿En qué se fue?" navega a Actividad filtrada (web)
+
+- **WHEN** el usuario, parado en octubre, hace click en «Comida» en la card "¿En qué se fue?"
+- **THEN** el sistema navega a `/activity` con octubre, «Comida» y la moneda visualizada ya filtrados
+- **AND** NO dispara ninguna mutación
+
+#### Scenario: "Cuánto gastaste" lleva el mes elegido
+
+- **WHEN** el usuario, parado en octubre, toca el acceso a los movimientos de "Cuánto gastaste"
+- **THEN** Actividad abre en octubre, no en el mes actual
+
+#### Scenario: Toque en el Hero navega a Cuentas (mobile)
+
+- **WHEN** el usuario toca el Hero "Para gastar · hoy" en la app nativa
+- **THEN** la app navega con `useRouter().push('/accounts')` a la pantalla de cuentas
+- **AND** NO dispara ninguna mutación
+
+#### Scenario: Toque en una categoría de "¿En qué se fue?" navega a Actividad filtrada (mobile)
+
+- **WHEN** el usuario toca una categoría de "¿En qué se fue?" en la app nativa
+- **THEN** la app navega a Actividad con el mes, la categoría y la moneda de la card ya filtrados
+- **AND** NO dispara ninguna mutación

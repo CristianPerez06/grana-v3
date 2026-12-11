@@ -11,6 +11,7 @@ import * as SecureStore from 'expo-secure-store'
 
 export const SHOW_CENTS_KEY = 'show_cents'
 export const EYE_MASKED_KEY = 'eye_masked'
+export const SHOW_SHARED_KEY = 'show_shared'
 
 export async function getShowCents(): Promise<boolean> {
   const value = await SecureStore.getItemAsync(SHOW_CENTS_KEY)
@@ -34,4 +35,19 @@ export async function getEyeMasked(): Promise<boolean> {
 
 export async function setEyeMasked(value: boolean): Promise<void> {
   await SecureStore.setItemAsync(EYE_MASKED_KEY, value ? 'true' : 'false')
+}
+
+
+/**
+ * Whether Actividad lists shared (Compartido) movements — the toolbar toggle.
+ * A persisted view preference like web's `grana:tx:showShared`: on unless the
+ * person turned it off. Per device and per platform — see the TODO above.
+ */
+export async function getShowShared(): Promise<boolean> {
+  const value = await SecureStore.getItemAsync(SHOW_SHARED_KEY)
+  return value !== 'false'
+}
+
+export async function setShowShared(value: boolean): Promise<void> {
+  await SecureStore.setItemAsync(SHOW_SHARED_KEY, value ? 'true' : 'false')
 }

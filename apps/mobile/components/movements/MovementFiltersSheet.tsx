@@ -3,10 +3,15 @@ import { Dimensions, Modal, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { parseMoneyInput } from '@grana/validation'
 import {
+  clearSheetFilters,
   MOVEMENT_TYPE_KEYS,
+  normalizeFilters,
+  SUBCATEGORY_NONE_MARKER,
   type MovementCurrencyFilter,
+  type MovementFiltersState,
   type MovementFilterOptions,
   type MovementTypeFilter,
+  type PaidByFilter,
 } from '@grana/transactions'
 import { useT } from '../../lib/locale-context'
 import { Label } from '../ui/Label'
@@ -14,7 +19,6 @@ import { MoneyAmountInput } from '../ui/MoneyAmountInput'
 import { DateField } from '../ui/DateField'
 import { AccountAvatar } from '../ui/AccountAvatar'
 import { FormSheetBody } from '../layout/FormSheetBody'
-import type { MovementFiltersState } from '../../lib/transactions/feed-filters'
 
 type Props = {
   visible: boolean
@@ -48,6 +52,12 @@ type Props = {
    * the feed does not. Mirror of web's `showDateRange`.
    */
   showDateRange?: boolean
+  /**
+   * Offer «Compartido» and, while it is on, «Pagó: Todos · Yo · {nombre}»
+   * (spec `transactions`). Only Actividad passes it, and only when the person
+   * has a household. `otherName` is the other member's name.
+   */
+  sharedFilter?: { otherName: string | null }
 }
 
 const CURRENCY_OPTIONS: MovementCurrencyFilter[] = ['ARS', 'USD']
@@ -93,9 +103,10 @@ function Chip({
 }
 
 // Bottom-of-screen filters form for the movements lists — shared by the global
-// Movimientos feed and the account detail. Holds a local draft; Aplicar commits,
-// Limpiar resets the content filters (month + query are owned by the toolbar and
-// preserved).
+// Actividad feed and the account detail. Holds a local DRAFT (spec
+// `transactions`): nothing reaches the list until Aplicar; closing any other way
+// discards it; «Limpiar todo» clears the list's filters and closes. The search
+// is owned by the toolbar and survives both.
 //
 // The sheet is agnostic about HOW the result is applied: the feed projects it to
 // `MovementFilters` and lets the RPC filter, the account detail filters its
@@ -111,6 +122,7 @@ export function MovementFiltersSheet({
   showAccountFilter = true,
   showCurrencyFilter = true,
   showDateRange = false,
+  sharedFilter,
 }: Props) {
   const t = useT()
   const insets = useSafeAreaInsets()
@@ -123,6 +135,8 @@ export function MovementFiltersSheet({
   const [amountMax, setAmountMax] = useState(filters.amountMax != null ? String(filters.amountMax) : '')
   const [dateFrom, setDateFrom] = useState(filters.dateFrom ?? '')
   const [dateTo, setDateTo] = useState(filters.dateTo ?? '')
+  const [shared, setShared] = useState(filters.shared === true)
+  const [paidBy, setPaidBy] = useState<PaidByFilter | null>(filters.paidBy ?? null)
 
   // The sheet stays mounted so the slide-out animation survives, which means the
   // draft `useState` initializers only ever run once. Re-seed them from the
@@ -140,6 +154,8 @@ export function MovementFiltersSheet({
     setAmountMax(filters.amountMax != null ? String(filters.amountMax) : '')
     setDateFrom(filters.dateFrom ?? '')
     setDateTo(filters.dateTo ?? '')
+    setShared(filters.shared === true)
+    setPaidBy(filters.paidBy ?? null)
     /* eslint-enable react-hooks/set-state-in-effect */
     onDraftCategoryChange(filters.categoryId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -167,8 +183,17 @@ export function MovementFiltersSheet({
   const subcategoryLabel = (s: MovementFilterOptions['subcategories'][number]) =>
     s.user_id === null ? t(`subcategories.${s.canonical_name}`) : s.name
 
+  // Closing without Aplicar discards the draft — including the category the
+  // options catalog was following, which goes back to the applied one.
+  const dismiss = () => {
+    onDraftCategoryChange(filters.categoryId)
+    onClose()
+  }
+
   const apply = () => {
-    onApply({
+    // The shared rules: no subcategory without a category, no Pagó without
+    // Compartido.
+    onApply(normalizeFilters({
       ...filters,
       type,
       accountId,
@@ -179,25 +204,26 @@ export function MovementFiltersSheet({
       amountMin: amountMin.trim() ? parseMoneyInput(amountMin, { allowNegative: true }) : null,
       amountMax: amountMax.trim() ? parseMoneyInput(amountMax, { allowNegative: true }) : null,
       ...(showDateRange ? { dateFrom: dateFrom || null, dateTo: dateTo || null } : {}),
-    })
+      // «Pagó» only narrows the shared list: without Compartido it goes.
+      ...(sharedFilter ? { shared, paidBy } : {}),
+    }))
     onClose()
   }
 
-  const clear = () => {
-    setType(null)
-    setAccountId(null)
-    pickCategory(null)
-    if (showCurrencyFilter) setCurrency(null)
-    setAmountMin('')
-    setAmountMax('')
-    setDateFrom('')
-    setDateTo('')
+  // Clears the LIST's filters (not just the draft) and closes. Where the
+  // currency is the account's lens, the sheet does not offer it and does not
+  // clear it.
+  const clearAll = () => {
+    const next = clearSheetFilters(filters, { currencyIsLens: !showCurrencyFilter })
+    onDraftCategoryChange(next.categoryId)
+    onApply(next)
+    onClose()
   }
 
   return (
     <Modal
       visible={visible}
-      onRequestClose={onClose}
+      onRequestClose={dismiss}
       transparent
       animationType="slide"
       // Edge-to-edge like the main window, so the keyboard height the root
@@ -220,7 +246,7 @@ export function MovementFiltersSheet({
             nothing. No tap-swallowing wrapper is needed either: the panel
             paints after the scrim, so its touches never reach it. */}
         <Pressable
-          onPress={onClose}
+          onPress={dismiss}
           accessibilityLabel={t('transactions.filters.close')}
           style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(11,26,43,0.30)' }]}
         />
@@ -231,7 +257,7 @@ export function MovementFiltersSheet({
             <Text className="text-lg font-semibold text-text">
               {t('transactions.filters.filters_button')}
             </Text>
-            <Pressable onPress={onClose} accessibilityRole="button">
+            <Pressable onPress={dismiss} accessibilityRole="button">
               <Text className="text-sm font-medium text-emerald">
                 {t('transactions.filters.close')}
               </Text>
@@ -308,8 +334,9 @@ export function MovementFiltersSheet({
             )}
 
             {/* Subcategory — the catalog serves the drafted category's, so the
-                block appears as soon as a category is picked */}
-            {categoryId && subcategories.length > 0 && (
+                block appears as soon as a category is picked. «Sin
+                subcategoría» is always offered, as on web. */}
+            {categoryId && (
               <View className="gap-2">
                 <Label>{t('transactions.filters.subcategory')}</Label>
                 <View className="flex-row flex-wrap gap-2">
@@ -326,6 +353,11 @@ export function MovementFiltersSheet({
                       onPress={() => setSubcategoryId(sub.id)}
                     />
                   ))}
+                  <Chip
+                    label={t('transactions.filters.no_subcategory')}
+                    active={subcategoryId === SUBCATEGORY_NONE_MARKER}
+                    onPress={() => setSubcategoryId(SUBCATEGORY_NONE_MARKER)}
+                  />
                 </View>
               </View>
             )}
@@ -350,6 +382,45 @@ export function MovementFiltersSheet({
                 ))}
               </View>
             </View>
+            )}
+
+            {/* Compartido + Pagó — Actividad with a household only */}
+            {sharedFilter && (
+              <View className="gap-2">
+                <Label>{t('transactions.filters.shared')}</Label>
+                <View className="flex-row flex-wrap gap-2">
+                  <Chip
+                    label={t('transactions.filters.shared')}
+                    active={shared}
+                    onPress={() => {
+                      setShared(!shared)
+                      if (shared) setPaidBy(null)
+                    }}
+                  />
+                </View>
+              </View>
+            )}
+            {sharedFilter && shared && (
+              <View className="gap-2">
+                <Label>{t('transactions.filters.paid_by')}</Label>
+                <View className="flex-row flex-wrap gap-2">
+                  <Chip
+                    label={t('transactions.filters.all_masc')}
+                    active={paidBy === null}
+                    onPress={() => setPaidBy(null)}
+                  />
+                  <Chip
+                    label={t('transactions.filters.paid_by_me')}
+                    active={paidBy === 'me'}
+                    onPress={() => setPaidBy('me')}
+                  />
+                  <Chip
+                    label={sharedFilter.otherName || t('transactions.filters.paid_by_other_fallback')}
+                    active={paidBy === 'other'}
+                    onPress={() => setPaidBy('other')}
+                  />
+                </View>
+              </View>
             )}
 
             {/* Date range — only where there is no month navigator */}
@@ -391,12 +462,12 @@ export function MovementFiltersSheet({
             {/* Footer */}
             <View className="flex-row items-center gap-3 pt-1">
               <Pressable
-                onPress={clear}
+                onPress={clearAll}
                 accessibilityRole="button"
                 className="rounded-xl bg-border-soft px-4 py-3"
               >
                 <Text className="text-sm font-semibold text-text">
-                  {t('transactions.filters.clear')}
+                  {t('transactions.filters.clear_all')}
                 </Text>
               </Pressable>
               <Pressable

@@ -17,7 +17,7 @@ export const TeaserSection = async () => {
 
   return (
     <Link
-      href="/transactions/recurring"
+      href="/activity/recurring"
       className="flex items-center gap-3.5 rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:bg-muted/40"
     >
       <span

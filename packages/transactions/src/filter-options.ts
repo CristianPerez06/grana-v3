@@ -2,7 +2,7 @@ import type { GranaDbClient } from '@grana/backend'
 import { resolveAccountAvatar, type ResolvedAccountAvatar } from '@grana/ui-contracts'
 
 // Option catalog for the movement filters sheet, shared by every surface that
-// offers one: the web `/transactions` feed, the web account detail, the mobile
+// offers one: the web `/activity` feed, the web account detail, the mobile
 // Movimientos tab and the mobile account detail.
 //
 // The options come from the CATALOG (active accounts + active categories), not

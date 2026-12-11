@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
+import { activityHref } from '@grana/transactions'
 import type { BalanceCurrency } from '@grana/money-logic'
 import { fmtMoney } from '../_components/money'
 
@@ -26,11 +28,14 @@ export function SpendingBreakdown({
   slices,
   movements,
   fallbackLabel,
+  month,
   className = 'mt-5 border-t border-navy-border pt-4',
 }: {
   slices: Record<BalanceCurrency, BreakdownSlice[]>
   movements: BreakdownMovement[]
   fallbackLabel: string
+  /** `YYYY-MM` of the month on screen, carried to Actividad by «Ver todos». */
+  month: string
   /**
    * The section's own chrome — the rule that separates it from what precedes it.
    * A prop because the separator's SIDE depends on the layout the caller chose:
@@ -122,24 +127,17 @@ export function SpendingBreakdown({
             })}
           </div>
 
-          {/* The month's full list, reserved. The movements list cannot filter a
-              household yet (no "only shared" filter, and it reads nothing from
-              the URL), so the access exists disabled rather than navigating to a
-              screen that would show the wrong rows. The "soon" label is VISIBLE
-              text, not a tooltip: there is no hover on a phone, and a dead
-              control with no explanation reads as a broken one. */}
+          {/* The month's full list: Actividad with «Compartido» on and this
+              month, so both members' shared movements are there (spec
+              `shared`). */}
           <div className="mt-3 border-t border-navy-border pt-3">
-            <button
-              type="button"
-              disabled
-              aria-disabled
-              className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-white/5 py-2 text-[12.5px] font-bold text-navy-muted"
+            <Link
+              href={activityHref({ month, shared: true })}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/5 py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-white/10"
             >
               {t('dashboard.view_all')}
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">
-                {t('dashboard.soon')}
-              </span>
-            </button>
+              <ChevronRight size={13} aria-hidden />
+            </Link>
           </div>
         </>
       )}

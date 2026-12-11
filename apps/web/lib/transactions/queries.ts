@@ -66,7 +66,7 @@ export async function getTransactions(
 export { getGlobalMovements, getGlobalMovementsPage, hasAnyTransaction } from '@grana/transactions'
 
 // The transaction-graph detail reads (detail + installment family + expense
-// reimbursements) now live in `@grana/transactions` (the mobile `/transactions/[txId]`
+// reimbursements) now live in `@grana/transactions` (the mobile `/activity/[txId]`
 // screen is the second consumer). Re-exported here so web keeps importing them from
 // `@/lib/transactions/queries` unchanged — same select shape and RLS path.
 export {

@@ -4,14 +4,13 @@ import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useQueries, useQuery } from '@tanstack/react-query'
+import { computeRunningBalances, type RunningBalanceRow } from '@grana/money-logic'
 import {
-  computeRunningBalances,
-  legInCurrency,
-  resolveMovementView,
-  type BalanceCurrency,
-  type RunningBalanceRow,
-} from '@grana/money-logic'
-import { toMovementViewInput } from '@grana/transactions'
+  clearEmptyState,
+  emptyVariant,
+  filtersSkipRows,
+  movementMatchesFilters,
+} from '@grana/transactions'
 import { MovementList } from '@/lib/transactions/components/movement-list'
 import { MovementListSkeleton } from '@/lib/transactions/components/movement-list-skeleton'
 import { Button } from '@/components/ui/button'
@@ -22,15 +21,6 @@ import { getRecurrenceLinkedTransactionIds } from '@/lib/recurrences/queries'
 import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
-import {
-  hasActiveContentFilters,
-  hasActiveSearch,
-  type TransactionsFilters,
-} from '@/lib/transactions/filters-state'
-import {
-  movementMatchesText,
-  SUBCATEGORY_NONE_MARKER,
-} from '@/lib/transactions/filters'
 import {
   INITIAL_BALANCE_ID_PREFIX,
   isInitialBalanceMovement,
@@ -45,67 +35,6 @@ type Props = {
   accountId: string
 }
 
-/** Empty-state variant: which message + action to show when the visible list is empty. */
-function resolveEmptyVariant(filters: TransactionsFilters): 'none' | 'search' | 'filter' {
-  // The currency is the account's lens (ARS | USD pills), not a filter to clear.
-  if (hasActiveContentFilters({ ...filters, currency: null }) || filters.customRange) return 'filter'
-  if (hasActiveSearch(filters)) return 'search'
-  return 'none'
-}
-
-/**
- * Apply the user-facing filters to the account's movement history in display
- * order (most-recent first). Mirrors the in-memory filtering the legacy
- * `page.tsx` used to do server-side; doing it client-side avoids a second
- * server roundtrip (the ascending history is already loaded for the running
- * balance).
- */
-function applyAccountFilters(
-  movements: FinancialMovement[],
-  filters: TransactionsFilters,
-  range: { from?: string; to?: string },
-  accountId: string,
-  lens: BalanceCurrency | null,
-): FinancialMovement[] {
-  return movements.filter((m) => {
-    if (range.from && m.date < range.from) return false
-    if (range.to && m.date > range.to) return false
-    if (filters.type && m.kind !== filters.type) return false
-    // The currency lens keeps every movement with a leg in that currency for
-    // THIS account — a same-account exchange belongs to both ledgers.
-    if (lens) {
-      const view = resolveMovementView(toMovementViewInput(m), { kind: 'account', accountId })
-      if (!legInCurrency(view, lens)) return false
-    }
-    if (filters.categoryId && m.category_id !== filters.categoryId) return false
-    if (filters.subcategoryId) {
-      if (filters.subcategoryId === SUBCATEGORY_NONE_MARKER) {
-        if (m.subcategory_id) return false
-      } else if (m.subcategory_id !== filters.subcategoryId) {
-        return false
-      }
-    }
-    if (filters.amountMin != null && m.amount < filters.amountMin) return false
-    if (filters.amountMax != null && m.amount > filters.amountMax) return false
-    if (filters.query && !movementMatchesText(m, filters.query)) return false
-    return true
-  })
-}
-
-/** Resolve the date range for the current filter state: the «Desde / Hasta» range, if any. */
-function resolveRange(filters: TransactionsFilters): { from?: string; to?: string } {
-  // The account detail has no month navigator: its movements read as one
-  // continuous list. Only an explicit «Desde / Hasta» narrows the dates.
-  if (filters.customRange) {
-    return {
-      from: filters.customRange.from,
-      to: filters.customRange.to,
-    }
-  }
-  return {}
-}
-
-
 /**
  * Client container for the account-scoped movement list. One server query
  * loads the full ascending history (the running balance source); the visible
@@ -115,7 +44,7 @@ function resolveRange(filters: TransactionsFilters): { from?: string; to?: strin
  * running balance would be misleading).
  */
 export function MovementListAccountContainer({ accountId }: Props) {
-  const { filters, dispatch } = useTransactionsFilters()
+  const { filters, limit, apply, loadMore } = useTransactionsFilters()
   const drawer = useMovementDrawer()
   const tCommon = useTranslations('common')
   const tAccounts = useTranslations('accounts')
@@ -194,21 +123,21 @@ export function MovementListAccountContainer({ accountId }: Props) {
     return ascending.reverse()
   }, [ascendingQ.data, accountQ.data, accountId, tAccounts])
 
-  const range = useMemo(() => resolveRange(filters), [filters])
-
   // Currency lens: an account that uses both currencies shows one ledger at a
   // time (ARS by default); the ARS | USD pills next to the «Movimientos» title
   // switch it. A one-currency account has no pills and its lens is that one.
-  const { lens } = useAccountCurrencyLens(accountId)
+  const { lens, show: currencyIsLens } = useAccountCurrencyLens(accountId)
 
+  // In memory: the full history is already loaded for the running balance. The
+  // match is the shared one, the same native's account detail runs.
   const filteredMovements = useMemo(
-    () => applyAccountFilters(allDisplayMovements, filters, range, accountId, lens),
-    [allDisplayMovements, filters, range, accountId, lens],
+    () => allDisplayMovements.filter((m) => movementMatchesFilters(m, filters, { accountId, lens })),
+    [allDisplayMovements, filters, accountId, lens],
   )
 
   const pagedMovements = useMemo(
-    () => filteredMovements.slice(0, filters.limit),
-    [filteredMovements, filters.limit],
+    () => filteredMovements.slice(0, limit),
+    [filteredMovements, limit],
   )
   const hasMore = filteredMovements.length > pagedMovements.length
 
@@ -234,14 +163,13 @@ export function MovementListAccountContainer({ accountId }: Props) {
     )
   }
 
-  const variant = resolveEmptyVariant(filters)
+  const surface = { currencyIsLens, showAccountFilter: false, surface: 'account' as const }
+  const variant = emptyVariant(filters, surface)
   const recurrenceLinkedIds = linkedQ.data ? new Set(linkedQ.data) : undefined
   // Content filters AND a text search skip rows, so a running balance over what
   // is left would be wrong: hide it. The currency is the exception — it is the
   // lens, and it skips no row of the ledger whose balance is shown.
-  const skipsRows =
-    hasActiveContentFilters({ ...filters, currency: null }) || hasActiveSearch(filters)
-  const showRunningBalance = !skipsRows ? running : null
+  const showRunningBalance = !filtersSkipRows(filters) ? running : null
 
   return (
     <div id="movement-list" className="scroll-mt-6 flex flex-col gap-6">
@@ -257,18 +185,8 @@ export function MovementListAccountContainer({ accountId }: Props) {
           variant,
           query: filters.query,
           onAdd: drawer ? () => drawer.openCreate(accountId) : undefined,
-          onClear:
-            variant === 'filter'
-              ? () => {
-                  // Clear the filters and the date range, but keep the ledger
-                  // being looked at (the ARS | USD lens is not a filter).
-                  dispatch({ type: 'clearFilters' })
-                  dispatch({ type: 'setCustomRange', range: null })
-                  if (filters.currency) dispatch({ type: 'setCurrency', currency: filters.currency })
-                }
-              : variant === 'search'
-                ? () => dispatch({ type: 'clearSearch' })
-                : undefined,
+          // Shared clearing; the ARS | USD lens is not a filter and stays.
+          onClear: variant === 'none' ? undefined : () => apply(clearEmptyState(filters, surface)),
           // Welcome / month-empty differentiation requires a separate "has any
           // ever" probe; the legacy /accounts/[id] never offered it either,
           // so the MovementList component's default copy applies.
@@ -282,7 +200,7 @@ export function MovementListAccountContainer({ accountId }: Props) {
               href="#"
               onClick={(e) => {
                 e.preventDefault()
-                dispatch({ type: 'incrementLimit' })
+                loadMore()
               }}
             >
               {tCommon('load_more')}
