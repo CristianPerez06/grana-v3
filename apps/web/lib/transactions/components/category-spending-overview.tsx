@@ -35,7 +35,7 @@ const DRILL_LOCK_MS = 380
 
 /**
  * When provided, every navigation interaction routes through these callbacks
- * instead of through `<Link>`s on the URL props. The shell on /transactions
+ * instead of through `<Link>`s on the URL props. The shell on /activity
  * uses this to drive its React-state filters; legacy callers that still
  * navigate via URL leave it undefined and the URL props apply.
  */
@@ -71,6 +71,11 @@ type Props = {
   month: string
   /** Optional controller; when present, click handlers replace the URL links. */
   controller?: CategorySpendingOverviewController
+  /**
+   * Hide the card's own ‹ month › control. The dashboard does: its month comes
+   * from the header's date line, the screen's single month control.
+   */
+  hideMonthNav?: boolean
   /**
    * Parent category id when the donut is in the in-category subcategory mode
    * (expenses only). Used to build each row's href so it drills into the parent
@@ -142,12 +147,12 @@ const buildRowHref = (
   if (!categoryId) return null
   const { month, currency, mode, parentCategoryId } = ctx
   if (mode === 'ingresos') {
-    return `/transactions?month=${month}&category=${categoryId}&type=income&currency=${currency}&overview=ingresos`
+    return `/activity?month=${month}&category=${categoryId}&type=income&currency=${currency}&overview=ingresos`
   }
   if (parentCategoryId) {
-    return `/transactions?month=${month}&category=${parentCategoryId}&subcategory=${categoryId}&currency=${currency}`
+    return `/activity?month=${month}&category=${parentCategoryId}&subcategory=${categoryId}&currency=${currency}`
   }
-  return `/transactions?month=${month}&category=${categoryId}&currency=${currency}`
+  return `/activity?month=${month}&category=${categoryId}&currency=${currency}`
 }
 
 // ── Animated donut SVG ────────────────────────────────────────────────────────
@@ -224,6 +229,7 @@ const AnimatedDonut = ({ parentSlices, childSlices, childrenVisible, size = 200 
 
 export const CategorySpendingOverview = ({
   monthLabel,
+  hideMonthNav = false,
   prevHref,
   nextHref,
   currency,
@@ -542,7 +548,7 @@ export const CategorySpendingOverview = ({
           {breadcrumb}
           <p className="text-sm font-medium text-text-soft">{labels.subtitle}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className={`${hideMonthNav ? 'hidden' : 'flex'} shrink-0 items-center gap-2`}>
           {controller ? (
             <button
               type="button"

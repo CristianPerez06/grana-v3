@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { activityHref } from '@grana/transactions'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { Clock, CreditCard, ShoppingBag } from 'lucide-react'
@@ -183,7 +184,10 @@ export const SpentCard = ({ otherName }: Props) => {
           {t('title')}
         </h2>
         <Link
-          href="/transactions"
+          // The month chosen in the header travels with it (spec `dashboard`).
+          href={activityHref({
+            month: `${selected.year}-${String(selected.month).padStart(2, '0')}`,
+          })}
           className="shrink-0 whitespace-nowrap rounded text-[13px] font-bold text-emerald-deep transition-colors hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('view_detail')} ›

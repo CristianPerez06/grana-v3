@@ -1,4 +1,5 @@
 import { getTodayAR } from '@/lib/date'
+import type { ActivityParams, PaidByFilter } from '@grana/transactions'
 import {
   DEFAULT_MOVEMENTS_LIMIT,
   MAX_MOVEMENTS_LIMIT,
@@ -39,6 +40,14 @@ export type TransactionsFilters = {
    * and does not count toward "active filters". Defaults to `true`.
    */
   showShared: boolean
+  /**
+   * The «Compartido» filter: only the household's shared movements, loaded by
+   * either member. A chip-removable content filter (unlike `showShared`), and it
+   * wins over `showShared` while on. Spec `transactions`.
+   */
+  shared: boolean
+  /** «Pagó»: only meaningful with `shared`; the reducer drops it otherwise. */
+  paidBy: PaidByFilter | null
   limit: number
 }
 
@@ -55,6 +64,8 @@ export type TransactionsFiltersAction =
   | { type: 'setSubcategory'; subcategoryId: string | null }
   | { type: 'setQuery'; query: string }
   | { type: 'setShowShared'; value: boolean }
+  | { type: 'setShared'; value: boolean }
+  | { type: 'setPaidBy'; paidBy: PaidByFilter | null }
   | { type: 'setAmountRange'; min: number | null; max: number | null }
   | { type: 'setLimit'; limit: number }
   | { type: 'incrementLimit' }
@@ -86,7 +97,34 @@ export function createInitialFilters(
     amountMin: null,
     amountMax: null,
     showShared: options.showShared ?? true,
+    shared: false,
+    paidBy: null,
     limit: DEFAULT_MOVEMENTS_LIMIT,
+  }
+}
+
+/**
+ * The initial state of an Activity visit that arrived with filters in its
+ * address (spec `transactions`: «Actividad abre con los filtros que trae la
+ * dirección»). The params are read ONCE, here; nothing writes back to the
+ * address afterwards. `params` must already be validated (parsed, and pruned
+ * against the person's catalog).
+ */
+export function seedFilters(
+  params: ActivityParams,
+  options: { today?: Date; showShared?: boolean } = {},
+): TransactionsFilters {
+  const base = createInitialFilters(options)
+  return {
+    ...base,
+    month: params.month ?? base.month,
+    currency: params.currency ?? null,
+    type: params.type ?? null,
+    categoryId: params.categoryId ?? null,
+    subcategoryId: params.categoryId ? (params.subcategoryId ?? null) : null,
+    accountId: params.accountId ?? null,
+    shared: params.shared === true,
+    paidBy: params.shared ? (params.paidBy ?? null) : null,
   }
 }
 
@@ -165,6 +203,18 @@ export function transactionsFiltersReducer(
       // Persisted view preference (not a chip filter). Reset the page limit so
       // pagination restarts cleanly when the visible set changes.
       return { ...state, showShared: action.value, limit: DEFAULT_MOVEMENTS_LIMIT }
+    case 'setShared':
+      // Turning «Compartido» off takes «Pagó» with it: who paid only narrows
+      // the shared list.
+      return {
+        ...state,
+        shared: action.value,
+        paidBy: action.value ? state.paidBy : null,
+        limit: DEFAULT_MOVEMENTS_LIMIT,
+      }
+    case 'setPaidBy':
+      if (!state.shared) return state
+      return { ...state, paidBy: action.paidBy, limit: DEFAULT_MOVEMENTS_LIMIT }
     case 'setAmountRange':
       return {
         ...state,
@@ -190,6 +240,8 @@ export function transactionsFiltersReducer(
         currency: null,
         amountMin: null,
         amountMax: null,
+        shared: false,
+        paidBy: null,
         limit: DEFAULT_MOVEMENTS_LIMIT,
       }
     case 'clearAll':
@@ -203,6 +255,8 @@ export function transactionsFiltersReducer(
         currency: null,
         amountMin: null,
         amountMax: null,
+        shared: false,
+        paidBy: null,
         query: '',
         limit: DEFAULT_MOVEMENTS_LIMIT,
       }
@@ -225,7 +279,9 @@ export function hasActiveContentFilters(filters: TransactionsFilters): boolean {
       filters.subcategoryId ||
       filters.currency != null ||
       filters.amountMin != null ||
-      filters.amountMax != null,
+      filters.amountMax != null ||
+      filters.shared ||
+      filters.paidBy != null,
   )
 }
 
@@ -267,5 +323,11 @@ export function adaptFiltersForQuery(
   // Only project the constraint when shared movements are hidden; when shown
   // (default) the field stays absent so the queryKey matches the legacy shape.
   if (!filters.showShared) out.excludeShared = true
+  // «Compartido» wins over the hide-shared preference; `toMovementsPageFilters`
+  // drops `excludeShared` from the RPC payload while it is on.
+  if (filters.shared) {
+    out.onlyShared = true
+    if (filters.paidBy) out.paidBy = filters.paidBy
+  }
   return out
 }

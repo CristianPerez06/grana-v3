@@ -35,7 +35,7 @@ export const cardPeriodTransactionToMovement = (tx: CardTx): FinancialMovement =
     subcategory_name: tx.subcategory?.name ?? null,
     subcategory_canonical_name: tx.subcategory?.canonical_name ?? null,
     subcategory_is_system: tx.subcategory != null && tx.subcategory.user_id === null,
-    detail_href: `/transactions/${tx.id}`,
+    detail_href: `/activity/${tx.id}`,
     review_flags: [] as never[],
     // The card-statement pane does not surface the shared marker (the global
     // movements list does); the card-period query doesn't carry is_shared.

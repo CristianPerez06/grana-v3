@@ -1,6 +1,6 @@
 import type { MovementFilters as MovementFiltersState } from './filters'
 
-// Canonical TanStack Query keys for the /transactions route, plus the few
+// Canonical TanStack Query keys for the /activity route, plus the few
 // cross-route keys it consumes (accounts, categories, household). Single source
 // so consumers (`useQuery` callers and the invalidation helpers in PR 3) share
 // exact prefixes without drifting. Keys are arrays — TanStack treats them
@@ -14,7 +14,7 @@ export const QUERY_KEYS = {
   // App start date (user signup) — the floor for the movement date picker.
   appStartDate: ['profile', 'app-start-date'] as const,
 
-  // /transactions sections. Keyed on the projected query shape + limit so
+  // /activity sections. Keyed on the projected query shape + limit so
   // unrelated React state (overview mode, etc.) does not invalidate the cache.
   transactionsPage: (limit: number, filters: MovementFiltersState) =>
     ['transactions', 'page', limit, filters] as const,

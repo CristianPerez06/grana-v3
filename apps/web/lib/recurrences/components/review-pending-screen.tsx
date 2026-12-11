@@ -19,7 +19,7 @@ type Props = {
 }
 
 /**
- * The «Vencimientos por revisar» screen (`/transactions/recurring/review`).
+ * The «Vencimientos por revisar» screen (`/activity/recurring/review`).
  *
  * Reads the pending occurrences on the client, under the SAME key the alerts
  * on the dashboard, Movimientos and the hub use — so resolving here and going

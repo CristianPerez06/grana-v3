@@ -10,6 +10,7 @@ import { DashboardHeader } from '../../../components/dashboard/DashboardHeader'
 import { DashboardMonthProvider } from '../../../components/dashboard/DashboardMonthContext'
 import { SharedStrip } from '../../../components/dashboard/SharedStrip'
 import { SpentCard } from '../../../components/dashboard/SpentCard'
+import { SpendingOverviewContainer } from '../../../components/dashboard/SpendingOverviewContainer'
 import { SaveSuggestionStrip } from '../../../components/savings/SaveSuggestionStrip'
 import { ReviewPendingAlert } from '../../../components/recurrences/ReviewPendingAlert'
 import { QuickAddFab } from '../../../components/transactions/QuickAddFab'
@@ -76,8 +77,9 @@ export default function DashboardScreen() {
           {/* Each section owns its query and its in-card loading/error state;
               the shell only places them. A slow or failing section never
               blocks the others. */}
-          {/* Same four blocks as web, in the same order, single column:
-              saldo → cuánto gastaste → compromisos → compartido. */}
+          {/* Same five blocks as web, in the same order, single column:
+              saldo → cuánto gastaste → compromisos → en qué se fue →
+              compartido. */}
           <View className="flex-col gap-3">
             {/* Vencimientos por revisar. Va en el INICIO porque es donde
                 empieza la sesión: vivía solo en Movimientos y en el hub, así
@@ -96,6 +98,7 @@ export default function DashboardScreen() {
             <BalanceCard todayISO={formatDateISO(today)} />
             <SpentCard />
             <CommittedSection />
+            <SpendingOverviewContainer />
             <SharedStrip />
           </View>
         </ScrollView>

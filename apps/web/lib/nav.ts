@@ -27,7 +27,7 @@ const CHROMELESS_SECTIONS: readonly string[] = ['/accounts', '/cards', '/savings
  * `home` section is web's `shared`.
  */
 const CHROMELESS_SCREENS: readonly string[] = [
-  '/transactions/new',
+  '/activity/new',
   '/shared/settle',
   '/shared/settings',
   '/shared/cuenta-corriente',

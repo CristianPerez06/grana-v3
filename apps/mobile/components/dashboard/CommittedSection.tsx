@@ -153,7 +153,7 @@ export const CommittedSection = () => {
         amount: item.amount,
       })),
       emptyMessage: t('dashboard.committed.recurring_empty'),
-      link: { href: '/transactions/recurring', label: t('dashboard.committed.view_fixed') },
+      link: { href: '/activity/recurring', label: t('dashboard.committed.view_fixed') },
     },
   ]
 

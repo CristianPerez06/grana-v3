@@ -319,7 +319,7 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
             todayISO={todayISO}
             runningBalances={showRunningBalance ? running.snapshots : null}
             currencyLens={lens}
-            onPressMovement={(m) => router.push(`/transactions/${m.id}`)}
+            onPressMovement={(m) => router.push(`/activity/${m.id}`)}
           />
         </View>
       )}

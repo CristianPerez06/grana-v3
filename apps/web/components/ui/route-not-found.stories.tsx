@@ -52,7 +52,7 @@ export const Transactions: Story = {
   args: {
     title: ns.transactions.title,
     description: ns.transactions.description,
-    backHref: '/transactions',
+    backHref: '/activity',
     backLabel: ns.transactions.back_label,
   },
 }

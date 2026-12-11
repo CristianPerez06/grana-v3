@@ -1,7 +1,7 @@
 // Loading skeleton for the global movement list. Mirrors the anatomy of
 // `MovementRow` post-redesign (3-col grid desktop / 2-col mobile, day groups
 // separated by border-top) so the page does not jolt when real data lands.
-// Used as the Suspense fallback in `/transactions` page.tsx and other ledger
+// Used as the Suspense fallback in `/activity` page.tsx and other ledger
 // hosts; never imported directly by users.
 
 const SkeletonRow = () => (

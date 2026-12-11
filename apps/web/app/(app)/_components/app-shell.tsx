@@ -20,7 +20,7 @@ import { logoutAction } from "@/app/_actions/logout";
 import { setSidebarCollapsed as setSidebarCollapsedAction } from "@/app/_actions/preferences";
 import { GranaIsotype, GranaLogo } from "@/components/ui/grana-logo";
 import { MaterializationNotice } from '@/lib/recurrences/components/materialization-notice'
-import { MovementDrawerLoader } from "@/app/(app)/transactions/_components/movement-drawer-loader";
+import { MovementDrawerLoader } from "@/app/(app)/activity/_components/movement-drawer-loader";
 import { AppMenu } from "./app-menu";
 import { ProfileBlock } from "./profile-block";
 import { TabBar } from "./tab-bar";
@@ -36,7 +36,7 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/accounts", labelKey: "accounts", icon: Wallet },
   { href: "/cards", labelKey: "cards", icon: CreditCard },
-  { href: "/transactions", labelKey: "movements", icon: List },
+  { href: "/activity", labelKey: "movements", icon: List },
   { href: "/savings", labelKey: "savings", icon: PiggyBank },
   // `nav.home` ("Hogar"), not `nav.shared` ("Compartido"): the tab bar and this
   // sidebar point at the same place, so they say the same word.

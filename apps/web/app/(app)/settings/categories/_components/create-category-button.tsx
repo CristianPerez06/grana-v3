@@ -25,7 +25,7 @@ export function CreateCategoryButton() {
   const [formInstance, setFormInstance] = useState(0)
 
   // Same key the transactions header and drawer loader use, so this costs no
-  // extra fetch once the user has been through /transactions. Gates the "Es
+  // extra fetch once the user has been through /activity. Gates the "Es
   // del hogar" switch: without a household there is nothing to put it into.
   const householdQuery = useQuery({
     queryKey: QUERY_KEYS.householdDetail,

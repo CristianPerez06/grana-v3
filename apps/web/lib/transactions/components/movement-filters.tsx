@@ -24,7 +24,7 @@ import {
 
 /**
  * Controller delegates every filter mutation to the caller. Required: the
- * /transactions and /accounts/[id] shells both pass one, plugging filter
+ * /activity and /accounts/[id] shells both pass one, plugging filter
  * mutations into their reducer.
  */
 export type MovementFiltersController = {
@@ -116,6 +116,19 @@ type MovementFiltersProps = {
    */
   sharedToggle?: { active: boolean; onToggle: () => void }
   /**
+   * The «Compartido» content filter and its «Pagó» sub-filter (spec
+   * `transactions`). Only Actividad passes it. `available` says whether the sheet
+   * offers it (the person has a household); its chips render whenever the filter
+   * is on, so one that arrived in the address can always be removed.
+   */
+  sharedFilter?: {
+    available: boolean
+    /** The other member's name, for «Pagó: {nombre}». */
+    otherName: string | null
+    onSetShared: (value: boolean) => void
+    onSetPaidBy: (paidBy: 'me' | 'other' | null) => void
+  }
+  /**
    * When true the toolbar (search / filter sheet / chip clears / clear-all)
    * renders visually disabled and stops accepting clicks. The shell uses this
    * while the movement list query is pending so the user gets clear feedback
@@ -156,6 +169,7 @@ export const MovementFilters = ({
   showMonthNav = true,
   controller,
   sharedToggle,
+  sharedFilter,
   disabled = false,
 }: MovementFiltersProps) => {
   const t = useTranslations('transactions')
@@ -269,7 +283,7 @@ export const MovementFilters = ({
   }, [search])
 
   // Month navigation (used only when the parent asks for it; the spending
-  // overview card owns the canonical nav on /transactions).
+  // overview card owns the canonical nav on /activity).
   const month = filters.month ?? monthOf(getTodayAR())
   const isCustomRange = filters.month == null
   // «Noviembre 2026» / «Nov 2026» — same words as the native app's month nav.
@@ -289,9 +303,14 @@ export const MovementFilters = ({
     setParams({ month: next, from: null, to: null })
 
   const hasDateRange = showDateRange && (filters.from != null || filters.to != null)
+  const sharedOn = sharedFilter != null && filters.onlyShared === true
+  const paidBy = sharedOn ? (filters.paidBy ?? null) : null
+  const otherLabel = sharedFilter?.otherName || t('filters.paid_by_other_fallback')
   const count =
     activeContentCount(showCurrencyFilter ? filters : { ...filters, currency: undefined }) +
-    (hasDateRange ? 1 : 0)
+    (hasDateRange ? 1 : 0) +
+    (sharedOn ? 1 : 0) +
+    (paidBy ? 1 : 0)
 
   // Active-filter chips derived from the URL state.
   const chips: Array<{ key: string; label: string; clear: () => void }> = []
@@ -365,6 +384,21 @@ export const MovementFilters = ({
       clear: () => controller.onSetCustomRange?.(null),
     })
   }
+  if (sharedOn)
+    chips.push({
+      key: 'shared',
+      label: t('filters.shared'),
+      // Removing «Compartido» takes «Pagó» with it (the reducer enforces it).
+      clear: () => sharedFilter.onSetShared(false),
+    })
+  if (paidBy)
+    chips.push({
+      key: 'paid_by',
+      label: t('filters.active_chip_paid_by', {
+        who: paidBy === 'me' ? t('filters.paid_by_me') : otherLabel,
+      }),
+      clear: () => sharedFilter?.onSetPaidBy(null),
+    })
   if (filters.amountMin != null)
     chips.push({
       key: 'amount_min',
@@ -499,7 +533,7 @@ export const MovementFilters = ({
                 </span>
               ) : (
                 <Link
-                  href="/transactions/recurring"
+                  href="/activity/recurring"
                   className={iconButtonCls}
                   aria-label={t('header.see_recurrences')}
                 >
@@ -710,6 +744,56 @@ export const MovementFilters = ({
                   })}
                 </div>
               </div>
+              )}
+
+              {sharedFilter?.available && (
+                <div className="flex flex-col gap-2">
+                  <Label>{t('filters.shared')}</Label>
+                  <button
+                    type="button"
+                    aria-pressed={sharedOn}
+                    onClick={() => sharedFilter.onSetShared(!sharedOn)}
+                    className={`h-11 rounded-[12px] border text-sm font-semibold transition-colors ${
+                      sharedOn
+                        ? 'border-emerald bg-emerald text-white'
+                        : 'border-border bg-card text-text-muted hover:bg-muted/40'
+                    }`}
+                  >
+                    {t('filters.shared')}
+                  </button>
+                </div>
+              )}
+
+              {sharedFilter?.available && sharedOn && (
+                <div className="flex flex-col gap-2">
+                  <Label>{t('filters.paid_by')}</Label>
+                  <div className="flex items-center gap-2">
+                    {(
+                      [
+                        [null, t('filters.all_masc')],
+                        ['me', t('filters.paid_by_me')],
+                        ['other', otherLabel],
+                      ] as const
+                    ).map(([value, label]) => {
+                      const active = paidBy === value
+                      return (
+                        <button
+                          key={value ?? 'all'}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => sharedFilter.onSetPaidBy(value)}
+                          className={`h-11 min-w-0 flex-1 truncate rounded-[12px] border px-2 text-sm font-semibold transition-colors ${
+                            active
+                              ? 'border-emerald bg-emerald text-white'
+                              : 'border-border bg-card text-text-muted hover:bg-muted/40'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
               )}
 
               {showDateRange && (

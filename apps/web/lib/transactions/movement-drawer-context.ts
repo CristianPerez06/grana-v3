@@ -17,7 +17,7 @@ export type MovementDrawerContextValue = {
  * Shared context for the movement create/edit drawer. Lives in `lib` (not in
  * the route group) so consumers like the FAB and the header CTA can read it
  * without importing app-route code. The provider that supplies the value (and
- * mounts the form) lives at app/(app)/transactions/_components/movement-drawer.
+ * mounts the form) lives at app/(app)/activity/_components/movement-drawer.
  */
 export const MovementDrawerContext =
   createContext<MovementDrawerContextValue | null>(null)

@@ -60,7 +60,7 @@ vi.mock('@/components/ui/date-picker', () => ({
 }))
 
 const { RecurrenceEditDrawer } = await import(
-  '@/app/(app)/transactions/recurring/[id]/_components/recurrence-edit-drawer'
+  '@/app/(app)/activity/recurring/[id]/_components/recurrence-edit-drawer'
 )
 
 const rule = {

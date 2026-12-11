@@ -16,6 +16,7 @@ import { colors } from '../../lib/colors'
 import { useMonthBalanceSeries, useMonthSpending } from '../../lib/dashboard/queries'
 import { getHousehold } from '../../lib/shared/queries'
 import { useDashboardMonth } from './DashboardMonthContext'
+import { activityParamsRecord } from '@grana/transactions'
 import { useEyeMask } from './EyeMaskContext'
 import { SpentTile } from './SpentTile'
 import { SpentCardSkeleton } from './SpentCardSkeleton'
@@ -153,7 +154,15 @@ export const SpentCard = () => {
       <View className="flex-row items-center justify-between">
         <Text className="text-[15px] font-extrabold text-text">{t('dashboard.spent.title')}</Text>
         <Pressable
-          onPress={() => router.push('/transactions')}
+          onPress={() =>
+            // The month chosen in the header travels with it (spec `dashboard`).
+            router.push({
+              pathname: '/activity',
+              params: activityParamsRecord({
+                month: `${selected.year}-${String(selected.month).padStart(2, '0')}`,
+              }),
+            })
+          }
           accessibilityRole="button"
           hitSlop={12}
         >

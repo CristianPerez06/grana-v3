@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react-native'
+import { useRouter } from 'expo-router'
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from 'lucide-react-native'
+import { activityParamsRecord } from '@grana/transactions'
 import type { BalanceCurrency } from '@grana/money-logic'
 import {
   householdSpendingSplit,
@@ -22,6 +24,8 @@ type Props = {
   prevMonthLabel: string
   /** Household members, current user first (stable colour per person). */
   members: Member[]
+  /** `YYYY-MM` of the month on screen, carried to Actividad by «Ver todos». */
+  month: string
 }
 
 // The currency the headline speaks: the per-person tranches must sum to it, so
@@ -106,7 +110,8 @@ function categories(items: SharedExpenseItem[], fallbackLabel: string): Cat[] {
 // "Te toca" is what the split ASSIGNED to this user, and "Quién puso la plata"
 // is who FRONTED it. That they differ is not an error — it is where the debt in
 // the DebtSection comes from.
-export function SharedHero({ items, priorItems, prevMonthLabel, members }: Props) {
+export function SharedHero({ items, priorItems, prevMonthLabel, members, month }: Props) {
+  const router = useRouter()
   const t = useT()
 
   const d = useMemo(() => {
@@ -275,26 +280,24 @@ export function SharedHero({ items, priorItems, prevMonthLabel, members }: Props
             ))}
           </View>
 
-          {/* The month's full list, reserved. The movements feed cannot filter a
-              household yet, so the access exists disabled rather than opening a
-              screen that would show the wrong rows. The "soon" label is visible
-              text, not a tooltip: there is no hover on a phone, and a dead
-              control with no explanation reads as a broken one. */}
+          {/* The month's full list: Actividad with «Compartido» on and this
+              month, so both members' shared movements are there (spec
+              `shared`). */}
           <View className="mt-3 border-t border-white/10 pt-3">
             <Pressable
-              disabled
+              onPress={() =>
+                router.push({
+                  pathname: '/activity',
+                  params: activityParamsRecord({ month, shared: true }),
+                })
+              }
               accessibilityRole="button"
-              accessibilityState={{ disabled: true }}
               className="flex-row items-center justify-center gap-2 rounded-xl bg-white/5 py-2.5"
             >
-              <Text className="text-[13px] font-bold text-navy-muted">
+              <Text className="text-[13px] font-bold text-white">
                 {t('shared.dashboard.view_all')}
               </Text>
-              <View className="rounded-full bg-white/10 px-2 py-0.5">
-                <Text className="text-[10px] font-bold uppercase tracking-wide text-navy-muted">
-                  {t('shared.dashboard.soon')}
-                </Text>
-              </View>
+              <ChevronRight size={13} color={colors.white} />
             </Pressable>
           </View>
         </View>

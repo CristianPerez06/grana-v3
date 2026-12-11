@@ -114,7 +114,7 @@ describe('review screen feed', () => {
     readPending.mockResolvedValue([])
     renderContainer()
     const back = screen.getByText(/recurrences\.pending\.back/).closest('a')
-    expect(back?.getAttribute('href')).toBe('/transactions')
+    expect(back?.getAttribute('href')).toBe('/activity')
   })
 
   it('rows that were read are handed to the block', async () => {
@@ -149,7 +149,7 @@ describe('review alert', () => {
     renderAlert()
 
     const link = (await screen.findByText('recurrences.pending.alert({"count":2})')).closest('a')
-    expect(link?.getAttribute('href')).toBe('/transactions/recurring/review?from=dashboard')
+    expect(link?.getAttribute('href')).toBe('/activity/recurring/review?from=dashboard')
     expect(screen.queryByTestId('pending-block')).toBeNull()
   })
 

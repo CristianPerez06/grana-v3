@@ -24,7 +24,7 @@ export const SpentCardSkeleton = async () => {
           {t('title')}
         </h2>
         <Link
-          href="/transactions"
+          href="/activity"
           className="shrink-0 whitespace-nowrap rounded text-[13px] font-bold text-emerald-deep transition-colors hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('view_detail')} ›

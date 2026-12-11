@@ -36,21 +36,21 @@ const NATIVE_ALERT = 'apps/mobile/components/recurrences/ReviewPendingAlert.tsx'
 // The surfaces that show the alert — and must not show the rows.
 const ALERT_SURFACES = [
   ['apps/web/app/(app)/dashboard/_components/dashboard-content.tsx', 'dashboard'],
-  ['apps/web/app/(app)/transactions/_components/transactions-content.tsx', 'transactions'],
-  ['apps/web/app/(app)/transactions/recurring/page.tsx', 'hub'],
+  ['apps/web/app/(app)/activity/_components/transactions-content.tsx', 'transactions'],
+  ['apps/web/app/(app)/activity/recurring/page.tsx', 'hub'],
   ['apps/mobile/app/(app)/(tabs)/dashboard.tsx', 'dashboard'],
-  ['apps/mobile/app/(app)/(tabs)/transactions/index.tsx', 'transactions'],
-  ['apps/mobile/app/(app)/(tabs)/transactions/recurring/index.tsx', 'hub'],
+  ['apps/mobile/app/(app)/(tabs)/activity/index.tsx', 'transactions'],
+  ['apps/mobile/app/(app)/(tabs)/activity/recurring/index.tsx', 'hub'],
 ] as const
 
 // Every surface that used to host the materialization notice, or a generation
 // trigger of its own. None of them may host one now: the notice is the shell's.
 const ROUTE_SURFACES = [
-  'apps/web/app/(app)/transactions/_components/transactions-shell.tsx',
+  'apps/web/app/(app)/activity/_components/transactions-shell.tsx',
   'apps/web/app/(app)/dashboard/_components/dashboard-content.tsx',
   'apps/mobile/app/(app)/(tabs)/dashboard.tsx',
-  'apps/mobile/app/(app)/(tabs)/transactions/index.tsx',
-  'apps/mobile/app/(app)/(tabs)/transactions/recurring/index.tsx',
+  'apps/mobile/app/(app)/(tabs)/activity/index.tsx',
+  'apps/mobile/app/(app)/(tabs)/activity/recurring/index.tsx',
 ]
 
 describe('the materialization notice belongs to the shell', () => {
@@ -250,7 +250,7 @@ describe('correcting the reference date exists on both platforms', () => {
   // statically — the same reason this file exists. What it guards is the half
   // that silently goes missing: a form that renders the picker but never puts
   // it in the payload looks finished and changes nothing.
-  const WEB_EDIT = 'apps/web/app/(app)/transactions/recurring/[id]/_components/recurrence-edit-drawer.tsx'
+  const WEB_EDIT = 'apps/web/app/(app)/activity/recurring/[id]/_components/recurrence-edit-drawer.tsx'
   const NATIVE_EDIT = 'apps/mobile/components/recurrences/RecurrenceEditForm.tsx'
 
   it.each([WEB_EDIT, NATIVE_EDIT])('%s offers the field and sends it', (file) => {

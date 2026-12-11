@@ -5,7 +5,7 @@ import type { ReimbursementTarget, TransactionWithDetails } from './types'
 // discriminated union that a movement row renders, the pure bridge to
 // `resolveMovementView` of `@grana/money-logic`, and the DB→movement mappers of
 // the global feed (`toFinancialMovement`, `toInitialBalanceMovement`). Shared so
-// both web (the `/transactions` feed, the account detail) and mobile (the card
+// both web (the `/activity` feed, the account detail) and mobile (the card
 // statement movements pane, the Movimientos tab) render the same shape. The
 // card-specific mapper lives in `@grana/cards`.
 
@@ -39,6 +39,13 @@ type BaseMovement = {
   review_flags: MovementReviewFlag[]
   /** Part of a shared household expense — drives the "Compartido" row marker. */
   isShared: boolean
+  /** Who loaded the movement (its owner). Set by the feed mappers; absent on synthetic rows. */
+  payerUserId?: string | null
+  /**
+   * The caller's own part of a shared movement, when the read knows it (the
+   * Activity feed). Null/absent when not shared or not read.
+   */
+  ownShare?: number | null
 }
 
 export type IncomeMovement = BaseMovement & {
@@ -147,7 +154,7 @@ export const toMovementViewInput = (m: FinancialMovement): MovementViewInput => 
 // detail. Pure — no I/O. The `detail_href` points at the web route; consumers
 // that lack that route (mobile) ignore it (non-navigable rows).
 
-const detailHref = (tx: TransactionWithDetails) => `/transactions/${tx.id}`
+const detailHref = (tx: TransactionWithDetails) => `/activity/${tx.id}`
 
 /**
  * Synthetic-id prefix for the per-currency "saldo inicial" rows the account
@@ -243,6 +250,8 @@ export const toFinancialMovement = (tx: TransactionWithDetails): FinancialMoveme
     detail_href: detailHref(tx),
     review_flags: getReviewFlags(tx),
     isShared: tx.is_shared ?? false,
+    payerUserId: tx.user_id ?? null,
+    ownShare: tx.own_share == null ? null : Math.abs(tx.own_share),
   }
 
   if (tx.is_parent) {
@@ -363,4 +372,34 @@ export const toFinancialMovement = (tx: TransactionWithDetails): FinancialMoveme
     title: 'Ajuste',
     sign: tx.amount >= 0 ? '+' : '-',
   }
+}
+
+/**
+ * What a shared row says about who paid and what part is yours (spec `shared`:
+ * the list is a log of expenses, not a debt statement). The amount on the row is
+ * always the TOTAL; this only adds the two secondary facts:
+ *   - `payer`: 'me' («Pagaste») or 'other' («Pagó {nombre}»), from the owner;
+ *   - `ownShare`: «Tu parte», only when there was a real split (≠ total).
+ * Null for a non-shared row, which shows neither.
+ */
+export type SharedRowInfo = {
+  payer: 'me' | 'other'
+  /** Shown as «Tu parte: …»; null when it equals the total (it would repeat it). */
+  ownShare: number | null
+}
+
+export function sharedRowInfo(
+  movement: Pick<FinancialMovement, 'isShared' | 'payerUserId' | 'ownShare' | 'amount'>,
+  currentUserId: string | null,
+): SharedRowInfo | null {
+  if (!movement.isShared) return null
+  // Without a known caller (no household) RLS only exposes the caller's own
+  // rows, so a shared row she can see is one she loaded.
+  const payer =
+    currentUserId == null || movement.payerUserId == null || movement.payerUserId === currentUserId
+      ? 'me'
+      : 'other'
+  const own = movement.ownShare
+  const ownShare = own == null || Math.abs(own - movement.amount) < 0.005 ? null : own
+  return { payer, ownShare }
 }

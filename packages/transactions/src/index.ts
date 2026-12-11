@@ -1,13 +1,13 @@
 export {
   getAccountMovementsAscending,
   getPendingReimbursements,
-  // Global movements feed (the `/transactions` list + the mobile Movimientos
+  // Global movements feed (the `/activity` list + the mobile Movimientos
   // tab): paginated read over the get_movements_page RPC.
   getGlobalMovements,
   getGlobalMovementsPage,
   hasAnyTransaction,
   // Transaction-graph detail reads (the web detail page + the mobile
-  // `/transactions/[txId]` screen). Isomorphic; same select/enrich as the feed.
+  // `/activity/[txId]` screen). Isomorphic; same select/enrich as the feed.
   getTransactionDetail,
   getInstallmentFamily,
   getReimbursementsForExpense,
@@ -46,6 +46,7 @@ export {
   toInitialBalanceMovement,
   isInitialBalanceMovement,
   INITIAL_BALANCE_ID_PREFIX,
+  sharedRowInfo,
 } from './movements'
 export type {
   FinancialMovement,
@@ -59,9 +60,10 @@ export type {
   CardInstallmentMovement,
   ExchangeMovement,
   ReimbursementMovement,
+  SharedRowInfo,
 } from './movements'
 
-// Movement filters contract + month helpers (the `/transactions` feed, the
+// Movement filters contract + month helpers (the `/activity` feed, the
 // mobile Movimientos tab, and the account-detail client filtering).
 export {
   resolveMonthRange,
@@ -73,6 +75,7 @@ export {
   MOVEMENTS_LIMIT_STEP,
   MAX_MOVEMENTS_LIMIT,
   MOVEMENT_TYPE_KEYS,
+  toMovementsPageFilters,
 } from './filters'
 export type {
   MovementFilters,
@@ -88,3 +91,18 @@ export type { Tone } from './tone'
 // subcategories of the active category), shared by web and mobile.
 export { getMovementFilterOptions } from './filter-options'
 export type { MovementFilterOptions } from './filter-options'
+
+// Activity's address ↔ filters codec, shared by web and native so the same link
+// opens the same view (spec `transactions`).
+export {
+  ACTIVITY_PATH,
+  parseActivityParams,
+  pruneActivityParams,
+  hasActivityParams,
+  activityQuery,
+  activityHref,
+  activityParamsRecord,
+  activityFrom,
+  activityBackHref,
+} from './activity-params'
+export type { ActivityParams, PaidByFilter } from './activity-params'

@@ -20,6 +20,7 @@ import {
 } from '@grana/money-logic'
 import {
   resolveTone,
+  sharedRowInfo,
   toMovementViewInput,
   type FinancialMovement,
   type ReimbursementState,
@@ -94,6 +95,12 @@ type Props = {
    * that exchange, both legs. Same rule as the web row.
    */
   currencyLens?: BalanceCurrency | null
+  /**
+   * Who is looking, so a shared row can say who paid («Pagaste» / «Pagó
+   * {nombre}») and show «Tu parte» under the total (spec `shared`). Actividad
+   * passes it; same prop as the web row.
+   */
+  sharedViewer?: { currentUserId: string | null; otherName: string | null } | null
 }
 
 /**
@@ -116,6 +123,7 @@ export function MovementRow({
   onPress,
   runningBalanceSnapshot = null,
   currencyLens = null,
+  sharedViewer = null,
 }: Props) {
   const t = useT()
   const showCents = useShowCents()
@@ -153,8 +161,17 @@ export function MovementRow({
   const primary =
     movement.description ?? (movement.kind === 'adjustment' ? movement.title : fallbackLabel)
 
+  const shared = sharedViewer ? sharedRowInfo(movement, sharedViewer.currentUserId) : null
+  const payerLabel = shared
+    ? shared.payer === 'me'
+      ? t('transactions.shared_row.paid_by_me')
+      : sharedViewer?.otherName
+        ? t('transactions.shared_row.paid_by_other', { name: sharedViewer.otherName })
+        : t('transactions.shared_row.paid_by_other_unknown')
+    : null
+
   // Secondary line depends on the family.
-  const secondary = ((): string | null => {
+  const familySecondary = ((): string | null => {
     if (movement.kind === 'transfer' || movement.kind === 'exchange') {
       const sourceLabel = accountLabel(movement.account_name, movement.account_institution_name)
       const destLabel = accountLabel(
@@ -189,6 +206,8 @@ export function MovementRow({
     }
     return parts.length > 0 ? parts.join(' · ') : null
   })()
+  const secondary =
+    [payerLabel, familySecondary].filter((part): part is string => Boolean(part)).join(' · ') || null
 
   const toneClass = toneToClass(resolveTone(movement.kind, view.sign, isPendingReimbursement))
 
@@ -283,6 +302,14 @@ export function MovementRow({
         {view.receivedLeg && (
           <Text className={`text-[13px] font-extrabold tabular-nums ${toneClass}`}>
             +{formatAmount(view.receivedLeg.amount, view.receivedLeg.currencyCode, showCents)}
+          </Text>
+        )}
+        {/* Shared row: the total leads, the caller's part is the detail. */}
+        {shared?.ownShare != null && (
+          <Text className="mt-0.5 text-[11px] font-semibold tabular-nums text-text-muted">
+            {t('transactions.shared_row.own_share', {
+              amount: formatAmount(shared.ownShare, view.currencyCode, showCents),
+            })}
           </Text>
         )}
         {/* Running balance under the amount — same place as web at phone width. */}

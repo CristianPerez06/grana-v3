@@ -10,7 +10,7 @@ import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 /**
  * Materialization of due recurrence occurrences, for the WHOLE app.
  *
- * It used to hang off two routes — the /transactions shell and the recurrences
+ * It used to hang off two routes — the /activity shell and the recurrences
  * hub — so a user who opened the app on the dashboard and stayed there never
  * materialized anything, ever. That is the "tengo recurrencias que no veo"
  * symptom, and it is why this lives at the app layout now: any screen counts.

@@ -25,9 +25,9 @@ const APP = path.resolve(__dirname, '../../../app/(app)')
 const read = (rel: string) => readFileSync(path.join(APP, rel), 'utf8')
 
 const FORM_SCREENS = [
-  'transactions/new',
-  'transactions/[txId]/edit',
-  'transactions/recurring/new',
+  'activity/new',
+  'activity/[txId]/edit',
+  'activity/recurring/new',
   'accounts/new',
   'accounts/[id]/edit',
   'cards/new',

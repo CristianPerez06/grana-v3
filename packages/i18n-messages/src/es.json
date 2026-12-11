@@ -22,7 +22,7 @@
     "transactions": {
       "title": "No encontramos ese movimiento",
       "description": "Puede haber sido eliminado o nunca haber existido.",
-      "back_label": "Volver a movimientos"
+      "back_label": "Volver a Actividad"
     },
     "categories": {
       "title": "No encontramos esa categoría",
@@ -386,7 +386,7 @@
     "dashboard": "Inicio",
     "accounts": "Cuentas",
     "cards": "Tarjetas",
-    "movements": "Movimientos",
+    "movements": "Actividad",
     "shared": "Compartido",
     "home": "Hogar",
     "savings": "Ahorro e inversión",
@@ -1049,9 +1049,9 @@
       "detail_loading": "Cargando el movimiento…",
       "form_loading": "Cargando el formulario…"
     },
-    "title": "Movimientos",
+    "title": "Actividad",
     "description": "Historial cronológico de ingresos, gastos, transferencias, ajustes y consumos.",
-    "back_label": "Movimientos",
+    "back_label": "Actividad",
     "new_income": "Nuevo ingreso",
     "new_expense": "Nuevo gasto",
     "new_title": "Nuevo movimiento",
@@ -1229,10 +1229,11 @@
       },
       "uncategorized": "Sin categoría",
       "empty": "Sin gastos este mes.",
-      "usd_heading": "En dólares"
+      "usd_heading": "En dólares",
+      "load_error": "No pudimos cargar en qué se fue tu plata. Probá de nuevo en un rato."
     },
     "header": {
-      "eyebrow": "Movimientos",
+      "eyebrow": "Actividad",
       "movements_count": "{count, plural, =0 {Sin movimientos} one {1 movimiento} other {# movimientos}}",
       "currencies_ars_usd": "ARS y USD",
       "currencies_ars": "Solo ARS",
@@ -1551,7 +1552,12 @@
       "cancel": "Cancelar",
       "clear_search": "Limpiar búsqueda",
       "refine": "Refinar",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "shared": "Compartido",
+      "paid_by": "Pagó",
+      "paid_by_me": "Yo",
+      "active_chip_paid_by": "Pagó: {who}",
+      "paid_by_other_fallback": "La otra persona"
     },
     "movement_kinds": {
       "income": "Ingresos",
@@ -1653,12 +1659,18 @@
       "not_receipt": "No parece un ticket. Probá con otra foto o completalo a mano.",
       "failed": "No pude leerlo, completalo a mano.",
       "review": "Revisá los datos antes de guardar. Los campos marcados merecen una mirada."
+    },
+    "shared_row": {
+      "paid_by_me": "Pagaste",
+      "paid_by_other": "Pagó {name}",
+      "own_share": "Tu parte: {amount}",
+      "paid_by_other_unknown": "Pagó la otra persona"
     }
   },
   "recurrences": {
     "title": "Recurrencias",
     "description": "Reglas que generan movimientos pendientes para que confirmes u omitas.",
-    "back_label": "Movimientos",
+    "back_label": "Actividad",
     "back_to_movement": "Movimiento",
     "empty": "Todavía no tenés reglas recurrentes. Creá una con el botón \"Crear recurrencia\" o activá el toggle \"Hacer recurrente\" cuando registres un movimiento.",
     "empty_active": "No tenés reglas activas. Creá una con el botón \"Crear recurrencia\".",
@@ -2124,7 +2136,6 @@
       "trend_vs": "que en {month}",
       "trend_same_label": "Igual",
       "view_all": "Ver todos",
-      "soon": "Pronto",
       "recurrence_teaser_title": "{count, plural, one {Tenés # gasto compartido recurrente por confirmar} other {Tenés # gastos compartidos recurrentes por confirmar}}",
       "recurrence_teaser_hint": "Confirmalos desde el hub de recurrencias",
       "empty": "Todavía no hay gastos compartidos.",

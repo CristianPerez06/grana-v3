@@ -79,9 +79,9 @@ export default function CardDetailScreen() {
       params: { id, periodId },
     })
   const goMovement = (movement: FinancialMovement) =>
-    router.push({ pathname: '/(app)/transactions/[txId]', params: { txId: movement.id } })
+    router.push({ pathname: '/(app)/activity/[txId]', params: { txId: movement.id } })
   const registerFirstPurchase = () =>
-    router.push({ pathname: '/(app)/transactions/new', params: { presetAccount: id } })
+    router.push({ pathname: '/(app)/activity/new', params: { presetAccount: id } })
 
   const handleReactivate = async () => {
     setReactivating(true)

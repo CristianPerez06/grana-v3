@@ -20,7 +20,7 @@ const AppLayout = async ({ children }: { children: React.ReactNode }) => {
 
   return (
     <AppQueryProvider>
-      {/* Materialization runs HERE, not per route: hanging it off /transactions
+      {/* Materialization runs HERE, not per route: hanging it off /activity
           and the recurrences hub meant a user who opened the app on the
           dashboard and stayed there never materialized anything. Inside the
           query provider because it invalidates on success. */}

@@ -22,7 +22,7 @@
     "transactions": {
       "title": "We couldn't find that transaction",
       "description": "It may have been deleted or never existed.",
-      "back_label": "Back to transactions"
+      "back_label": "Back to Activity"
     },
     "categories": {
       "title": "We couldn't find that category",
@@ -386,7 +386,7 @@
     "dashboard": "Home",
     "accounts": "Accounts",
     "cards": "Cards",
-    "movements": "Transactions",
+    "movements": "Activity",
     "shared": "Shared",
     "home": "Household",
     "savings": "Savings & investing",
@@ -1049,9 +1049,9 @@
       "detail_loading": "Loading the transaction…",
       "form_loading": "Loading the form…"
     },
-    "title": "Transactions",
+    "title": "Activity",
     "description": "Chronological history of income, expenses, transfers, adjustments, and card purchases.",
-    "back_label": "Transactions",
+    "back_label": "Activity",
     "new_income": "New income",
     "new_expense": "New expense",
     "new_title": "New transaction",
@@ -1229,10 +1229,11 @@
       },
       "uncategorized": "Uncategorized",
       "empty": "No spending this month.",
-      "usd_heading": "In dollars"
+      "usd_heading": "In dollars",
+      "load_error": "We couldn't load where your money went. Try again in a moment."
     },
     "header": {
-      "eyebrow": "Movements",
+      "eyebrow": "Activity",
       "movements_count": "{count, plural, =0 {No movements} one {1 movement} other {# movements}}",
       "currencies_ars_usd": "ARS and USD",
       "currencies_ars": "Only ARS",
@@ -1551,7 +1552,12 @@
       "cancel": "Cancel",
       "clear_search": "Clear search",
       "refine": "Refine",
-      "close": "Close"
+      "close": "Close",
+      "shared": "Shared",
+      "paid_by": "Paid by",
+      "paid_by_me": "Me",
+      "active_chip_paid_by": "Paid by: {who}",
+      "paid_by_other_fallback": "The other person"
     },
     "movement_kinds": {
       "income": "Income",
@@ -1653,12 +1659,18 @@
       "not_receipt": "This doesn't look like a receipt. Try another photo or fill it in by hand.",
       "failed": "I couldn't read it. Fill it in by hand.",
       "review": "Check the details before saving. The highlighted fields deserve a look."
+    },
+    "shared_row": {
+      "paid_by_me": "You paid",
+      "paid_by_other": "{name} paid",
+      "own_share": "Your part: {amount}",
+      "paid_by_other_unknown": "The other person paid"
     }
   },
   "recurrences": {
     "title": "Recurring",
     "description": "Rules that generate pending transactions for you to confirm or skip.",
-    "back_label": "Transactions",
+    "back_label": "Activity",
     "back_to_movement": "Movement",
     "empty": "No recurring rules yet. Create one with the \"Create recurrence\" button or toggle \"Make recurring\" when recording a transaction.",
     "empty_active": "No active rules. Create one with the \"Create recurrence\" button.",
@@ -2124,7 +2136,6 @@
       "trend_vs": "than in {month}",
       "trend_same_label": "Same",
       "view_all": "See all",
-      "soon": "Soon",
       "recurrence_teaser_title": "{count, plural, one {You have # shared recurring expense to confirm} other {You have # shared recurring expenses to confirm}}",
       "recurrence_teaser_hint": "Confirm them from the recurrences hub",
       "empty": "No shared expenses yet.",

@@ -112,7 +112,7 @@ export async function registerCardPurchase(
   })
   if (result.ok) {
     revalidatePath('/cards')
-    revalidatePath('/transactions')
+    revalidatePath('/activity')
     revalidatePath('/shared')
   }
   return result
@@ -136,7 +136,7 @@ export async function registerInstallments(
   })
   if (result.ok) {
     revalidatePath('/cards')
-    revalidatePath('/transactions')
+    revalidatePath('/activity')
     revalidatePath('/shared')
   }
   return result
@@ -155,7 +155,7 @@ export async function payCardPeriod(
   const result = await payCardPeriodMutation({ supabase, userId, input, today: getTodayAR() })
   if (!result.ok) return toCardActionResult(result)
   revalidatePath('/cards')
-  revalidatePath('/transactions')
+  revalidatePath('/activity')
   return { ok: true, expenseId: result.expenseId }
 }
 
@@ -253,7 +253,7 @@ export async function updateInstallmentParent(
   const result = await updateInstallmentParentMutation({ supabase, userId, parentId, input })
   if (!result.ok) return toCardActionResult(result)
   if (result.sharedTouched) revalidatePath('/shared')
-  revalidatePath('/transactions')
+  revalidatePath('/activity')
   revalidatePath('/cards')
   return { ok: true }
 }
@@ -267,7 +267,7 @@ export async function deleteInstallmentParent(
   const supabase = await createClient()
   const result = await deleteInstallmentParentMutation({ supabase, userId, parentId })
   if (!result.ok) return toCardActionResult(result)
-  revalidatePath('/transactions')
+  revalidatePath('/activity')
   revalidatePath('/cards')
   return { ok: true }
 }

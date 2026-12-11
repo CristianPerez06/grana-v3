@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
  * y la que atrapa la omisión que efectivamente ocurrió.
  */
 
-const APP = resolve(__dirname, '../../../app/(app)/transactions/recurring')
+const APP = resolve(__dirname, '../../../app/(app)/activity/recurring')
 const read = (file: string) => readFileSync(resolve(APP, file), 'utf-8').replace(/\r\n/g, '\n')
 
 describe('quién provee el acuse', () => {

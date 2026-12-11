@@ -180,6 +180,7 @@ function ActiveState({
           priorItems={priorQuery.data ?? []}
           prevMonthLabel={prevMonthLabel}
           members={members}
+          month={ym}
         />
       )}
 

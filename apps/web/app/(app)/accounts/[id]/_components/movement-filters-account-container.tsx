@@ -26,7 +26,7 @@ type Props = {
 
 /**
  * /accounts/[id] variant of the MovementFilters container. Behaves like the
- * /transactions one (controller dispatches to the reducer) but:
+ * /activity one (controller dispatches to the reducer) but:
  * - hides the account filter (`showAccountFilter={false}` — already scoped),
  * - reads the list's loading state from the ascending-history query (same
  *   key the list container uses, so TanStack dedupes — zero extra fetch),

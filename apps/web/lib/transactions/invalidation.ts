@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 
 // Keep this list in sync with the revalidatePath helpers in
 // `app/_actions/_helpers.ts`. Client-side invalidations refetch the TanStack
-// cache for the active client routes (/transactions, /accounts/[id]); the
+// cache for the active client routes (/activity, /accounts/[id]); the
 // server-side revalidatePath helpers ensure the other RSC routes (/dashboard,
 // /cards, /accounts list, etc.) refetch on next navigation.
 //

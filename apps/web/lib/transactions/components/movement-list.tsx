@@ -58,6 +58,14 @@ type Props = {
   groupByDate?: boolean
   /** Empty-state reason + actions. Absent ⇒ generic "no movements". */
   emptyState?: MovementEmptyState
+  /**
+   * The detail's `from` for rows of the global list, when it is not the bare
+   * list: Activity passes the filters it was entered with, so «Volver» lands on
+   * the same view (`activityFrom`). Ignored for the account perspective.
+   */
+  globalFrom?: string
+  /** Passed to every row; see `MovementRow.sharedViewer`. */
+  sharedViewer?: { currentUserId: string | null; otherName: string | null } | null
 }
 
 export const MovementList = ({
@@ -72,6 +80,8 @@ export const MovementList = ({
   installmentChipBelow = false,
   groupByDate = true,
   emptyState,
+  globalFrom = 'transactions',
+  sharedViewer = null,
 }: Props) => {
   const t = useTranslations('transactions')
   const locale = useLocale()
@@ -149,7 +159,7 @@ export const MovementList = ({
   }
 
   const backParam =
-    perspective.kind === 'account' ? `account:${perspective.accountId}` : 'transactions'
+    perspective.kind === 'account' ? `account:${perspective.accountId}` : globalFrom
 
   const renderRow = (movement: FinancialMovement, rowIndex: number) => {
     const row = (
@@ -162,6 +172,7 @@ export const MovementList = ({
         currencyLens={currencyLens}
         installmentChip={installmentChips?.get(movement.id) ?? null}
         installmentChipBelow={installmentChipBelow}
+        sharedViewer={sharedViewer}
       />
     )
     const wrapperCls = rowIndex === 0 ? '' : 'border-t border-border-soft'
@@ -175,7 +186,7 @@ export const MovementList = ({
     return (
       <Link
         key={movement.id}
-        href={`${movement.detail_href}?from=${backParam}`}
+        href={`${movement.detail_href}?from=${encodeURIComponent(backParam)}`}
         className={wrapperCls}
       >
         {row}

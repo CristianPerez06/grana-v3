@@ -1,5 +1,7 @@
 import {
   DEFAULT_MOVEMENTS_LIMIT,
+  type ActivityParams,
+  type PaidByFilter,
   type MovementCurrencyFilter,
   type MovementFilters,
   type MovementTypeFilter,
@@ -57,6 +59,13 @@ export type MovementFiltersState = {
    */
   dateFrom?: string | null
   dateTo?: string | null
+  /**
+   * «Compartido»: only the household's shared movements, loaded by either
+   * member. Only Actividad offers it (the account detail lists one account).
+   */
+  shared?: boolean
+  /** «Pagó»: only meaningful with `shared`; `setShared(false)` drops it. */
+  paidBy?: PaidByFilter | null
 }
 
 export function emptyFilters(month: string): MovementFiltersState {
@@ -75,6 +84,30 @@ export function emptyFilters(month: string): MovementFiltersState {
 }
 
 /**
+ * The initial state of an Actividad visit that arrived with filters in its
+ * params (spec `transactions`: «Actividad abre con los filtros que trae la
+ * dirección»). Read ONCE; nothing writes back to the params afterwards.
+ * `params` must already be parsed by `parseActivityParams`.
+ */
+export function seedFeedFilters(params: ActivityParams, currentMonth: string): MovementFiltersState {
+  return {
+    ...emptyFilters(params.month ?? currentMonth),
+    type: params.type ?? null,
+    accountId: params.accountId ?? null,
+    categoryId: params.categoryId ?? null,
+    subcategoryId: params.categoryId ? (params.subcategoryId ?? null) : null,
+    currency: params.currency ?? null,
+    shared: params.shared === true,
+    paidBy: params.shared ? (params.paidBy ?? null) : null,
+  }
+}
+
+/** Turn «Compartido» on or off; off takes «Pagó» with it. */
+export function setShared(filters: MovementFiltersState, value: boolean): MovementFiltersState {
+  return { ...filters, shared: value, paidBy: value ? (filters.paidBy ?? null) : null }
+}
+
+/**
  * Active CONTENT-filter count for the "Filtros" badge. Excludes `month`,
  * `query` and `overviewMode`: the three have their own controls, so counting
  * them would make the badge describe something other than what the sheet holds.
@@ -90,6 +123,8 @@ export function activeFilterCount(filters: MovementFiltersState): number {
   if (filters.amountMin != null) n++
   if (filters.amountMax != null) n++
   if (filters.dateFrom || filters.dateTo) n++
+  if (filters.shared) n++
+  if (filters.shared && filters.paidBy) n++
   return n
 }
 
@@ -143,6 +178,10 @@ export function adaptFiltersForQuery(filters: MovementFiltersState): MovementFil
   if (filters.currency) out.currency = filters.currency
   if (filters.amountMin != null) out.amountMin = filters.amountMin
   if (filters.amountMax != null) out.amountMax = filters.amountMax
+  if (filters.shared) {
+    out.onlyShared = true
+    if (filters.paidBy) out.paidBy = filters.paidBy
+  }
   // `excludeShared` is never projected: hiding shared movements is issue #76.
   // `overviewMode` is never projected either: it selects which breakdown the
   // card reads, not which rows the feed returns.
@@ -169,6 +208,7 @@ export function isPureCategoryDrill(filters: MovementFiltersState): boolean {
     filters.type === null &&
     filters.amountMin === null &&
     filters.amountMax === null &&
+    !filters.shared &&
     filters.query.trim().length === 0
   )
 }

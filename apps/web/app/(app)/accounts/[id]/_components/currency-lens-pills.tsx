@@ -4,7 +4,7 @@ import type { BalanceCurrency } from '@grana/money-logic'
 
 /**
  * ARS | USD pills — the same control and look as the currency switch of
- * «¿En qué gasté?» in /transactions, so the two lenses read as one app.
+ * «¿En qué gasté?» in /activity, so the two lenses read as one app.
  */
 export function CurrencyLensPills({
   value,

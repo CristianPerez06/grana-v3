@@ -33,7 +33,7 @@ type TabBarNavigation = {
   emit: (event: { type: 'tabPress'; target: string; canPreventDefault: true }) => {
     defaultPrevented: boolean
   }
-  navigate: (name: string) => void
+  navigate: (name: string, params?: object) => void
 }
 type TabBarState = { index: number; routes: TabRoute[] }
 
@@ -49,7 +49,7 @@ type SlotConfig = {
 
 const SLOT_CONFIG: Record<string, SlotConfig> = {
   dashboard: { kind: 'tab', icon: Home, labelKey: 'nav.dashboard' },
-  transactions: { kind: 'tab', icon: List, labelKey: 'nav.movements' },
+  activity: { kind: 'tab', icon: List, labelKey: 'nav.movements' },
   home: { kind: 'tab', icon: Users, labelKey: 'nav.home' },
   menu: { kind: 'menu' },
 }
@@ -122,7 +122,12 @@ export function TabBar({ state, navigation, onMenuPress, menuActive }: Props) {
             canPreventDefault: true,
           })
           if (!event.defaultPrevented) {
-            navigation.navigate(route.name)
+            // Actividad seeds its filters from its params (spec `transactions`):
+            // the tab opens it clean, so it hands its root screen EMPTY params
+            // explicitly — otherwise the stack would keep the ones the last
+            // filtered entry (dashboard, Hogar) brought.
+            if (route.name === 'activity') navigation.navigate('activity', { screen: 'index', params: {} })
+            else navigation.navigate(route.name)
           }
         }
 

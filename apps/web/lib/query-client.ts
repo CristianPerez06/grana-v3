@@ -21,7 +21,7 @@ const STALE_TIME_BY_KEY_PREFIX: Array<{ prefix: readonly unknown[]; staleTime: n
   { prefix: ['accounts', 'list'], staleTime: 5 * MINUTE },
   { prefix: ['categories', 'tree'], staleTime: 15 * MINUTE },
   { prefix: ['household', 'detail'], staleTime: 15 * MINUTE },
-  // /transactions ancillary queries.
+  // /activity ancillary queries.
   { prefix: ['transactions', 'filter-options'], staleTime: 2 * MINUTE },
   // The welcome-vs-month-empty signal only flips on the first movement the user
   // ever creates; cache for the whole session and invalidate explicitly when a

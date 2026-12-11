@@ -13,7 +13,7 @@ export function invalidateAfterCardMutation(queryClient: QueryClient): void {
 // Invalidate after paying a statement or editing period dates. Beyond the card
 // queries, a payment writes an expense (+ optional stamp-tax) and moves a debit
 // balance, so the feed, the account balances and the dashboard all shift. Web's
-// equivalent revalidates `/cards`, `/accounts`, `/transactions` and `/` wholesale.
+// equivalent revalidates `/cards`, `/accounts`, `/activity` and `/` wholesale.
 export function invalidateAfterCardPayment(queryClient: QueryClient): void {
   queryClient.invalidateQueries({ queryKey: ['cards'] })
   queryClient.invalidateQueries({ queryKey: ['accounts'] })

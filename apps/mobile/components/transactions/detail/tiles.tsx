@@ -311,7 +311,7 @@ export const TileReimbursementNet = ({
         {reimbursements.map((r) => (
           <Pressable
             key={r.id}
-            onPress={() => router.push(`/transactions/${r.id}`)}
+            onPress={() => router.push(`/activity/${r.id}`)}
             accessibilityRole="button"
             className="flex-row items-center gap-3 rounded-2xl bg-emerald-soft px-3.5 py-3"
           >

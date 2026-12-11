@@ -172,7 +172,7 @@ export const CommittedSection = ({ initialData }: Props) => {
         amount: item.amount,
       })),
       emptyMessage: t('recurring_empty'),
-      link: { href: '/transactions/recurring', label: t('view_fixed') },
+      link: { href: '/activity/recurring', label: t('view_fixed') },
     },
   ]
 

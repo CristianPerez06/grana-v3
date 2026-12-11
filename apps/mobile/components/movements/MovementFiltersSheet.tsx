@@ -7,6 +7,7 @@ import {
   type MovementCurrencyFilter,
   type MovementFilterOptions,
   type MovementTypeFilter,
+  type PaidByFilter,
 } from '@grana/transactions'
 import { useT } from '../../lib/locale-context'
 import { Label } from '../ui/Label'
@@ -48,6 +49,12 @@ type Props = {
    * the feed does not. Mirror of web's `showDateRange`.
    */
   showDateRange?: boolean
+  /**
+   * Offer «Compartido» and, while it is on, «Pagó: Todos · Yo · {nombre}»
+   * (spec `transactions`). Only Actividad passes it, and only when the person
+   * has a household. `otherName` is the other member's name.
+   */
+  sharedFilter?: { otherName: string | null }
 }
 
 const CURRENCY_OPTIONS: MovementCurrencyFilter[] = ['ARS', 'USD']
@@ -111,6 +118,7 @@ export function MovementFiltersSheet({
   showAccountFilter = true,
   showCurrencyFilter = true,
   showDateRange = false,
+  sharedFilter,
 }: Props) {
   const t = useT()
   const insets = useSafeAreaInsets()
@@ -123,6 +131,8 @@ export function MovementFiltersSheet({
   const [amountMax, setAmountMax] = useState(filters.amountMax != null ? String(filters.amountMax) : '')
   const [dateFrom, setDateFrom] = useState(filters.dateFrom ?? '')
   const [dateTo, setDateTo] = useState(filters.dateTo ?? '')
+  const [shared, setShared] = useState(filters.shared === true)
+  const [paidBy, setPaidBy] = useState<PaidByFilter | null>(filters.paidBy ?? null)
 
   // The sheet stays mounted so the slide-out animation survives, which means the
   // draft `useState` initializers only ever run once. Re-seed them from the
@@ -140,6 +150,8 @@ export function MovementFiltersSheet({
     setAmountMax(filters.amountMax != null ? String(filters.amountMax) : '')
     setDateFrom(filters.dateFrom ?? '')
     setDateTo(filters.dateTo ?? '')
+    setShared(filters.shared === true)
+    setPaidBy(filters.paidBy ?? null)
     /* eslint-enable react-hooks/set-state-in-effect */
     onDraftCategoryChange(filters.categoryId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -179,6 +191,8 @@ export function MovementFiltersSheet({
       amountMin: amountMin.trim() ? parseMoneyInput(amountMin, { allowNegative: true }) : null,
       amountMax: amountMax.trim() ? parseMoneyInput(amountMax, { allowNegative: true }) : null,
       ...(showDateRange ? { dateFrom: dateFrom || null, dateTo: dateTo || null } : {}),
+      // «Pagó» only narrows the shared list: without Compartido it goes.
+      ...(sharedFilter ? { shared, paidBy: shared ? paidBy : null } : {}),
     })
     onClose()
   }
@@ -192,6 +206,8 @@ export function MovementFiltersSheet({
     setAmountMax('')
     setDateFrom('')
     setDateTo('')
+    setShared(false)
+    setPaidBy(null)
   }
 
   return (
@@ -350,6 +366,45 @@ export function MovementFiltersSheet({
                 ))}
               </View>
             </View>
+            )}
+
+            {/* Compartido + Pagó — Actividad with a household only */}
+            {sharedFilter && (
+              <View className="gap-2">
+                <Label>{t('transactions.filters.shared')}</Label>
+                <View className="flex-row flex-wrap gap-2">
+                  <Chip
+                    label={t('transactions.filters.shared')}
+                    active={shared}
+                    onPress={() => {
+                      setShared(!shared)
+                      if (shared) setPaidBy(null)
+                    }}
+                  />
+                </View>
+              </View>
+            )}
+            {sharedFilter && shared && (
+              <View className="gap-2">
+                <Label>{t('transactions.filters.paid_by')}</Label>
+                <View className="flex-row flex-wrap gap-2">
+                  <Chip
+                    label={t('transactions.filters.all_masc')}
+                    active={paidBy === null}
+                    onPress={() => setPaidBy(null)}
+                  />
+                  <Chip
+                    label={t('transactions.filters.paid_by_me')}
+                    active={paidBy === 'me'}
+                    onPress={() => setPaidBy('me')}
+                  />
+                  <Chip
+                    label={sharedFilter.otherName || t('transactions.filters.paid_by_other_fallback')}
+                    active={paidBy === 'other'}
+                    onPress={() => setPaidBy('other')}
+                  />
+                </View>
+              </View>
             )}
 
             {/* Date range — only where there is no month navigator */}

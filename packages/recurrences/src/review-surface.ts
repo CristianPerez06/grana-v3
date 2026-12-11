@@ -145,7 +145,7 @@ export const REVIEW_ORIGINS = ['dashboard', 'transactions', 'hub'] as const
 export type ReviewOrigin = (typeof REVIEW_ORIGINS)[number]
 
 /** The review screen's route, on both platforms. */
-export const REVIEW_SCREEN_PATH = '/transactions/recurring/review'
+export const REVIEW_SCREEN_PATH = '/activity/recurring/review'
 
 /** Where the alert on `origin` sends the user: the review screen, remembering where they were. */
 export function reviewScreenHref(origin: ReviewOrigin): string {
@@ -154,8 +154,8 @@ export function reviewScreenHref(origin: ReviewOrigin): string {
 
 const ORIGIN_PATHS: Record<ReviewOrigin, string> = {
   dashboard: '/dashboard',
-  transactions: '/transactions',
-  hub: '/transactions/recurring',
+  transactions: '/activity',
+  hub: '/activity/recurring',
 }
 
 /**

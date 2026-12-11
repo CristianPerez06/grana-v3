@@ -43,6 +43,39 @@ export type MovementFilters = {
    * by the global module's "show shared" toggle (a persisted view preference).
    */
   excludeShared?: boolean
+  /**
+   * The «Compartido» filter: only the household's shared movements, loaded by
+   * either member. Wins over `excludeShared` — asking for both never empties
+   * the list (spec `transactions`).
+   */
+  onlyShared?: boolean
+  /** «Pagó»: who loaded the shared movement. Ignored without `onlyShared`. */
+  paidBy?: 'me' | 'other'
+}
+
+/**
+ * The `p_filters` payload of the `get_movements_page` RPC for a set of filters.
+ * Pure, so the precedence rules (`onlyShared` over `excludeShared`, `paidBy`
+ * only with `onlyShared`) are pinned by a test instead of by reading the RPC.
+ */
+export function toMovementsPageFilters(filters: MovementFilters): Record<string, unknown> {
+  const monthRange =
+    !filters.from && !filters.to && filters.month ? resolveMonthRange(filters.month) : null
+  return {
+    from: filters.from ?? monthRange?.from,
+    to: filters.to ?? monthRange?.to,
+    categoryId: filters.categoryId,
+    subcategoryId: filters.subcategoryId,
+    currency: filters.currency,
+    accountId: filters.accountId,
+    type: filters.type,
+    query: filters.query,
+    amountMin: filters.amountMin,
+    amountMax: filters.amountMax,
+    excludeShared: filters.excludeShared && !filters.onlyShared ? true : undefined,
+    onlyShared: filters.onlyShared ? true : undefined,
+    paidBy: filters.onlyShared ? filters.paidBy : undefined,
+  }
 }
 
 export const DEFAULT_MOVEMENTS_LIMIT = 50
@@ -80,7 +113,7 @@ export const shiftMonth = (month: string, delta: number): string => {
  *
  * This function serves the two account-detail surfaces (web and mobile), which
  * filter in memory because they hold the account's full history. The two feed
- * surfaces (`/transactions`, the native Movimientos tab) paginate, so their match
+ * surfaces (`/activity`, the native Movimientos tab) paginate, so their match
  * runs in the database — filtering a partial page would answer a different
  * question than the user asked.
  *

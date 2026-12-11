@@ -49,7 +49,7 @@ vi.mock('@/components/ui/drawer', () => ({
 }))
 
 const { CreateRecurrenceModal } = await import(
-  '@/app/(app)/transactions/recurring/_components/create-recurrence-modal'
+  '@/app/(app)/activity/recurring/_components/create-recurrence-modal'
 )
 
 const accounts = [

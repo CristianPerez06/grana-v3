@@ -100,6 +100,10 @@ export type TransactionWithDetails = Transaction & {
       account: TransactionAccount | null
     } | null
   }> | null
+  // Only on rows of the `get_movements_page` RPC (migration 0004): the caller's
+  // own part of a shared movement (sum of her splits; over the children for an
+  // installment purchase). Null when not shared; undefined on other reads.
+  own_share?: number | null
   // For a reimbursement: the linked origin expense, used to derive its category
   // and subcategory and to show what the reimbursement is for.
   linked_expense?: {
