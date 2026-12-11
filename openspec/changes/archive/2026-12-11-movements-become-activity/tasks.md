@@ -44,7 +44,7 @@
 - [x] 7.1 `pnpm verify` en verde
 - [x] 7.2 QA a mano en web de escritorio, web a ancho de teléfono y app nativa: Hogar → Ver todos → detalle → volver; Inicio → categoría → la lista suma la porción; pestaña Actividad abre limpia; enlace viejo `/transactions` redirige. Dejar los comandos para que la persona corra la app nativa
 - [x] 7.3 Archivar: barrido editorial de `/transactions` → `/activity` y «Movimientos» (sección) → «Actividad» en `openspec/specs/**` sin cambiar comportamiento; actualizar `Purpose` de `spending-by-category` y `dashboard`; actualizar `AGENTS.md` (referencias a `/transactions` como implementación de referencia, tabla de módulos). Verificar con `pnpm openspec:check`
-- [ ] 7.4 Aplicar la migración en `production` cuando se publique el código, y refrescar su esquema de la Data API
+- [x] 7.4 Aplicar la migración en `production` cuando se publique el código, y refrescar su esquema de la Data API
 
 ## 8. Fechas Desde/Hasta en lugar del selector de mes
 
