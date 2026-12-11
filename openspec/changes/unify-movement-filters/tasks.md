@@ -30,7 +30,7 @@
 
 ## 4. Cierre
 
-- [ ] 4.1 Verificación completa: `pnpm lint`, `pnpm lint:mobile`, `pnpm typecheck`, `pnpm typecheck:mobile`, `pnpm test` y `pnpm openspec:check`. Correr `pnpm build` en un worktree aparte.
+- [x] 4.1 Verificación completa: `pnpm lint`, `pnpm lint:mobile`, `pnpm typecheck`, `pnpm typecheck:mobile`, `pnpm test` y `pnpm openspec:check`. Correr `pnpm build` en un worktree aparte.
 - [ ] 4.2 Prueba a mano del usuario, en web (escritorio y ancho de teléfono) y en nativo:
   - el panel espera a «Aplicar»;
   - «Sin subcategoría» funciona en el celular;
