@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { parseMoneyInput } from '@grana/validation'
+import { ArrowRight, Check, ChevronRight } from 'lucide-react-native'
+import { formatForDisplay, parseMoneyInput } from '@grana/validation'
 import { formatDateISO, getTodayAR, type BalanceCurrency } from '@grana/money-logic'
 import { getHousehold, getHouseholdDebt } from '../../../../lib/shared/queries'
 import { useAccountsList } from '../../../../lib/accounts/queries'
@@ -19,8 +20,16 @@ import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
 import { useT } from '../../../../lib/locale-context'
 import { fmtMoney } from '../../../../components/shared/money'
 import { CARD } from '../../../../components/shared/ui'
+import { colors } from '../../../../lib/colors'
 
 const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
+const CURRENCY_SYMBOL: Record<BalanceCurrency, string> = { ARS: '$', USD: 'U$D' }
+
+const yesterdayISO = (): string => {
+  const d = getTodayAR()
+  d.setDate(d.getDate() - 1)
+  return formatDateISO(d)
+}
 
 export default function SettleScreen() {
   const t = useT()
@@ -89,6 +98,7 @@ export default function SettleScreen() {
   // Overpayment settles the debt and flips the balance: the partner owes the excess.
   const excess = Math.max(amt - owedNow, 0)
   const goesNegative = selected != null && accAfter < 0
+  const half = Math.round((owedNow / 2) * 100) / 100
 
   const submit = async () => {
     if (!accountId || amt <= 0) return
@@ -139,7 +149,7 @@ export default function SettleScreen() {
     <FormScreen
       title={t('shared.settle.title')}
       backLink={backLink}
-      contentClassName="px-6 pt-6 pb-16"
+      contentClassName="px-6 py-6 pb-16"
     >
         {loading ? (
           <View className="flex-col gap-4">
@@ -174,87 +184,173 @@ export default function SettleScreen() {
               />
             )}
 
-            <Text className="text-sm text-text-muted">
-              {t('shared.settle.you_owe_total', {
-                amount: fmtMoney(owedNow, activeCurrency),
-                name: partnerName,
-              })}
-            </Text>
-
-            <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
-              <Text className="text-xs font-medium uppercase text-text-soft">
-                {t('shared.settle.amount_label')}
+            {/* Amount hero — the big number IS the input, as on web. Same type
+                and width rule as the movement form's hero. */}
+            <View className="items-center">
+              <Text className="text-[12.5px] font-semibold text-text-muted">
+                {t('shared.settle.you_owe_total', {
+                  amount: fmtMoney(owedNow, activeCurrency),
+                  name: partnerName,
+                })}
               </Text>
-              <MoneyAmountInput value={amount} onChangeText={setAmount} placeholder="0.00" />
-              <View className="flex-row gap-2">
-                <Button variant="secondary" size="sm" onPress={() => setAmount(String(owedNow))}>
-                  {t('shared.settle.quick_total')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => setAmount(String(Math.round((owedNow / 2) * 100) / 100))}
-                >
-                  {t('shared.settle.quick_half')}
-                </Button>
+              <View className="min-h-[56px] flex-row items-center justify-center">
+                <Text className="text-[34px] font-bold text-text-soft">
+                  {CURRENCY_SYMBOL[activeCurrency]}
+                </Text>
+                <MoneyAmountInput
+                  bare
+                  value={amount}
+                  onChangeText={setAmount}
+                  placeholder="0"
+                  accessibilityLabel={t('shared.settle.amount_label')}
+                  style={{ width: Math.max(1, formatForDisplay(amount).length) * 20 + 2, paddingVertical: 0 }}
+                  className="ml-1 text-[34px] font-bold text-text"
+                />
               </View>
             </View>
 
-            <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
-              <Text className="text-xs font-medium uppercase text-text-soft">
-                {t('shared.settle.date_label')}
-              </Text>
-              <DateField value={date} onChange={setDate} placeholder={t('common.pick_date')} />
+            {/* Quick amounts — one line per chip, as on web. */}
+            <View className="flex-row gap-2">
+              {[
+                { key: 'total', label: t('shared.settle.quick_total'), value: owedNow },
+                { key: 'half', label: t('shared.settle.quick_half'), value: half },
+              ].map((c) => {
+                const on = amt === c.value
+                return (
+                  <Pressable
+                    key={c.key}
+                    onPress={() => setAmount(String(c.value))}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    className={`flex-1 items-center rounded-xl border px-3 py-2 ${
+                      on ? 'border-emerald bg-emerald-soft' : 'border-border bg-card'
+                    }`}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      className={`text-[13px] font-extrabold ${on ? 'text-emerald-deep' : 'text-text-muted'}`}
+                    >
+                      {c.label} · {fmtMoney(c.value, activeCurrency)}
+                    </Text>
+                  </Pressable>
+                )
+              })}
             </View>
 
-            <Pressable
-              onPress={() => setPickerOpen(true)}
-              className="flex-row items-center justify-between rounded-2xl border border-border bg-card shadow-sm px-5 py-4"
-            >
-              <Text className="text-sm text-text">
-                {selected ? selected.name : t('shared.settle.account_label')}
-              </Text>
-              {selected && (
-                <Text className="text-xs text-text-soft">
-                  {t('shared.settle.available', {
-                    amount: fmtMoney(selected.balance, activeCurrency),
-                  })}
-                </Text>
-              )}
-            </Pressable>
-
-            {amt > 0 && selected && (
-              <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
-                <Text className="text-xs font-medium uppercase text-text-soft">
-                  {t('shared.settle.what_happens')}
-                </Text>
-                <View className="flex-row justify-between">
-                  <Text className="text-sm text-text-muted">{selected.name}</Text>
-                  <Text className="text-sm text-text">{fmtMoney(accAfter, activeCurrency)}</Text>
-                </View>
-                <View className="flex-row justify-between">
-                  <Text className="text-sm text-text-muted">
-                    {t('shared.settle.debt_with', { name: partnerName })}
+            {/* Pagar desde + Fecha — one grouped card, label and control on the
+                same row (the movement form's GroupCard rows). */}
+            <View className="overflow-hidden rounded-2xl border border-border bg-card">
+              <Pressable
+                onPress={() => setPickerOpen(true)}
+                accessibilityRole="button"
+                className="flex-row items-center gap-3 px-4 py-3"
+              >
+                <Text className="w-24 text-sm text-text-muted">{t('shared.settle.pay_from')}</Text>
+                <View className="min-w-0 flex-1">
+                  <Text numberOfLines={1} className={`text-sm font-semibold ${selected ? 'text-text' : 'text-text-soft'}`}>
+                    {selected ? selected.name : t('shared.settle.account_label')}
                   </Text>
-                  <Text className="text-sm text-text">{fmtMoney(remaining, activeCurrency)}</Text>
+                  {selected && (
+                    <Text numberOfLines={1} className="text-xs text-text-soft">
+                      {t('shared.settle.available', {
+                        amount: fmtMoney(selected.balance, activeCurrency),
+                      })}
+                    </Text>
+                  )}
                 </View>
-                <Text className="text-xs text-text-soft">
+                <ChevronRight size={16} color={colors.textMuted} />
+              </Pressable>
+              <View className="h-px bg-border-soft" />
+              <View className="flex-row items-center gap-3 px-4 py-3">
+                <Text className="w-24 text-sm text-text-muted">{t('shared.settle.date_label')}</Text>
+                <View className="min-w-0 flex-1">
+                  <DateField bare value={date} onChange={setDate} placeholder={t('common.pick_date')} />
+                </View>
+                <View className="flex-row items-center gap-1.5">
+                  {[
+                    { key: 'today', label: t('transactions.form.date_today'), value: formatDateISO(getTodayAR()) },
+                    { key: 'yesterday', label: t('transactions.form.date_yesterday'), value: yesterdayISO() },
+                  ].map((o) => {
+                    const active = date === o.value
+                    return (
+                      <Pressable
+                        key={o.key}
+                        onPress={() => setDate(o.value)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        className={`rounded-lg px-2.5 py-1.5 ${active ? 'bg-navy' : 'border border-border'}`}
+                      >
+                        <Text className={`text-xs font-bold ${active ? 'text-white' : 'text-text-muted'}`}>
+                          {o.label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              </View>
+            </View>
+
+            {/* Qué pasa al pagar — one row per affected balance: before → after. */}
+            {amt > 0 && selected && (
+              <View className="flex-col gap-1.5">
+                <Text className="text-sm text-text-muted">{t('shared.settle.what_happens')}</Text>
+                <View className="overflow-hidden rounded-2xl border border-border bg-card">
+                  {[
+                    {
+                      key: 'account',
+                      label: selected.name,
+                      before: fmtMoney(selected.balance, activeCurrency),
+                      after: fmtMoney(accAfter, activeCurrency),
+                      tone: accAfter < 0 ? 'text-warning-deep' : 'text-text',
+                    },
+                    {
+                      key: 'debt',
+                      label: t('shared.settle.debt_with', { name: partnerName }),
+                      before: fmtMoney(owedNow, activeCurrency),
+                      after: fmtMoney(remaining, activeCurrency),
+                      tone: remaining < 0.01 ? 'text-positive' : 'text-text',
+                    },
+                  ].map((r, i) => (
+                    <View
+                      key={r.key}
+                      className={`flex-row items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-border-soft' : ''}`}
+                    >
+                      <Text numberOfLines={1} className="min-w-0 flex-1 text-[12.5px] font-bold text-text-muted">
+                        {r.label}
+                      </Text>
+                      <Text className="text-[13px] font-bold text-text-soft line-through">{r.before}</Text>
+                      <ArrowRight size={14} color={colors.textSoft} />
+                      <Text className={`text-[15px] font-extrabold ${r.tone}`}>{r.after}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {goesNegative && <Alert variant="warning">{fmtMoney(accAfter, activeCurrency)}</Alert>}
+
+            {/* Only when it says something the debt row doesn't: a remainder, or
+                the flip when paying more. Settled, the green $0 already says it. */}
+            {amt > 0 && (excess > 0.01 || remaining >= 0.01) && (
+              <View className="flex-row items-center gap-2 rounded-xl bg-slate-soft px-3 py-2">
+                <Check size={16} color={colors.slate} />
+                <Text className="flex-1 text-[13px] font-semibold text-slate">
                   {excess > 0.01
                     ? t('shared.settle.after_overpaid', {
                         amount: fmtMoney(excess, activeCurrency),
                         name: partnerName,
                       })
-                    : remaining < 0.01
-                      ? t('shared.settle.after_settled', { name: partnerName })
-                      : t('shared.settle.after_remaining', {
-                          amount: fmtMoney(remaining, activeCurrency),
-                          name: partnerName,
-                        })}
+                    : t('shared.settle.after_remaining', {
+                        amount: fmtMoney(remaining, activeCurrency),
+                        name: partnerName,
+                      })}
                 </Text>
               </View>
             )}
 
-            {goesNegative && <Alert variant="warning">{fmtMoney(accAfter, activeCurrency)}</Alert>}
+            <Text className="text-xs leading-relaxed text-text-muted">
+              {t('shared.settle.receiver_info', { name: partnerName })}
+            </Text>
 
             {error ? <Alert variant="error">{error}</Alert> : null}
 

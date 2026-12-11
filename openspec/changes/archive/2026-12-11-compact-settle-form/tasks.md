@@ -1,0 +1,38 @@
+# Tareas
+
+## Web
+
+- [x] 1. Medir el antes con un Storybook temporal (fuera del repo): 1880×916 entra; 1504×733
+      (1880×916 al 125 %) y 390×844 no — en el teléfono sobraban 90 px con una moneda y 150 px
+      con dos, y el botón de pagar quedaba afuera.
+- [x] 2. Armazón del alta de movimiento en el drawer: encabezado, cuerpo `py-5`/`gap-4`
+      (`py-3`/`gap-2.5` en el teléfono) y pie fijo con Cancelar + Pagar. El error del servidor
+      pasa al pie.
+- [x] 3. Pagar desde y Fecha en la línea de su título; Hoy / Ayer en la fecha (Ayer se oculta si
+      cae antes del alta).
+- [x] 4. Total / Mitad en una línea; qué pasa al pagar en renglones; el aviso sólo con resto o
+      inversión.
+- [x] 5. La página `/shared/settle` (sin drawer) sigue siendo una columna simple.
+
+## Nativo
+
+- [x] 6. La misma distribución con las filas agrupadas del formulario de movimiento nativo, y la
+      explicación de quién confirma, que faltaba.
+
+## QA
+
+- [x] 7. Web, medido con Storybook temporal: sin scroll en 1880×916, 1504×733 y 390×844, con una y
+      con dos monedas, en pago parcial, pago de más, con Ayer, en USD y en el estado «Enviado».
+      La página suelta se revisó en captura.
+- [x] 8. Nativo, montando la pantalla real con datos simulados: precarga (sólo pesos, sólo
+      dólares, las dos y el cambio de moneda), lo escrito no se pisa, Total / Mitad, Hoy / Ayer,
+      el aviso de abajo y la explicación de quién confirma. 8 de 8.
+- [ ] 9. Ver en un teléfono que la pantalla nativa entra sin scroll. **Destildada a propósito**: la
+      altura real sólo se mide en el aparato. Anotada en `docs/qa/pruebas-pendientes.md`.
+
+## Spec y cierre
+
+- [x] 10. Delta en `openspec/specs/shared/spec.md`, construido extrayendo el requirement del spec
+      vivo con un script para no perder sus diez escenarios.
+- [x] 11. `pnpm verify`.
+- [x] 12. Change archivado en la branch, antes del merge.

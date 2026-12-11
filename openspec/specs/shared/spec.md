@@ -390,6 +390,15 @@ El sistema SHALL permitir que el miembro deudor registre una liquidación (total
 
 El campo de monto SHALL abrir **con la deuda vigente ya cargada**, en las dos plataformas: «Total precarga la deuda» (handoff de diseño del módulo). El valor se calcula siempre contra **la moneda activa**, nunca contra un total que mezcle ARS y USD. Cuando hay deuda en una sola moneda, el campo abre con la deuda en esa moneda, sin importar cuál sea; cuando hay deuda en las dos, aparece el selector de moneda y el campo abre con la deuda de la primera. Si la deuda llega de forma asincrónica, el campo SHALL cargarse **cuando llega**, una sola vez: nunca con un valor intermedio (un `0`, o una moneda supuesta antes de conocer la deuda), nunca pisando lo que la persona ya escribió, y nunca de nuevo porque la deuda se vuelva a leer. **Cambiar de moneda** en el selector es un pedido explícito y SHALL reemplazar el monto por la deuda de la moneda elegida: ni lo vacía ni conserva el número de la otra moneda.
 
+El formulario de saldar SHALL entrar **sin scroll** en el caso común, con el botón de pagar a la vista, en las tres superficies: web en escritorio, web en el teléfono y la app nativa. Para eso SHALL seguir el **espaciado de los demás formularios de la app**, no uno propio: en web, el armazón del drawer de alta de movimiento (encabezado, cuerpo que scrollea y **pie fijo** con Cancelar y Pagar, con el mismo padding y la misma separación entre bloques, más ajustada en el teléfono); en nativo, las filas agrupadas del formulario de movimiento nativo. En concreto:
+
+- **Pagar desde** y **Fecha** SHALL ir en la misma línea que su título.
+- La fecha SHALL ofrecer los atajos **Hoy** y **Ayer**, como el alta de movimiento, además del calendario. Ayer no se ofrece cuando cae antes de la fecha de alta del usuario.
+- Los montos rápidos (**Total** y **Mitad**) SHALL ocupar una sola línea cada uno, con el monto al lado del rótulo.
+- **Qué pasa al pagar** SHALL mostrarse como un renglón por saldo afectado (la cuenta y la deuda), cada uno con el valor de antes tachado y el de después.
+- El aviso de abajo SHALL aparecer sólo cuando dice algo que el renglón de la deuda no dice: el **resto** que queda por pagar, o la **inversión** cuando se paga de más. Cuando la deuda queda saldada, el `$0` del renglón ya lo muestra y el aviso no se repite.
+- La explicación de que el otro miembro confirma en qué cuenta lo recibió SHALL mostrarse en las dos plataformas.
+
 #### Scenario: Saldar total desde el drawer
 
 - **WHEN** A debe `$50 ARS` y elige "Total" en el drawer desde su cuenta cash
@@ -440,6 +449,22 @@ El campo de monto SHALL abrir **con la deuda vigente ya cargada**, en las dos pl
 
 - **WHEN** la deuda se lee de forma asincrónica y se vuelve a leer mientras A está en la pantalla
 - **THEN** el campo se carga una sola vez, cuando la deuda llega, y una nueva lectura no reemplaza lo que A haya escrito
+
+#### Scenario: El formulario de saldar entra sin scroll
+
+- **WHEN** A abre saldar en web (escritorio o teléfono) o en la app nativa, debiendo en una o en dos monedas
+- **THEN** ve el monto, la cuenta, la fecha, qué pasa al pagar y el botón de pagar sin tener que scrollear
+
+#### Scenario: Hoy y Ayer cambian la fecha
+
+- **WHEN** A toca «Ayer» en la fila de la fecha
+- **THEN** la fecha pasa a ser la de ayer, y «Hoy» la devuelve a hoy
+
+#### Scenario: Saldar todo no repite el aviso
+
+- **WHEN** el monto cubre exactamente la deuda
+- **THEN** el renglón de la deuda muestra `$0` y no aparece el aviso de abajo
+- **AND** con un monto menor aparece «Seguís debiéndole…», y con uno mayor aparece la inversión
 
 ### Requirement: El receptor asigna la cuenta donde recibió la liquidación
 
