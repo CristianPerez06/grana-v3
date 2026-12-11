@@ -172,6 +172,7 @@ export default function SettleScreen() {
             {currencies.length > 1 && (
               <Segmented
                 ariaLabel={t('shared.settle.currency_label')}
+                size="sm"
                 value={activeCurrency}
                 onValueChange={(v) => {
                   setCurrency(v as BalanceCurrency)
@@ -187,12 +188,8 @@ export default function SettleScreen() {
             {/* Amount hero — the big number IS the input, as on web. Same type
                 and width rule as the movement form's hero. */}
             <View className="items-center">
-              <Text className="text-[12.5px] font-semibold text-text-muted">
-                {t('shared.settle.you_owe_total', {
-                  amount: fmtMoney(owedNow, activeCurrency),
-                  name: partnerName,
-                })}
-              </Text>
+              {/* No «Le debés …» line: the Total chip already shows the debt
+                  (same as web on a phone), and the amount gets the room. */}
               <View className="min-h-[56px] flex-row items-center justify-center">
                 <Text className="text-[34px] font-bold text-text-soft">
                   {CURRENCY_SYMBOL[activeCurrency]}
@@ -256,9 +253,7 @@ export default function SettleScreen() {
                   </Text>
                   {selected && (
                     <Text numberOfLines={1} className="text-xs text-text-soft">
-                      {t('shared.settle.available', {
-                        amount: fmtMoney(selected.balance, activeCurrency),
-                      })}
+                      {fmtMoney(selected.balance, activeCurrency)}
                     </Text>
                   )}
                 </View>
@@ -267,8 +262,11 @@ export default function SettleScreen() {
               <View className="h-px bg-border-soft" />
               <View className="flex-row items-center gap-3 px-4 py-3">
                 <Text className="text-sm text-text-muted">{t('shared.settle.date_label')}</Text>
-                <DateField bare value={date} onChange={setDate} placeholder={t('common.pick_date')} />
+                {/* Calendar and Hoy/Ayer together, pushed to the right edge. */}
                 <View className="ml-auto flex-row items-center gap-1.5">
+                  <View className="mr-1.5">
+                    <DateField bare value={date} onChange={setDate} placeholder={t('common.pick_date')} />
+                  </View>
                   {[
                     { key: 'today', label: t('transactions.form.date_today'), value: formatDateISO(getTodayAR()) },
                     { key: 'yesterday', label: t('transactions.form.date_yesterday'), value: yesterdayISO() },

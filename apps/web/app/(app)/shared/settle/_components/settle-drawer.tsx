@@ -43,11 +43,8 @@ export function SettleDrawer({
             fixed footer (the last two rendered by SettleForm). */}
         <div className="flex min-h-0 flex-1 flex-col">
           <header className={`shrink-0 border-b border-border bg-card px-5 pt-[22px] sm:px-7 ${isMobile ? 'pb-3' : 'pb-4'}`}>
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-soft">
-                  {t('title')} · {(partnerName || '').trim().split(/\s+/)[0]}
-                </p>
                 <h2 className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-text sm:text-[25px]">
                   {t('settle.title')}
                 </h2>

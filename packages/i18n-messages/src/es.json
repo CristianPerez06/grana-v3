@@ -2236,7 +2236,6 @@
       "quick_total": "Total",
       "quick_half": "Mitad",
       "pay_from": "Pagar desde",
-      "available": "disponible {amount}",
       "debt_with": "Deuda con {name}",
       "pay_to": "Pagar {amount} a {name}",
       "what_happens": "Qué pasa al pagar",

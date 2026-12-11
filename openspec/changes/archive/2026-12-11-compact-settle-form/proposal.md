@@ -25,6 +25,10 @@ es el patrón que el spec le pide.
   px, recortaba la fecha). En el teléfono y en nativo los rótulos toman su ancho natural para que
   entren el saldo de la cuenta y la fecha completos.
 - El símbolo junto al monto grande dice `U$D` en dólares (antes decía `$` en las dos monedas).
+- Tercera vuelta, tras la prueba manual: la fecha va junto a Hoy / Ayer a la derecha; la cuenta
+  muestra su saldo sin la palabra «disponible»; en el teléfono se saca «Le debés … a …» (el chip
+  Total ya lo dice); el encabezado pierde «Compartido · Julieta»; el selector ARS / USD pasa a la
+  variante fina.
 - La aclaración del final pierde «Los dólares siguen su propia cuenta»: no se entendía, y la
   separación entre monedas ya la muestra el selector ARS / USD.
 - El aviso verde «queda saldada» se deja de mostrar cuando repite el `$0`. Sigue para el resto y
@@ -36,7 +40,8 @@ con Hoy / Ayer, qué pasa al pagar en dos tarjetas con flecha (antes eran renglo
 de que el otro miembro confirma la cuenta, que en nativo faltaba.
 
 Sin textos nuevos: Hoy y Ayer usan las claves que ya usa el alta de movimiento. Se acorta
-`shared.settle.receiver_info` y se borra `shared.settle.cancel`, que ya no usa nadie, en `es.json`
+`shared.settle.receiver_info` y se borran `shared.settle.cancel` y `shared.settle.available`, que
+ya no usa nadie, en `es.json`
 y `en.json`.
 
 ## Impact

@@ -18,6 +18,10 @@
       natural en el teléfono, montos de las tarjetas que entran en dólares a 360 px, símbolo `U$D`,
       sin Cancelar en el pie y sin «Los dólares siguen su propia cuenta».
 
+- [x] 5c. Tercera vuelta: fecha + Hoy / Ayer a la derecha; saldo de la cuenta sin «disponible»;
+      sin «Le debés …» en el teléfono; sin «Compartido · Julieta» en el encabezado (con el título
+      centrado contra la X); selector ARS / USD fino. Revisado en captura, no sólo medido.
+
 ## Nativo
 
 - [x] 6. La misma distribución con las filas agrupadas del formulario de movimiento nativo, y la

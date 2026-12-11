@@ -212,14 +212,19 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
           onValueChange={(c) => onCurrencyChange(c as BalanceCurrency)}
           ariaLabel={t('settle.currency_label')}
           options={currencies.map((c) => ({ value: c, label: c }))}
+          size="sm"
         />
       )}
 
       {/* monto protagonista — el número grande ES el input (editable) */}
       <div className="text-center">
-        <p className="text-[12.5px] font-semibold text-text-muted">
-          {t('settle.you_owe_total', { amount: fmt(owedNow), name: partner })}
-        </p>
+        {/* On a phone the Total chip already shows the debt; dropping the line
+            gives the amount room. */}
+        {!isMobile && (
+          <p className="text-[12.5px] font-semibold text-text-muted">
+            {t('settle.you_owe_total', { amount: fmt(owedNow), name: partner })}
+          </p>
+        )}
         <div className="mt-1 flex items-center justify-center gap-1">
           <span className="text-[22px] font-black text-text-soft sm:text-[28px]">{CURRENCY_SYMBOL[currency]}</span>
           <MoneyAmountInput
@@ -259,7 +264,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
                 {selectedAccount ? accountPrimaryName(selectedAccount) : '—'}
               </span>
               <span className="block truncate text-[11.5px] font-semibold text-text-muted">
-                {t('settle.available', { amount: fmt(accBal) })}
+                {fmt(accBal)}
               </span>
             </span>
             <ChevronDown size={16} className={`ml-auto shrink-0 text-text-muted transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
@@ -297,8 +302,8 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
       {/* Date — on its label's row, with Today / Yesterday as in the movement form */}
       <div className="flex items-center gap-3">
         <Label className={rowLabelCls}>{t('settle.date_label')}</Label>
-        {/* Sized to its content, not stretched across the row. */}
-        <div className="shrink-0">
+        {/* Calendar and Hoy/Ayer together, pushed to the right edge. */}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <DatePicker
             value={date}
             onChange={setDate}
@@ -307,8 +312,6 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
             compact={isMobile}
             className="w-auto"
           />
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {dateChips.map((o) => {
             const active = date === o.value
             return (

@@ -2236,7 +2236,6 @@
       "quick_total": "Total",
       "quick_half": "Half",
       "pay_from": "Pay from",
-      "available": "available {amount}",
       "debt_with": "Debt with {name}",
       "pay_to": "Pay {amount} to {name}",
       "what_happens": "What happens when you pay",
