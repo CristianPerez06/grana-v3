@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from '../supabase'
+import { db, storedAccount } from '../backend'
 
 export type MenuIdentity = {
   name: string | null
@@ -21,12 +21,11 @@ export function useMenuIdentity() {
   return useQuery<MenuIdentity>({
     queryKey: ['profile', 'menu-identity'] as const,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      // The account the phone keeps beside its session: no network for the email.
+      const user = await storedAccount()
       if (!user) return { name: null, email: null }
 
-      const { data } = await supabase
+      const { data } = await db
         .from('profiles')
         .select('full_name')
         .eq('id', user.id)

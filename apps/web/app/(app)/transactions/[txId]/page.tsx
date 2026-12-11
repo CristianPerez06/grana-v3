@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import {
   getInstallmentFamily,
   getMonthCategoryBreakdown,
@@ -31,8 +31,8 @@ const GlobalTransactionDetailPage = async ({ params, searchParams }: Props) => {
   const { from } = await searchParams
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const transaction = await getTransactionDetail(supabase, txId)
   if (!transaction) notFound()
@@ -172,7 +172,7 @@ const GlobalTransactionDetailPage = async ({ params, searchParams }: Props) => {
     <>
       <GlobalTransactionDetail
         transaction={transaction}
-        canManage={transaction.user_id === user.id}
+        canManage={transaction.user_id === userId}
         movement={movement}
         installmentParent={installmentFamily?.parent ?? null}
         installmentSiblings={installmentFamily?.children ?? null}

@@ -15,7 +15,7 @@ import { resolve } from 'node:path'
 
 const migrationPath = resolve(
   __dirname,
-  '../../../../../supabase/migrations/0011_recurring_movements.sql',
+  '../../../../../database/history/supabase-migrations/0011_recurring_movements.sql',
 )
 const sql = readFileSync(migrationPath, 'utf-8')
 

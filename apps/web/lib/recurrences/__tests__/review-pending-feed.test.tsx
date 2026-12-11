@@ -27,7 +27,7 @@ vi.mock('@/lib/recurrences/queries', () => ({
 vi.mock('@/lib/accounts/queries', () => ({
   getAccounts: () => readAccounts(),
 }))
-vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({}) }))
+vi.mock('@/lib/backend/client', () => ({ createClient: () => ({}) }))
 vi.mock('next-intl', () => ({
   useTranslations: (namespace?: string) => (key: string, values?: Record<string, unknown>) => {
     const full = namespace ? `${namespace}.${key}` : key

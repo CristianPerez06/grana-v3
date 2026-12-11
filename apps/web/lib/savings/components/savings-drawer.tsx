@@ -31,7 +31,7 @@ import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
 import { MoneyAmountInput } from '@/components/ui/money-amount-input'
 import { MoneyCalculatorPopover } from '@/components/ui/money-calculator-popover'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { formatDateISO, getTodayAR } from '@/lib/date'
 import { cn } from '@/lib/utils'
 import {

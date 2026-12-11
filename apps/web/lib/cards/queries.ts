@@ -1,4 +1,4 @@
-import type { DbClient } from '@/lib/supabase/db-client'
+import type { DbClient } from '@/lib/backend/db-client'
 import { getTodayAR } from '@/lib/date'
 import {
   getCardPeriodsWithStatus as getCardPeriodsWithStatusImpl,

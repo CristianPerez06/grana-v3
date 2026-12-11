@@ -1,10 +1,10 @@
 // Recurrences read layer for mobile. The reads (list, detail, pending instances,
 // top suggestion), the lazy generator and the suggestion detection live in
 // `@grana/recurrences`, shared with web. These wrappers inject the native
-// Supabase client and keep app-level signatures; types are re-exported so the
+// Data API client and keep app-level signatures; types are re-exported so the
 // rest of the mobile app imports them from here.
 
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import {
   getDuplicateRulesFor,
   getRecurrences as getRecurrencesImpl,
@@ -32,33 +32,31 @@ export type {
 // tabs — "finished" is the DERIVED lifecycle state, asked of the calendar: no
 // occurrence from today on, by `end_date` or by the limit, and never a DB status).
 export async function getRecurrencesList(): Promise<RecurrenceSummary[]> {
-  return getRecurrencesImpl(supabase, { statuses: ['active', 'paused'] })
+  return getRecurrencesImpl(db, { statuses: ['active', 'paused'] })
 }
 
 // A single rule + its full instance history, keyed by `id`. Returns null when the
 // rule is not found (or RLS-invisible) so the detail renders its not-found state.
 export async function getRecurrenceDetail(id: string): Promise<RecurrenceDetail | null> {
-  return getRecurrenceDetailImpl(supabase, id)
+  return getRecurrenceDetailImpl(db, id)
 }
 
 // Pending instances awaiting confirmation — feeds the feed's pending block.
 export async function getPendingRecurrences(): Promise<PendingRecurrenceInstance[]> {
-  return getPendingRecurrenceInstancesImpl(supabase)
+  return getPendingRecurrenceInstancesImpl(db)
 }
 
 // Strongest on-the-fly recurrence suggestion (or null). Auth resolved here; the
 // package read takes an explicit userId (an index hint — RLS scopes the rows).
 export async function getTopRecurrenceSuggestion() {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return null
-  return getTopRecurrenceSuggestionImpl(supabase, user.id)
+  const userId = await db.getUserId()
+  if (!userId) return null
+  return getTopRecurrenceSuggestionImpl(db, userId)
 }
 
 // Active rules that collide with a candidate (same account, currency and type,
 // equal or nearly equal amount). Read BEFORE creating, to warn: it never blocks.
 // Mirror of web's `checkDuplicateRecurrences` action.
 export async function getDuplicateRules(candidate: DuplicateCandidate): Promise<DuplicateMatch[]> {
-  return getDuplicateRulesFor(supabase, candidate)
+  return getDuplicateRulesFor(db, candidate)
 }

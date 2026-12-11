@@ -12,7 +12,7 @@ import {
   type RecurrenceMovementType,
   type SeededRecurrenceResolution,
 } from '@grana/recurrences'
-import { supabase } from '../../../../../lib/supabase'
+import { db } from '../../../../../lib/backend'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { MovementDetailView } from '../../../../../components/transactions/detail/MovementDetailView'
 import { MovementDetailSkeleton } from '../../../../../components/transactions/detail/MovementDetailSkeleton'
@@ -71,7 +71,7 @@ export default function MovementDetailScreen() {
   // movimiento decía «generado por una regla» en una pantalla y nada en la otra.
   const linkQuery = useQuery({
     queryKey: ['transactions', 'recurrence-link', txId] as const,
-    queryFn: () => getRecurrenceLinkForTransaction(supabase, txId),
+    queryFn: () => getRecurrenceLinkForTransaction(db, txId),
   })
 
   const data = query.data ?? null

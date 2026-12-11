@@ -1,4 +1,4 @@
-import type { Database, GranaSupabaseClient } from '@grana/supabase'
+import type { Database, GranaDbClient } from '@grana/backend'
 import {
   assignTransactionToPeriod,
   planPeriodRollForward,
@@ -75,7 +75,7 @@ export type CardPeriodWithPayment = CardPeriodRow & {
  * `apps/mobile/lib/date.ts`); consolidating that helper is scoped to task 7.6.
  */
 export async function getCardPeriodsWithStatus(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
 ): Promise<CardPeriodWithPayment[]> {
   const { data: periods, error } = await supabase
@@ -134,7 +134,7 @@ export async function getCardPeriodsWithStatus(
  *     into far-future statements.
  */
 export async function getOrCreatePeriodForDate(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
   targetDate: string,
   today: Date,
@@ -211,7 +211,7 @@ export async function getOrCreatePeriodForDate(
  * recovered), in order.
  */
 export async function rollCardPeriodsForward(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
   throughDate: string,
   today: Date,

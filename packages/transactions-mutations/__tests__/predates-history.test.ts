@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   getOrCreatePeriodForDate,
   CardPurchasePredatesHistoryError,
@@ -26,7 +26,7 @@ const OLDEST = {
 function makeClient(
   periods: Array<Record<string, unknown>>,
   opts: { account?: { type: string; is_active: boolean } } = {},
-): GranaSupabaseClient {
+): GranaDbClient {
   return {
     from(table: string) {
       if (table === 'accounts') {
@@ -67,7 +67,7 @@ function makeClient(
       }
       throw new Error(`unexpected table ${table}`)
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 }
 
 const today = new Date('2026-06-01T00:00:00Z')

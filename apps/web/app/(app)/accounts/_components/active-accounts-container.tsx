@@ -6,7 +6,7 @@ import { AccountSection } from './account-section'
 import { AccountsHint } from './accounts-hint'
 import { AccountsEditDrawerProvider } from './accounts-edit-drawer'
 import { EmptyAccountsState } from './empty-accounts-state'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 export const ActiveAccountsContainer = async () => {
   let cash: AccountWithBalances[]

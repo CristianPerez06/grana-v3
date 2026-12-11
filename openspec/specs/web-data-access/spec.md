@@ -2,55 +2,69 @@
 
 ## Purpose
 
-Define la arquitectura del read path de `apps/web`: los reads van directos browser → Supabase (PostgREST) vía TanStack Query, con query functions que reciben el client inyectado (compartibles con mobile y otros consumers); los reads compuestos/calientes se implementan como funciones RPC de Postgres; las mutaciones permanecen como server actions; RLS es la frontera de autorización de los reads; la sesión se valida localmente (claims del JWT) en el proxy; y ningún write bloquea el read path.
+Define la arquitectura del read path de `apps/web`: los reads van directos browser → la API de datos (PostgREST) vía TanStack Query, con query functions que reciben el client inyectado (compartibles con mobile y otros consumers); los reads compuestos/calientes se implementan como funciones RPC de Postgres; las mutaciones permanecen como server actions; RLS es la frontera de autorización de los reads; la sesión se valida localmente (claims del JWT) en el proxy; y ningún write bloquea el read path.
+
 ## Requirements
-### Requirement: Los reads de las rutas web van directo del browser a Supabase
 
-Las rutas client de `apps/web` SHALL obtener sus datos de lectura consultando Supabase (PostgREST) directamente desde el browser vía TanStack Query, usando el browser client (`lib/supabase/client.ts`, sesión compartida por cookies con el server). Las server actions NO SHALL usarse como `queryFn` de queries de lectura — quedan reservadas para mutaciones (donde la serialización de React es aceptable) y conservan `revalidatePath` + invalidación TanStack.
+### Requirement: Los reads de las rutas web van directo del browser a la API de datos
 
-Las query functions de lectura SHALL ser client-agnósticas: reciben el client Supabase como primer parámetro (`(supabase, …)`) en lugar de crearlo internamente, de modo que web (browser client), mobile (client nativo) y cualquier otro consumer puedan reutilizarlas sin cambios.
+Las rutas client de `apps/web` SHALL obtener sus datos de lectura consultando la API de datos de la base (PostgREST) directamente desde el browser vía TanStack Query, usando el browser client (`lib/backend/client.ts`). Las server actions NO SHALL usarse como `queryFn` de queries de lectura — quedan reservadas para mutaciones (donde la serialización de React es aceptable) y conservan `revalidatePath` + invalidación TanStack.
+
+El browser client SHALL identificarse ante la API de datos con un pase de corta duración que le pide al propio sitio, y que el sitio entrega a partir de la cookie de sesión. El browser MUST NOT pedir un pase por cada query: SHALL conservar el que tiene hasta poco antes de que venza, y las queries que arrancan juntas SHALL compartir un solo pedido de pase. El pase conservado MUST NOT sobrevivir a la sesión de la persona a la que se le entregó.
+
+Las query functions de lectura SHALL ser client-agnósticas: reciben el client de datos como primer parámetro (`(db, …)`) en lugar de crearlo internamente, de modo que web (browser client), mobile (client nativo) y cualquier otro consumer puedan reutilizarlas sin cambios.
 
 Los query keys y los `staleTime` por familia centralizados en `lib/query-client.ts` SHALL conservarse al migrar una query de transporte: cambiar el mecanismo de fetch NO SHALL cambiar la identidad de cache ni su política de frescura.
 
-Esta capability define el patrón canónico; las rutas existentes migran ruta por ruta en changes dedicados. Rutas migradas a la fecha: `/transactions`, `/accounts/[id]`, `/dashboard`, `/transactions/recurring`. Con la migración de `/transactions/recurring` no queda ningún server action de lectura usado como `queryFn` en el repo (`app/_actions/queries.ts` eliminado).
+Esta capability define el patrón canónico. Todas las rutas con lecturas client lo siguen: no queda ningún server action de lectura usado como `queryFn` en el repo.
 
 #### Scenario: El mount de /transactions fetchea en paralelo
 
 - **WHEN** el usuario hace un cold-load de `/transactions`
-- **THEN** las queries de las secciones (listado, breakdown, filter options, pending blocks, sugerencia) se disparan como requests HTTP concurrentes browser → Supabase
+- **THEN** las queries de las secciones (listado, breakdown, filter options, pending blocks, sugerencia) se disparan como requests HTTP concurrentes browser → API de datos
 - **AND** ninguna espera en una cola de server actions: el tiempo de datos del mount queda gobernado por la cadena más lenta, no por la suma de todas
 
 #### Scenario: El mount de /accounts/[id] fetchea en paralelo
 
 - **WHEN** el usuario hace un cold-load de `/accounts/[id]`
-- **THEN** las queries de las secciones (account detail, historial ascendente de movimientos, filter options, pending reimbursements, linked recurrence ids, institutions) se disparan como requests HTTP concurrentes browser → Supabase
+- **THEN** las queries de las secciones (account detail, historial ascendente de movimientos, filter options, pending reimbursements, linked recurrence ids, institutions) se disparan como requests HTTP concurrentes browser → API de datos
 - **AND** ninguna espera en una cola de server actions: el tiempo de datos del mount queda gobernado por la cadena más lenta, no por la suma de todas
 
 #### Scenario: La navegación de mes en /dashboard refetchea sin cola de actions
 
 - **WHEN** el usuario cambia el mes seleccionado en `/dashboard` y los islands "Balance del mes" y "En qué se fue" refetchean su mes
-- **THEN** ambos refetches se disparan como requests HTTP concurrentes browser → Supabase
+- **THEN** ambos refetches se disparan como requests HTTP concurrentes browser → API de datos
 - **AND** ninguno espera en una cola de server actions: el cambio de mes queda gobernado por el refetch más lento, no por la suma de ambos
 - **AND** el mes actual sigue sirviéndose del `initialData` server-rendered sin refetch
 
 #### Scenario: El botón de creación de /transactions/recurring fetchea sus catálogos directo
 
 - **WHEN** el usuario abre `/transactions/recurring` y el botón "Crear recurrencia" carga sus catálogos (accounts y categories)
-- **THEN** ambas queries se disparan como requests HTTP browser → Supabase invocando `getAccounts`/`getAllCategories` con el browser client, no vía server actions
+- **THEN** ambas queries se disparan como requests HTTP browser → API de datos invocando `getAccounts`/`getAllCategories` con el browser client, no vía server actions
 - **AND** conservan los query keys `accountsList` y `categoriesTree` y su política de frescura previa
 - **AND** el botón permanece visible y disabled hasta que ambos catálogos resuelven (chrome-always-visible)
 
 #### Scenario: Una query function migrada es reutilizable desde mobile
 
-- **WHEN** una query function de lectura migra al patrón de esta capability
-- **THEN** su firma recibe el client Supabase como primer parámetro y no importa `@/lib/supabase/server`
+- **WHEN** una query function de lectura sigue el patrón de esta capability
+- **THEN** su firma recibe el client de datos como primer parámetro y no importa ningún módulo de servidor de `apps/web`
 - **AND** puede invocarse sin modificación con el client de `apps/mobile`
 
 #### Scenario: Las mutaciones siguen siendo server actions
 
-- **WHEN** el usuario registra, edita o elimina un movimiento desde una ruta migrada
+- **WHEN** el usuario registra, edita o elimina un movimiento desde una ruta con lecturas client
 - **THEN** la operación ejecuta una server action (no una llamada directa del browser)
 - **AND** la action conserva su `revalidatePath` y la invalidación de queries TanStack existente
+
+#### Scenario: Un mount con varias queries pide un solo pase
+
+- **WHEN** el usuario hace un cold-load de una ruta que dispara varias queries a la vez
+- **THEN** el browser le pide al sitio un único pase y todas las queries lo comparten
+
+#### Scenario: El pase no pasa de una sesión a la siguiente
+
+- **WHEN** una persona cierra sesión y otra inicia sesión en el mismo navegador sin recargar la página
+- **THEN** ninguna lectura de la segunda persona usa el pase de la primera
 
 ### Requirement: Los reads compuestos calientes se implementan como funciones RPC de Postgres
 
@@ -158,7 +172,7 @@ Las query functions de lectura de tarjetas que otros consumers necesitan —tant
 - El read layer de detalle: `getCreditCardDetail`, `getCardPeriods`, `getCardPeriodDetail`, `getActiveInstallments`, `getCardNetworks` y `getCardPeriodTransactionCount`, más sus tipos de retorno (`CreditCardDetail`, `CardPeriodDetail`, `ActiveInstallment`, `ActiveInstallmentsResult`, `CardNetwork`).
 - El builder puro del view-model de detalle (`resolveCardDetailState` y el tipo `CardDetailViewModel`), que deriva el ciclo de vida `apagar`/`curso`/`prox`, los días de ciclo/cierre/vencimiento, `committedARS` y las ramas de empty-state a partir de los reads anteriores, sin I/O.
 
-Estas funciones de lectura SHALL ser client-agnósticas: reciben el client Supabase como primer parámetro y reciben `today: Date` inyectado por el caller (no invocan `getTodayAR()` internamente), de modo que web (browser/server client) y mobile (client nativo) puedan reutilizarlas sin cambios. El paquete NO SHALL importar `next/*`, declarar `'use server'`, crear un client Supabase, ni invocar `revalidatePath`.
+Estas funciones de lectura SHALL ser client-agnósticas: reciben el cliente de datos como primer parámetro y reciben `today: Date` inyectado por el caller (no invocan `getTodayAR()` internamente), de modo que web (browser/server client) y mobile (client nativo) puedan reutilizarlas sin cambios. El paquete NO SHALL importar `next/*`, declarar `'use server'`, crear un cliente de datos, ni invocar `revalidatePath`.
 
 La lógica pura subyacente (derivación de estado de período, variantes, aritmética monetaria, fecha AR, `classifyPeriodsLifecycle`) SHALL seguir viviendo en `@grana/money-logic` y los period helpers en `@grana/transactions-mutations`; `@grana/cards` los compone, no los duplica. El builder del view-model SHALL ser una función pura testeable sin DB.
 
@@ -167,7 +181,7 @@ El alcance ya NO se limita al slice cross-dominio: el read layer de detalle se m
 #### Scenario: `getCreditCards` es reutilizable desde mobile
 
 - **WHEN** un consumer (web o mobile) necesita los resúmenes de tarjeta de crédito del usuario
-- **THEN** invoca `getCreditCards` desde `@grana/cards` pasando su propio client Supabase y su `today`
+- **THEN** invoca `getCreditCards` desde `@grana/cards` pasando su propio cliente de datos y su `today`
 - **AND** no importa nada de `apps/web/lib/` ni crea un client server-side
 
 #### Scenario: El read layer de detalle es reutilizable desde mobile
@@ -206,7 +220,7 @@ El alcance ya NO se limita al slice cross-dominio: el read layer de detalle se m
 
 La capa de datos de cuentas —reads, mutations, tipos y el cálculo de balance— SHALL vivir en el paquete compartido `@grana/accounts`, no en `apps/web/lib/accounts/` ni `apps/web/app/_actions/accounts.ts`. El paquete SHALL exponer los reads (`getAccounts`, `getCashAndBankAccounts`, `getAccountDetail`, `getInstitutions`), las mutations de cuenta y moneda, los tipos del dominio (`Account`, `AccountWithDetails`, `AccountWithBalances`, `Institution`, …) y `computeBalance`.
 
-Las funciones del paquete SHALL ser client-agnósticas: los reads reciben el client Supabase como primer parámetro; las mutations reciben `{ supabase, userId, input, today }` con el `userId` ya verificado por el caller. El paquete NO SHALL importar `next/*`, declarar `'use server'`, crear un client Supabase, resolver autenticación, ni invocar `revalidatePath`. `apps/web` SHALL retener el platform shell: las server actions de cuentas son wrappers thin que resuelven `userId` (`getAuthenticatedUserId()`), crean el client, invocan el orquestador del paquete, mapean a `ActionResult` y llaman `revalidateAfterAccountMutation()`.
+Las funciones del paquete SHALL ser client-agnósticas: los reads reciben el cliente de datos como primer parámetro; las mutations reciben `{ supabase, userId, input, today }` con el `userId` ya verificado por el caller. El paquete NO SHALL importar `next/*`, declarar `'use server'`, crear un cliente de datos, resolver autenticación, ni invocar `revalidatePath`. `apps/web` SHALL retener el platform shell: las server actions de cuentas son wrappers thin que resuelven `userId` (`getAuthenticatedUserId()`), crean el client, invocan el orquestador del paquete, mapean a `ActionResult` y llaman `revalidateAfterAccountMutation()`.
 
 El resultado de las mutations (`AccountMutationResult`) SHALL ser neutro de plataforma: en caso de error expone `fieldErrors?`, `messageKey?`, `errorCode?` y `reason?`. Los mensajes de error de dominio SHALL viajar como `messageKey` — un path completo del catálogo `@grana/i18n-messages` (p. ej. `accounts.errors.deactivate_last_currency`) — y NO SHALL ser literales pre-traducidos ni el `error.message` crudo de Postgres. `errorCode` SHALL portar el código PG crudo (para mapeos como `23505 → duplicate`) y `reason` SHALL portar un slug estructurado que dispara UX (p. ej. `pending_debt`), independiente del texto. Cada plataforma SHALL resolver el `messageKey` y el `errorCode` con su propio motor de i18n (web vía `next-intl`, mobile vía su helper `useT`) contra el mismo catálogo compartido; el paquete NO SHALL asumir un motor ni un namespace de traducción.
 
@@ -217,7 +231,7 @@ El resultado de las mutations (`AccountMutationResult`) SHALL ser neutro de plat
 #### Scenario: Los reads y mutations de accounts son reutilizables desde mobile
 
 - **WHEN** un consumer (web o mobile) necesita listar cuentas, leer el detalle de una, o crear/editar/archivar una cuenta
-- **THEN** invoca las funciones de `@grana/accounts` pasando su propio client Supabase (y, en mutations, el `userId` verificado + `today`)
+- **THEN** invoca las funciones de `@grana/accounts` pasando su propio cliente de datos (y, en mutations, el `userId` verificado + `today`)
 - **AND** no importa nada de `apps/web/lib/` ni `apps/web/app/_actions/`
 
 #### Scenario: La server action web es un wrapper thin sobre el paquete
@@ -270,7 +284,7 @@ Además del read slice, el paquete SHALL hospedar la **capa display-VM** de movi
 
 El paquete SHALL además hospedar el **read del feed global de movimientos**, porque el segundo consumer que lo requería —la tab Movimientos de mobile— ya existe. Concretamente SHALL exponer: `getGlobalMovementsPage` y `getGlobalMovements` (lectura paginada del feed vía el RPC `get_movements_page`, con el patrón limit+1 lookahead y el mapeo a `FinancialMovement`), el mapper puro `toFinancialMovement` (`TransactionWithDetails` de 8 kinds → `FinancialMovement`) junto con `toInitialBalanceMovement`/`isInitialBalanceMovement`/`INITIAL_BALANCE_ID_PREFIX`, el contrato de filtros `MovementFilters` (más `DEFAULT_MOVEMENTS_LIMIT`/`MAX_MOVEMENTS_LIMIT`/`MOVEMENTS_LIMIT_STEP`, `monthOf`, `shiftMonth`, `movementMatchesText`, `MOVEMENT_TYPE_KEYS` y el re-export de `resolveMonthRange` de `@grana/dashboard`), y `hasAnyTransaction` (para distinguir el empty-state de bienvenida del de mes-vacío). Estos SHALL ser puros (mappers/contrato) o isomórficos (reads que reciben `supabase`), sin `next/*` ni `'use server'`.
 
-Estas funciones SHALL ser client-agnósticas: reciben el client Supabase como primer parámetro, de modo que web (browser/server client) y mobile (client nativo) puedan reutilizarlas sin cambios. Por ser reads de historial, NO SHALL requerir un parámetro `today`. El paquete NO SHALL importar `next/*`, declarar `'use server'`, crear un client Supabase, ni invocar `revalidatePath`. La capa display-VM SHALL ser pura (sin I/O, sin JSX) y componer `resolveMovementView` de `@grana/money-logic`, sin duplicarlo.
+Estas funciones SHALL ser client-agnósticas: reciben el cliente de datos como primer parámetro, de modo que web (browser/server client) y mobile (client nativo) puedan reutilizarlas sin cambios. Por ser reads de historial, NO SHALL requerir un parámetro `today`. El paquete NO SHALL importar `next/*`, declarar `'use server'`, crear un cliente de datos, ni invocar `revalidatePath`. La capa display-VM SHALL ser pura (sin I/O, sin JSX) y componer `resolveMovementView` de `@grana/money-logic`, sin duplicarlo.
 
 El cálculo de saldo corriente (`computeRunningBalances`) SHALL seguir viviendo en `@grana/money-logic` (opera sobre rows anónimas en orden de cálculo); `@grana/transactions` provee el read y NO SHALL duplicar ese cálculo — el caller compone read + `computeRunningBalances` + saldos iniciales de la cuenta.
 
@@ -279,7 +293,7 @@ El alcance de esta extracción es **el slice account-scoped** (reads) + el **tip
 #### Scenario: `getAccountMovementsAscending` es reutilizable desde mobile
 
 - **WHEN** un consumer (web o mobile) necesita la lista de movimientos de una cuenta para mostrar saldo corriente
-- **THEN** invoca `getAccountMovementsAscending` desde `@grana/transactions` pasando su propio client Supabase y el `accountId`
+- **THEN** invoca `getAccountMovementsAscending` desde `@grana/transactions` pasando su propio cliente de datos y el `accountId`
 - **AND** compone el resultado con `computeRunningBalances` de `@grana/money-logic` y los saldos iniciales de la cuenta
 - **AND** no importa nada de `apps/web/lib/` ni crea un client server-side
 
@@ -299,7 +313,7 @@ El alcance de esta extracción es **el slice account-scoped** (reads) + el **tip
 #### Scenario: El read del feed global es reutilizable desde mobile
 
 - **WHEN** la tab Movimientos de mobile necesita el feed paginado de un mes
-- **THEN** invoca `getGlobalMovementsPage(supabase, { limit, filters: { month } })` desde `@grana/transactions` pasando su propio client Supabase
+- **THEN** invoca `getGlobalMovementsPage(supabase, { limit, filters: { month } })` desde `@grana/transactions` pasando su propio cliente de datos
 - **AND** obtiene `{ movements, hasMore, nextLimit }` con las filas ya mapeadas a `FinancialMovement` vía `toFinancialMovement`
 - **AND** navega el mes con `shiftMonth`/`monthOf` y distingue el empty-state con `hasAnyTransaction`, todos importados del package
 - **AND** no importa nada de `apps/web/lib/` ni redeclara el mapper de 8 kinds ni el contrato `MovementFilters`
@@ -328,14 +342,14 @@ El alcance de esta extracción es **el slice account-scoped** (reads) + el **tip
 
 Un read cuyo resultado alimenta un saldo, un neto o cualquier agregado monetario SHALL ser **completo por construcción**: su corrección NO SHALL depender de que la cantidad de filas quede por debajo de un techo implícito del servidor.
 
-PostgREST aplica un `max-rows` configurado del lado del servidor (1000 por defecto en Supabase). Un `.select()` sin cota explícita que supere ese techo se **trunca en silencio**: devuelve `error === null` y menos filas de las que matchean, sin señal alguna para el caller. Un agregado calculado sobre ese resultado es un número plausible pero incorrecto, y el modo de falla es especialmente hostil porque aparece de golpe al cruzar un umbral invisible y sin `ORDER BY` es no determinístico qué filas se pierden.
+PostgREST aplica un `max-rows` configurado del lado del servidor (en Supabase era 1000 por defecto; la API de datos de Neon tiene su propio tope). Un `.select()` sin cota explícita que supere ese techo se **trunca en silencio**: devuelve `error === null` y menos filas de las que matchean, sin señal alguna para el caller. Un agregado calculado sobre ese resultado es un número plausible pero incorrecto, y el modo de falla es especialmente hostil porque aparece de golpe al cruzar un umbral invisible y sin `ORDER BY` es no determinístico qué filas se pierden.
 
 Por lo tanto, el sistema NO SHALL derivar un saldo de un `.select()` que traiga filas de detalle sin una cota explícita. Un read de este tipo SHALL adoptar una de estas dos formas:
 
 1. **Agregación en Postgres (preferido).** El neto se calcula en SQL vía función RPC `SECURITY INVOKER` y viaja ya agregado (p. ej. neto por cuenta y moneda). El volumen de la respuesta pasa a ser función de la cantidad de cuentas, no de la cantidad de movimientos, y el techo deja de ser alcanzable. Es el mismo contrato que el requirement "Los reads compuestos calientes se implementan como funciones RPC de Postgres".
 2. **Paginación explícita y exhaustiva.** Si la agregación debe ocurrir en el cliente, el read SHALL iterar con `.range()` hasta agotar el conjunto y SHALL fijar un `.order()` determinístico, de modo que la completitud sea una propiedad del código y no del tamaño del dataset.
 
-**Corte temporal del saldo.** Los reads que alimentan un saldo actual (`get_account_balance_sums` y equivalentes) SHALL aplicar además el corte `date <= hoy_AR` definido por los specs `accounts` y `transactions`. En SQL, "hoy" SHALL computarse con el timezone financiero explícito — `(now() at time zone 'America/Argentina/Buenos_Aires')::date` — nunca `current_date` a secas (el timezone del servidor de Supabase es UTC y adelantaría el corte hasta 3 horas). En los espejos TS, `hoy` SHALL inyectarse como parámetro (`todayISO`) por el caller — misma convención "today inyectado" que rige los packages client-agnósticos — sin invocar relojes internamente.
+**Corte temporal del saldo.** Los reads que alimentan un saldo actual (`get_account_balance_sums` y equivalentes) SHALL aplicar además el corte `date <= hoy_AR` definido por los specs `accounts` y `transactions`. En SQL, "hoy" SHALL computarse con el timezone financiero explícito — `(now() at time zone 'America/Argentina/Buenos_Aires')::date` — nunca `current_date` a secas (el timezone del servidor de la base es UTC y adelantaría el corte hasta 3 horas). En los espejos TS, `hoy` SHALL inyectarse como parámetro (`todayISO`) por el caller — misma convención "today inyectado" que rige los packages client-agnósticos — sin invocar relojes internamente.
 
 **Corte temporal de las lecturas mensuales.** Los reads que alimentan un agregado del **mes** (serie de balance mensual, desglose por categoría y sus drills, desglose de ingresos) SHALL aplicar el mismo corte, expresado como predicado de la query en vez de en SQL propio: la ventana de fechas SHALL terminar en `min(fin de mes, hoy_AR)` para los reads de caja pura, y el resto SHALL usar el predicado `(status IS NOT NULL OR date <= hoy_AR)`, que preserva la lente devengado de las filas de tarjeta (ver spec `spending-by-category`). El corte SHALL aplicarse **en el servidor** (predicado PostgREST), no filtrando en JS después de traer el mes: angostar la ventana es compatible con "completo por construcción" — truncarla no lo sería.
 
@@ -439,4 +453,3 @@ La consecuencia observable es que **ninguna pantalla ofrece una fila de catálog
 - **WHEN** la misma mutación de catálogo existe en web y en mobile sobre query keys distintas
 - **THEN** cada plataforma invalida la key con la que cachea ese catálogo
 - **AND** ninguna queda sirviendo el catálogo viejo porque la otra sí invalidó
-

@@ -322,7 +322,7 @@ El estado abierto/cerrado del drawer SHALL ser estado local del componente y NO 
 
 `apps/mobile` SHALL exponer una pantalla `/(app)/settings/categories` que lista todas las categorías activas (sistema + propias) agrupadas por tipo (`income`, `expense`, `both`), con acciones contextuales según el tipo. Las categorías de sistema SHALL mostrarse sin acciones de editar/archivar/eliminar. Las categorías propias SHALL mostrar acciones de editar y archivar (y eliminar definitivo cuando no están en uso). El check de uso contra `transactions`, `recurrences` y `recurrence_instances` está implementado en `apps/mobile/lib/categories.ts` y respaldado por los FK `ON DELETE RESTRICT` de la DB.
 
-Las queries SHALL ir contra el cliente Supabase de mobile (`apps/mobile/lib/supabase.ts`) directamente, sin server actions. La validación de inputs SHALL usar los schemas de `@grana/validation` ya compartidos con web (`createCategorySchema`, `updateCategorySchema`, `createSubcategorySchema`, `updateSubcategorySchema`).
+Las queries SHALL ir contra el cliente de datos de mobile (`apps/mobile/lib/backend.ts`) directamente, sin server actions. La validación de inputs SHALL usar los schemas de `@grana/validation` ya compartidos con web (`createCategorySchema`, `updateCategorySchema`, `createSubcategorySchema`, `updateSubcategorySchema`).
 
 Las reglas de negocio (RLS para bloquear edición de categorías sistema, unicidad de `canonical_name` por usuario, archivar vs. eliminar, `canonical_name` inmutable) ya están enforced en DB y aplican igual al cliente mobile. Errores conocidos de Postgres (ej. `23505` por colisión de `canonical_name`) SHALL mapearse a strings i18n traducibles.
 
@@ -355,7 +355,7 @@ Misma divergencia deliberada respecto de web que en el alta: web conserva el dra
 #### Scenario: Edición de nombre de categoría propia desde mobile
 
 - **WHEN** un usuario abre la pantalla de edición de su categoría y cambia el nombre a "Fast food"
-- **THEN** el update en Supabase actualiza solo el campo `name`
+- **THEN** el update en la base actualiza solo el campo `name`
 - **AND** el `canonical_name` permanece sin cambios
 - **AND** la pantalla se popea y la lista muestra el nombre actualizado
 
@@ -393,7 +393,7 @@ Misma divergencia deliberada respecto de web que en el alta de categoría.
 #### Scenario: Archivar categoría propia desde mobile
 
 - **WHEN** un usuario presiona "Archivar" en una categoría propia
-- **THEN** Supabase actualiza `is_active = false` para esa categoría
+- **THEN** la base actualiza `is_active = false` para esa categoría
 - **AND** la categoría deja de aparecer en la lista mobile
 - **AND** las transacciones históricas que la referencian siguen mostrando el nombre
 
@@ -436,7 +436,7 @@ La creación de subcategoría SHALL permitirse bajo categorías propias y catego
 
 Sucede a la antigua "Alta de categoría propia en mobile (mobile)", que fijaba esta misma capacidad sobre un bottom-sheet (`components/ui/Drawer`); el cambio de superficie se archivó en `2026-08-02-mobile-keyboard-avoidance`.
 
-`apps/mobile` SHALL permitir crear una categoría propia desde la **pantalla pusheada** `/(app)/settings/categories/new`, navegada desde la acción "Agregar" del header del listado. El formulario SHALL validar con `createCategorySchema` de `@grana/validation` antes de invocar el insert en Supabase. Al éxito, la pantalla se popea y la lista de categorías refleja la nueva categoría (el listado refetchea on focus).
+`apps/mobile` SHALL permitir crear una categoría propia desde la **pantalla pusheada** `/(app)/settings/categories/new`, navegada desde la acción "Agregar" del header del listado. El formulario SHALL validar con `createCategorySchema` de `@grana/validation` antes de invocar el insert en la base. Al éxito, la pantalla se popea y la lista de categorías refleja la nueva categoría (el listado refetchea on focus).
 
 La pantalla SHALL usar el shell de formulario del app shell (`FormScreen`, ver capability `mobile-app-shell`), de modo que presente el mismo chrome que cualquier otra pantalla de formulario mobile: banda navy de `PageHeader` con título y back-link, y compensación de teclado. NO SHALL renderizar un header ad-hoc ni un botón de cierre propio.
 
@@ -445,7 +445,7 @@ La pantalla SHALL usar el shell de formulario del app shell (`FormScreen`, ver c
 #### Scenario: Creación exitosa desde mobile
 
 - **WHEN** un usuario navega a la pantalla de crear categoría desde la lista y la envía con nombre "Mascotas", tipo "expense"
-- **THEN** el cliente Supabase mobile inserta la categoría con `user_id = auth.uid()`, `canonical_name = "mascotas"`, `is_active = true`
+- **THEN** el cliente de datos mobile inserta la categoría con `user_id = auth.uid()`, `canonical_name = "mascotas"`, `is_active = true`
 - **AND** la pantalla se popea y la nueva categoría aparece en la lista
 
 #### Scenario: Colisión de nombre desde mobile
@@ -457,7 +457,7 @@ La pantalla SHALL usar el shell de formulario del app shell (`FormScreen`, ver c
 #### Scenario: Validación de nombre vacío desde mobile
 
 - **WHEN** un usuario envía el form con nombre vacío
-- **THEN** la validación Yup falla antes de tocar Supabase
+- **THEN** la validación Yup falla antes de tocar la base
 - **AND** el form muestra el error de validación localizado y la pantalla permanece abierta
 
 #### Scenario: La pantalla de alta usa el chrome estándar de formulario

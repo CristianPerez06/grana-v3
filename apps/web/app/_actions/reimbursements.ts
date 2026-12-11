@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidateAfterReimbursementMutation } from './_helpers'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import {
   type ConfirmReimbursementInput,
   type CancelReimbursementInput,

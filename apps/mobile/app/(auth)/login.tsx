@@ -8,8 +8,9 @@ import { FormField } from '../../components/ui/FormField'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { AuthShell } from '../../components/layout/AuthShell'
 import { AUTH_INPUT_CLASS } from '../../lib/auth-class-names'
-import { supabase } from '../../lib/supabase'
-import { mapSupabaseError } from '../../lib/supabase-errors'
+import { EMAIL_NOT_VERIFIED, resendSignupCode, signIn } from '@grana/backend'
+import { clients } from '../../lib/backend'
+import { useT } from '../../lib/locale-context'
 
 const MESSAGE_COPY: Record<string, string> = {
   account_confirmed: 'Tu cuenta fue confirmada. Ingresá con tu email y contraseña.',
@@ -18,6 +19,7 @@ const MESSAGE_COPY: Record<string, string> = {
 
 export default function LoginScreen() {
   const router = useRouter()
+  const t = useT()
   const { message } = useLocalSearchParams<{ message?: string }>()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -44,22 +46,25 @@ export default function LoginScreen() {
     setNotice(null)
     setUnconfirmed(false)
     setLoading(true)
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
+    // Also runs the first-sign-in bootstrap (profile and Billetera). On
+    // success the root layout hears the new account and routes from there.
+    const outcome = await signIn(clients, { email, password })
     setLoading(false)
-    if (authError) {
-      if (authError.code === 'email_not_confirmed') {
+    if (!outcome.ok) {
+      if (outcome.code === EMAIL_NOT_VERIFIED) {
         setUnconfirmed(true)
-        setError('Tu cuenta todavía no está confirmada. Reenviá el código y completá la confirmación.')
+        setError(t('auth.errors.email_not_confirmed_with_resend'))
         return
       }
-      setError(mapSupabaseError(authError))
+      setError(t(outcome.errorKey))
     }
   }
 
   async function handleResend() {
     if (!email) return
     setResending(true)
-    await supabase.auth.resend({ email, type: 'signup' })
+    // Best-effort: on a rate limit the verify screen's cooldown takes over.
+    await resendSignupCode(clients.auth, { email })
     setResending(false)
     router.push({
       pathname: '/(auth)/signup-verify',

@@ -11,7 +11,7 @@ import { FormField } from '@/components/ui/form-field'
 import { PasswordField } from '@/components/ui/password-field'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { AUTH_INPUT_CLASS } from '@/lib/auth-class-names'
-import { createClient } from '@/lib/supabase/client'
+import { resendCodeAction } from '@/app/_actions/auth-codes'
 import { loginAction } from '@/app/_actions/login'
 import {
   loginSchema,
@@ -27,7 +27,6 @@ export const LoginForm = ({ initialNotice }: { initialNotice: InitialNotice }) =
   const tv = useTranslations('validation')
   const fieldError = (msg: string | undefined) => translateFieldError(msg, tv)
   const router = useRouter()
-  const supabase = createClient()
 
   const [formError, setFormError] = useState<string | null>(null)
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
@@ -68,7 +67,7 @@ export const LoginForm = ({ initialNotice }: { initialNotice: InitialNotice }) =
     setResending(true)
     // Best-effort resend; if the server rate-limits we still navigate — the
     // verify screen's cooldown takes over and the user can retry there.
-    await supabase.auth.resend({ email, type: 'signup' })
+    await resendCodeAction('signup', { email })
     router.push(`/signup/verify?email=${encodeURIComponent(email)}`)
   }
 

@@ -19,7 +19,7 @@ import { PGlite } from '@electric-sql/pglite'
  * reduced to the columns the triggers and the leave RPC touch.
  */
 
-const MIGRATIONS = resolve(__dirname, '../../../../../../supabase/migrations')
+const MIGRATIONS = resolve(__dirname, '../../../../../../database/history/supabase-migrations')
 const read = (file: string) => readFileSync(resolve(MIGRATIONS, file), 'utf-8')
 
 export const MIGRATION_0063 = read('0063_household_categories.sql')

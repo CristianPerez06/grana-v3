@@ -10,27 +10,40 @@ Este módulo es **prerequisito** del módulo `transactions` y de cualquier módu
 
 ### Requirement: Cuenta Efectivo por defecto en el signup
 
-El sistema SHALL crear automáticamente una cuenta `Billetera` (type `cash`, sin institución) para todo usuario nuevo en el momento del signup. La cuenta default se inicializa con dos `account_currencies` activas — ARS y USD — ambas con `initial_balance = 0`. Este bootstrap se ejecuta vía trigger `SECURITY DEFINER` sobre `auth.users` y bypassa RLS.
+El sistema SHALL crear automáticamente una cuenta `Billetera` (type `cash`, sin institución) para toda cuenta nueva, antes de que la persona vea su primera pantalla autenticada. La cuenta default se inicializa con dos `account_currencies` activas — ARS y USD — ambas con `initial_balance = 0` y `initial_balance_date` igual al «hoy» en la zona horaria financiera del profile. Este bootstrap corre con privilegios elevados (`SECURITY DEFINER`) y bypassa RLS.
 
-El nombre es `Billetera`, no `Efectivo`. La migración `0007_accounts.sql` creó la cuenta como `Efectivo` y la `0012_profiles_onboarding_and_default_account.sql` la renombró: reemplazó la función del trigger para que los usuarios nuevos reciban `Billetera` y corrió un backfill sobre las filas existentes. Como la verdad del schema son las migraciones **ordenadas**, la `0012` es la que rige.
+El bootstrap SHALL ser idempotente: corre a lo sumo una vez por cuenta. Una cuenta que ya tiene su `Billetera` por defecto —en particular, una anterior a la mudanza a Neon, cuyos datos fueron copiados— MUST NOT recibir otra.
+
+El nombre es `Billetera`, no `Efectivo`. En la historia del schema la cuenta se creó como `Efectivo` (migración `0007_accounts.sql`) y se renombró después (`0012_profiles_onboarding_and_default_account.sql`). Esas migraciones quedaron como historia bajo `database/history/`; la migración base de Neon ya crea `Billetera`.
 
 No confundir con la palabra "Efectivo" usada como **tipo de cuenta** o como rótulo de sección en la UI de listados (cuentas `cash` agrupadas bajo "Efectivo"); ese uso es correcto y no tiene relación con el nombre de esta cuenta.
 
 #### Scenario: Usuario nuevo recibe cuenta Efectivo
 
-- **WHEN** un usuario completa el signup
+- **WHEN** un usuario completa el signup e inicia sesión por primera vez
 - **THEN** existe en `accounts` una fila con `name='Billetera'`, `type='cash'`, `institution_id=NULL`, `is_active=true` cuyo `user_id` matchea el usuario recién creado
 
 #### Scenario: La cuenta Efectivo default tiene ARS y USD activas
 
-- **WHEN** se crea la cuenta `Billetera` por trigger
+- **WHEN** se crea la cuenta `Billetera` por defecto
 - **THEN** existen dos filas en `account_currencies` para esa cuenta, una con `currency_code='ARS'` y otra con `'USD'`, ambas con `initial_balance=0` y `is_active=true`
+- **AND** las dos tienen como `initial_balance_date` el día de hoy en la zona horaria financiera del profile, no el del servidor
+
+#### Scenario: Una cuenta anterior a la mudanza no recibe una segunda Billetera
+
+- **WHEN** una persona cuya cuenta y cuyos datos son anteriores a la mudanza a Neon vuelve a iniciar sesión
+- **THEN** tiene exactamente una cuenta `Billetera` por defecto, la que ya tenía, con sus movimientos y su saldo
 
 #### Scenario: Usuarios pre-existentes reciben la cuenta default vía backfill
 
-- **WHEN** se aplica la migración del módulo `accounts` y existen usuarios sin cuenta `cash`
-- **THEN** la migración crea retroactivamente la cuenta default (con ARS y USD activos a saldo cero) para cada uno de esos usuarios
-- **AND** el backfill de la `0012` renombra a `Billetera` las cuentas default que se habían creado como `Efectivo`
+- **WHEN** se copian a Neon los datos de las cuentas anteriores a la mudanza
+- **THEN** cada una de esas cuentas conserva la `Billetera` por defecto que ya tenía, con ARS y USD activas
+- **AND** ninguna queda sin cuenta `cash` por defecto
+
+#### Scenario: Iniciar sesión muchas veces no crea cuentas
+
+- **WHEN** un usuario que ya tiene su `Billetera` por defecto inicia sesión de nuevo
+- **THEN** la cantidad de cuentas del usuario no cambia
 
 ### Requirement: El usuario puede crear una cuenta de efectivo
 
@@ -605,12 +618,12 @@ El sistema SHALL aplicar Row Level Security sobre `accounts` y `account_currenci
 #### Scenario: RLS bloquea acceso a cuentas de otro usuario
 
 - **WHEN** un usuario autenticado consulta `accounts` sin filtro de `user_id`
-- **THEN** Supabase retorna únicamente las filas donde `user_id = auth.uid()`
+- **THEN** la base retorna únicamente las filas donde `user_id = auth.uid()`
 
 #### Scenario: RLS bloquea acceso a account_currencies de otro usuario
 
 - **WHEN** un usuario autenticado consulta `account_currencies` sin filtro
-- **THEN** Supabase retorna únicamente las filas cuya `account_id` matchea una cuenta propia
+- **THEN** la base retorna únicamente las filas cuya `account_id` matchea una cuenta propia
 
 #### Scenario: Trigger de signup bypassa RLS
 
@@ -771,11 +784,11 @@ Esta receta SHALL seguir el patrón **Variant C** ("chrome en `<ruta>/layout.tsx
 - `apps/web/app/(app)/accounts/layout.tsx` (server component, sync) SHALL montar `<AccountsHeader />` y renderizar `{children}` debajo. El header persiste como chrome del segmento entre transiciones de `{children}` (loading, error, navegación a hijos como `/accounts/[id]`).
 - `apps/web/app/(app)/accounts/loading.tsx` SHALL renderizar los skeletons shape-matched de las dos secciones (active accounts skeleton + archived accounts skeleton) en la misma disposición que el cuerpo de la ruta. Actúa como fallback del `{children}` del layout durante la transición de segmento.
 - `apps/web/app/(app)/accounts/page.tsx` SHALL renderizar el scaffold de `<Suspense>` envuelto por el Client Component error boundary (`AccountsErrorBoundary`), SIN remontar el header (que vive en el layout). El page MAY seguir siendo async para `await getTranslations()` si las strings de los `<SectionFallback>` se resuelven server-side ahí, o MAY migrarlas a containers async dedicados para volverse sync; ambas opciones son válidas siempre que el header no se duplique.
-- El page NO SHALL hacer `await supabase.auth.getUser()` ni `redirect('/login')`: el auth check ya lo cubre `(app)/layout.tsx`.
+- El page NO SHALL preguntar por su cuenta quién está logueado ni hacer `redirect('/login')`: el auth check ya lo cubre `(app)/layout.tsx`.
 
 **Header — comportamiento (sin cambios respecto a la versión previa):**
 
-El `<AccountsHeader />` SHALL ser un Client Component que ejecuta sus propias queries con el cliente browser de Supabase y SHALL exhibir un estado de carga mientras esas queries no resuelven:
+El `<AccountsHeader />` SHALL ser un Client Component que ejecuta sus propias queries con el cliente de datos del browser y SHALL exhibir un estado de carga mientras esas queries no resuelven:
 
 - Título "Cuentas" (sin subtítulo derivado de queries — el header no espera ningún fetch para mostrar su texto principal).
 - El botón "+ Crear cuenta" SHALL renderizarse en estado **disabled** mientras la query del catálogo de instituciones (`institutions`) no resuelva. SHALL aparecer con su tipografía e ícono completos pero sin abrir el drawer al click. Cuando esa query resuelve, SHALL pasar a habilitado y abrir el drawer de creación al click. Si esa query falla, el botón SHALL permanecer disabled para no abrir un drawer sin data.
@@ -1117,7 +1130,7 @@ La app nativa SHALL permitir crear una cuenta (`accounts/new`), editar nombre e 
 
 ### Requirement: El mutator de cuentas en mobile traduce el contrato de error neutro con `useT` (mobile)
 
-Las mutations de cuentas en mobile SHALL ejecutarse por un mutator (`apps/mobile/lib/accounts/mutations.ts`) que resuelve el `userId` (`supabase.auth.getUser()`), inyecta `today` (`getTodayAR()` de `@grana/money-logic`) y el client nativo, invoca la mutation de `@grana/accounts` y mapea el `AccountMutationResult` neutro a un resultado nativo `{ ok } | { ok:false, errorKey, fieldErrors }`. El `messageKey` del paquete SHALL resolverse con `useT` en la pantalla; el `errorCode` PG SHALL mapearse a la misma key que usa web (`23505 → accounts.errors.duplicate`, fallback `accounts.errors.generic`); el `reason` estructurado SHALL preservarse para ramificar UX. En éxito, el mutator SHALL invalidar los query keys de cuentas correspondientes. El mutator NO SHALL depender de `apps/web` ni de server actions.
+Las mutations de cuentas en mobile SHALL ejecutarse por un mutator (`apps/mobile/lib/accounts/mutations.ts`) que resuelve el `userId` (`db.getUserId()`), inyecta `today` (`getTodayAR()` de `@grana/money-logic`) y el client nativo, invoca la mutation de `@grana/accounts` y mapea el `AccountMutationResult` neutro a un resultado nativo `{ ok } | { ok:false, errorKey, fieldErrors }`. El `messageKey` del paquete SHALL resolverse con `useT` en la pantalla; el `errorCode` PG SHALL mapearse a la misma key que usa web (`23505 → accounts.errors.duplicate`, fallback `accounts.errors.generic`); el `reason` estructurado SHALL preservarse para ramificar UX. En éxito, el mutator SHALL invalidar los query keys de cuentas correspondientes. El mutator NO SHALL depender de `apps/web` ni de server actions.
 
 #### Scenario: Un error de dominio se muestra traducido por useT (mobile)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { GranaDbClient } from '@grana/backend'
 import { getCommittedOutlookForMonth } from '../src/queries'
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -360,7 +360,7 @@ function makeSupabase(db: Db, options: { maxRows?: number } = {}) {
     return b
   }
 
-  return { from: (table: string) => builder(table) } as unknown as SupabaseClient
+  return { from: (table: string) => builder(table) } as unknown as GranaDbClient
 }
 
 const visa: FakeAccount = { id: 'visa', name: 'Visa', type: 'credit', is_active: true }

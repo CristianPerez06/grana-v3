@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { createCreditCard } from '../mutations'
 
 // ── Minimal chainable Supabase fake ─────────────────────────────────────────────
@@ -61,7 +61,7 @@ function makeSupabase(opts: Opts = {}) {
     return b
   }
 
-  const supabase = { from: (t: string) => builder(t) } as unknown as GranaSupabaseClient
+  const supabase = { from: (t: string) => builder(t) } as unknown as GranaDbClient
   return { supabase, calls }
 }
 

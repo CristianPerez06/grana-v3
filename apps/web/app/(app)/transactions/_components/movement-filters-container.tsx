@@ -6,7 +6,7 @@ import {
   MovementFilters,
   type MovementFiltersController,
 } from '@/lib/transactions/components/movement-filters'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import {
   getGlobalMovementsPage,
   getMovementFilterOptions,

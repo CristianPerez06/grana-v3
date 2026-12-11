@@ -8,7 +8,7 @@ import { MovementList } from "@/lib/transactions/components/movement-list";
 import { MovementListSkeleton } from "@/lib/transactions/components/movement-list-skeleton";
 import { Button } from "@/components/ui/button";
 import { formatDateISO, getTodayAR } from "@/lib/date";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/backend/client";
 import {
   getGlobalMovementsPage,
   getMonthCategoryLines,

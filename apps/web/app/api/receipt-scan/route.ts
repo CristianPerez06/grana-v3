@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { currentUserId } from '@/lib/auth/guards'
 
 // Above the client's 100 s wait, which covers the service's worst case
 // (30 s per attempt plus 2 retries).
@@ -31,11 +31,9 @@ export async function POST(request: Request) {
   const config = readerConfig()
   if (!config) return NextResponse.json({ status: 'failed' }, { status: 503 })
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ status: 'failed' }, { status: 401 })
+  // Asks the sign-in service whether this request's session still stands; a
+  // route handler answers 401 instead of redirecting to the login page.
+  if (!(await currentUserId())) return NextResponse.json({ status: 'failed' }, { status: 401 })
 
   let incoming: FormData
   try {

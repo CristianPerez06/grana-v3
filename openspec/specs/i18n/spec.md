@@ -59,7 +59,7 @@ El sistema SHALL renderizar un componente `<Footer />` en toda ruta (tanto los g
 
 ### Requirement: Mensajes localizados para auth, validación, errores, dashboard placeholder y footer
 
-Los catálogos en `lib/i18n/messages/es.json` y `lib/i18n/messages/en.json` SHALL contener claves como mínimo para: cada string visible de las páginas de auth (signup, login, forgot-password, reset-password, mensajes del callback), el placeholder del dashboard, el header (label de logout), el footer, cada mensaje de validación de Yup y cada entrada del mapeo de códigos de error de Supabase.
+Los catálogos en `lib/i18n/messages/es.json` y `lib/i18n/messages/en.json` SHALL contener claves como mínimo para: cada string visible de las páginas de auth (signup, login, forgot-password, reset-password, mensajes del callback), el placeholder del dashboard, el header (label de logout), el footer, cada mensaje de validación de Yup y cada entrada del mapeo de códigos de error del servicio de autenticación.
 
 #### Scenario: Ambos catálogos cubren las mismas claves
 
@@ -71,9 +71,9 @@ Los catálogos en `lib/i18n/messages/es.json` y `lib/i18n/messages/en.json` SHAL
 - **WHEN** el locale activo es `en` y un usuario envía `/signup` con un email faltante
 - **THEN** el formulario muestra un mensaje de validación en inglés (desde la llamada a `yup.setLocale` alimentada por el catálogo)
 
-#### Scenario: Un error de Supabase se renderiza en el locale activo
+#### Scenario: Un error del servicio de autenticación se renderiza en el locale activo
 
-- **WHEN** el locale activo es `es` y `loginAction` recibe el código de Supabase `invalid_credentials`
+- **WHEN** el locale activo es `es` y `loginAction` recibe el código del servicio de autenticación `INVALID_EMAIL_OR_PASSWORD`
 - **THEN** el formulario muestra el mensaje en español guardado bajo `auth.errors.invalid_credentials`
 
 ### Requirement: Soporte multi-idioma en mobile vía LocaleProvider (mobile)

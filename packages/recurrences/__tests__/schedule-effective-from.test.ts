@@ -419,7 +419,7 @@ describe('a database whose model drifted', () => {
  */
 function scheduleGapBranchOfValidateSchema(): string {
   const sql = readFileSync(
-    resolve(__dirname, '../../../supabase/validate_schema.sql'),
+    resolve(__dirname, '../../../database/validate_schema.sql'),
     'utf-8',
   )
   const start = sql.indexOf('-- ── 8.1K · a schedule version can stop before the next one starts (0068) ───')

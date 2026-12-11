@@ -11,7 +11,7 @@ import { RecurrenceForm } from '../../../../../components/recurrences/Recurrence
 import { RecurrenceFormSkeleton } from '../../../../../components/recurrences/RecurrenceFormSkeleton'
 import { getAllCategories } from '../../../../../lib/categories'
 import { getHousehold } from '../../../../../lib/shared/queries'
-import { supabase } from '../../../../../lib/supabase'
+import { db } from '../../../../../lib/backend'
 import { useT } from '../../../../../lib/locale-context'
 
 // `/transactions/recurring/new` — create a recurrence rule from scratch (no
@@ -25,15 +25,13 @@ export default function NewRecurrenceScreen() {
 
   const accountsQ = useQuery({
     queryKey: ['movement-form', 'accounts'] as const,
-    queryFn: () => getAccounts(supabase, { today: getTodayAR() }),
+    queryFn: () => getAccounts(db, { today: getTodayAR() }),
   })
   const categoriesQ = useQuery({
     queryKey: ['categories', 'all'] as const,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      return user ? getAllCategories(user.id) : []
+      const userId = await db.getUserId()
+      return userId ? getAllCategories(userId) : []
     },
   })
   const householdQ = useQuery({

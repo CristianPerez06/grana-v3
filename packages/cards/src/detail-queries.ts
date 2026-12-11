@@ -1,4 +1,4 @@
-import type { Database, GranaSupabaseClient } from '@grana/supabase'
+import type { Database, GranaDbClient } from '@grana/backend'
 import {
   computePeriodAmounts,
   derivePeriodVariant,
@@ -167,7 +167,7 @@ export type CardNetwork = Pick<
 // ─── getCreditCardDetail ───────────────────────────────────────────────────────
 
 export async function getCreditCardDetail(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
   today: Date,
 ): Promise<CreditCardDetail | null> {
@@ -234,7 +234,7 @@ export function chargeKindsOf(
 // ─── getCardPeriods (historial) ────────────────────────────────────────────────
 
 export async function getCardPeriods(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
   today: Date,
 ): Promise<CardPeriodDetail[]> {
@@ -417,7 +417,7 @@ export async function getCardPeriods(
 // ─── getCardPeriodDetail ───────────────────────────────────────────────────────
 
 export async function getCardPeriodDetail(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   periodId: string,
   today: Date,
 ): Promise<CardPeriodDetail | null> {
@@ -560,7 +560,7 @@ export async function getCardPeriodDetail(
  * remaining (sum of pending children) and the next pending due date.
  */
 export async function getActiveInstallments(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
 ): Promise<ActiveInstallmentsResult> {
   // All installment children on this card (parent_id set). Children carry
@@ -653,7 +653,7 @@ export async function getActiveInstallments(
 // ─── getCardPeriodTransactionCount ─────────────────────────────────────────────
 
 export async function getCardPeriodTransactionCount(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   periodId: string,
 ): Promise<number> {
   const { count, error } = await supabase
@@ -668,7 +668,7 @@ export async function getCardPeriodTransactionCount(
 
 // ─── getCardNetworks ───────────────────────────────────────────────────────────
 
-export async function getCardNetworks(supabase: GranaSupabaseClient): Promise<CardNetwork[]> {
+export async function getCardNetworks(supabase: GranaDbClient): Promise<CardNetwork[]> {
   const { data, error } = await supabase
     .from('card_networks')
     .select('id, slug, name, brand_color, display_order')

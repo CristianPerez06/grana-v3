@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   createRecurrenceFromMovementSchema,
   validateActionInput,
@@ -7,7 +7,7 @@ import {
 import { presetToInterval, type IntervalUnit } from '@grana/money-logic'
 
 export type CreateRecurrenceFromMovementArgs = {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
 }

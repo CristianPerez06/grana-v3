@@ -9,7 +9,7 @@ import { resolve } from 'node:path'
  */
 
 const sql = readFileSync(
-  resolve(__dirname, '../../../../../supabase/migrations/0050_revert_card_period_payment.sql'),
+  resolve(__dirname, '../../../../../database/history/supabase-migrations/0050_revert_card_period_payment.sql'),
   'utf-8',
 )
 

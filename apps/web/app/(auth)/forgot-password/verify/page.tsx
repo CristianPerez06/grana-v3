@@ -32,6 +32,11 @@ const RecoveryVerifyPage = async ({
       subtitle={t('recovery_description', { email })}
     >
       <RecoveryVerifyForm email={email} />
+      <div className="mt-6 flex justify-center">
+        <Button variant="link" size="sm" asChild>
+          <Link href="/login">{t('back_to_login')}</Link>
+        </Button>
+      </div>
     </AuthShell>
   )
 }

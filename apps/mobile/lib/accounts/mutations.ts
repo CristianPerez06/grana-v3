@@ -12,7 +12,7 @@ import {
 } from '@grana/accounts'
 import { getTodayAR } from '@grana/money-logic'
 import { createCustomInstitutionSchema, validateActionInput } from '@grana/validation'
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import { invalidateAfterAccountMutation } from './invalidation'
 
 // Native analogue of the web shell `apps/web/app/_actions/accounts.ts`. There is
@@ -56,11 +56,9 @@ function mapResult<T>(result: AccountMutationResult<T>): ActionResult {
 }
 
 async function requireUserId(): Promise<string> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error('Unauthorized')
-  return user.id
+  const userId = await db.getUserId()
+  if (!userId) throw new Error('Unauthorized')
+  return userId
 }
 
 // ── Account mutations ──────────────────────────────────────────────────────────
@@ -71,7 +69,7 @@ export async function createAccount(
 ): Promise<ActionResult> {
   const userId = await requireUserId()
   const result = mapResult(
-    await createAccountMutation({ supabase, userId, input, today: getTodayAR() }),
+    await createAccountMutation({ supabase: db, userId, input, today: getTodayAR() }),
   )
   if (result.ok) invalidateAfterAccountMutation(queryClient, result.id)
   return result
@@ -83,7 +81,7 @@ export async function updateAccount(
   input: unknown,
 ): Promise<ActionResult> {
   const userId = await requireUserId()
-  const result = mapResult(await updateAccountMutation({ supabase, userId, id, input }))
+  const result = mapResult(await updateAccountMutation({ supabase: db, userId, id, input }))
   if (result.ok) invalidateAfterAccountMutation(queryClient, id)
   return result
 }
@@ -94,7 +92,7 @@ export async function archiveAccount(
 ): Promise<ActionResult> {
   const userId = await requireUserId()
   const result = mapResult(
-    await archiveAccountMutation({ supabase, userId, id, today: getTodayAR() }),
+    await archiveAccountMutation({ supabase: db, userId, id, today: getTodayAR() }),
   )
   if (result.ok) invalidateAfterAccountMutation(queryClient, id)
   return result
@@ -105,7 +103,7 @@ export async function reactivateAccount(
   id: string,
 ): Promise<ActionResult> {
   const userId = await requireUserId()
-  const result = mapResult(await reactivateAccountMutation({ supabase, userId, id }))
+  const result = mapResult(await reactivateAccountMutation({ supabase: db, userId, id }))
   if (result.ok) invalidateAfterAccountMutation(queryClient, id)
   return result
 }
@@ -115,7 +113,7 @@ export async function deleteAccount(
   id: string,
 ): Promise<ActionResult> {
   const userId = await requireUserId()
-  const result = mapResult(await deleteAccountMutation({ supabase, userId, id }))
+  const result = mapResult(await deleteAccountMutation({ supabase: db, userId, id }))
   if (result.ok) invalidateAfterAccountMutation(queryClient)
   return result
 }
@@ -127,7 +125,7 @@ export async function addCurrencyToAccount(
 ): Promise<ActionResult> {
   const userId = await requireUserId()
   const result = mapResult(
-    await addCurrencyMutation({ supabase, userId, accountId, input, today: getTodayAR() }),
+    await addCurrencyMutation({ supabase: db, userId, accountId, input, today: getTodayAR() }),
   )
   if (result.ok) invalidateAfterAccountMutation(queryClient, accountId)
   return result
@@ -140,7 +138,7 @@ export async function deactivateCurrencyFromAccount(
 ): Promise<ActionResult> {
   const userId = await requireUserId()
   const result = mapResult(
-    await deactivateCurrencyMutation({ supabase, userId, accountId, currencyCode }),
+    await deactivateCurrencyMutation({ supabase: db, userId, accountId, currencyCode }),
   )
   if (result.ok) invalidateAfterAccountMutation(queryClient, accountId)
   return result
@@ -176,7 +174,7 @@ export async function createCustomInstitution(
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('institutions')
     .insert({
       name: validation.data.name,

@@ -26,7 +26,7 @@ import { PGlite } from '@electric-sql/pglite'
  * su `auth.uid()`, igual que un usuario de la app.
  */
 
-const MIGRATIONS = resolve(__dirname, '../../../../../../supabase/migrations')
+const MIGRATIONS = resolve(__dirname, '../../../../../../database/history/supabase-migrations')
 // Normalizado a LF: en Windows con autocrlf el archivo llega con \r\n, y todo
 // regex de acá abajo que busque un salto de línea literal deja de encontrarlo.
 // Once tests rojos en Windows y verdes en Linux sobre el mismo commit.

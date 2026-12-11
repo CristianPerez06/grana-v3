@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { Button } from '../../components/ui/Button'
-import { supabase } from '../../lib/supabase'
+import { db } from '../../lib/backend'
 import { useT } from '../../lib/locale-context'
 
 type Totals = { ARS: number; USD: number }
@@ -28,28 +28,28 @@ export default function DoneScreen() {
   useEffect(() => {
     let cancelled = false
     const run = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (cancelled || !user) return
+      const userId = await db.getUserId()
+      if (cancelled || !userId) return
 
-      const { data: profile } = await supabase
+      const { data: profile } = await db
         .from('profiles')
         .select('onboarding_completed_at')
-        .eq('id', user.id)
+        .eq('id', userId)
         .maybeSingle()
 
       if (!profile?.onboarding_completed_at) {
-        await supabase
+        await db
           .from('profiles')
           .update({ onboarding_completed_at: new Date().toISOString() })
-          .eq('id', user.id)
+          .eq('id', userId)
       }
 
-      const { data: rows } = await supabase
+      const { data: rows } = await db
         .from('account_currencies')
         .select(
           'currency_code, initial_balance, accounts!inner(user_id, type, is_active)',
         )
-        .eq('accounts.user_id', user.id)
+        .eq('accounts.user_id', userId)
         .eq('accounts.is_active', true)
         .in('accounts.type', ['cash', 'bank'])
 

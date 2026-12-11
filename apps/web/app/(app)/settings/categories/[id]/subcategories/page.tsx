@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getCategoryById, getSubcategoriesByCategoryId } from '@/lib/categories/queries'
 import { getSubcategoryName } from '@/lib/categories/display'
 import { SubcategoryList } from './_components/subcategory-list'
@@ -11,8 +11,8 @@ const SubcategoriesPage = async ({ params }: Props) => {
   const { id } = await params
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const category = await getCategoryById(supabase, id)
   if (!category) notFound()

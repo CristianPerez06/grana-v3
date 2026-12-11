@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getCreditCards, type CreditCardSummary } from '@/lib/cards/queries'
 import { ArchivedCardsSection } from './archived-cards-section'
 import { SectionFallback } from '@/components/ui/section-fallback'

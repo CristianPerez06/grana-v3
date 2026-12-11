@@ -76,10 +76,11 @@ jobs:
       - name: Build (Next.js)
         env:
           # Placeholders so Next can complete static analysis. CI doesn't
-          # hit Supabase, so real credentials aren't needed. If a future
-          # build step requires valid values, switch to repo secrets.
-          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-ci
+          # hit Neon, so real values aren't needed. If a future build step
+          # requires valid ones, switch to repo secrets.
+          NEXT_PUBLIC_NEON_DATA_API_URL: https://placeholder.neon.tech/rest/v1
+          NEON_AUTH_URL: https://placeholder.neon.tech/auth
+          NEON_AUTH_COOKIE_SECRET: placeholder-cookie-secret-for-ci-32chars
         run: pnpm --filter web build
 
   # Corre TODO el monorepo, no solo `apps/web`. Mientras fue `--filter web`, los

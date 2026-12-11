@@ -23,7 +23,7 @@ Recopilar en paralelo (vía Bash directo, **no** vía sub-agente — esto es rá
 - `git branch --show-current`, `git log --oneline -20`, `git status --short`.
 - `ls openspec/specs/` y `ls openspec/changes/` (excluyendo `archive/`).
 - `ls openspec/changes/archive/ | tail -10` para ver las últimas changes archivadas.
-- `ls supabase/migrations/` y `ls packages/` y `ls apps/`.
+- `ls database/migrations/` y `ls packages/` y `ls apps/`.
 - Leer `AGENTS.md` completo. Es la fuente de verdad declarada; todo lo demás se contrasta contra esto.
 
 Anunciar al usuario en una línea qué se va a auditar y arrancar.
@@ -48,10 +48,9 @@ Un solo mensaje con tres `Agent` tool calls, `subagent_type: "Explore"`. Cada pr
 
 **Agente 3 — Documentación funcional + técnica.**
 - `AGENTS.md`: tabla "Modules" coincide con la realidad (módulos hechos vs marcados, `🚧 / ✅`). Sección "Repo Layout" coincide con `apps/` y `packages/`. Política web↔mobile escrita.
-- `README.md` y `SUPABASE_SETUP.md`: en español, mencionan las dos apps, instrucciones funcionan para un dev nuevo.
+- `README.md` y `NEON_SETUP.md`: en español, mencionan las dos apps, instrucciones funcionan para un dev nuevo.
 - Cada `packages/<name>/` tiene `README.md` propio.
 - Migraciones tienen comentario inicial explicativo.
-- Email templates en `supabase/templates/` con URLs correctas.
 - Calificación 1-10 de "qué tan factible es que una IA fresca continúe el repo solo".
 
 ### 3. Verificaciones puntuales propias (NO delegadas a sub-agente)

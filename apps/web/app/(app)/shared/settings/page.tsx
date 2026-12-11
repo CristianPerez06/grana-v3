@@ -1,6 +1,6 @@
 import { getHousehold } from '@grana/shared'
 import { SettingsForm } from './_components/settings-form'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 export default async function SharedSettingsPage() {
   const household = await getHousehold(await createClient())

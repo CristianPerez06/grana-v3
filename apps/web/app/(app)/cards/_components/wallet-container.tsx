@@ -11,7 +11,7 @@ import { getShowCents } from '@/lib/preferences'
 import { Wallet } from './wallet'
 import { WalletSection } from './wallet-section'
 import { SectionFallback } from '@/components/ui/section-fallback'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 export const WalletContainer = async () => {
   let activeCards: CreditCardSummary[]

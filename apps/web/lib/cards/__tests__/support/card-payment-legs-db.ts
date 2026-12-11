@@ -17,7 +17,7 @@ import { PGlite } from '@electric-sql/pglite'
  * fx, and the period's charges — and nothing else.
  */
 
-const dir = resolve(__dirname, '../../../../../../supabase/migrations')
+const dir = resolve(__dirname, '../../../../../../database/history/supabase-migrations')
 const read = (file: string) => readFileSync(resolve(dir, file), 'utf-8')
 
 function statement(sql: string, pattern: RegExp, what: string, where: string): string {

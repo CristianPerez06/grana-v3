@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 
 const TX = '55555555-5555-4555-8555-555555555555'
 
@@ -138,7 +138,7 @@ function stubClient(rec: Recorder) {
     },
   }
 
-  return { client: client as unknown as GranaSupabaseClient, rule }
+  return { client: client as unknown as GranaDbClient, rule }
 }
 
 describe('confirmRecurrenceInstance — what it writes and what it must not', () => {

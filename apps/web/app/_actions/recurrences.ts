@@ -6,7 +6,7 @@ import {
   revalidateAfterSuggestionMutation,
 } from './_helpers'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import {
   generateDueRecurrenceInstances,
   type GenerationResult,

@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { formatDateISO } from '@grana/money-logic'
 import {
   Money,
@@ -44,7 +44,7 @@ function normalizeActionMoney(value: number): number {
 // ── createAccount ─────────────────────────────────────────────────────────────
 
 export async function createAccount(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today: Date
@@ -94,7 +94,7 @@ export async function createAccount(args: {
 // ── updateAccount ─────────────────────────────────────────────────────────────
 
 export async function updateAccount(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   id: string
   input: unknown
@@ -131,7 +131,7 @@ export async function updateAccount(args: {
 // ── archiveAccount ────────────────────────────────────────────────────────────
 
 export async function archiveAccount(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   id: string
   today: Date
@@ -167,7 +167,7 @@ export async function archiveAccount(args: {
 // ── reactivateAccount ─────────────────────────────────────────────────────────
 
 export async function reactivateAccount(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   id: string
 }): Promise<AccountMutationResult> {
@@ -187,7 +187,7 @@ export async function reactivateAccount(args: {
 // ── deleteAccount ─────────────────────────────────────────────────────────────
 
 export async function deleteAccount(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   id: string
 }): Promise<AccountMutationResult> {
@@ -222,7 +222,7 @@ export async function deleteAccount(args: {
 // ── addCurrencyToAccount ──────────────────────────────────────────────────────
 
 export async function addCurrencyToAccount(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   accountId: string
   input: unknown
@@ -262,7 +262,7 @@ export async function addCurrencyToAccount(args: {
 // ── deactivateCurrencyFromAccount ─────────────────────────────────────────────
 
 export async function deactivateCurrencyFromAccount(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   accountId: string
   currencyCode: 'ARS' | 'USD'

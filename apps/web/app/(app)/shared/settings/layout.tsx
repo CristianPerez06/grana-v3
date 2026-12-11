@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/ui/page-header'
 import { getHousehold } from '@grana/shared'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 const SharedSettingsLayout = async ({ children }: { children: React.ReactNode }) => {
   const household = await getHousehold(await createClient())

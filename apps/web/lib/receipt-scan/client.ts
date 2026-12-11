@@ -1,12 +1,13 @@
-import { postScan, type ScanCatalogEntry, type ScanResponse } from '@grana/receipt-scan'
+import {
+  JPEG_QUALITY,
+  postScan,
+  scanPhotoSize,
+  type ScanCatalogEntry,
+  type ScanResponse,
+} from '@grana/receipt-scan'
 
 // Grana's own route, which adds the key server-side (spec `receipt-scan`).
 const ENDPOINT = '/api/receipt-scan'
-
-// The width the extraction was measured at; a phone photo this size stays far
-// below the host's request-body limit.
-const MAX_WIDTH = 1568
-const JPEG_QUALITY = 0.85
 
 /** Whether the server is configured to scan; drives whether the button shows. */
 export async function fetchReceiptScanEnabled(): Promise<boolean> {
@@ -17,7 +18,7 @@ export async function fetchReceiptScanEnabled(): Promise<boolean> {
 }
 
 /**
- * Downsizes a picked photo to at most 1568 px wide as a JPEG. `createImageBitmap`
+ * Downsizes a picked photo to `scanPhotoSize` (long edge capped) as a JPEG. `createImageBitmap`
  * applies the EXIF orientation by default, so a phone photo comes out upright.
  * Rejects when the browser can't decode the file (e.g. HEIC on a desktop
  * browser without support); the caller treats that as a failed read.
@@ -25,10 +26,10 @@ export async function fetchReceiptScanEnabled(): Promise<boolean> {
 export async function downsizePhoto(file: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(file)
   try {
-    const scale = Math.min(1, MAX_WIDTH / bitmap.width)
+    const size = scanPhotoSize(bitmap.width, bitmap.height)
     const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bitmap.width * scale)
-    canvas.height = Math.round(bitmap.height * scale)
+    canvas.width = size.width
+    canvas.height = size.height
     const context = canvas.getContext('2d')
     if (!context) throw new Error('canvas 2d unavailable')
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)

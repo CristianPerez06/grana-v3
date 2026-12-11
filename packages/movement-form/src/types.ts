@@ -201,7 +201,7 @@ export type FrequentChip = {
  * Generic mutation result that every action-style mutator returns. Mirrors the
  * `ActionResult<T>` web defines locally so web actions are directly assignable
  * to this shape. Mobile mutators construct the same shape on top of
- * `@grana/supabase` errors.
+ * `@grana/backend` errors.
  */
 export type MutationResult<T = unknown> =
   | { ok: true }
@@ -223,7 +223,7 @@ export type RegisterInstallmentsResult = MutationResult<RegisterInstallmentsInpu
  * a top-level type rather than inferring it.
  *
  * Web binds these to the Next server actions in `apps/web/app/_actions/*`.
- * Mobile binds them to thin `@grana/supabase` wrappers for the create/update
+ * Mobile binds them to thin `@grana/backend` wrappers for the create/update
  * paths and to the shared orchestrators from `@grana/transactions-mutations`
  * for installments / card purchases / recurrences.
  */

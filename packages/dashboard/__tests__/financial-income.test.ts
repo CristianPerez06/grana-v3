@@ -14,7 +14,7 @@ import { isFinancialIncome } from '../src/aggregations'
  */
 
 const migration = (file: string) =>
-  readFileSync(resolve(__dirname, '../../../supabase/migrations', file), 'utf-8')
+  readFileSync(resolve(__dirname, '../../../database/history/supabase-migrations', file), 'utf-8')
 
 describe('isFinancialIncome', () => {
   it('accepts the seeded income category', () => {

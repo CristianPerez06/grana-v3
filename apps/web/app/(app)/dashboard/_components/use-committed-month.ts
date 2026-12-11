@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { getCommittedOutlookForMonth, type CommittedOutlook } from '@grana/dashboard'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { useDashboardMonth } from './dashboard-month-context'
 
 /**

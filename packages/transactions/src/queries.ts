@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { UNCATEGORIZED_ID } from '@grana/dashboard'
 import {
   cajaCutOrFilter,
@@ -58,7 +58,7 @@ export const TRANSACTION_SELECT = `
 // "complete by construction" requirement of `web-data-access` does not reach it:
 // a truncated result degrades a label, it never corrupts a balance.
 export async function attachLinkedExpenses(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   rows: TransactionWithDetails[],
 ): Promise<TransactionWithDetails[]> {
   const linkedIds = [
@@ -123,7 +123,7 @@ export const isHistoryRow = (r: TransactionWithDetails): boolean =>
 const ACCOUNT_MOVEMENTS_PAGE_SIZE = 1000
 
 export async function getAccountMovementsAscending(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId: string,
 ): Promise<TransactionWithDetails[]> {
   const rows: TransactionWithDetails[] = []
@@ -167,20 +167,18 @@ export async function getAccountMovementsAscending(
 // and the write cannot drift apart again (bug #95).
 
 export async function getPendingReimbursements(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   accountId?: string,
 ): Promise<PendingReimbursementVM[]> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return []
+  const userId = await supabase.getUserId()
+  if (!userId) return []
 
   let query = supabase
     .from('transactions')
     .select(
       'id, reimbursement_target, estimated_amount, currency_code, account_id, card_period_id, linked_transaction_id, source_account:accounts!transactions_account_id_fkey(name)',
     )
-    .eq('user_id', user.id)
+    .eq('user_id', userId)
     .eq('type', 'reimbursement')
     .is('received_at', null)
     .is('cancelled_at', null)
@@ -254,7 +252,7 @@ export async function getPendingReimbursements(
 // contract to the RPC's jsonb input and map rows to `FinancialMovement`.
 
 export async function getGlobalMovements(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   options: { limit?: number; offset?: number; filters?: MovementFilters } = {},
 ): Promise<FinancialMovement[]> {
   const page = await getGlobalMovementsPage(supabase, options)
@@ -262,7 +260,7 @@ export async function getGlobalMovements(
 }
 
 export async function getGlobalMovementsPage(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   options: { limit?: number; offset?: number; filters?: MovementFilters } = {},
 ): Promise<{
   movements: FinancialMovement[]
@@ -311,7 +309,7 @@ export async function getGlobalMovementsPage(
 // (user has history elsewhere, just navigated to an empty month). LIMIT 1 so
 // the cost is constant regardless of dataset size.
 
-export async function hasAnyTransaction(supabase: GranaSupabaseClient): Promise<boolean> {
+export async function hasAnyTransaction(supabase: GranaDbClient): Promise<boolean> {
   const { data, error } = await supabase.from('transactions').select('id').limit(1)
   if (error) throw error
   return (data?.length ?? 0) > 0
@@ -320,12 +318,12 @@ export async function hasAnyTransaction(supabase: GranaSupabaseClient): Promise<
 // ── Transaction-graph detail reads ────────────────────────────────────────────
 // The reads that feed a movement's own detail graph: the transaction itself (+
 // linked expense), its installment family, and its reimbursements. Isomorphic
-// (`GranaSupabaseClient`) so both the web detail page and the mobile
+// (`GranaDbClient`) so both the web detail page and the mobile
 // `/transactions/[txId]` screen consume them from here — one implementation, same
 // select shape (`TRANSACTION_SELECT`) and linked-expense enrich as the feed.
 
 export async function getTransactionDetail(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   id: string,
 ): Promise<TransactionWithDetails | null> {
   const { data, error } = await supabase
@@ -348,7 +346,7 @@ export async function getTransactionDetail(
 // Returns parent + all child rows for a given parent_id (or null if not found).
 
 export async function getInstallmentFamily(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   parentId: string,
 ): Promise<{
   parent: TransactionWithDetails | null
@@ -386,7 +384,7 @@ export type ExpenseReimbursementVM = {
 }
 
 export async function getReimbursementsForExpense(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   expenseId: string,
 ): Promise<ExpenseReimbursementVM[]> {
   const { data, error } = await supabase
@@ -434,7 +432,7 @@ export type MonthCategoryLines = {
 }
 
 export async function getMonthCategoryLines(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   month: string,
   categoryId: string,
   currency: 'ARS' | 'USD',
@@ -512,14 +510,12 @@ export async function getMonthCategoryLines(
   ]
   const mySplitByTx = new Map<string, number>()
   if (sharedIds.length > 0) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (user) {
+    const userId = await supabase.getUserId()
+    if (userId) {
       const { data: splits } = await supabase
         .from('shared_expense_split')
         .select('transaction_id, amount_assigned')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .in('transaction_id', sharedIds)
       for (const s of splits ?? [])
         mySplitByTx.set(s.transaction_id as string, Number(s.amount_assigned))

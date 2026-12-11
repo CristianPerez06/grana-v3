@@ -21,7 +21,7 @@ import { SCHEMA as BALANCE_SCHEMA, functionStatements as balanceFunctions } from
  * into the harness, whose DDL comes verbatim from 0007 + 0041.
  */
 
-const M = (file: string) => resolve(__dirname, '../../../../../../supabase/migrations/', file)
+const M = (file: string) => resolve(__dirname, '../../../../../../database/history/supabase-migrations/', file)
 
 const MIGRATION_0007 = M('0007_accounts.sql')
 const MIGRATION_0041 = M('0041_allow_negative_initial_balance.sql')

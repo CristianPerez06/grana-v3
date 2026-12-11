@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   getOrCreatePeriodForDate,
   CardConsumoInPaidPeriodError,
@@ -31,7 +31,7 @@ function period(
 function makeClient(
   periods: PeriodRow[],
   opts: { paidPeriodIds?: string[] } = {},
-): { client: GranaSupabaseClient; insertedPeriods: PeriodRow[] } {
+): { client: GranaDbClient; insertedPeriods: PeriodRow[] } {
   const payments = (opts.paidPeriodIds ?? []).map((period_id) => ({ period_id }))
   const insertedPeriods: PeriodRow[] = []
 
@@ -64,7 +64,7 @@ function makeClient(
       }
       throw new Error(`unexpected table ${table}`)
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
 
   return { client, insertedPeriods }
 }

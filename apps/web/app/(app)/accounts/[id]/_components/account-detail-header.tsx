@@ -7,7 +7,7 @@ import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { useShowCents } from '@/lib/preferences-context'
 import { AccountAvatar } from '@/components/ui/account-avatar'
 import { getAccountDetail } from '@/lib/accounts/queries'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { useEditAccountDrawer } from './edit-account-drawer'
 

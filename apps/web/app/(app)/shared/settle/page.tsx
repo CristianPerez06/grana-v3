@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getAccounts } from '@/lib/accounts/queries'
 import { getAppStartDate } from '@/lib/profile/queries'
 import { getHousehold, getHouseholdDebt } from '@grana/shared'
@@ -10,10 +10,8 @@ const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
 
 export default async function SharedSettlePage() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const userId = await supabase.getUserId()
+  if (!userId) redirect('/login')
 
   const [household, debt, accounts, appStartDate] = await Promise.all([
     getHousehold(supabase),
@@ -26,7 +24,7 @@ export default async function SharedSettlePage() {
   const owed: Partial<Record<BalanceCurrency, number>> = {}
   for (const c of CURRENCIES) {
     const d = debt?.[c]
-    if (d?.kind === 'owes' && d.from === user.id) owed[c] = d.amount
+    if (d?.kind === 'owes' && d.from === userId) owed[c] = d.amount
   }
   if (Object.keys(owed).length === 0) redirect('/shared')
 
@@ -40,7 +38,7 @@ export default async function SharedSettlePage() {
     // Resolved color/icon so the picker shows each account's own identity.
     avatar: a.avatar,
   }))
-  const partnerName = household.members.find((m) => m.userId !== user.id)?.fullName ?? ''
+  const partnerName = household.members.find((m) => m.userId !== userId)?.fullName ?? ''
 
   return (
     <SettleForm

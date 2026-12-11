@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { isValidGuidanceId } from '@/lib/guidance/catalog'
 
 export type GuidanceStatus = {
@@ -18,18 +18,16 @@ export async function getGuidanceStatus(guidanceId: unknown): Promise<GuidanceSt
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const userId = await supabase.getUserId()
 
-  if (!user) {
+  if (!userId) {
     return null
   }
 
   const { data, error } = await supabase
     .from('user_guidance_events')
     .select('seen_at, dismissed_at, completed_at')
-    .eq('user_id', user.id)
+    .eq('user_id', userId)
     .eq('guidance_id', guidanceId)
     .maybeSingle()
 
@@ -53,11 +51,9 @@ export async function markGuidance(
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const userId = await supabase.getUserId()
 
-  if (!user) {
+  if (!userId) {
     return false
   }
 
@@ -80,7 +76,7 @@ export async function markGuidance(
     .from('user_guidance_events')
     .upsert(
       {
-        user_id: user.id,
+        user_id: userId,
         guidance_id: guidanceId,
         ...updateData,
       },

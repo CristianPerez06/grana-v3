@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   updateCreditCard,
   updatePeriodDates,
@@ -96,7 +96,7 @@ function makeSupabase(handler: Handler, rpcHandler?: RpcHandler) {
       calls.rpcs.push({ fn, args })
       return Promise.resolve(rpcHandler ? rpcHandler(fn, args) : OK)
     },
-  } as unknown as GranaSupabaseClient
+  } as unknown as GranaDbClient
   return { supabase, calls }
 }
 

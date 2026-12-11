@@ -5,7 +5,7 @@ import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { CategoryList } from '../../../../../components/categories/CategoryList'
 import { CategoryListSkeleton } from '../../../../../components/categories/CategoryListSkeleton'
 import { getAllCategories, type CategoryWithSubcategories } from '../../../../../lib/categories'
-import { supabase } from '../../../../../lib/supabase'
+import { db } from '../../../../../lib/backend'
 import { useT } from '../../../../../lib/locale-context'
 
 export default function CategoriesScreen() {
@@ -16,12 +16,12 @@ export default function CategoriesScreen() {
 
   const fetchCategories = useCallback(async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) {
+      const userId = await db.getUserId()
+      if (!userId) {
         setError(t('settings.categories.errors.generic'))
         return
       }
-      const result = await getAllCategories(user.id)
+      const result = await getAllCategories(userId)
       setCategories(result)
       setError(null)
     } catch {

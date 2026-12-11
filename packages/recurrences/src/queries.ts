@@ -1,4 +1,4 @@
-import { selectAllPages, type GranaSupabaseClient } from '@grana/supabase'
+import { selectAllPages, type GranaDbClient } from '@grana/backend'
 import {
   addInterval,
   coveredOccurrences,
@@ -176,7 +176,7 @@ function mapRecurrenceSummary(
  * keeps this read to roughly one row per rule instead of a year of history.
  */
 async function getUpcomingOccurrenceDates(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   recurrenceIds: string[],
   since: string,
 ): Promise<Map<string, UpcomingOccurrence[]>> {
@@ -241,7 +241,7 @@ const isResolvedStatus = (status: string): boolean =>
  * fails instead of guessing.
  */
 async function getPositionsSpentByRecurrenceId(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   recurrenceIds: string[],
   today: string,
 ): Promise<Map<string, number>> {
@@ -318,7 +318,7 @@ async function getPositionsSpentByRecurrenceId(
  * the sort follows the display on each screen rather than being one rule for both.
  */
 export async function getPendingInstancesByRecurrenceId(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   recurrenceIds: string[],
 ): Promise<Map<string, PendingInstance[]>> {
   const pendingByRecurrenceId = new Map<string, PendingInstance[]>()
@@ -346,7 +346,7 @@ export async function getPendingInstancesByRecurrenceId(
 }
 
 export async function getRecurrences(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   options: { statuses?: RecurrenceStatus[] } = {},
 ): Promise<RecurrenceSummary[]> {
   const { statuses = ['active', 'paused'] } = options
@@ -399,7 +399,7 @@ export async function getRecurrences(
  * rows between pages. Every row is `pending`, so `due_date` is never null.
  */
 export function getPendingRecurrenceInstances(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
 ): Promise<PendingRecurrenceInstance[]> {
   // The deadline covers the WHOLE read, pages included: what the user waits for
   // is the list, not one request. See `withReadTimeout`.
@@ -407,7 +407,7 @@ export function getPendingRecurrenceInstances(
 }
 
 async function readPendingRecurrenceInstances(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
 ): Promise<PendingRecurrenceInstance[]> {
   const { data, error } = await selectAllPages<PendingRecurrenceInstance>(() =>
     supabase
@@ -445,7 +445,7 @@ async function readPendingRecurrenceInstances(
  */
 async function attachRuleClassification<
   T extends { recurrence: { category_id: string | null; subcategory_id: string | null } },
->(supabase: GranaSupabaseClient, rows: T[]): Promise<T[]> {
+>(supabase: GranaDbClient, rows: T[]): Promise<T[]> {
   const categoryIds = [
     ...new Set(rows.map((row) => row.recurrence.category_id).filter(Boolean)),
   ] as string[]
@@ -486,7 +486,7 @@ async function attachRuleClassification<
 }
 
 export async function getRecurrenceDetail(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   id: string,
 ): Promise<RecurrenceDetail | null> {
   const { data: recurrence, error: recurrenceError } = await supabase
@@ -598,7 +598,7 @@ export async function getRecurrenceDetail(
 // de por revisar. `today` es la fecha financiera inyectada, nunca el reloj del
 // servidor.
 export async function countPendingSharedRecurrenceInstances(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   today: string,
 ): Promise<number> {
   const { count } = await supabase
@@ -614,7 +614,7 @@ export async function countPendingSharedRecurrenceInstances(
 // recurrente — pensado para marcar movimientos en listados con un ícono.
 
 export async function getRecurrenceLinkedTransactionIds(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   transactionIds: string[],
 ): Promise<Set<string>> {
   const ids = new Set<string>()
@@ -637,7 +637,7 @@ export async function getRecurrenceLinkedTransactionIds(
 // o null si la transacción no proviene de una recurrencia.
 
 export async function getRecurrenceLinkForTransaction(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   transactionId: string,
 ): Promise<RecurrenceLinkForTransaction | null> {
   const { data: instance, error } = await supabase
@@ -972,7 +972,7 @@ const isDuplicateOccurrence = (error: WriteError | null) =>
   mentions(error, 'recurrence_instances_one_per_rule_due_date')
 
 export async function generateDueRecurrenceInstances(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
   options: {
     /**
@@ -1170,7 +1170,7 @@ export async function generateDueRecurrenceInstances(
  * ours to create, so it counts as neither created nor failed.
  */
 async function insertReconstructedInstances(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   batch: Map<string, string[]>,
   rows: ReturnType<typeof buildPendingInstanceInsert>[],
   rulesById: Map<string, RecurrenceRuleForGeneration>,
@@ -1242,7 +1242,7 @@ function monthsAgoISO(months: number): string {
 }
 
 export async function getTopRecurrenceSuggestion(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   userId: string,
 ): Promise<
   (RecurrenceSuggestion & {
@@ -1400,7 +1400,7 @@ export async function getTopRecurrenceSuggestion(
 // nota sobre falsos positivos en `duplicates.ts`).
 
 export async function getDuplicateRulesFor(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   candidate: DuplicateCandidate,
   options: { excludeId?: string } = {},
 ): Promise<DuplicateMatch[]> {

@@ -8,14 +8,16 @@ import { FormField } from '../../components/ui/FormField'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { AuthShell } from '../../components/layout/AuthShell'
 import { AUTH_INPUT_CLASS } from '../../lib/auth-class-names'
-import { supabase } from '../../lib/supabase'
-import { mapSupabaseError } from '../../lib/supabase-errors'
+import { signUp } from '@grana/backend'
+import { clients } from '../../lib/backend'
+import { useT } from '../../lib/locale-context'
 import { translateValidationMessage } from '../../lib/yup-locale'
 
 type FieldErrors = Partial<Record<'fullName' | 'email' | 'password' | 'confirmPassword', string>>
 
 export default function SignupScreen() {
   const router = useRouter()
+  const t = useT()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -48,20 +50,13 @@ export default function SignupScreen() {
     }
 
     setLoading(true)
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    })
+    // An address that already has an account answers like a new one: the
+    // service sends nothing and says nothing (spec `auth`).
+    const outcome = await signUp(clients.auth, { fullName, email, password })
     setLoading(false)
 
-    if (error) {
-      setFormError(mapSupabaseError(error))
-      return
-    }
-
-    if (data.user && (data.user.identities?.length ?? 0) === 0) {
-      setFormError(mapSupabaseError({ code: 'user_already_exists' }))
+    if (!outcome.ok) {
+      setFormError(t(outcome.errorKey))
       return
     }
 

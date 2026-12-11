@@ -13,7 +13,7 @@ import { MovementFormSkeleton } from '../../../../../components/transactions/Mov
 import { getAllCategories } from '../../../../../lib/categories'
 import { getHousehold } from '../../../../../lib/shared/queries'
 import { buildMovementEditContext } from '../../../../../lib/transactions/edit-context'
-import { supabase } from '../../../../../lib/supabase'
+import { db } from '../../../../../lib/backend'
 import { useT } from '../../../../../lib/locale-context'
 
 // `/transactions/[txId]/edit` — the edit screen. Mirror of `new.tsx`: loads the
@@ -30,15 +30,13 @@ export default function EditMovementScreen() {
 
   const accountsQ = useQuery({
     queryKey: ['movement-form', 'accounts'] as const,
-    queryFn: () => getAccounts(supabase, { today: getTodayAR() }),
+    queryFn: () => getAccounts(db, { today: getTodayAR() }),
   })
   const categoriesQ = useQuery({
     queryKey: ['categories', 'all'] as const,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      return user ? getAllCategories(user.id) : []
+      const userId = await db.getUserId()
+      return userId ? getAllCategories(userId) : []
     },
   })
   const householdQ = useQuery({

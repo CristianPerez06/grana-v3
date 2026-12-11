@@ -16,7 +16,7 @@ import {
   CategorySpendingOverview,
   type CategorySpendingOverviewController,
 } from '@/lib/transactions/components/category-spending-overview'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import {
   getMonthCategoryBreakdown,
   getMonthIncomeBreakdown,

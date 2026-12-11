@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { registerCardPurchase } from '../src/register-card-purchase'
 
 /**
@@ -16,7 +16,7 @@ const baseInput = {
   description: 'Compra simple',
 }
 
-const noopClient = {} as unknown as GranaSupabaseClient
+const noopClient = {} as unknown as GranaDbClient
 
 describe('registerCardPurchase — orchestrator smoke tests', () => {
   it('returns fieldErrors when input is missing required fields', async () => {
@@ -45,7 +45,7 @@ describe('registerCardPurchase — orchestrator smoke tests', () => {
           }),
         }
       },
-    } as unknown as GranaSupabaseClient
+    } as unknown as GranaDbClient
 
     const result = await registerCardPurchase({
       supabase: client,
@@ -75,7 +75,7 @@ describe('registerCardPurchase — orchestrator smoke tests', () => {
           }),
         }
       },
-    } as unknown as GranaSupabaseClient
+    } as unknown as GranaDbClient
 
     const result = await registerCardPurchase({
       supabase: client,

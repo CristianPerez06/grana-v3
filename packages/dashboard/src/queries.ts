@@ -1,5 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
-import { selectAllPages, type GranaSupabaseClient } from '@grana/supabase'
+import { selectAllPages, type GranaDbClient } from '@grana/backend'
 import { Money } from '@grana/validation'
 import { resolveCommittedWindow } from './committed-window'
 import {
@@ -78,7 +77,7 @@ export function resolveMonthRange(month: string): { from: string; to: string } {
  * on top of another month's flows.
  */
 export async function getDashboardHero(
-  supabase: SupabaseClient,
+  supabase: GranaDbClient,
   asOfISO: string = formatDateISO(getTodayAR()),
 ): Promise<DashboardHero> {
   // Which accounts are "propias" is resolved by the normative SQL definition
@@ -117,7 +116,7 @@ export async function getDashboardHero(
 // the dependency graph (`@grana/accounts → … → @grana/dashboard`) forbids
 // dashboard importing accounts.
 async function getTransactionSums(
-  supabase: SupabaseClient,
+  supabase: GranaDbClient,
   accountIds: string[],
   asOfISO: string,
 ): Promise<Map<string, { ARS: number; USD: number }>> {
@@ -176,7 +175,7 @@ const foldByCurrency = (
  * it: `available` is already the answer.
  */
 export async function getAvailableTotals(
-  supabase: SupabaseClient,
+  supabase: GranaDbClient,
   asOfISO: string = financialTodayISO(),
 ): Promise<{ available: CurrencyTotals; reserved: CurrencyTotals }> {
   const { data, error } = await supabase.rpc('get_available_sums', { p_today: asOfISO })
@@ -195,7 +194,7 @@ const MONTH_ROWS_PAGE_SIZE = 1000
 
 
 export async function getMonthBalanceSeries(
-  supabase: SupabaseClient,
+  supabase: GranaDbClient,
   year: number,
   month: number,
   todayISO: string = financialTodayISO(),
@@ -347,7 +346,7 @@ export type MonthCategoryBreakdown = {
 }
 
 export async function getMonthCategoryBreakdown(
-  supabase: SupabaseClient,
+  supabase: GranaDbClient,
   month: string,
   todayISO: string = financialTodayISO(),
 ): Promise<MonthCategoryBreakdown> {
@@ -439,14 +438,12 @@ export async function getMonthCategoryBreakdown(
   ]
   const mySplitByTx = new Map<string, number>()
   if (sharedIds.length > 0) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (user) {
+    const userId = await supabase.getUserId()
+    if (userId) {
       const { data: splits } = await supabase
         .from('shared_expense_split')
         .select('transaction_id, amount_assigned')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .in('transaction_id', sharedIds)
       for (const s of splits ?? [])
         mySplitByTx.set(s.transaction_id as string, Number(s.amount_assigned))
@@ -654,7 +651,7 @@ function emptyCommittedCurrency(): CommittedCurrency {
 }
 
 export async function getCommittedOutlookForMonth(
-  supabase: SupabaseClient,
+  supabase: GranaDbClient,
   {
     year,
     month,
@@ -1071,7 +1068,7 @@ export async function getCommittedOutlookForMonth(
 // expense, the accrual is YOUR share) and understated the card debt by the
 // partner's share of everything you fronted.
 export async function getMonthSpending(
-  supabase: SupabaseClient,
+  supabase: GranaDbClient,
   month: string,
   todayISO: string = financialTodayISO(),
 ): Promise<MonthSpendingByCurrency> {
@@ -1141,14 +1138,12 @@ export async function getMonthSpending(
   ]
   const mySplitByTx = new Map<string, number>()
   if (sharedIds.length > 0) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (user) {
+    const userId = await supabase.getUserId()
+    if (userId) {
       const { data: splits } = await supabase
         .from('shared_expense_split')
         .select('transaction_id, amount_assigned')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .in('transaction_id', sharedIds)
       for (const s of splits ?? [])
         mySplitByTx.set(s.transaction_id as string, Number(s.amount_assigned))
@@ -1207,7 +1202,7 @@ export async function getMonthSpending(
 // overview so it shows on every month for bimoneda users, not only on months
 // that happen to have USD movements. User-level, month-independent; a single
 // lightweight count query (head: true), RLS-scoped to the user's accounts.
-export async function hasUsdAccount(supabase: GranaSupabaseClient): Promise<boolean> {
+export async function hasUsdAccount(supabase: GranaDbClient): Promise<boolean> {
   const { count, error } = await supabase
     .from('account_currencies')
     .select('account_id', { count: 'exact', head: true })
@@ -1227,7 +1222,7 @@ export async function hasUsdAccount(supabase: GranaSupabaseClient): Promise<bool
 // (the UI labels it via i18n).
 
 export async function getMonthIncomeBreakdown(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   month: string,
   todayISO: string = financialTodayISO(),
 ): Promise<MonthCategoryBreakdown> {
@@ -1333,7 +1328,7 @@ export type MonthSubcategoryBreakdown = {
 }
 
 export async function getMonthSubcategoryBreakdown(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   month: string,
   categoryId: string,
   todayISO: string = financialTodayISO(),
@@ -1425,14 +1420,12 @@ export async function getMonthSubcategoryBreakdown(
   ]
   const mySplitByTx = new Map<string, number>()
   if (sharedIds.length > 0) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (user) {
+    const userId = await supabase.getUserId()
+    if (userId) {
       const { data: splits } = await supabase
         .from('shared_expense_split')
         .select('transaction_id, amount_assigned')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .in('transaction_id', sharedIds)
       for (const s of splits ?? [])
         mySplitByTx.set(s.transaction_id as string, Number(s.amount_assigned))

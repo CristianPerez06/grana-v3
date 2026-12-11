@@ -3,7 +3,7 @@ import { getCardsMonthSummary, type CardsMonthSummary } from '@/lib/cards/querie
 import { getShowCents } from '@/lib/preferences'
 import { CardsMonthHero } from './cards-month-hero'
 import { SectionFallback } from '@/components/ui/section-fallback'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 export const CardsMonthHeroContainer = async () => {
   let summary: CardsMonthSummary

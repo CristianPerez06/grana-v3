@@ -2,7 +2,8 @@ import { Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { CreditCard, PiggyBank, LogOut, Settings, Wallet, X } from 'lucide-react-native'
-import { supabase } from '../../lib/supabase'
+import { signOut } from '@grana/backend'
+import { clients, endSessionHere } from '../../lib/backend'
 import { colors } from '../../lib/colors'
 import { useMenuIdentity } from '../../lib/profile/queries'
 import { useT } from '../../lib/locale-context'
@@ -19,7 +20,10 @@ export function AppMenu({ onClose }: Props) {
 
   async function handleSignOut() {
     onClose()
-    await supabase.auth.signOut()
+    // Ends it on the service when reachable, and here regardless: signing out
+    // with no signal still signs out on this phone.
+    await signOut(clients.auth)
+    await endSessionHere()
   }
 
   const navigateAndClose = (

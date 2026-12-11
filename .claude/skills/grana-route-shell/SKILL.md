@@ -89,7 +89,7 @@ The `<RouteErrorBoundary>` is a Client Component, catches any throw that escapes
 export const RouteHeader = () => {
   const [count, setCount] = useState<number | null>(null)
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null)
-  // useEffect → supabase queries → setCount / setCatalogs ...
+  // useEffect → data queries → setCount / setCatalogs ...
 
   return (
     <PageHeader

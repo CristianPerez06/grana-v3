@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { getTransactionDetail, getInstallmentFamily } from '@/lib/transactions/queries'
 import { getAccountDetail, getAccounts } from '@/lib/accounts/queries'
 import { getAllCategories } from '@/lib/categories/queries'
@@ -47,10 +47,8 @@ export async function buildMovementEditContext(
   returnHref: string,
 ): Promise<MovementEditData | null> {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return null
+  const userId = await supabase.getUserId()
+  if (!userId) return null
 
   const [transaction, categories, accounts] = await Promise.all([
     getTransactionDetail(supabase, txId),
@@ -63,7 +61,7 @@ export async function buildMovementEditContext(
   // expenses via RLS), but only its owner (the payer) can edit it. Without this
   // gate the other member would get the edit form and a confusing "Transacción no
   // encontrada" on save (the mutation filters by user_id). Hide the affordance.
-  if (transaction.user_id !== user.id) return null
+  if (transaction.user_id !== userId) return null
 
   const isParent = transaction.is_parent === true
   const isInstallmentChild = !isParent && transaction.parent_id != null
@@ -131,7 +129,7 @@ export async function buildMovementEditContext(
       .eq('transaction_id', splitTxId)
     // members[0] in the form is always the current user, so prefill its share
     // from the current user's split row.
-    const mine = splits?.find((s) => s.user_id === user.id)
+    const mine = splits?.find((s) => s.user_id === userId)
     shared = { householdId: transaction.household_id, firstPct: mine?.percentage ?? 50 }
   }
 
@@ -146,7 +144,7 @@ export async function buildMovementEditContext(
       .select('id, amount, reimbursement_target, received_at, cancelled_at, account_id, card_period_id')
       .eq('type', 'reimbursement')
       .eq('linked_transaction_id', transaction.id)
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .order('created_at', { ascending: true })
     const rows = reimbs ?? []
     const chosen =

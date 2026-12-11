@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { getAvailableSums, getReserveFlowSums, getReserveHistory } from '@grana/savings'
 import { getTodayAR } from '@grana/money-logic'
 import { SectionFallback } from '@/components/ui/section-fallback'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { SavingsLedger } from './savings-ledger'
 
 /**

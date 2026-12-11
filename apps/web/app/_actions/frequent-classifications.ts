@@ -9,7 +9,7 @@ import {
   type FrequentClassification,
   type FrequentLeafRow,
 } from '@grana/movement-form/frequent-classifications'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 // Rolling window for the frequent-classification chips (#31 item 1). The ranking
 // (grouping, exclusions, top-N) lives in `@grana/movement-form` so web and mobile
@@ -33,10 +33,8 @@ type Row = {
  */
 export async function getFrequentClassifications(): Promise<FrequentClassification[]> {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return []
+  const userId = await supabase.getUserId()
+  if (!userId) return []
 
   const cutoff = addDaysToISO(formatDateISO(getTodayAR()), -WINDOW_DAYS)
 
@@ -45,7 +43,7 @@ export async function getFrequentClassifications(): Promise<FrequentClassificati
     .select(
       'category_id, subcategory_id, date, type, category:categories(is_active, canonical_name), subcategory:subcategories(is_active, canonical_name)',
     )
-    .eq('user_id', user.id)
+    .eq('user_id', userId)
     .in('type', ['expense', 'income'])
     .eq('is_parent', false)
     .not('category_id', 'is', null)

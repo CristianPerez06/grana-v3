@@ -1,29 +1,34 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { getProjectJwks } from '@/lib/supabase/jwks'
 
-// Both guards validate the session locally (getClaims verifies the JWT
-// signature against the project's asymmetric signing key; JWKS cached at
-// module scope) instead of a network round-trip to the Auth server per
-// render. Trade-off per the web-data-access spec: a revoked session stays
-// valid until the access token expires.
+import { currentSession } from '@/lib/backend/server'
 
-const getVerifiedClaims = async () => {
-  const supabase = await createClient()
-  const jwks = await getProjectJwks()
-  const { data } = await supabase.auth.getClaims(undefined, jwks ? { jwks } : undefined)
-  return data?.claims ?? null
-}
+/**
+ * Session checks for server components.
+ *
+ * Both ask the sign-in service whether this request's session still stands
+ * (`currentSession` in `lib/backend/server.ts`), so a session ended from another
+ * device is refused on the next page rather than minutes later. The cost is a
+ * round-trip per protected render.
+ */
+
+export const currentUserId = async (): Promise<string | null> =>
+  (await currentSession())?.user?.id ?? null
 
 export const redirectIfAuthenticated = async (target = '/dashboard') => {
-  const claims = await getVerifiedClaims()
-  if (claims) redirect(target)
+  if (await currentUserId()) redirect(target)
+}
+
+/** The same gate, for a layout that also shows which account this is. */
+export const requireUser = async (): Promise<{ id: string; email: string | null }> => {
+  const user = (await currentSession())?.user
+  if (!user) redirect('/login')
+  return { id: user.id, email: user.email ?? null }
 }
 
 /** Auth gate for authenticated layouts: redirects to login when there is no
- *  valid session, returns the verified user id otherwise. */
+ *  valid session, returns the user id otherwise. */
 export const requireUserId = async (): Promise<string> => {
-  const claims = await getVerifiedClaims()
-  if (!claims?.sub) redirect('/login')
-  return claims.sub
+  const userId = await currentUserId()
+  if (!userId) redirect('/login')
+  return userId
 }

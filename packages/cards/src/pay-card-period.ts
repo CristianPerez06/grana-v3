@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   derivePeriodStatus,
   deriveStampTaxRate,
@@ -119,7 +119,7 @@ function mapPaymentError(error: { message?: string; code?: string; details?: str
  * plataforma; el texto de error es neutral (`messageKey`), nunca traducido acá.
  */
 export async function payCardPeriod(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today: Date

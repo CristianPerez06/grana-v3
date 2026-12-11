@@ -10,7 +10,7 @@ Solo las mutaciones que duelen si se desincronizan:
 - **`registerCardPurchase`** — versión 1-cuota con la misma topología (parent + 1 child).
 - **`createRecurrenceFromMovement`** — alta de recurrencia derivada de un movimiento existente.
 
-Las mutaciones "thin" (createIncome/Expense/Transfer/Adjustment/Exchange, updateX, etc.) **NO viven acá**: son shells de ~30–50 líneas que cada plataforma escribe sobre `@grana/supabase` directamente.
+Las mutaciones "thin" (createIncome/Expense/Transfer/Adjustment/Exchange, updateX, etc.) **NO viven acá**: son shells de ~30–50 líneas que cada plataforma escribe sobre `@grana/backend` directamente.
 
 ## Qué NO entra
 

@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { Button } from '../../components/ui/Button'
-import { supabase } from '../../lib/supabase'
+import { db } from '../../lib/backend'
 import { useT } from '../../lib/locale-context'
 
 export default function WelcomeScreen() {
@@ -14,12 +14,12 @@ export default function WelcomeScreen() {
   useEffect(() => {
     let cancelled = false
     const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (cancelled || !user) return
-      const { data: profile } = await supabase
+      const userId = await db.getUserId()
+      if (cancelled || !userId) return
+      const { data: profile } = await db
         .from('profiles')
         .select('full_name')
-        .eq('id', user.id)
+        .eq('id', userId)
         .maybeSingle()
       if (cancelled) return
       const fullName = (profile?.full_name as string | undefined) ?? ''

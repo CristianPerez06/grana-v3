@@ -3,7 +3,7 @@
 // `expo-secure-store` local y NO se sincroniza con la cookie `NEXT_LOCALE`
 // de la web. Cuando se haga el change que migra preferencias UI a una
 // columna en `users` (o tabla `user_preferences`), este archivo pasa a
-// leer del cliente Supabase compartido y la divergencia desaparece.
+// leer del cliente de datos compartido y la divergencia desaparece.
 
 import * as SecureStore from 'expo-secure-store'
 

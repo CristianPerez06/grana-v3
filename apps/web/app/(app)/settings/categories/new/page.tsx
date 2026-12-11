@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { getHousehold } from '@grana/shared'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { PageHeader } from '@/components/ui/page-header'
 import { CreateCategoryForm } from './_components/create-category-form'
 

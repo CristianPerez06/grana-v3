@@ -1,9 +1,9 @@
 // Cards read layer for mobile. The query bodies and pure aggregation live in
-// `@grana/cards` (shared with web); these wrappers inject the native Supabase
+// `@grana/cards` (shared with web); these wrappers inject the native Data API
 // client + `getTodayAR()` and keep the app's zero-arg signatures. Types are
 // re-exported so the rest of the mobile app keeps importing them from here.
 
-import { supabase } from '../supabase'
+import { db } from '../backend'
 import { getTodayAR } from '../date'
 import { formatDateISO } from './utils'
 import {
@@ -46,7 +46,7 @@ export type {
 export async function getCreditCards(
   options: { includeArchived?: boolean; archivedOnly?: boolean } = {},
 ): Promise<CreditCardSummary[]> {
-  return getCreditCardsImpl(supabase, { ...options, today: getTodayAR() })
+  return getCreditCardsImpl(db, { ...options, today: getTodayAR() })
 }
 
 // ─── Listing-level aggregate: "A pagar" + "En curso" + próximos cierres ───────
@@ -59,7 +59,7 @@ export async function getCardsMonthSummary(): Promise<CardsMonthSummary> {
 // ─── Card networks catalog ─────────────────────────────────────────────────────
 
 export async function getCardNetworks(): Promise<CardNetwork[]> {
-  return getCardNetworksImpl(supabase)
+  return getCardNetworksImpl(db)
 }
 
 // ─── Detail read layer ─────────────────────────────────────────────────────────
@@ -70,17 +70,17 @@ export async function getCardNetworks(): Promise<CardNetwork[]> {
 // deferred with the routes that consume them.
 
 export async function getCreditCardDetail(id: string): Promise<CreditCardDetail | null> {
-  return getCreditCardDetailImpl(supabase, id, getTodayAR())
+  return getCreditCardDetailImpl(db, id, getTodayAR())
 }
 
 export async function getCardPeriods(id: string): Promise<CardPeriodDetail[]> {
-  return getCardPeriodsImpl(supabase, id, getTodayAR())
+  return getCardPeriodsImpl(db, id, getTodayAR())
 }
 
 export async function getCardPeriodDetail(periodId: string): Promise<CardPeriodDetail | null> {
-  return getCardPeriodDetailImpl(supabase, periodId, getTodayAR())
+  return getCardPeriodDetailImpl(db, periodId, getTodayAR())
 }
 
 export async function getActiveInstallments(id: string): Promise<ActiveInstallmentsResult> {
-  return getActiveInstallmentsImpl(supabase, id)
+  return getActiveInstallmentsImpl(db, id)
 }

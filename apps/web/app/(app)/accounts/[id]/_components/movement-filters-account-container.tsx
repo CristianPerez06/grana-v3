@@ -10,7 +10,7 @@ import {
   getAccountMovementsAscending,
   getMovementFilterOptions,
 } from '@/lib/transactions/queries'
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { adaptFiltersForQuery } from '@/lib/transactions/filters-state'
 import { useTransactionsFilters } from '@/lib/transactions/filters-context'

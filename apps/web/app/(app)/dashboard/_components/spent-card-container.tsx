@@ -1,5 +1,5 @@
 import { getHousehold } from '@grana/shared'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { SpentCard } from './spent-card'
 
 const firstName = (fullName: string): string => fullName.trim().split(/\s+/)[0] ?? ''

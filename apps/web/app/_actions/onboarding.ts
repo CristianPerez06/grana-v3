@@ -1,7 +1,7 @@
 'use server'
 
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import {
   initialBalanceSchema,
   validateActionInput,
@@ -18,8 +18,8 @@ export const saveInitialBalanceAction = async (
   const { primary_account_id, primary_ars, primary_usd } = validation.data
 
   const supabase = await createClient()
-  const { data: userData, error: userError } = await supabase.auth.getUser()
-  if (userError || !userData.user) {
+  const userId = await supabase.getUserId()
+  if (!userId) {
     const t = await getTranslations('onboarding.errors')
     return { ok: false, formError: t('generic') }
   }
@@ -55,8 +55,8 @@ export const saveInitialBalanceAction = async (
 
 export const completeOnboardingAction = async (): Promise<ActionResult<never>> => {
   const supabase = await createClient()
-  const { data: userData, error: userError } = await supabase.auth.getUser()
-  if (userError || !userData.user) {
+  const userId = await supabase.getUserId()
+  if (!userId) {
     const t = await getTranslations('onboarding.errors')
     return { ok: false, formError: t('generic') }
   }
@@ -64,7 +64,7 @@ export const completeOnboardingAction = async (): Promise<ActionResult<never>> =
   const { data: existing } = await supabase
     .from('profiles')
     .select('onboarding_completed_at')
-    .eq('id', userData.user.id)
+    .eq('id', userId)
     .single()
 
   if (existing?.onboarding_completed_at) {
@@ -74,7 +74,7 @@ export const completeOnboardingAction = async (): Promise<ActionResult<never>> =
   const { error } = await supabase
     .from('profiles')
     .update({ onboarding_completed_at: new Date().toISOString() })
-    .eq('id', userData.user.id)
+    .eq('id', userId)
 
   if (error) {
     const t = await getTranslations('onboarding.errors')

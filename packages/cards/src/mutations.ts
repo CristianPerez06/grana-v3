@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import {
   formatDateISO,
   addDaysToISO,
@@ -52,7 +52,7 @@ function normalizeActionMoney(value: number): number {
  * failure. `supabase` and `today` are injected so the package stays platform-agnostic.
  */
 export async function createCreditCard(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   input: unknown
   today: Date
@@ -171,7 +171,7 @@ export async function createCreditCard(args: {
  * immutable post-creation (rejected). No schema: the shape is a partial patch.
  */
 export async function updateCreditCard(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   id: string
   input: unknown
@@ -227,7 +227,7 @@ export async function updateCreditCard(args: {
  * (chronology, next-period-paid guard) live inside the mutation.
  */
 export async function updatePeriodDates(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   periodId: string
   input: unknown
@@ -420,7 +420,7 @@ export async function updatePeriodDates(args: {
  * `/shared` only when needed.
  */
 export async function updateInstallmentParent(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   parentId: string
   input: unknown
@@ -579,7 +579,7 @@ export async function updateInstallmentParent(args: {
 // ── deleteInstallmentParent (borrado de la madre; CASCADE borra las hijas) ───────
 
 export async function deleteInstallmentParent(args: {
-  supabase: GranaSupabaseClient
+  supabase: GranaDbClient
   userId: string
   parentId: string
 }): Promise<CardMutationResult> {

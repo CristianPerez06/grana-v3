@@ -32,6 +32,12 @@ const SignupVerifyPage = async ({
       subtitle={t('signup_description', { email })}
     >
       <SignupVerifyForm email={email} />
+      <p className="mt-4 text-center text-sm text-text-muted">{t('signup_existing_account')}</p>
+      <div className="mt-6 flex justify-center">
+        <Button variant="link" size="sm" asChild>
+          <Link href="/login">{t('back_to_login')}</Link>
+        </Button>
+      </div>
     </AuthShell>
   )
 }

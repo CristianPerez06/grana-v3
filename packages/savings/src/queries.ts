@@ -1,4 +1,4 @@
-import type { GranaSupabaseClient } from '@grana/supabase'
+import type { GranaDbClient } from '@grana/backend'
 import { formatDateISO, getTodayAR, type BalanceCurrency } from '@grana/money-logic'
 import type {
   AllocationEntry,
@@ -30,7 +30,7 @@ const toNumber = (v: number | string | null): number => (v == null ? 0 : Number(
 // `p_today` fija el corte temporal al mismo "hoy" financiero que renderiza el
 // resto de la UI: una reserva futura existe pero no descuenta todavía.
 export async function getAvailableSums(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   today: Date = getTodayAR(),
 ): Promise<AvailableSums[]> {
   const { data, error } = await supabase.rpc('get_available_sums', {
@@ -55,7 +55,7 @@ export async function getAvailableSums(
  * tiene nada, no que el dato falte.
  */
 export async function getAvailableForCurrency(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   currencyCode: BalanceCurrency,
   today: Date = getTodayAR(),
 ): Promise<AvailableSums> {
@@ -84,7 +84,7 @@ export async function getAvailableForCurrency(
 // `getAvailableSums`. Ninguna de las dos se deriva de la otra: son dos cortes de
 // las mismas filas.
 export async function getPurposeSums(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   today: Date = getTodayAR(),
 ): Promise<PurposeSums[]> {
   const { data, error } = await supabase.rpc('get_purpose_sums', {
@@ -115,7 +115,7 @@ export async function getPurposeSums(
  * `purposeId` en null pregunta por «Sin destino», que es un grupo más.
  */
 export async function getReservedForPurpose(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   currencyCode: BalanceCurrency,
   purposeId: string | null,
   today: Date = getTodayAR(),
@@ -140,7 +140,7 @@ export async function getReservedForPurpose(
 // calcularlo a mano en TS reintroduce el mismo riesgo de divergencia que evita
 // la lectura del stock. Nadie recompone ni uno ni otro.
 export async function getReserveFlowSums(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   from: Date,
   to: Date,
   today: Date = getTodayAR(),
@@ -182,7 +182,7 @@ export async function getReserveFlowSums(
 export const RESERVE_HISTORY_LIMIT = 25
 
 export async function getReserveHistory(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   /**
    * Omitida, trae TODAS las monedas en una sola lista.
    *
@@ -232,7 +232,7 @@ export async function getReserveHistory(
 // Acotada por la misma razón que la otra: una lista que se corta sin avisar es
 // indistinguible de un historial incompleto.
 export async function getAllocationHistory(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   currencyCode: BalanceCurrency,
   purposeId: string,
 ): Promise<{ entries: AllocationEntry[]; hasMore: boolean }> {
@@ -281,7 +281,7 @@ export async function getAllocationHistory(
 // de decidir es ese. Lo único que queda afuera es el FUTURO, por `p_on_or_before`:
 // un ingreso fechado mañana existe pero todavía no es un hecho.
 export async function getLatestIncome(
-  supabase: GranaSupabaseClient,
+  supabase: GranaDbClient,
   currencyCode: BalanceCurrency,
   onOrBeforeISO: string,
 ): Promise<{ amount: number; createdAt: string } | null> {
