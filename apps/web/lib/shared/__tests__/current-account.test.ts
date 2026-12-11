@@ -77,6 +77,7 @@ const asDebt = (s: LedgerSettlement): DebtSettlement => ({
   receiverId: s.receiverId,
   amount: s.amount,
   counts: true,
+  date: s.date,
 })
 
 describe('deriveCurrentAccount', () => {
