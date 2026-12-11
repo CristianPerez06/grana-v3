@@ -70,7 +70,8 @@
       "submit": "Verify",
       "no_email_title": "Email missing",
       "no_email_body": "Start over so we can send you a new code.",
-      "signup_existing_account": "If this email already has an account, no code will arrive: sign in or reset your password."
+      "signup_existing_account": "If this email already has an account, no code will arrive: sign in or reset your password.",
+      "back_to_login": "Back to sign in"
     },
     "resend": {
       "button": "Resend code",

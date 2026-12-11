@@ -70,7 +70,8 @@
       "submit": "Verificar",
       "no_email_title": "Falta tu email",
       "no_email_body": "Volvé a empezar para que podamos enviarte un código nuevo.",
-      "signup_existing_account": "Si este email ya tiene una cuenta, no te va a llegar ningún código: iniciá sesión o recuperá tu contraseña."
+      "signup_existing_account": "Si este email ya tiene una cuenta, no te va a llegar ningún código: iniciá sesión o recuperá tu contraseña.",
+      "back_to_login": "Volver a iniciar sesión"
     },
     "resend": {
       "button": "Reenviar código",

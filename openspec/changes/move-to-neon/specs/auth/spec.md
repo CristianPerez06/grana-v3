@@ -172,6 +172,8 @@ El sistema SHALL ofrecer una pantalla dedicada de verificación donde el usuario
 
 La pantalla recibe el email del usuario por estado in-app (no por query string sensible). Si por algún motivo el email no está disponible, la pantalla SHALL ofrecer un input de email antes del input de código.
 
+La pantalla SHALL ofrecer siempre un link «Volver a iniciar sesión», en web y en nativo: quien no recibe el código (porque el email ya tenía cuenta, o porque se equivocó de email) MUST NOT quedar sin salida. Agregado el 2026-12-11, al probar el registro con un email ya registrado.
+
 #### Scenario: Verificación exitosa (web)
 
 - **WHEN** un usuario ingresa un código de 6 dígitos válido en la pantalla `/signup/verify`
@@ -199,11 +201,19 @@ La pantalla recibe el email del usuario por estado in-app (no por query string s
 - **THEN** el formulario muestra un error de validación localizado en el campo del código
 - **AND** no se hace ningún pedido al servicio de autenticación
 
+#### Scenario: Volver al login sin haber recibido el código
+
+- **WHEN** un usuario está en la pantalla de verificación de signup y toca «Volver a iniciar sesión»
+- **THEN** la app navega al login
+- **AND** no se hace ningún pedido al servicio de autenticación
+
 ### Requirement: Verificación del código OTP de recovery
 
 El sistema SHALL ofrecer una pantalla dedicada de verificación de código para el flujo de recovery. Un código correcto NO SHALL iniciar sesión: SHALL habilitar la pantalla de ingreso de password nuevo, y nada más. El código SHALL gastarse recién al fijar el password nuevo.
 
 Entre la pantalla de código y la de password nuevo la app SHALL conservar el email y el código sin exponerlos: MUST NOT viajar en la URL ni quedar legibles para el código de la página en web.
+
+Como la de signup, la pantalla SHALL ofrecer siempre un link «Volver a iniciar sesión», en web y en nativo.
 
 #### Scenario: Verificación exitosa de recovery (web)
 
@@ -229,6 +239,12 @@ Entre la pantalla de código y la de password nuevo la app SHALL conservar el em
 
 - **WHEN** un usuario tipea un código de recovery válido y cierra la app antes de elegir un password nuevo
 - **THEN** sigue sin sesión
+- **AND** el password de la cuenta no cambió
+
+#### Scenario: Volver al login desde la verificación de recovery
+
+- **WHEN** un usuario está en la pantalla de verificación de recovery y toca «Volver a iniciar sesión»
+- **THEN** la app navega al login
 - **AND** el password de la cuenta no cambió
 
 ### Requirement: Reenvío del código OTP con cooldown
