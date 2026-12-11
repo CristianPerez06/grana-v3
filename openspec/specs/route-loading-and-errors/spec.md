@@ -170,7 +170,7 @@ Las tres variantes NO reemplazan al requirement general de cobertura de loading/
 **Casos de uso aprobados:**
 
 - `apps/web/app/(app)/dashboard/`: **Variant C**. El chrome (saludo, fecha, navegador mensual, `eye toggle`, botón "Nuevo movimiento" en desktop) vive en `dashboard/layout.tsx` envuelto por `EyeMaskProvider` + `DashboardMonthProvider`. `dashboard/loading.tsx` renderiza los skeletons del contenido (`BalanceCardSkeleton`, `SpentCardSkeleton`, `CommittedSkeleton` — la composición de `redesign-dashboard-home-v2`) con la misma disposición que `DashboardContent`, uno por bloque y sin reusar el skeleton de un bloque como stand-in de otro. La tira Compartido no aparece en el `loading.tsx`: es condicional y su estado de carga es no ocupar espacio (ver el requirement de skeletons del spec `dashboard`). `page.tsx` es sync y solo retorna `<DashboardContent />` y el FAB. Las secciones internas mantienen su propio `<Suspense>` shape-matched (regla preexistente del spec `dashboard`).
-- `apps/web/app/(app)/transactions/`: **Variant C** para el chrome del header. El header del módulo vive en `transactions/layout.tsx`. `transactions/loading.tsx` renderiza skeletons del cuerpo (filtros + lista). El `page.tsx` es sync y monta el `TransactionsShell` client. Internamente, el shell sigue el patrón de Variant B para sus secciones (cada query tiene su loading/error inline). Si un control del header depende del estado del shell (ej. botón gated por queries del drawer), ese control puede permanecer en el shell y el header del layout limitarse al título + acciones estáticas — la decisión específica se documenta en la implementación.
+- `apps/web/app/(app)/activity/`: **Variant C** para el chrome del header. El header del módulo vive en `transactions/layout.tsx`. `transactions/loading.tsx` renderiza skeletons del cuerpo (filtros + lista). El `page.tsx` es sync y monta el `TransactionsShell` client. Internamente, el shell sigue el patrón de Variant B para sus secciones (cada query tiene su loading/error inline). Si un control del header depende del estado del shell (ej. botón gated por queries del drawer), ese control puede permanecer en el shell y el header del layout limitarse al título + acciones estáticas — la decisión específica se documenta en la implementación.
 - `apps/web/app/(app)/accounts/`: **Variant C**. El `<AccountsHeader />` (Client Component que fetchea `institutions` con el cliente de datos del browser) vive en `accounts/layout.tsx`. `accounts/loading.tsx` renderiza los skeletons shape-matched de las dos secciones (active accounts + archived accounts). `page.tsx` queda sync (o async solo para `getTranslations()` si las strings de `<SectionFallback>` de los Suspense internos siguen viviendo en page; ver Decision 3 del design.md de `complete-shell-loading-coverage` para opciones). Internamente, el scaffold de Suspense + containers async aislados con `try/catch` + `AccountsErrorBoundary` se mantiene.
 - `apps/web/app/(app)/cards/`: **Variant C**. El `<CardsHeader />` (Client Component que fetchea count + institutions + card_networks) vive en `cards/layout.tsx`. `cards/loading.tsx` renderiza los skeletons shape-matched de las tres secciones (month hero + wallet + archived). `page.tsx` simétrico a accounts. Scaffold de Suspense + containers async aislados + `CardsErrorBoundary` se mantienen.
 - `apps/web/app/(app)/accounts/[id]/`: **Variant B** (sin cambios). Shell cliente + TanStack Query.
@@ -187,7 +187,7 @@ Otras rutas (ej. `/cards/[id]`) MAY adoptar cualquiera de las tres variantes cua
 
 #### Scenario: El dashboard mantiene el header al navegar entre rutas hermanas del shell
 
-- **WHEN** un usuario está en `/transactions` y navega a `/dashboard`
+- **WHEN** un usuario está en `/activity` y navega a `/dashboard`
 - **THEN** el chrome del shell `(app)` (sidebar, topbar) permanece visible toda la transición
 - **AND** apenas el segmento `dashboard` empieza a renderizar, el `dashboard/layout.tsx` paint-ea el header del dashboard
 - **AND** el `dashboard/loading.tsx` cubre el área del contenido mientras `dashboard/page.tsx` resuelve
@@ -200,9 +200,9 @@ Otras rutas (ej. `/cards/[id]`) MAY adoptar cualquiera de las tres variantes cua
 - **AND** el header del dashboard sigue visible y funcional (vive en el layout, no en el page)
 - **AND** el `(app)/error.tsx` de layout-group level NO se monta (porque el error fue capturado adentro de la sección)
 
-#### Scenario: /transactions mantiene el header durante el loading del contenido
+#### Scenario: /activity mantiene el header durante el loading del contenido
 
-- **WHEN** un usuario navega a `/transactions` y el shell client aún no hidrató sus queries
+- **WHEN** un usuario navega a `/activity` y el shell client aún no hidrató sus queries
 - **THEN** el header del módulo transactions ya está visible desde el primer paint (proviene de `transactions/layout.tsx`)
 - **AND** el área del contenido muestra los skeletons de `transactions/loading.tsx` durante la transición de segmento
 - **AND** una vez que el page renderiza, las secciones internas del shell siguen el patrón de Variant B (skeletons inline por sección)
@@ -277,7 +277,7 @@ Otras rutas (ej. `/cards/[id]`) MAY adoptar cualquiera de las tres variantes cua
 
 ### Requirement: Las rutas bajo `/settings` adoptan Variant C de in-page chrome
 
-`apps/web/app/(app)/settings/**` SHALL adoptar la **Variant C** del requirement *"Una ruta de apps/web puede optar por loading y error in-page para mantener su chrome visible"*: el header de cada segmento vive en su `layout.tsx` y persiste durante el loading/error del cuerpo. Esto extiende el alcance ya cubierto por `/dashboard`, `/transactions`, `/accounts`, `/cards` y `/shared` a las rutas de configuración.
+`apps/web/app/(app)/settings/**` SHALL adoptar la **Variant C** del requirement *"Una ruta de apps/web puede optar por loading y error in-page para mantener su chrome visible"*: el header de cada segmento vive en su `layout.tsx` y persiste durante el loading/error del cuerpo. Esto extiende el alcance ya cubierto por `/dashboard`, `/activity`, `/accounts`, `/cards` y `/shared` a las rutas de configuración.
 
 La distribución concreta es:
 
@@ -341,10 +341,10 @@ Cualquier ruta hija bajo `apps/web/app/(app)/<section>/**` que actualmente rende
 
 Rutas explícitamente cubiertas por este requirement (cada una SHALL tener su `layout.tsx` y `loading.tsx` propios):
 
-- `/transactions/recurring`
-- `/transactions/recurring/[id]`
-- `/transactions/[txId]`
-- `/transactions/[txId]/edit`
+- `/activity/recurring`
+- `/activity/recurring/[id]`
+- `/activity/[txId]`
+- `/activity/[txId]/edit`
 - `/accounts/[id]`
 - `/accounts/[id]/edit`
 - `/cards/[id]`
@@ -359,10 +359,10 @@ Rutas explícitamente cubiertas por este requirement (cada una SHALL tener su `l
 
 Componentes que conmutan chrome por pathname desde el cliente (como el viejo `CategoriesHeader` que decidía entre 5 variantes via `usePathname` + `useParams`) SHALL ser reemplazados por per-route layouts server-side. El switch client-side introduce ventanas de render donde el chrome puede aparecer vacío (caída al fallback `return null` cuando `usePathname` y `useParams` no se actualizan en el mismo tick). Per-route layouts evitan esta clase de race entirely al delegar la decisión al filesystem routing de Next.
 
-#### Scenario: /transactions/recurring mantiene el chrome durante el loading
+#### Scenario: /activity/recurring mantiene el chrome durante el loading
 
-- **WHEN** un usuario navega a `/transactions/recurring` y el `page.tsx` está en flight (fetcheando `getRecurrences`, `getPendingRecurrenceInstances`, etc.)
-- **THEN** `transactions/recurring/layout.tsx` ya pinta el `PageHeader` con título "Recurrencias", back-link `← Movimientos` y el botón `CreateRecurrenceButton` en su slot de acciones
+- **WHEN** un usuario navega a `/activity/recurring` y el `page.tsx` está en flight (fetcheando `getRecurrences`, `getPendingRecurrenceInstances`, etc.)
+- **THEN** `transactions/recurring/layout.tsx` ya pinta el `PageHeader` con título "Recurrencias", back-link `← Actividad` y el botón `CreateRecurrenceButton` en su slot de acciones
 - **AND** el botón `CreateRecurrenceButton` aparece con `disabled={true}` hasta que sus dependencias (`accounts`, `categories`) resuelvan via `useQueries`
 - **AND** `transactions/recurring/loading.tsx` renderiza solo skeletons de las tabs y de las filas de la lista, NO incluye `PageHeaderSkeleton`
 - **AND** una vez que el page resuelve, las secciones internas pintan inline sin reflow del chrome
@@ -455,7 +455,7 @@ La cobertura SHALL cumplir:
 2. CADA módulo cuyo árbol contiene rutas dinámicas de id con `notFound()` que se beneficien de un back-link más específico SHALL definir su propio `<modulo>/not-found.tsx`. En el alcance inicial, esto cubre:
    - `apps/web/app/(app)/cards/not-found.tsx` → `backHref="/cards"`, namespace `notFound.cards`
    - `apps/web/app/(app)/accounts/not-found.tsx` → `backHref="/accounts"`, namespace `notFound.accounts`
-   - `apps/web/app/(app)/transactions/not-found.tsx` → `backHref="/transactions"`, namespace `notFound.transactions`
+   - `apps/web/app/(app)/activity/not-found.tsx` → `backHref="/activity"`, namespace `notFound.transactions`
    - `apps/web/app/(app)/settings/categories/not-found.tsx` → `backHref="/settings/categories"`, namespace `notFound.categories`
 
 3. El `not-found.tsx` por módulo SHALL ser un Server Component que invoca `getTranslations('notFound')` y pasa las strings del sub-namespace correspondiente al `<RouteNotFound>`.
@@ -605,7 +605,7 @@ Excepciones, escritas para que no se "completen" por error:
 - La **raíz de Configuración** (`settings/index.tsx`) NO SHALL tener skeleton: no monta ninguna query, lee `showCents` y el locale de contexto y renderiza sincrónico.
 - La **tira de archivadas** de la raíz de Tarjetas (y su equivalente en Cuentas) SHALL seguir sin dibujar nada mientras carga: es un bloque condicional —existe sólo si hay elementos archivados— y un skeleton prometería contenido que en la mayoría de las cuentas no aparece. Es la misma decisión que la tira "Compartido" del dashboard.
 
-La regla general (skeleton por defecto, `Spinner` sólo como indicador de acción) rige para toda la app nativa, no sólo para estas tres secciones: al momento de este change la única pantalla fuera de ellas que usaba `<Spinner>` como estado de pantalla es `/transactions/recurring/new`, que también SHALL migrar.
+La regla general (skeleton por defecto, `Spinner` sólo como indicador de acción) rige para toda la app nativa, no sólo para estas tres secciones: al momento de este change la única pantalla fuera de ellas que usaba `<Spinner>` como estado de pantalla es `/activity/recurring/new`, que también SHALL migrar.
 
 El skeleton NO SHALL mostrar copy visible. Su nodo raíz SHALL declarar `accessibilityState={{ busy: true }}` y un `accessibilityLabel` derivado de la key de esa superficie; los bloques internos NO SHALL declarar atributos de accesibilidad (son decorativos). Es la misma regla de accesibilidad que ya rige para los skeletons del dashboard.
 

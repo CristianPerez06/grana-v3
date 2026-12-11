@@ -302,7 +302,7 @@ Sin ocurrencias que cuenten, el aviso NO SHALL mostrarse.
 
 El sistema SHALL marcar visualmente las instancias compartidas pendientes con un sello
 "Compartido" en toda superficie de recurrencias que las liste para confirmar —el hub y la
-pantalla «Vencimientos por revisar», a la que llevan los avisos de Movimientos, del inicio y del
+pantalla «Vencimientos por revisar», a la que llevan los avisos de Actividad, del inicio y del
 hub—, de modo que el usuario sepa
 antes de confirmar que el movimiento se va a repartir con el hogar. La acción de confirmar
 SHALL vivir en esas superficies de recurrencias y NO SHALL ofrecerse en el módulo

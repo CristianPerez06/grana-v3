@@ -1084,7 +1084,7 @@ El cuerpo mobile SHALL componerse de tres secciones independientes, cada una con
 
 Un error en una sección NO SHALL afectar el render de las otras ni del header. Mobile NO usa un error boundary global para esta ruta; el aislamiento se logra porque cada query react-query maneja su propio error sin throw al render parent.
 
-Esta receta SHALL seguir el patrón "in-page loading y error para mantener el chrome visible" descripto en el spec `route-loading-and-errors`. La versión web es consumidor de **Variant C** (junto con `/dashboard`, `/transactions` y `/accounts`); la versión mobile lo implementa con el toolkit del app mobile.
+Esta receta SHALL seguir el patrón "in-page loading y error para mantener el chrome visible" descripto en el spec `route-loading-and-errors`. La versión web es consumidor de **Variant C** (junto con `/dashboard`, `/activity` y `/accounts`); la versión mobile lo implementa con el toolkit del app mobile.
 
 #### Scenario: El header se ve antes de que resuelvan las queries del módulo (web)
 
@@ -1381,7 +1381,7 @@ El server action de web y el wrapper `lib/cards/mutations.ts` de mobile SHALL se
 #### Scenario: El shell web conserva la revalidación
 
 - **WHEN** una mutación de tarjeta tiene éxito desde un server action de web
-- **THEN** el shell invoca los `revalidatePath` que esa action invocaba antes (`/cards`, `/transactions`, `/shared` según corresponda)
+- **THEN** el shell invoca los `revalidatePath` que esa action invocaba antes (`/cards`, `/activity`, `/shared` según corresponda)
 - **AND** el comportamiento observable de las vistas de `/cards` no cambia
 
 ### Requirement: El archive y la reactivación de una tarjeta se realizan vía las mutaciones de cuentas
@@ -1422,7 +1422,7 @@ La ruta SHALL renderizar las cuatro ramas del discriminated union que devuelve `
 
 La ruta SHALL exponer las acciones de escritura de la tarjeta, cada una especificada en su propio requirement nativo: una acción **Editar** en el header (→ `/cards/[id]/edit`), un **CTA de pago** en el componente "a pagar" (→ el pago del resumen a pagar), un acceso a la **lista de períodos** (→ `/cards/[id]/periods`), el **CTA de registro de primer consumo** en la rama `new-card` (deep-link al alta de movimiento con la tarjeta preseleccionada), y **reactivar** en la rama `archived-empty`. El componente "a pagar" deja de ser display-only: es el disparador del flujo de pago.
 
-La ruta SHALL mostrar el pane de movimientos por período (la pestaña `Movimientos` del segmented): la lista de consumos y reintegros recibidos del período, agrupada por fecha, con el chip "Cuota X de Y" en las filas de cuota. Renderiza consumiendo un `MovementList`/`MovementRow` nativos (acotados a los kinds `expense`/`reimbursement`) sobre `FinancialMovement`s mapeados desde `period.transactions` con `cardPeriodTransactionToMovement` de `@grana/cards`. Las filas del pane SHALL ser **navegables** al detalle nativo del movimiento (`/transactions/[txId]`, que ya existe). El detalle de período y el pago viven en las rutas anidadas especificadas por sus propios requirements.
+La ruta SHALL mostrar el pane de movimientos por período (la pestaña `Movimientos` del segmented): la lista de consumos y reintegros recibidos del período, agrupada por fecha, con el chip "Cuota X de Y" en las filas de cuota. Renderiza consumiendo un `MovementList`/`MovementRow` nativos (acotados a los kinds `expense`/`reimbursement`) sobre `FinancialMovement`s mapeados desde `period.transactions` con `cardPeriodTransactionToMovement` de `@grana/cards`. Las filas del pane SHALL ser **navegables** al detalle nativo del movimiento (`/activity/[txId]`, que ya existe). El detalle de período y el pago viven en las rutas anidadas especificadas por sus propios requirements.
 
 El header chrome (`PageHeader` + back-link) SHALL estar visible desde el primer paint, con placeholder en el título mientras cargan los datos y sin skeleton de pantalla completa. Los componentes de presentación nativos SHALL espejar por nombre y props públicas a los del detalle web, con implementación RN idiomática y sin JSX compartido, consumiendo `CardDetailViewModel` de `@grana/cards`.
 
@@ -1448,7 +1448,7 @@ El header chrome (`PageHeader` + back-link) SHALL estar visible desde el primer 
 
 - **WHEN** se renderiza el overview activo y el usuario está en la pestaña `Movimientos`
 - **THEN** ve los consumos y reintegros recibidos del período seleccionado, agrupados por fecha, con el chip "Cuota X de Y" en las filas de cuota
-- **AND** tocar una fila navega al detalle del movimiento (`/transactions/[txId]`)
+- **AND** tocar una fila navega al detalle del movimiento (`/activity/[txId]`)
 - **AND** al elegir otra pestaña ve las cuotas en curso, y al seleccionar otro período en el timeline el pane muestra los movimientos de ese período
 
 #### Scenario: Período sin movimientos muestra el empty state del pane
@@ -1791,7 +1791,7 @@ Las hijas SHALL transitar `pending → paid` exclusivamente como efecto del fluj
 
 - **WHEN** se renderiza una vista contable de tarjeta o período
 - **THEN** las transacciones con `is_parent=true` se omiten; solo se muestran las hijas imputadas al período correspondiente
-- **AND** cuando se renderiza el listado global `/transactions`, la madre MAY mostrarse como una única compra en cuotas en la fecha original de compra
+- **AND** cuando se renderiza el listado global `/activity`, la madre MAY mostrarse como una única compra en cuotas en la fecha original de compra
 - **AND** las hijas SHALL NOT aparecer en el listado global por defecto para evitar movimientos futuros que el usuario no registró en esa fecha
 
 #### Scenario: UPDATE manual de status pending → paid en una hija es rechazado

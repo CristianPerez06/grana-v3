@@ -777,7 +777,7 @@ La derivación automática (`NULL`) SHALL ser:
 
 El header de `/accounts` SHALL renderizarse desde el primer paint sin esperar al fetch del contenido del módulo. El cuerpo de la ruta — sección de cuentas activas (cash + bank) y sección de cuentas archivadas — SHALL renderizarse como **secciones aisladas**, cada una con su propio fallback de carga y de error, de modo que un fallo en una sección no tire la ruta ni esconda el header.
 
-Esta receta SHALL seguir el patrón **Variant C** ("chrome en `<ruta>/layout.tsx` + skeletons en `<ruta>/loading.tsx`") definido en el spec `route-loading-and-errors`, alineado con cómo lo aplican `/dashboard`, `/transactions` y `/cards`.
+Esta receta SHALL seguir el patrón **Variant C** ("chrome en `<ruta>/layout.tsx` + skeletons en `<ruta>/loading.tsx`") definido en el spec `route-loading-and-errors`, alineado con cómo lo aplican `/dashboard`, `/activity` y `/cards`.
 
 **Web — estructura de archivos:**
 
@@ -1074,7 +1074,7 @@ Como el formulario de alta necesita la lista de instituciones (que carga de form
 
 ### Requirement: El módulo de cuentas en mobile se pushea desde Menú (mobile)
 
-La app nativa SHALL exponer el módulo de cuentas como un stack de Expo Router (`app/(app)/accounts/`) pusheado desde Menú, NO como una tab nueva — las tabs nativas (Inicio / Movimientos / Hogar / Menú) están fijas. La navegación de entrada SHALL ser `router.push('/accounts')` (ya emitida por la card de cuentas del dashboard). El stack SHALL usar `Stack { headerShown:false }`; cada pantalla SHALL renderizar su propio `PageHeader` sobre `SafeAreaView edges={['top']}`, nunca el header nativo del stack.
+La app nativa SHALL exponer el módulo de cuentas como un stack de Expo Router (`app/(app)/accounts/`) pusheado desde Menú, NO como una tab nueva — las tabs nativas (Inicio / Actividad / Hogar / Menú) están fijas. La navegación de entrada SHALL ser `router.push('/accounts')` (ya emitida por la card de cuentas del dashboard). El stack SHALL usar `Stack { headerShown:false }`; cada pantalla SHALL renderizar su propio `PageHeader` sobre `SafeAreaView edges={['top']}`, nunca el header nativo del stack.
 
 El chrome de cada pantalla (back-link y slots de acción del `PageHeader`) SHALL ser visible desde el primer paint; los botones que dependen de data (p. ej. "Crear" mientras cargan instituciones) SHALL renderizarse disabled hasta que la data esté disponible, sin taparse con un skeleton de header.
 
@@ -1082,7 +1082,7 @@ El chrome de cada pantalla (back-link y slots de acción del `PageHeader`) SHALL
 
 - **WHEN** el usuario toca Cuentas en el Menú (o la card de cuentas del dashboard)
 - **THEN** la app pushea el stack `accounts/` y muestra la lista con un `PageHeader` propio y back-link
-- **AND** las tabs fijas (Inicio / Movimientos / Hogar / Menú) no cambian
+- **AND** las tabs fijas (Inicio / Actividad / Hogar / Menú) no cambian
 
 #### Scenario: El chrome del header se ve desde el primer paint (mobile)
 
@@ -1146,11 +1146,11 @@ Las mutations de cuentas en mobile SHALL ejecutarse por un mutator (`apps/mobile
 
 ### Requirement: El detalle de cuenta en mobile filtra una lista corrida con un toolbar en la fila del título (mobile)
 
-La lista de movimientos del detalle SHALL ser **corrida** —todos los movimientos de la cuenta, del más reciente al más viejo, paginados con «Cargar más»— y NO SHALL tener navegador de mes, igual que la web. SHALL ofrecer un toolbar con paridad funcional y visual al del web app, **en la fila del título** `Movimientos` (junto al selector ARS | USD): búsqueda de texto libre y una hoja de filtros (tipo, categoría, subcategoría, «Desde / Hasta», moneda cuando no hay selector ARS | USD, monto mín/máx) con chips de filtro activos removibles. NO SHALL ofrecer acceso a recurrencias: lleva al listado general, que no tiene que ver con la cuenta, y está en la tab Movimientos. Los dos son botones de ícono de 36px (`ToolbarIconButton`), los mismos que usa la tab Movimientos. Para agregar, la pantalla SHALL mostrar el botón flotante «+» (`QuickAddFab`, el mismo de Inicio y Movimientos) con la cuenta preseleccionada (`presetAccount`), y el scroll SHALL dejar espacio al final para que no tape la última fila. Las filas SHALL ser las de `MovementList` / `MovementRow` compartidas con la tab Movimientos —no una fila propia del detalle—, y tocar una fila SHALL abrir el detalle del movimiento.
+La lista de movimientos del detalle SHALL ser **corrida** —todos los movimientos de la cuenta, del más reciente al más viejo, paginados con «Cargar más»— y NO SHALL tener navegador de mes, igual que la web. SHALL ofrecer un toolbar con paridad funcional y visual al del web app, **en la fila del título** `Movimientos` (junto al selector ARS | USD): búsqueda de texto libre y una hoja de filtros (tipo, categoría, subcategoría, «Desde / Hasta», moneda cuando no hay selector ARS | USD, monto mín/máx) con chips de filtro activos removibles. NO SHALL ofrecer acceso a recurrencias: lleva al listado general, que no tiene que ver con la cuenta, y está en la tab Actividad. Los dos son botones de ícono de 36px (`ToolbarIconButton`), los mismos que usa la tab Actividad. Para agregar, la pantalla SHALL mostrar el botón flotante «+» (`QuickAddFab`, el mismo de Inicio y Actividad) con la cuenta preseleccionada (`presetAccount`), y el scroll SHALL dejar espacio al final para que no tape la última fila. Las filas SHALL ser las de `MovementList` / `MovementRow` compartidas con la tab Actividad —no una fila propia del detalle—, y tocar una fila SHALL abrir el detalle del movimiento.
 
-**La hoja de filtros SHALL ser la misma que usa el feed global de Movimientos** — una sola implementación, parametrizada por `showAccountFilter`. En el detalle de cuenta el filtro de cuenta SHALL estar **oculto**: la pantalla ya está scopeada a una cuenta. Mismo criterio que web. La hoja vive con el resto de los componentes de movimientos, no bajo los del detalle de cuenta.
+**La hoja de filtros SHALL ser la misma que usa el feed global de Actividad** — una sola implementación, parametrizada por `showAccountFilter`. En el detalle de cuenta el filtro de cuenta SHALL estar **oculto**: la pantalla ya está scopeada a una cuenta. Mismo criterio que web. La hoja vive con el resto de los componentes de movimientos, no bajo los del detalle de cuenta.
 
-**El filtrado SHALL seguir siendo en cliente**, y eso NO es una inconsistencia con el feed global, que filtra en la base. Es consecuencia de que las dos superficies leen distinto: el detalle carga el historial **completo** de la cuenta porque lo necesita para el saldo corriente, así que filtrar en memoria es correcto y gratis; el feed pagina, y filtrar una página parcial daría un resultado incorrecto (ver la spec de `transactions`). Las dos superficies comparten la hoja de filtros y el renderer de chips activos; NO comparten la forma de aplicar los filtros ni la fila de acciones: el detalle lleva el título y el selector de moneda en ella; la tab Movimientos tiene su propio navegador de mes y las recurrencias en su `PageHeader`.
+**El filtrado SHALL seguir siendo en cliente**, y eso NO es una inconsistencia con el feed global, que filtra en la base. Es consecuencia de que las dos superficies leen distinto: el detalle carga el historial **completo** de la cuenta porque lo necesita para el saldo corriente, así que filtrar en memoria es correcto y gratis; el feed pagina, y filtrar una página parcial daría un resultado incorrecto (ver la spec de `transactions`). Las dos superficies comparten la hoja de filtros y el renderer de chips activos; NO comparten la forma de aplicar los filtros ni la fila de acciones: el detalle lleva el título y el selector de moneda en ella; la tab Actividad suma a la búsqueda y los filtros los accesos a Recurrencias y a mostrar u ocultar compartidos.
 
 El rango «Desde / Hasta» SHALL aplicarse sobre la fecha contable del movimiento, y la aplicación de los filtros SHALL ser un paso nativo puro sobre `TransactionWithDetails`. El **match de búsqueda**, en cambio, SHALL delegarse a `movementMatchesText` de `@grana/transactions` sobre el `FinancialMovement` de cada fila — el mismo que usa el detalle de cuenta web—, y NO SHALL reimplementarse en `apps/mobile`. Es lo que garantiza el set único de campos buscables que la spec de `transactions` define; un matcher nativo paralelo sería el patrón "mirror … keep in sync" que las convenciones del repo prohíben. La pantalla ya deriva el `FinancialMovement` de cada fila una vez por carga para el eje de tipo (ver el párrafo siguiente), de modo que el matcher compartido no agrega una segunda derivación.
 
@@ -1166,7 +1166,7 @@ El rango «Desde / Hasta» SHALL aplicarse sobre la fecha contable del movimient
 
 #### Scenario: La hoja de filtros es la misma que la del feed (mobile)
 
-- **WHEN** el usuario abre la hoja de filtros desde el detalle de cuenta y desde la tab Movimientos
+- **WHEN** el usuario abre la hoja de filtros desde el detalle de cuenta y desde la tab Actividad
 - **THEN** las dos abren el mismo componente, con los mismos controles y el mismo formato de estado
 - **AND** en el detalle de cuenta el filtro de cuenta no se ofrece, porque la pantalla ya está scopeada a una
 
@@ -1189,10 +1189,10 @@ El rango «Desde / Hasta» SHALL aplicarse sobre la fecha contable del movimient
 - **THEN** las categorías y subcategorías ofrecidas provienen de `getMovementFilterOptions`, igual que en el detalle de cuenta web
 - **AND** el usuario puede elegir una categoría que en esta cuenta no tenga movimientos, y la lista queda vacía con su empty-state
 
-#### Scenario: Las filas son las de la tab Movimientos (mobile)
+#### Scenario: Las filas son las de la tab Actividad (mobile)
 
 - **WHEN** el detalle de cuenta muestra un ajuste, un cambio de moneda o una transferencia
-- **THEN** cada fila se ve igual que en la tab Movimientos y que en la web: ícono, título («Ajuste», «Cambio», «Transferencia»), la cuenta de la otra punta debajo, monto con tono y saldo debajo del monto
+- **THEN** cada fila se ve igual que en la tab Actividad y que en la web: ícono, título («Ajuste», «Cambio», «Transferencia»), la cuenta de la otra punta debajo, monto con tono y saldo debajo del monto
 - **AND** las filas se agrupan por día con encabezados «Hoy», «Ayer» o «Viernes, 13 de noviembre»
 
 ### Requirement: El detalle de cuenta en mobile muestra saldos, movimientos y reintegros, de a una moneda (mobile)

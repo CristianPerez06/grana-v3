@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define el módulo de movimientos de Grana: registro de ingresos y gastos en cuentas `cash` y `bank`, transferencias entre cuentas, cambios de moneda (exchange), ajustes manuales, y manejo de recurrencias (plantillas e instancias generadas) bajo un contrato funcional unificado de Movimiento. Deriva el saldo disponible respetando los invariantes contables del proyecto (saldo negativo permitido con aviso no bloqueante, off-ledger credit cards, deterministic ordering ASC para cálculo / DESC para display, `Money` + `decimal.js`). Expone también el módulo global de Movimientos con búsqueda, filtros y destacado de ítems que requieren revisión. Los consumos y cuotas de tarjeta de crédito viven en `cards`.
+Define el módulo de movimientos de Grana: registro de ingresos y gastos en cuentas `cash` y `bank`, transferencias entre cuentas, cambios de moneda (exchange), ajustes manuales, y manejo de recurrencias (plantillas e instancias generadas) bajo un contrato funcional unificado de Movimiento. Deriva el saldo disponible respetando los invariantes contables del proyecto (saldo negativo permitido con aviso no bloqueante, off-ledger credit cards, deterministic ordering ASC para cálculo / DESC para display, `Money` + `decimal.js`). Expone también el módulo global de Actividad con búsqueda, filtros y destacado de ítems que requieren revisión. Los consumos y cuotas de tarjeta de crédito viven en `cards`.
 
 ## Requirements
 
@@ -138,32 +138,32 @@ El sistema SHALL mostrar la lista de transacciones de una cuenta ordenada por fe
 
 ### Requirement: El usuario puede ver un módulo global de movimientos
 
-El sistema SHALL renderizar una pantalla global `/transactions` accesible desde la navegación principal bajo el nombre "Movimientos". Esta pantalla SHALL mostrar todos los movimientos financieros del usuario en un único listado cronológico, independientemente de la cuenta, tarjeta o flujo que los haya originado.
+El sistema SHALL renderizar una pantalla global `/activity` accesible desde la navegación principal bajo el nombre "Actividad". Esta pantalla SHALL mostrar todos los movimientos financieros del usuario en un único listado cronológico, independientemente de la cuenta, tarjeta o flujo que los haya originado.
 
 Un "movimiento" no es solamente una fila técnica de `transactions`: es la representación funcional de un hecho financiero visible para el usuario. El sistema SHALL mapear las filas técnicas necesarias a una variante funcional de movimiento antes de renderizarlas.
 
 #### Scenario: El usuario accede al módulo desde la navegación
 
 - **WHEN** el usuario autenticado abre la navegación principal
-- **THEN** ve una opción "Movimientos"
-- **AND** al seleccionarla navega a `/transactions`
+- **THEN** ve una opción "Actividad"
+- **AND** al seleccionarla navega a `/activity`
 
 #### Scenario: Volver desde un detalle respeta el origen global
 
-- **WHEN** el usuario abre un movimiento desde `/transactions`
+- **WHEN** el usuario abre un movimiento desde `/activity`
 - **THEN** el detalle conserva ese origen de navegación
-- **AND** la acción de volver lo devuelve a `/transactions`, no al detalle de la cuenta ni al resumen de tarjeta
+- **AND** la acción de volver lo devuelve a `/activity`, no al detalle de la cuenta ni al resumen de tarjeta
 
 #### Scenario: El listado global abre detalles globales
 
-- **WHEN** el usuario toca un ingreso, gasto, transferencia, ajuste, pago de resumen o compra en cuotas desde `/transactions`
-- **THEN** el sistema navega a `/transactions/<transaction_id>`
+- **WHEN** el usuario toca un ingreso, gasto, transferencia, ajuste, pago de resumen o compra en cuotas desde `/activity`
+- **THEN** el sistema navega a `/activity/<transaction_id>`
 - **AND** el detalle muestra el hecho financiero con lenguaje funcional según el tipo de movimiento
 - **AND** no redirige automáticamente al detalle técnico de una cuenta o resumen
 
 #### Scenario: La pantalla muestra movimientos de todas las cuentas
 
-- **WHEN** el usuario abre `/transactions`
+- **WHEN** el usuario abre `/activity`
 - **THEN** el sistema muestra movimientos de cuentas cash, bank y credit según las reglas funcionales vigentes
 - **AND** no limita el listado a una cuenta específica
 
@@ -181,7 +181,7 @@ El sistema SHALL paginar el listado global con un tamaño inicial de página y u
 
 #### Scenario: El usuario carga más movimientos
 
-- **WHEN** el usuario abre `/transactions` y existen más movimientos que el tamaño inicial de página
+- **WHEN** el usuario abre `/activity` y existen más movimientos que el tamaño inicial de página
 - **THEN** el sistema muestra los movimientos más recientes primero
 - **AND** ofrece una acción para cargar más movimientos
 - **AND** los movimientos adicionales respetan el mismo orden funcional del listado global
@@ -191,7 +191,7 @@ El sistema SHALL paginar el listado global con un tamaño inicial de página y u
 
 ### Requirement: El usuario tiene un acceso rápido flotante para registrar un movimiento
 
-En **web**, el sistema SHALL ofrecer un **acceso rápido flotante** (FAB) para registrar un movimiento, **visible solo en viewport `<md` (mobile-web, el mismo corte en el que el shell web pasa a la barra de pestañas y el dashboard esconde su botón "Nuevo movimiento")** en el listado global de Movimientos, en el dashboard, en el **detalle de una cuenta** y en el **detalle de una tarjeta de crédito activa con historial**, de modo que el usuario pueda iniciar un alta sin scrollear de vuelta al header. El FAB SHALL **abrir el drawer de creación de movimiento** (mismo provider que el resto de entry points), sin navegación. En mobile-web el FAB **reemplaza** al botón "Nuevo movimiento" del header del dashboard (el botón no se renderiza en ese viewport, ver spec de `dashboard`); el FAB es el único acceso primario para registrar desde esas pantallas. En el detalle de una cuenta el FAB SHALL abrir el drawer con **esa cuenta preseleccionada**, y reemplaza en mobile-web al CTA «+ Agregar» de la fila del título, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de cuenta, que abre el formulario con la cuenta preseleccionada (`presetAccount`). En el detalle de una tarjeta el FAB SHALL abrir el alta con **esa tarjeta preseleccionada** y reemplaza en mobile-web al botón «Registrar consumo» del header, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de tarjeta (`presetAccount` con la tarjeta). En el detalle de una tarjeta sin historial o archivada el FAB NO SHALL renderizarse (ver spec `cards`). En desktop-web (viewport `≥md`) el FAB NO SHALL renderizarse: el acceso primario lo cumple el botón "Nuevo movimiento" del header del dashboard y los accesos propios de la pantalla `/transactions`.
+En **web**, el sistema SHALL ofrecer un **acceso rápido flotante** (FAB) para registrar un movimiento, **visible solo en viewport `<md` (mobile-web, el mismo corte en el que el shell web pasa a la barra de pestañas y el dashboard esconde su botón "Nuevo movimiento")** en el listado global de Actividad, en el dashboard, en el **detalle de una cuenta** y en el **detalle de una tarjeta de crédito activa con historial**, de modo que el usuario pueda iniciar un alta sin scrollear de vuelta al header. El FAB SHALL **abrir el drawer de creación de movimiento** (mismo provider que el resto de entry points), sin navegación. En mobile-web el FAB **reemplaza** al botón "Nuevo movimiento" del header del dashboard (el botón no se renderiza en ese viewport, ver spec de `dashboard`); el FAB es el único acceso primario para registrar desde esas pantallas. En el detalle de una cuenta el FAB SHALL abrir el drawer con **esa cuenta preseleccionada**, y reemplaza en mobile-web al CTA «+ Agregar» de la fila del título, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de cuenta, que abre el formulario con la cuenta preseleccionada (`presetAccount`). En el detalle de una tarjeta el FAB SHALL abrir el alta con **esa tarjeta preseleccionada** y reemplaza en mobile-web al botón «Registrar consumo» del header, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de tarjeta (`presetAccount` con la tarjeta). En el detalle de una tarjeta sin historial o archivada el FAB NO SHALL renderizarse (ver spec `cards`). En desktop-web (viewport `≥md`) el FAB NO SHALL renderizarse: el acceso primario lo cumple el botón "Nuevo movimiento" del header del dashboard y los accesos propios de la pantalla `/activity`.
 
 El FAB web SHALL ser un cuadrado de 64×64 px con esquinas ligeramente redondeadas (`rounded-2xl`, ≈16 px), fondo verde semántico (`bg-success` / `text-success-foreground`, mapeado al token `--success` = emerald), anclado en `bottom-10 right-10` (40 px de cada borde) con `z-index` por encima del contenido scrolleable. El label accesible SHALL leerse del catálogo i18n (`transactions.actions.register_movement`), nunca hardcodeado.
 
@@ -199,32 +199,32 @@ Las pantallas que renderizan el FAB en mobile-web SHALL reservar padding inferio
 
 Mientras el `MovementDrawerProvider` no esté disponible (las queries `accounts/categories/household` aún cargando o falladas), el FAB SHALL renderizarse en estado **disabled** (sin handler de click) usando el estado disabled estándar del componente `@/components/ui/button`, no SHALL navegar a ninguna ruta de fallback, y SHALL pasar a habilitado cuando el provider resuelve. El visual del estado disabled lo define el design system del `Button` (no se especifica una opacity literal a nivel spec).
 
-#### Scenario: FAB visible en Movimientos y dashboard (mobile-web)
+#### Scenario: FAB visible en Actividad y dashboard (mobile-web)
 
-- **WHEN** el usuario autenticado abre `/transactions` o `/dashboard` en viewport `<md`
+- **WHEN** el usuario autenticado abre `/activity` o `/dashboard` en viewport `<md`
 - **THEN** ve un FAB cuadrado verde anclado en la esquina inferior derecha, visible aunque haya scrolleado la pantalla
 - **AND** al activarlo se abre el drawer de creación de movimiento sobre la pantalla actual, sin navegación
 
 #### Scenario: FAB no visible en desktop-web
 
-- **WHEN** el usuario abre `/transactions` o `/dashboard` en viewport `≥md`
+- **WHEN** el usuario abre `/activity` o `/dashboard` en viewport `≥md`
 - **THEN** el FAB NO se renderiza
-- **AND** el acceso primario para registrar lo cumple el botón "Nuevo movimiento" del header del dashboard (en `/dashboard`) y los accesos propios de la pantalla en `/transactions`
+- **AND** el acceso primario para registrar lo cumple el botón "Nuevo movimiento" del header del dashboard (en `/dashboard`) y los accesos propios de la pantalla en `/activity`
 
 #### Scenario: El FAB no aparece en otras pantallas web
 
-- **WHEN** el usuario está en una pantalla web que no es Movimientos, el dashboard, el detalle de una cuenta ni el detalle de una tarjeta activa con historial (cualquier viewport)
+- **WHEN** el usuario está en una pantalla web que no es Actividad, el dashboard, el detalle de una cuenta ni el detalle de una tarjeta activa con historial (cualquier viewport)
 - **THEN** el FAB no se muestra (los accesos de esa pantalla son los suyos propios)
 
 #### Scenario: El contenido scrolleable reserva padding inferior para el FAB en mobile-web
 
-- **WHEN** el usuario en viewport `<md` scrollea hasta el final del contenido de `/dashboard` o `/transactions`
+- **WHEN** el usuario en viewport `<md` scrollea hasta el final del contenido de `/dashboard` o `/activity`
 - **THEN** la última fila de contenido NO queda tapada por el FAB
 - **AND** el padding inferior solo se aplica en mobile-web (en desktop el FAB no existe y el padding NO SHALL inflar la página innecesariamente)
 
 #### Scenario: El FAB está disabled mientras el provider del drawer no está listo
 
-- **WHEN** el usuario abre `/transactions` o `/dashboard` en viewport `<md` durante el primer paint y `useMovementDrawer()` aún devuelve `null` porque las queries `accounts/categories/household` no resolvieron
+- **WHEN** el usuario abre `/activity` o `/dashboard` en viewport `<md` durante el primer paint y `useMovementDrawer()` aún devuelve `null` porque las queries `accounts/categories/household` no resolvieron
 - **THEN** el FAB se renderiza con el estado disabled estándar del componente `Button` (sin handler activo, visual atenuado por el design system)
 - **AND** un tap sobre el FAB NO produce navegación ni abre el drawer
 - **AND** cuando las queries resuelven y `useMovementDrawer()` retorna el opener, el FAB pasa a su rendering normal
@@ -243,7 +243,7 @@ Mientras el `MovementDrawerProvider` no esté disponible (las queries `accounts/
 
 ### Requirement: El listado global distingue el motivo de un resultado vacío
 
-Cuando el listado global de Movimientos no tiene resultados, el sistema SHALL mostrar un estado vacío acorde al **motivo**, no un único mensaje genérico. SHALL distinguir tres variantes:
+Cuando el listado global de Actividad no tiene resultados, el sistema SHALL mostrar un estado vacío acorde al **motivo**, no un único mensaje genérico. SHALL distinguir tres variantes:
 
 - **Sin movimientos** (no hay búsqueda ni filtros de contenido activos): el contenido del estado SHALL ser **contextual al estado del usuario**:
   - Si el usuario nunca registró movimientos en ningún mes (primera vez) → mensaje de bienvenida ("Acá va a aparecer cada peso que se mueva") y acción para registrar el primer movimiento.
@@ -255,9 +255,9 @@ La **navegación por mes** NO cuenta como filtro de contenido para esta clasific
 
 #### Scenario: Primera vez del usuario muestra bienvenida
 
-- **WHEN** el usuario abre `/transactions` por primera vez (sin ningún movimiento registrado en ningún mes) sin búsqueda ni filtros activos
+- **WHEN** el usuario abre `/activity` por primera vez (sin ningún movimiento registrado en ningún mes) sin búsqueda ni filtros activos
 - **THEN** el sistema muestra un estado de bienvenida con copy "Acá va a aparecer cada peso que se mueva"
-- **AND** la acción abre el drawer de alta de movimiento (o `/transactions/new` como fallback)
+- **AND** la acción abre el drawer de alta de movimiento (o `/activity/new` como fallback)
 
 #### Scenario: Mes vacío con historial previo muestra copy contextual
 
@@ -327,22 +327,19 @@ El contrato inicial SHALL cubrir al menos estas variantes: ingreso, gasto, trans
 
 #### Scenario: Una compra en cuotas del listado global abre su detalle
 
-- **WHEN** el usuario toca una compra en cuotas desde `/transactions`
-- **THEN** el sistema navega al detalle global `/transactions/<parent_id>`
+- **WHEN** el usuario toca una compra en cuotas desde `/activity`
+- **THEN** el sistema navega al detalle global `/activity/<parent_id>`
 - **AND** el detalle muestra la compra madre y sus cuotas hijas
-- **AND** la acción de volver regresa a `/transactions`
+- **AND** la acción de volver regresa a `/activity`
 
 ---
 
 ### Requirement: El módulo global de movimientos permite búsqueda y filtros
+El sistema SHALL permitir filtrar el listado de Actividad por texto, **fechas (Desde y Hasta)**, tipo de movimiento, categoría, cuenta, **moneda**, **rango de monto** y **compartido** (con su sub-filtro **pagó**). Los filtros SHALL vivir en el state interno del cliente (React state via context en web), no en la URL; la dirección solo los siembra al entrar (ver «Actividad abre con los filtros que trae la dirección»).
 
-El sistema SHALL permitir filtrar el listado global de movimientos por texto, tipo de movimiento, categoría, cuenta, **moneda** y **rango de monto**, y navegar el período **por mes**. Los filtros SHALL vivir en el state interno del cliente (React state via context), no en la URL.
+La UI de filtros SHALL ser una **barra compacta** con los mismos botones y en el mismo orden en web y en nativo: **Buscar · Recurrencias · Mostrar/ocultar compartidos · Filtros** (este último con un contador de filtros activos); los filtros detallados (fechas, tipo, categoría, cuenta, moneda, rango de monto, compartido, pagó) SHALL vivir en un **panel desplegable** —el panel lateral en web de escritorio, la hoja inferior en web a ancho de teléfono y en nativo—, y los filtros activos SHALL mostrarse como **chips removibles** bajo la barra, junto con una acción "Limpiar todo". La búsqueda SHALL ser **instantánea** (sin botón de aplicar, con un breve debounce) y SHALL buscar en **todo el historial** del usuario, no solo en los movimientos ya paginados. El set de campos que la búsqueda matchea SHALL ser el canónico definido en el requirement "Los campos buscables de la búsqueda de movimientos son un set único"; en esta superficie el match lo resuelve la RPC `get_movements_page`.
 
-La URL canónica de `/transactions` SHALL ser `/transactions` sin query params. La ruta NO SHALL ser deep-linkeable con un filtro pre-aplicado en esta iteración (ver requirement separado sobre estado en React state). Recargar la página resetea los filtros al default.
-
-La UI de filtros SHALL ser una **barra compacta** (búsqueda + navegación por mes + botón "Filtros" con un contador de filtros activos); los filtros detallados (tipo, categoría, cuenta, moneda, rango de monto) SHALL vivir en un **panel desplegable**, y los filtros activos SHALL mostrarse como **chips removibles** bajo la barra, junto con una acción "Limpiar todo". La búsqueda SHALL ser **instantánea** (sin botón de aplicar, con un breve debounce) y SHALL buscar en **todo el historial** del usuario, no solo en los movimientos ya paginados. El set de campos que la búsqueda matchea SHALL ser el canónico definido en el requirement "Los campos buscables de la búsqueda de movimientos son un set único"; en esta superficie el match lo resuelve la RPC `get_movements_page`.
-
-El período SHALL navegarse **por mes** (mes anterior / mes siguiente) como control primario; por defecto SHALL mostrarse el **mes actual** (computado en la zona horaria financiera con `getTodayAR()`), conservando una opción de rango personalizado que tiene prioridad sobre el mes. El filtro por cuenta SHALL mostrarse únicamente cuando el usuario tiene **dos o más cuentas**; con una sola cuenta no se ofrece.
+Actividad NO SHALL tener selector de mes. El período SHALL elegirse con las fechas **Desde** y **Hasta** del panel, en web igual que en nativo. Por defecto SHALL valer **Desde = el 1 y Hasta = el último día del mes actual** (computado en la zona horaria financiera con `getTodayAR()`). Las fechas son un filtro más: un chip removible que cuenta en el contador; cuando cubren exactamente un mes calendario el chip SHALL nombrar ese mes («Diciembre 2026»), y si no, las fechas. Quitar el chip, o «Limpiar todo», SHALL dejar la lista **sin límite de fechas** (todo el historial). Se puede fijar solo una de las dos fechas. El filtro por cuenta SHALL mostrarse únicamente cuando el usuario tiene **dos o más cuentas**; con una sola cuenta no se ofrece.
 
 #### Scenario: Buscar por descripción de forma instantánea
 
@@ -353,17 +350,36 @@ El período SHALL navegarse **por mes** (mes anterior / mes siguiente) como cont
 
 #### Scenario: Navegación por mes como período por defecto
 
-- **WHEN** el usuario abre `/transactions`
-- **THEN** el sistema muestra los movimientos del mes actual (según `getTodayAR()`)
-- **AND** el usuario puede navegar al mes anterior o siguiente con las flechas
+- **WHEN** el usuario abre `/activity` sin parámetros el 11 de diciembre de 2026
+- **THEN** el sistema muestra los movimientos del 1 al 31 de diciembre de 2026
+- **AND** el panel de filtros tiene Desde = 01/12/2026 y Hasta = 31/12/2026
+- **AND** bajo la barra aparece el chip «Diciembre 2026»
 - **AND** interpreta las fechas como fecha contable, no como timestamp UTC
-- **AND** el cambio de mes muta el estado interno; la URL no cambia
+
+#### Scenario: La misma barra en las dos plataformas (mobile)
+
+- **WHEN** el usuario abre Actividad en la app nativa
+- **THEN** la barra muestra Buscar, Recurrencias, Mostrar/ocultar compartidos y Filtros, en ese orden, como en web
+- **AND** Recurrencias no se repite en el encabezado de la pantalla
+
+#### Scenario: No hay selector de mes
+
+- **WHEN** el usuario abre Actividad en web o en nativo
+- **THEN** no hay flechas ni selector de mes en la pantalla
+- **AND** las fechas se cambian desde el panel de filtros
+- **AND** no hay un gráfico por categoría en la pantalla
 
 #### Scenario: Rango personalizado
 
-- **WHEN** el usuario define un rango de fechas personalizado
-- **THEN** el sistema muestra los movimientos de ese rango
-- **AND** el rango personalizado tiene prioridad sobre el mes seleccionado
+- **WHEN** el usuario fija Desde = 15/11/2026 y Hasta = 10/12/2026 en el panel
+- **THEN** la lista muestra los movimientos de ese tramo
+- **AND** el chip muestra «15/11/26 – 10/12/26»
+- **AND** la URL no cambia
+
+#### Scenario: Quitar las fechas muestra todo el historial
+
+- **WHEN** el usuario quita el chip de fechas
+- **THEN** la lista muestra todos sus movimientos, del más nuevo al más viejo, paginados
 
 #### Scenario: Filtrar por moneda
 
@@ -418,11 +434,11 @@ Un movimiento MAY requerir revisión por motivos como: falta de categoría, mont
 
 ### Requirement: El usuario puede ver el detalle de una transacción
 
-El sistema SHALL exponer una pantalla de detalle `/transactions/[txId]` para cada movimiento, que muestre toda la información asociada al movimiento (campos según su `kind`), las cuotas hermanas cuando es una compra en cuotas (madre o hija), los reintegros vinculados cuando corresponde, y la regla recurrente que lo generó cuando aplica. La pantalla SHALL respetar el origen de navegación (`?from=account:<id>` o `?from=card:<id>`) para resolver el destino del "Volver".
+El sistema SHALL exponer una pantalla de detalle `/activity/[txId]` para cada movimiento, que muestre toda la información asociada al movimiento (campos según su `kind`), las cuotas hermanas cuando es una compra en cuotas (madre o hija), los reintegros vinculados cuando corresponde, y la regla recurrente que lo generó cuando aplica. La pantalla SHALL respetar el origen de navegación (`?from=account:<id>` o `?from=card:<id>`) para resolver el destino del "Volver".
 
 La **presentación visual** SHALL seguir una **anatomía fija** que se adapta al tipo, con tres bloques:
 
-- **TOPBAR**: a la izquierda un botón "Volver" (ícono `←` + label "Movimientos") que resuelve al destino del back; a la derecha las acciones disponibles. En este alcance las acciones son **Editar** (botón sólido navy) y **Eliminar** (icon button, hover en tono peligro), reusando los handlers existentes (`TxActionsMenu`: Editar abre el drawer de edición en contexto cuando está disponible, o navega a `[txId]/edit`; Eliminar abre el `AlertDialog` con copy contextual). En **mobile** la topbar es sticky, las acciones secundarias colapsan en un menú "···" y **Editar** pasa a una **barra fija inferior** full-width (thumb-reach).
+- **TOPBAR**: a la izquierda un botón "Volver" (ícono `←` + label "Actividad") que resuelve al destino del back; a la derecha las acciones disponibles. En este alcance las acciones son **Editar** (botón sólido navy) y **Eliminar** (icon button, hover en tono peligro), reusando los handlers existentes (`TxActionsMenu`: Editar abre el drawer de edición en contexto cuando está disponible, o navega a `[txId]/edit`; Eliminar abre el `AlertDialog` con copy contextual). En **mobile** la topbar es sticky, las acciones secundarias colapsan en un menú "···" y **Editar** pasa a una **barra fija inferior** full-width (thumb-reach).
 - **HERO**: una tarjeta con banda superior tintada por el tono del tipo (`radial-gradient` con `--tone-soft`). Contiene el **ícono de categoría** en un cuadro redondeado tintado (88px desktop / 72px mobile), un **título** (descripción o categoría del movimiento), el **monto grande** tonal (60px desktop / 46px mobile) con el currency symbol más chico y opaco y los decimales según `showCents`, una **línea de contexto** (ej. "Gasto · pago único en efectivo"), y una fila de **chips**: `fecha` · `medio de pago` · `categoría` · `subcategoría`. Para transferencias el hero lleva además un eyebrow "Transferencia interna" sobre el título.
 - **GRILLA "de un vistazo"**: tiles en cards blancos (radius ~20px) en **2 columnas desktop / 1 columna mobile** que **cambian por tipo**. El tile **"Peso en el mes"** SHALL ir **siempre al final** (primero el detalle del movimiento, después el contexto del mes).
 
@@ -454,10 +470,10 @@ La lógica de qué campos mostrar por kind, el manejo de cuotas hermanas, los re
 
 #### Scenario: El detalle se abre y muestra los campos correctos según el kind
 
-- **WHEN** el usuario abre `/transactions/[txId]` de un gasto categorizado en una cuenta cash
+- **WHEN** el usuario abre `/activity/[txId]` de un gasto categorizado en una cuenta cash
 - **THEN** el detalle muestra el hero con tone gasto (terracotta), monto con signo `−`, ícono de la categoría con bg tintado, título y línea de contexto, y los chips fecha · medio de pago · categoría · subcategoría
 - **AND** la grilla muestra los tiles "Pagado con", "Detalle", "Descripción" (si la tiene) y "Peso en el mes" al final
-- **AND** el botón "Volver" resuelve al destino que indica `?from=` o, por defecto, a `/transactions`
+- **AND** el botón "Volver" resuelve al destino que indica `?from=` o, por defecto, a `/activity`
 
 #### Scenario: Compra en cuotas muestra el tile de progreso de cuotas
 
@@ -486,7 +502,7 @@ La lógica de qué campos mostrar por kind, el manejo de cuotas hermanas, los re
 
 #### Scenario: El back navigation respeta el origen
 
-- **WHEN** el usuario abre `/transactions/[txId]?from=account:abc-123` y hace click en "Volver"
+- **WHEN** el usuario abre `/activity/[txId]?from=account:abc-123` y hace click en "Volver"
 - **THEN** el sistema navega a `/accounts/abc-123`
 
 #### Scenario: El AlertDialog de eliminar tiene copy contextual
@@ -564,7 +580,7 @@ Las acciones disponibles dependen de los permisos del usuario y del editable-sta
 
 Una compra en cuotas se modela como una transacción **madre** (`is_parent=true`, off-ledger, `account_id=NULL`) y N **cuotas hijas** (`parent_id` apuntando a la madre). El monto, la fecha y la categoría de la compra son propiedad de la madre: editar una cuota hija en forma aislada descuadraría la familia (las N cuotas + la madre dejarían de sumar el total). Por eso el sistema SHALL tratar a cada cuota hija como **inmutable** y canalizar toda edición a través de la madre.
 
-- El detalle de una **cuota hija** SHALL NOT ofrecer las acciones "Editar" ni "Eliminar". En su lugar SHALL mostrar una nota que indique que es una cuota y que el monto se edita desde la compra original, con un link al detalle de la madre (`/transactions/[parentId]`).
+- El detalle de una **cuota hija** SHALL NOT ofrecer las acciones "Editar" ni "Eliminar". En su lugar SHALL mostrar una nota que indique que es una cuota y que el monto se edita desde la compra original, con un link al detalle de la madre (`/activity/[parentId]`).
 - El form de edición SHALL marcar todos los campos de una cuota hija como no editables (`getEditableFields` con `isInstallmentChild`).
 - El server action de actualización de un movimiento (`updateTransaction`) SHALL rechazar cualquier cambio de monto o fecha sobre una fila con `parent_id` no nulo (defensa en profundidad, en paralelo al guard que ya impide eliminar una cuota suelta).
 - La edición del **total** se hace desde la madre (`updateInstallmentParent`): cambiar el monto SHALL re-repartir el nuevo total entre las cuotas (residuo en la primera). Si **alguna** cuota ya está pagada (`status='paid'`), el sistema SHALL rechazar el cambio de monto (categoría y descripción siguen editables y se propagan a las cuotas).
@@ -635,13 +651,13 @@ Una hija navegable: al hacer click en una fila de cuota (que no es la actual), e
 #### Scenario: Una cuota hija click navega a su detalle
 
 - **WHEN** el usuario está en el detalle de la madre y hace click en la fila de la cuota 2
-- **THEN** el sistema navega a `/transactions/[txId-de-la-cuota-2]` preservando el `from` si corresponde
+- **THEN** el sistema navega a `/activity/[txId-de-la-cuota-2]` preservando el `from` si corresponde
 
 ### Requirement: El back del detalle se renderea como ícono solo, sin label de texto
 
-El sistema SHALL renderizar el back del `TxHeader` del detalle como un **ícono `←` (`ArrowLeft` 20px de lucide) en un botón cuadrado 36×36**, sin label de texto al lado. El destino del back se sigue resolviendo por `?from=` query param (account:<id>, card:<id>, o `/transactions` por defecto).
+El sistema SHALL renderizar el back del `TxHeader` del detalle como un **ícono `←` (`ArrowLeft` 20px de lucide) en un botón cuadrado 36×36**, sin label de texto al lado. El destino del back se sigue resolviendo por `?from=` query param (account:<id>, card:<id>, o `/activity` por defecto).
 
-Razón: el label de texto ("← Visa Galicia", "← Movimientos", "← Cuenta") consume real estate sin agregar info crítica — el back del browser cumple el mismo rol semántico, y el ícono solo es el patrón estándar de banking/finance apps (v2, Mobills, Splid).
+Razón: el label de texto ("← Visa Galicia", "← Actividad", "← Cuenta") consume real estate sin agregar info crítica — el back del browser cumple el mismo rol semántico, y el ícono solo es el patrón estándar de banking/finance apps (v2, Mobills, Splid).
 
 #### Scenario: El back muestra solo el ícono
 
@@ -651,10 +667,10 @@ Razón: el label de texto ("← Visa Galicia", "← Movimientos", "← Cuenta") 
 
 #### Scenario: El back lleva al destino del `from` query param
 
-- **WHEN** la URL es `/transactions/[txId]?from=account:abc` y el usuario hace click en el `←`
+- **WHEN** la URL es `/activity/[txId]?from=account:abc` y el usuario hace click en el `←`
 - **THEN** el sistema navega a `/accounts/abc`
 - **AND** cuando `?from=card:xyz`, navega a `/cards/xyz`
-- **AND** cuando no hay `?from=`, navega a `/transactions`
+- **AND** cuando no hay `?from=`, navega a `/activity`
 
 ### Requirement: El detalle ofrece pedagogía in-context sobre off-ledger y reintegros pendientes
 
@@ -1271,11 +1287,11 @@ El server action SHALL rechazar entradas que violen los invariantes contables:
 
 Las reglas en tarjeta de crédito en moneda no-ARS NO SHALL capturar tipo de cambio al crearse **ni al confirmar cada instancia**: la conversión se resuelve al pagar el resumen, con la cotización de ese día (ver «El usuario puede confirmar una instancia recurrente», escenario «Confirmar consumo recurrente de tarjeta»). Este requirement decía antes que la cotización «se solicita al confirmar», contradiciendo a aquél; queda lo que la app hace.
 
-El sistema SHALL ofrecer un punto de entrada para este flujo desde la pantalla de recurrencias (`/transactions/recurring`).
+El sistema SHALL ofrecer un punto de entrada para este flujo desde la pantalla de recurrencias (`/activity/recurring`).
 
 #### Scenario: Crear un gasto recurrente desde cero
 
-- **WHEN** el usuario abre el flujo de creación directa en `/transactions/recurring` y completa un gasto mensual de `$10.000` en una cuenta cash con categoría, `start_date = 2026-06-01`
+- **WHEN** el usuario abre el flujo de creación directa en `/activity/recurring` y completa un gasto mensual de `$10.000` en una cuenta cash con categoría, `start_date = 2026-06-01`
 - **THEN** el sistema crea una regla recurrente de tipo `expense` con `created_from_transaction_id = NULL` y `last_generated_date = NULL`
 - **AND** no crea ninguna transacción real en `transactions`
 - **AND** no crea ninguna instancia en `recurrence_instances` en ese momento
@@ -1326,7 +1342,7 @@ El sistema SHALL ofrecer un punto de entrada para este flujo desde la pantalla d
 
 ### Requirement: El detalle de una regla recurrente muestra el historial de sus instancias
 
-El sistema SHALL mostrar, en la pantalla de detalle de una regla recurrente (`/transactions/recurring/<id>`), el historial de todas las instancias que la regla generó, cualquiera sea su estado (`pending`, `confirmed`, `skipped`). Cada instancia SHALL mostrar al menos su fecha programada, su monto y su estado. Una instancia omitida (`skipped`) SHALL seguir siendo visible en este historial (no se borra de la base al omitirla).
+El sistema SHALL mostrar, en la pantalla de detalle de una regla recurrente (`/activity/recurring/<id>`), el historial de todas las instancias que la regla generó, cualquiera sea su estado (`pending`, `confirmed`, `skipped`). Cada instancia SHALL mostrar al menos su fecha programada, su monto y su estado. Una instancia omitida (`skipped`) SHALL seguir siendo visible en este historial (no se borra de la base al omitirla).
 
 #### Scenario: Instancia omitida queda visible en el historial
 
@@ -1581,7 +1597,7 @@ regla sin edición— y que el QA encontró de entrada. No era una divergencia f
 plataforma, que es la única clase que las convenciones del repo admiten: el sistema operativo no
 obliga a nada acá. Y el costo caía sobre el caso más común, porque **pagar antes suele venir con
 otro importe**: el usuario registraba un número que sabía equivocado y después iba a corregirlo a
-Movimientos, además de perderse el aviso de saldo negativo. Lo único que SHALL diferir es el
+Actividad, además de perderse el aviso de saldo negativo. Lo único que SHALL diferir es el
 envase: web lo muestra en la fila del vencimiento y nativo en una hoja, porque en un teléfono el
 formulario no entra al lado de la fila.
 
@@ -1761,16 +1777,16 @@ Cuando la cuenta de la regla está archivada, el sistema SHALL permitir resolver
 
 ### Requirement: El usuario puede gestionar, pausar y eliminar reglas recurrentes
 
-El sistema SHALL exponer una pantalla `/transactions/recurring` para ver y gestionar reglas recurrentes. La pantalla SHALL listar las reglas con tipo, descripcion, monto, cuenta o tarjeta, frecuencia, proxima fecha e indicador de instancia pendiente cuando exista. El sistema SHALL permitir pausar, reactivar y eliminar/desactivar reglas.
+El sistema SHALL exponer una pantalla `/activity/recurring` para ver y gestionar reglas recurrentes. La pantalla SHALL listar las reglas con tipo, descripcion, monto, cuenta o tarjeta, frecuencia, proxima fecha e indicador de instancia pendiente cuando exista. El sistema SHALL permitir pausar, reactivar y eliminar/desactivar reglas.
 
 El agrupamiento de la pantalla SHALL usar el **estado mostrado** definido en "El fin de una regla se deriva de su calendario, no de una columna guardada", no la columna `status` en crudo: una regla que ya no puede producir nada NO SHALL aparecer junto a las que sí.
 
 La **próxima fecha** mostrada SHALL derivarse del mismo caminante de calendario que la proyección de próximas ocurrencias y que el generador, descartando **el conjunto de fechas que la regla ya cubre** —la semilla de una regla creada desde un movimiento y toda ocurrencia materializada, en cualquier estado— y NO un cursor de avance como `last_generated_date`, que dejó de gobernar la generación (ver «El hub de recurrencias proyecta lo que viene en dos ventanas, sin repetir lo ya materializado»). Nunca SHALL anunciarse como próxima una ocurrencia que ya existe, esté cubierta por un movimiento real o siga sin resolver. Una regla sin próxima fecha NO SHALL mostrarse como activa.
 
-#### Scenario: Acceso desde Movimientos
+#### Scenario: Acceso desde Actividad
 
-- **WHEN** el usuario abre `/transactions`
-- **THEN** puede navegar a `/transactions/recurring`
+- **WHEN** el usuario abre `/activity`
+- **THEN** puede navegar a `/activity/recurring`
 
 #### Scenario: Una regla agotada no se lista entre las activas
 
@@ -1802,7 +1818,7 @@ La **próxima fecha** mostrada SHALL derivarse del mismo caminante de calendario
 
 ### Requirement: El hub de recurrencias proyecta lo que viene en dos ventanas, sin repetir lo ya materializado
 
-El hub de recurrencias **web** (`/transactions/recurring`) SHALL mostrar una proyección informativa de las próximas ocurrencias de las reglas **activas**, en dos ventanas disjuntas: **"Próximos 7 días"** (`[hoy, hoy+7]`) y **"Próximos 30 días"** (`[hoy+8, hoy+30]`), ambas computadas con la fecha financiera AR (`getTodayAR()`). La proyección SHALL ser pura: NO SHALL leer ni escribir instancias, NO SHALL generar nada y NO SHALL sumar montos entre monedas (invariante bimoneda — cada ocurrencia muestra el suyo).
+El hub de recurrencias **web** (`/activity/recurring`) SHALL mostrar una proyección informativa de las próximas ocurrencias de las reglas **activas**, en dos ventanas disjuntas: **"Próximos 7 días"** (`[hoy, hoy+7]`) y **"Próximos 30 días"** (`[hoy+8, hoy+30]`), ambas computadas con la fecha financiera AR (`getTodayAR()`). La proyección SHALL ser pura: NO SHALL leer ni escribir instancias, NO SHALL generar nada y NO SHALL sumar montos entre monedas (invariante bimoneda — cada ocurrencia muestra el suyo).
 
 Cada fila de la proyección SHALL ofrecer, además, las dos salidas para un vencimiento que todavía no llegó —registrar el pago y vincular un movimiento ya cargado—. Eso NO contradice la pureza: la proyección sigue siendo una lectura que no escribe; las acciones escriben por su cuenta, a través de las operaciones de registro y vinculación. Por lo mismo, la tarjeta NO SHALL rotularse como «solo informativa» mientras ofrezca acciones: un rótulo que dice una cosa junto a botones que hacen otra hace que el usuario no sepa a cuál creerle.
 
@@ -1965,23 +1981,23 @@ El sistema SHALL NOT ofrecer recurrencias para ajustes ni compras en cuotas en e
 
 ### Requirement: El usuario puede editar y eliminar un movimiento desde el módulo global
 
-El detalle global de un movimiento (`/transactions/<id>`) SHALL ofrecer las acciones de Editar y Eliminar, sin obligar al usuario a navegar primero al detalle en contexto de cuenta. La edición SHALL abrir la ruta canónica `/transactions/<id>/edit`, renderizada por el **formulario único** en modo edición. Estas acciones SHALL respetar exactamente las mismas reglas de edición y eliminación ya definidas (campos mutables por tipo, propagación en compras en cuotas, bloqueos por estado `paid`, y el guard de movimiento semilla de una regla recurrente), ahora gobernadas por la función pura `getEditableFields`. Ningún movimiento accesible desde el listado global SHALL quedar sin camino para editarse o eliminarse.
+El detalle global de un movimiento (`/activity/<id>`) SHALL ofrecer las acciones de Editar y Eliminar, sin obligar al usuario a navegar primero al detalle en contexto de cuenta. La edición SHALL abrir la ruta canónica `/activity/<id>/edit`, renderizada por el **formulario único** en modo edición. Estas acciones SHALL respetar exactamente las mismas reglas de edición y eliminación ya definidas (campos mutables por tipo, propagación en compras en cuotas, bloqueos por estado `paid`, y el guard de movimiento semilla de una regla recurrente), ahora gobernadas por la función pura `getEditableFields`. Ningún movimiento accesible desde el listado global SHALL quedar sin camino para editarse o eliminarse.
 
 #### Scenario: Editar desde el detalle global
 
-- **WHEN** el usuario abre un ingreso, gasto, transferencia, ajuste o cambio desde `/transactions` y elige "Editar"
-- **THEN** el sistema navega a `/transactions/<id>/edit` y abre el formulario único con los campos editables según el tipo del movimiento (resueltos por `getEditableFields`)
+- **WHEN** el usuario abre un ingreso, gasto, transferencia, ajuste o cambio desde `/activity` y elige "Editar"
+- **THEN** el sistema navega a `/activity/<id>/edit` y abre el formulario único con los campos editables según el tipo del movimiento (resueltos por `getEditableFields`)
 - **AND** al guardar, recalcula los saldos afectados y vuelve al origen indicado por `?from=`
 
 #### Scenario: Eliminar desde el detalle global
 
 - **WHEN** el usuario elige "Eliminar" en el detalle global de un movimiento
 - **THEN** el sistema pide confirmación antes de borrar
-- **AND** al confirmar, elimina el movimiento, recalcula los saldos afectados y vuelve a `/transactions`
+- **AND** al confirmar, elimina el movimiento, recalcula los saldos afectados y vuelve a `/activity`
 
 #### Scenario: Una compra en cuotas es accionable desde el detalle global
 
-- **WHEN** el usuario abre una compra en cuotas (la madre, `is_parent=true`, `account_id=NULL`) desde `/transactions`
+- **WHEN** el usuario abre una compra en cuotas (la madre, `is_parent=true`, `account_id=NULL`) desde `/activity`
 - **THEN** el detalle global ofrece Editar y Eliminar sin quedar en un callejón sin salida
 - **AND** la eliminación solo procede si todas las hijas están `pending`, según las reglas existentes de compras en cuotas
 
@@ -2000,19 +2016,19 @@ El detalle global de un movimiento (`/transactions/<id>`) SHALL ofrecer las acci
 
 #### Scenario: Borrar un movimiento semilla desde el listado global pide resolver la regla
 
-- **WHEN** el usuario elimina desde `/transactions/<id>` un movimiento que sembró una regla recurrente
+- **WHEN** el usuario elimina desde `/activity/<id>` un movimiento que sembró una regla recurrente
 - **THEN** el sistema aplica el mismo guard que en el detalle en contexto de cuenta, ofreciendo eliminar la regla o desvincularla
 - **AND** no borra nada hasta que el usuario elija
 
 ### Requirement: El usuario puede registrar un movimiento desde el módulo global
 
-El módulo global de Movimientos (`/transactions`) SHALL ofrecer el **punto de entrada único** para registrar un nuevo movimiento, de modo que el usuario no esté obligado a entrar primero a una cuenta para cargar un ingreso, gasto, transferencia, ajuste o cambio. El alta SHALL ocurrir **dentro del drawer de creación**, abierto vía `useMovementDrawer().openCreate(preselectedAccountId?)` desde cualquier entry point. **No existe una URL navegable para el alta** (no hay `/transactions/new` ni equivalente). La cuenta puede venir **pre-seleccionada** vía el argumento `preselectedAccountId` cuando el alta se lanza desde el detalle de una cuenta o de una tarjeta.
+El módulo global de Actividad (`/activity`) SHALL ofrecer el **punto de entrada único** para registrar un nuevo movimiento, de modo que el usuario no esté obligado a entrar primero a una cuenta para cargar un ingreso, gasto, transferencia, ajuste o cambio. El alta SHALL ocurrir **dentro del drawer de creación**, abierto vía `useMovementDrawer().openCreate(preselectedAccountId?)` desde cualquier entry point. **No existe una URL navegable para el alta** (no hay `/activity/new` ni equivalente). La cuenta puede venir **pre-seleccionada** vía el argumento `preselectedAccountId` cuando el alta se lanza desde el detalle de una cuenta o de una tarjeta.
 
 #### Scenario: Punto de entrada visible en el módulo global
 
-- **WHEN** el usuario autenticado abre `/transactions`
+- **WHEN** el usuario autenticado abre `/activity`
 - **THEN** ve una acción para registrar un nuevo movimiento (botón "Registrar movimiento" del header en desktop-web, FAB en mobile-web)
-- **AND** al activarla se abre el drawer de creación sobre `/transactions` sin navegación
+- **AND** al activarla se abre el drawer de creación sobre `/activity` sin navegación
 
 #### Scenario: La cuenta se elige dentro del formulario, después del tipo
 
@@ -2032,7 +2048,7 @@ El módulo global de Movimientos (`/transactions`) SHALL ofrecer el **punto de e
 - **WHEN** el usuario guarda un movimiento desde el drawer
 - **THEN** el drawer se cierra
 - **AND** el sistema dispara `router.refresh()` sobre la ruta actual (donde el usuario estaba antes de abrir el drawer)
-- **AND** el nuevo movimiento aparece en el listado embedded de esa ruta (sea `/transactions`, `/accounts/[id]`, `/cards/[id]` o `/dashboard`)
+- **AND** el nuevo movimiento aparece en el listado embedded de esa ruta (sea `/activity`, `/accounts/[id]`, `/cards/[id]` o `/dashboard`)
 - **AND** NO se navega a una ruta de destino derivada de `?from=` (el plumbing del lado de creación fue eliminado)
 
 #### Scenario: El registro respeta las reglas de creación existentes
@@ -2113,37 +2129,6 @@ En **modo creación**, el selector de cuenta SHALL mostrar el **saldo disponible
 - **WHEN** el usuario abre el formulario de alta y despliega el selector de cuenta
 - **THEN** cada cuenta de efectivo/banco muestra su saldo disponible actual por moneda
 - **AND** las tarjetas de crédito no muestran saldo
-
-### Requirement: Las rutas de movimiento son canónicas bajo `/transactions`
-
-Cada movimiento SHALL tener URLs canónicas bajo `/transactions` para su **detalle** y su **edición**: el detalle en `/transactions/<id>` y la edición en `/transactions/<id>/edit`. **El alta NO tiene URL canónica** — vive exclusivamente en el drawer (ver requirement "El usuario puede registrar un movimiento desde el módulo global"). El árbol scoped por cuenta `/accounts/<id>/transactions/*` (alta, detalle, edición) NO SHALL existir.
-
-El contexto de cuenta SHALL transmitirse, para el detalle y la edición, por query param: `?from=<origen>` determina la navegación de retorno y la perspectiva de la pantalla. Los accesos desde el listado de cuenta y de tarjeta al detalle (filas) SHALL apuntar a la ruta canónica con ese param. Los CTAs de alta desde detalle de cuenta o tarjeta SHALL invocar el drawer con la cuenta pre-seleccionada (`openCreate(<accountId>)`); NO SHALL navegar a una URL.
-
-#### Scenario: Una sola URL por movimiento
-
-- **WHEN** el usuario abre un movimiento desde el listado global o desde la lista de una cuenta
-- **THEN** llega a `/transactions/<id>`, la misma URL en ambos casos
-- **AND** el `?from=` ajusta sólo el back-nav del detalle (al listado global, a la cuenta o a la tarjeta de origen)
-
-#### Scenario: Alta pre-seleccionando una cuenta desde el detalle de una cuenta o tarjeta
-
-- **WHEN** el usuario toca "registrar" desde el detalle de una cuenta o "registrar consumo" desde una tarjeta
-- **THEN** el call-site llama `useMovementDrawer().openCreate(<accountId>)`
-- **AND** el drawer se abre sobre la pantalla actual con esa cuenta ya elegida en el selector
-- **AND** si la cuenta es una tarjeta de crédito, el formulario arranca en el tipo Gasto
-- **AND** al guardar se cierra el drawer y la pantalla actual (cuenta o tarjeta) refresca con el nuevo movimiento
-
-#### Scenario: Las rutas scoped ya no existen
-
-- **WHEN** se intenta acceder a `/accounts/<id>/transactions/...`
-- **THEN** la ruta no existe (404); el árbol fue eliminado y los enlaces internos apuntan a las rutas canónicas
-
-#### Scenario: La URL `/transactions/new` no existe
-
-- **WHEN** se intenta acceder a `/transactions/new` (con o sin query params)
-- **THEN** la ruta no existe (404)
-- **AND** ningún enlace interno del producto la genera
 
 ### Requirement: El sistema avisa sin bloquear cuando una operación dejaría el disponible de la cuenta en negativo
 
@@ -2334,7 +2319,7 @@ Este aviso SHALL ser mutuamente excluyente con la sugerencia por historial: el c
 
 ### Requirement: El listado de movimientos usa una fila única resuelta por perspectiva
 
-El sistema SHALL renderizar todas las filas de movimiento —tanto en el módulo global `/transactions` como en la lista del detalle de una cuenta— con un **único componente de fila**. La presentación de cada movimiento (signo, monto relevante, moneda mostrada y contraparte) SHALL resolverse mediante una función pura `resolveMovementView(movimiento, perspectiva)` que vive en `@grana/money-logic`, parametrizada por una **perspectiva**:
+El sistema SHALL renderizar todas las filas de movimiento —tanto en el módulo global `/activity` como en la lista del detalle de una cuenta— con un **único componente de fila**. La presentación de cada movimiento (signo, monto relevante, moneda mostrada y contraparte) SHALL resolverse mediante una función pura `resolveMovementView(movimiento, perspectiva)` que vive en `@grana/money-logic`, parametrizada por una **perspectiva**:
 
 - Perspectiva `global`: punto de vista neutral; un movimiento con dos cuentas (transferencia, cambio de moneda) muestra ambas puntas y la cuenta participante en el subtítulo.
 - Perspectiva de cuenta: punto de vista egocéntrico desde una cuenta; el movimiento se reinterpreta por cómo afecta a esa cuenta (signo entrante/saliente, qué pata del cambio de moneda, contraparte) y se omite la propia cuenta del subtítulo por redundante.
@@ -2343,13 +2328,13 @@ No SHALL existir lógica de presentación de fila duplicada entre las dos vistas
 
 #### Scenario: La misma fila sirve a la vista global y a la de cuenta
 
-- **WHEN** el sistema renderiza un gasto en `/transactions` y luego el mismo gasto en el detalle de su cuenta
+- **WHEN** el sistema renderiza un gasto en `/activity` y luego el mismo gasto en el detalle de su cuenta
 - **THEN** ambas filas se renderizan con el mismo componente y el mismo resolver
 - **AND** los marcadores de estado del movimiento (recurrencia, revisión) aparecen en las dos vistas por igual
 
 #### Scenario: La perspectiva global muestra ambas puntas de una transferencia
 
-- **WHEN** el sistema renderiza una transferencia A → B en `/transactions`
+- **WHEN** el sistema renderiza una transferencia A → B en `/activity`
 - **THEN** la fila muestra origen y destino ("A → B") sin signo de entrada ni de salida atado a una cuenta
 
 #### Scenario: La perspectiva de cuenta reinterpreta la transferencia
@@ -2441,7 +2426,7 @@ Los marcadores de recurrencia y revisión SHALL aparecer tanto en el listado glo
 
 #### Scenario: Movimiento recurrente y a revisar conservan sus marcadores en ambas vistas
 
-- **WHEN** un gasto generado por una recurrencia y sin categoría se muestra en `/transactions` y en el detalle de su cuenta
+- **WHEN** un gasto generado por una recurrencia y sin categoría se muestra en `/activity` y en el detalle de su cuenta
 - **THEN** en ambas vistas la fila muestra el chip de recurrencia y el chip de revisión
 
 #### Scenario: Una cuota muestra su posición
@@ -2658,9 +2643,9 @@ Dado que el reintegro es un tipo de movimiento propio que hereda la categoría d
 
 ---
 
-### Requirement: El encabezado de Movimientos es minimalista y pelado
+### Requirement: El encabezado de Actividad es minimalista y pelado
 
-El sistema SHALL renderizar el encabezado de `/transactions` como un `PageHeader` clásico **completamente pelado**: SOLO un título corto "Movimientos" (h1, 24px font-semibold). Sin subtítulo, sin actions slot, sin display de mes, sin links contextuales.
+El sistema SHALL renderizar el encabezado de `/activity` como un `PageHeader` clásico **completamente pelado**: SOLO un título corto "Actividad" (h1, 24px font-semibold). Sin subtítulo, sin actions slot, sin display de mes, sin links contextuales.
 
 El encabezado **NO SHALL** llevar:
 - Display tipográfico grande del mes activo.
@@ -2669,23 +2654,23 @@ El encabezado **NO SHALL** llevar:
 - Botones primary CTA "Recurrencias" o "Registrar movimiento" a la derecha.
 - Link contextual a Recurrencias en el slot de actions o el subtítulo.
 
-Razón: las acciones del listado (buscar, ver recurrencias, filtrar) viven en una **micro-toolbar pegada al listado** especificada en el próximo requirement, donde tienen contexto inmediato con la lista sobre la que operan. El único selector de mes vive dentro del card del `CategorySpendingOverview`. El acceso para registrar **en mobile-web** pasa por el FAB definido más abajo en esta spec. **En desktop-web** el FAB NO se renderiza y el encabezado pelado tampoco ofrece CTA: el acceso primario para registrar desde desktop-web se cumple desde el header del dashboard (botón "Nuevo movimiento", spec de `dashboard`) o desde el `RegisterMovementButton` que vive en el `TransactionsHeader` propio de la pantalla; restaurar un CTA en este encabezado pelado para desktop-web es follow-up explícito fuera de alcance de esta spec.
+Razón: las acciones del listado (buscar, ver recurrencias, filtrar) viven en una **micro-toolbar pegada al listado** especificada en el próximo requirement, donde tienen contexto inmediato con la lista sobre la que operan. La pantalla no tiene selector de mes: el período se elige con las fechas Desde/Hasta del panel de filtros (ver «El módulo global de movimientos permite búsqueda y filtros»). El acceso para registrar **en mobile-web** pasa por el FAB definido más abajo en esta spec. **En desktop-web** el FAB NO se renderiza y el encabezado pelado tampoco ofrece CTA: el acceso primario para registrar desde desktop-web se cumple desde el header del dashboard (botón "Nuevo movimiento", spec de `dashboard`) o desde el `RegisterMovementButton` que vive en el `TransactionsHeader` propio de la pantalla; restaurar un CTA en este encabezado pelado para desktop-web es follow-up explícito fuera de alcance de esta spec.
 
 #### Scenario: El encabezado muestra solo el título
 
-- **WHEN** el usuario abre `/transactions`
-- **THEN** el encabezado muestra "Movimientos" como h1 (~24px font-semibold)
+- **WHEN** el usuario abre `/activity`
+- **THEN** el encabezado muestra "Actividad" como h1 (~24px font-semibold)
 - **AND** NO aparece debajo ningún subtítulo, link, ni botón
 
-#### Scenario: El encabezado no duplica la navegación por mes
+#### Scenario: El encabezado no lleva navegación por mes
 
-- **WHEN** el sistema renderiza el encabezado de `/transactions`
+- **WHEN** el sistema renderiza el encabezado de `/activity`
 - **THEN** no aparece ningún display grande del mes ni botones `‹ ›` para navegar mes
-- **AND** la navegación por mes única vive dentro del card del breakdown
+- **AND** el período se elige con las fechas Desde/Hasta del panel de filtros
 
 #### Scenario: En desktop-web el encabezado pelado no ofrece acceso para registrar (gap conocido)
 
-- **WHEN** un usuario web en viewport `≥sm` abre `/transactions`
+- **WHEN** un usuario web en viewport `≥sm` abre `/activity`
 - **THEN** el encabezado pelado NO contiene CTA de registrar
 - **AND** el FAB tampoco se renderiza en ese viewport
 - **AND** el acceso para registrar en ese viewport se cumple desde el header del dashboard o desde el `RegisterMovementButton` propio de la pantalla
@@ -2693,18 +2678,19 @@ Razón: las acciones del listado (buscar, ver recurrencias, filtrar) viven en un
 
 ### Requirement: Las acciones del listado viven en una micro-toolbar de íconos circulares
 
-El sistema SHALL renderizar las acciones de operación del listado (buscar, ver recurrencias, abrir filtros) como una **micro-toolbar de íconos circulares** alineada a la derecha, ubicada arriba del listado y debajo del card del breakdown. Inspirada en el patrón v2 (`MovimientosTopBar`), pero desacoplada del bloque del header. En el **detalle de una cuenta** la misma toolbar SHALL ocupar la fila del título «Movimientos» y NO SHALL incluir el ícono de Recurrencias —lleva al listado general de recurrencias, que no tiene que ver con la cuenta en pantalla—, así que ahí muestra dos íconos: Search y Filtros. La app nativa SHALL usar el mismo botón de ícono (`ToolbarIconButton`) en la tab Movimientos y en el detalle de cuenta.
+El sistema SHALL renderizar las acciones de operación del listado (buscar, ver recurrencias, mostrar u ocultar compartidos, abrir filtros) como una **micro-toolbar de íconos circulares** alineada a la derecha, ubicada arriba del listado y debajo de los avisos. La barra SHALL ser la misma en web y en la app nativa. Inspirada en el patrón v2 (`MovimientosTopBar`), pero desacoplada del bloque del header. En el **detalle de una cuenta** la misma toolbar SHALL ocupar la fila del título «Movimientos» y NO SHALL incluir el ícono de Recurrencias —lleva al listado general de recurrencias, que no tiene que ver con la cuenta en pantalla— ni el de compartidos, así que ahí muestra dos íconos: Search y Filtros. La app nativa SHALL usar el mismo botón de ícono (`ToolbarIconButton`) en la tab Actividad y en el detalle de cuenta.
 
-Cada botón SHALL ser un cuadrado redondeado de 36×36px con border sutil (`border-border`, `bg-card`), texto/ícono `text-text-muted` con hover `text-text`. Sin label visible — solo el ícono Lucide y un `aria-label` para accesibilidad. Los tres botones, en orden de izquierda a derecha:
+Cada botón SHALL ser un cuadrado redondeado de 36×36px con border sutil (`border-border`, `bg-card`), texto/ícono `text-text-muted` con hover `text-text`. Sin label visible — solo el ícono Lucide y un `aria-label` para accesibilidad. Los cuatro botones, en orden de izquierda a derecha:
 
-1. **Search** (ícono `Search`): click activa el modo de búsqueda — el botón se transforma en un **input expansible** que ocupa todo el ancho, con un botón "Cancelar" al lado. El input dispara la búsqueda con debounce de 300ms, idéntico al patrón v2. Pulsar Cancelar (o limpiar el texto) vuelve al estado de tres íconos.
-2. **Recurrencias** (ícono `Repeat`): link directo a `/transactions/recurring`.
-3. **Filtros** (ícono `SlidersHorizontal`): abre el panel de filtros como **sheet desde la derecha** (overlay + panel ~440px). Cuando hay filtros de contenido activos, SHALL mostrar un badge navy circular con el conteo, posicionado absoluto en la esquina superior derecha del ícono.
+1. **Search** (ícono `Search`): click activa el modo de búsqueda — el botón se transforma en un **input expansible** que ocupa todo el ancho, con un botón "Cancelar" al lado. El input dispara la búsqueda con debounce de 300ms, idéntico al patrón v2. Pulsar Cancelar (o limpiar el texto) vuelve al estado de cuatro íconos.
+2. **Recurrencias** (ícono `Repeat`): link directo a `/activity/recurring`.
+3. **Mostrar/ocultar compartidos** (ícono `Users`): alterna la preferencia normada en «El listado global permite mostrar u ocultar los movimientos compartidos»; se ve activo cuando los compartidos están ocultos.
+4. **Filtros** (ícono `SlidersHorizontal`): abre el panel de filtros como **sheet desde la derecha** (overlay + panel ~440px). Cuando hay filtros de contenido activos, SHALL mostrar un badge navy circular con el conteo, posicionado absoluto en la esquina superior derecha del ícono.
 
-#### Scenario: La toolbar muestra tres íconos circulares cuando no hay búsqueda activa
+#### Scenario: La toolbar muestra cuatro íconos circulares cuando no hay búsqueda activa
 
-- **WHEN** el usuario abre `/transactions` sin término de búsqueda en la URL
-- **THEN** la toolbar muestra tres íconos: Search, Repeat (Recurrencias), SlidersHorizontal (Filtros)
+- **WHEN** el usuario abre `/activity` sin término de búsqueda en la URL
+- **THEN** la toolbar muestra cuatro íconos: Search, Repeat (Recurrencias), Users (Mostrar/ocultar compartidos), SlidersHorizontal (Filtros)
 - **AND** cada uno es un cuadrado redondeado de 36px con border sutil y solo ícono
 
 #### Scenario: El ícono Search expande a un input full-width
@@ -2714,22 +2700,22 @@ Cada botón SHALL ser un cuadrado redondeado de 36×36px con border sutil (`bord
 - **AND** el input recibe el foco automáticamente
 - **AND** la búsqueda se aplica con debounce de 300ms a la URL
 
-#### Scenario: Cancelar la búsqueda vuelve al estado de tres íconos
+#### Scenario: Cancelar la búsqueda vuelve al estado de cuatro íconos
 
 - **WHEN** el usuario presiona "Cancelar" en el modo búsqueda
-- **THEN** la toolbar vuelve a mostrar los tres íconos
+- **THEN** la toolbar vuelve a mostrar los cuatro íconos
 - **AND** el término de búsqueda se borra de la URL si había alguno
 
 #### Scenario: El ícono Recurrencias linkea a la página de gestión
 
 - **WHEN** el usuario hace click en el ícono Repeat
-- **THEN** navega a `/transactions/recurring`
+- **THEN** navega a `/activity/recurring`
 
 #### Scenario: El ícono Filtros abre el sheet desde la derecha
 
 - **WHEN** el usuario hace click en el ícono SlidersHorizontal
 - **THEN** se abre un overlay con un panel sheet pegado al borde derecho de la pantalla
-- **AND** el panel contiene selectores para tipo, categoría, cuenta (si aplica), moneda y rango de monto
+- **AND** el panel contiene las fechas Desde/Hasta y selectores para tipo, categoría, cuenta (si aplica), moneda y rango de monto
 - **AND** un footer con botones "Limpiar todo" y "Aplicar"
 
 #### Scenario: El badge en el ícono Filtros refleja el conteo de filtros activos
@@ -2741,7 +2727,7 @@ Cada botón SHALL ser un cuadrado redondeado de 36×36px con border sutil (`bord
 #### Scenario: En el detalle de cuenta la toolbar no ofrece Recurrencias
 
 - **WHEN** el usuario abre el detalle de una cuenta, en web o en la app
-- **THEN** la fila del título muestra los íconos Search y Filtros, sin el de Recurrencias
+- **THEN** la fila del título muestra los íconos Search y Filtros, sin el de Recurrencias ni el de compartidos
 
 ### Requirement: El listado global muestra un esqueleto de filas durante la carga inicial
 
@@ -2749,13 +2735,13 @@ Mientras los movimientos del mes activo se cargan desde el servidor, el sistema 
 
 - Mostrar al menos dos grupos de día simulados (por ejemplo, "Hoy" con tres filas y "Ayer" con cuatro filas).
 - Usar un color de fondo muted (`bg-muted`) con animación `animate-pulse` para los rectángulos placeholder.
-- Mantener el encabezado, los banners activos, la barra de filtros y el componente "En qué se fue" renderizados con sus datos reales (es decir, el skeleton aplica solo al listado, no a toda la pantalla).
+- Mantener el encabezado, los banners activos y la barra de filtros renderizados con sus datos reales (es decir, el skeleton aplica solo al listado, no a toda la pantalla).
 
 #### Scenario: La carga inicial del listado muestra skeleton, no Spinner
 
-- **WHEN** el usuario abre `/transactions` y el listado aún no terminó de hidratarse
+- **WHEN** el usuario abre `/activity` y el listado aún no terminó de hidratarse
 - **THEN** la zona del listado muestra dos day groups skeleton con filas placeholder animadas
-- **AND** el encabezado y el componente "En qué se fue" se renderizan con sus datos reales
+- **AND** el encabezado y la barra de filtros se renderizan con sus datos reales
 
 #### Scenario: El skeleton respeta la anatomía de la fila
 
@@ -2766,7 +2752,7 @@ Mientras los movimientos del mes activo se cargan desde el servidor, el sistema 
 
 ### Requirement: El componente de gastos por categoría usa la variante híbrida donut + ranking compacto y respeta off-ledger
 
-El componente `CategorySpendingOverview` que actúa como carta de presentación del módulo en `/transactions` SHALL renderizar la variante **híbrida donut grande + ranking compacto**:
+El componente `CategorySpendingOverview`, que dibuja la card «¿En qué se fue?» del Inicio (ver `spending-by-category`), SHALL renderizar la variante **híbrida donut grande + ranking compacto**:
 
 - Un donut estático de aproximadamente 200px de diámetro con stroke ancho (~32px), renderizado en SVG puro sin librería de charts y sin animación de entrada. Los segmentos del donut representan las categorías del ranking en sus colores definidos en los tokens (`--cat-1` a `--cat-5`, con `--cat-5` o un color secundario para "otros").
 - En el centro del donut, un bloque tipográfico con un eyebrow ("GASTADO"), el monto total del mes en la moneda activa con tipografía display tabular, y una caption con el conteo de categorías ("en 8 categorías").
@@ -2778,7 +2764,7 @@ El componente `CategorySpendingOverview` que actúa como carta de presentación 
 - Una sexta fila colapsada agrega las categorías restantes ("+ N categorías más · {monto}"), si las hay, con el mismo layout de una sola línea.
 - Un footer con la nota explícita del principio off-ledger ("Sin contar consumos en tarjeta sin pagar"). NO SHALL renderizar un link "Ver el detalle →" salvo que exista un destino real al cual drill-downear.
 
-El componente SHALL mantener el switcher ARS/USD y SHALL renderizar la navegación por mes como **flechitas `‹ ›` a los lados del label del mes** ("‹ Mayo 2026 ›"). Las flechitas SHALL preservar la moneda activa en la URL al navegar de un mes a otro. **El header de la pantalla `/transactions` NO SHALL duplicar esta navegación**: el único selector de mes de la pantalla vive dentro de este card.
+El componente SHALL mantener el switcher ARS/USD. NO SHALL tener navegación de mes propia: su mes es el del selector de mes del Inicio.
 
 #### Alcance del "Gastado" — off-ledger respetado
 
@@ -2821,21 +2807,21 @@ Como **trabajo diferido** (no scope de este change): cuando se paga un resumen, 
 
 En la app nativa, las pantallas `dashboard` y `transactions` SHALL renderizar un FAB equivalente al de mobile-web para iniciar el alta de un movimiento. El FAB nativo SHALL ser un cuadrado de 80×80 px con esquinas ligeramente redondeadas (`rounded-2xl`), fondo `bg-emerald` (token emerald del mirror de tokens, no hex hardcodeado), ícono `Plus` blanco, anclado en `bottom-10 right-10` por encima del tab bar (no debajo). El label accesible SHALL leerse del catálogo i18n (`transactions.actions.register_movement`).
 
-Con la pantalla `/transactions/new` mobile ya existente, el FAB nativo SHALL estar **habilitado**: SHALL renderizarse sin `opacity-50` y sin `accessibilityState.disabled`, y un tap SHALL ejecutar `router.push('/transactions/new')` navegando a la pantalla de alta. El destino `/transactions/new` SHALL seguir declarado en el componente.
+Con la pantalla `/activity/new` mobile ya existente, el FAB nativo SHALL estar **habilitado**: SHALL renderizarse sin `opacity-50` y sin `accessibilityState.disabled`, y un tap SHALL ejecutar `router.push('/activity/new')` navegando a la pantalla de alta. El destino `/activity/new` SHALL seguir declarado en el componente.
 
 La pantalla `dashboard` SHALL reservar padding inferior en su `ScrollView` (`pb-28` o equivalente) para que el FAB nativo no tape la última sección al scrollear. La pantalla `transactions` SHALL aplicar la misma reserva en su contenido scrolleable.
 
 #### Scenario: FAB visible en dashboard y transactions (mobile native)
 
-- **WHEN** el usuario autenticado abre la pestaña `Dashboard` o `Movimientos` en la app nativa
+- **WHEN** el usuario autenticado abre la pestaña `Dashboard` o `Actividad` en la app nativa
 - **THEN** ve un FAB cuadrado verde de 80 px anclado en la esquina inferior derecha, por encima del tab bar
 - **AND** el FAB respeta el safe-area del dispositivo (el tab bar es quien maneja el inset bottom)
 
-#### Scenario: El FAB nativo navega a `/transactions/new`
+#### Scenario: El FAB nativo navega a `/activity/new`
 
 - **WHEN** el usuario tapea el FAB en la app nativa
 - **THEN** el FAB se renderiza habilitado (sin `opacity-50` ni `accessibilityState.disabled`)
-- **AND** el tap ejecuta `router.push('/transactions/new')` y abre la pantalla de alta
+- **AND** el tap ejecuta `router.push('/activity/new')` y abre la pantalla de alta
 
 #### Scenario: El label del FAB nativo es traducible
 
@@ -2844,14 +2830,14 @@ La pantalla `dashboard` SHALL reservar padding inferior en su `ScrollView` (`pb-
 
 ### Requirement: El usuario puede filtrar movimientos por subcategoría dentro de una categoría
 
-El sistema SHALL aceptar un filtro opcional de subcategoría (`subcategoryId`) en `/transactions`, que se activa exclusivamente cuando hay una `categoryId` seleccionada. El filtro SHALL serializarse al URL como `?subcategory=<uuid>` o, para tx sin subcategoría asignada, como `?subcategory=__none__`.
+El sistema SHALL aceptar un filtro opcional de subcategoría (`subcategoryId`) en `/activity`, que se activa exclusivamente cuando hay una `categoryId` seleccionada. El filtro SHALL serializarse al URL como `?subcategory=<uuid>` o, para tx sin subcategoría asignada, como `?subcategory=__none__`.
 
 `parseMovementFilters` SHALL descartar silenciosamente cualquier `subcategory` que llegue sin `category` (el filtro no tiene sentido sin la categoría madre como prerrequisito). `hasContentFilters` SHALL retornar `true` cuando `subcategoryId` está seteado, para que el running balance per-row se oculte. `buildMovementLimitHref` SHALL preservar `subcategory` al cambiar el limit de paginación.
 
 #### Scenario: Filtrar por subcategoría dentro de una categoría
 
-- **WHEN** el usuario está en `/transactions?month=2026-05&category=cat-comida` y elige la subcategoría "Almuerzo"
-- **THEN** el URL pasa a `/transactions?month=2026-05&category=cat-comida&subcategory=subcat-almuerzo`
+- **WHEN** el usuario está en `/activity?month=2026-05&category=cat-comida` y elige la subcategoría "Almuerzo"
+- **THEN** el URL pasa a `/activity?month=2026-05&category=cat-comida&subcategory=subcat-almuerzo`
 - **AND** la lista muestra solo movimientos con `category_id = cat-comida` y `subcategory_id = subcat-almuerzo`
 - **AND** aparece un chip activo "Subcategoría: Almuerzo" con un botón de clear
 
@@ -2869,7 +2855,7 @@ El sistema SHALL aceptar un filtro opcional de subcategoría (`subcategoryId`) e
 
 #### Scenario: URL con `subcategory` sin `category` se ignora
 
-- **WHEN** el usuario llega a `/transactions?subcategory=subcat-x` (sin `category`)
+- **WHEN** el usuario llega a `/activity?subcategory=subcat-x` (sin `category`)
 - **THEN** `parseMovementFilters` descarta el param y la URL se trata como si no tuviera filtro de subcategoría
 - **AND** no se aplica ningún filtro `.eq('subcategory_id', ...)` en la query
 
@@ -2896,50 +2882,6 @@ El paquete `@grana/money-logic` SHALL exportar una función `buildSubcategorySli
 - **WHEN** se llama `buildSubcategorySlices([{ subcategoryId: 'a', value: 60, ...}, { subcategoryId: null, value: 40, ... }])`
 - **THEN** retorna `{ total: 100, slices: [{ id: 'a', percentage: 60, ... }, { id: null, percentage: 40, ... }] }`
 - **AND** los slices están ordenados por value descendente
-
-### Requirement: El componente "En qué se fue" muestra desglose por subcategoría cuando hay exactamente una categoría filtrada
-
-`CategorySpendingOverview` SHALL aceptar un prop `mode: 'category' | 'subcategory'`. Cuando `mode='subcategory'`, el componente SHALL:
-
-- Mostrar el título dinámico "En qué se fue dentro de **<categoría>**" usando la i18n key `transactions.breakdown.title_with_category` con interpolación del nombre de la categoría activa.
-- Usar `buildSubcategorySlices` en lugar de `buildCategorySlices` para construir los slices del donut y del ranking.
-- Renderear el slice "Sin subcategoría" (cuando existe value > 0) con label de `transactions.breakdown.no_subcategory_slice` y color neutral gris (distinto de los colores de subcategorías reales).
-- Mantener el footer "Sin contar consumos en tarjeta sin pagar" idéntico al `mode='category'`.
-
-`/transactions/page.tsx` SHALL resolver `mode='subcategory'` cuando hay exactamente UN `categoryId` activo Y NO hay `subcategoryId` activo. En cualquier otro caso, `mode='category'`.
-
-#### Scenario: Filtro por una sola categoría activa el breakdown por subcategoría
-
-- **WHEN** el usuario está en `/transactions?month=2026-05&category=cat-comida`
-- **THEN** el componente "En qué se fue" muestra el título "En qué se fue dentro de **Comida**"
-- **AND** los slices del donut y el ranking listan subcategorías de Comida con sus percentages
-
-#### Scenario: Filtro por categoría + subcategoría vuelve al breakdown por categoría
-
-- **WHEN** el usuario está en `/transactions?category=cat-comida&subcategory=subcat-almuerzo`
-- **THEN** el componente "En qué se fue" usa `mode='category'` y muestra el título genérico
-- **AND** los slices se calculan con `buildCategorySlices` (que va a tener una sola slice — Comida — porque el filtro ya restringe a esa categoría)
-
-#### Scenario: Sin filtro de categoría, breakdown por categoría como hoy
-
-- **WHEN** el usuario no tiene filtro de categoría activo
-- **THEN** el componente usa `mode='category'`, título genérico, slices por categoría — comportamiento idéntico al previo a este change
-
-### Requirement: El click en un slice de subcategoría aplica el filtro de subcategoría
-
-Cuando el componente está en `mode='subcategory'`, el `<Link>` de cada slice del donut y de cada fila del ranking SHALL armar un href que preserve los filtros activos (`month`, `currency`, `category`) y agregue `subcategory=<id>` — usando el marker `__none__` para el slice "Sin subcategoría".
-
-#### Scenario: Drill-down desde slice de subcategoría real
-
-- **WHEN** el usuario está en `/transactions?month=2026-05&category=cat-comida` y hace click en el slice "Almuerzo" del donut
-- **THEN** el browser navega a `/transactions?month=2026-05&category=cat-comida&subcategory=subcat-almuerzo&currency=ARS`
-- **AND** la lista se filtra a las tx de esa subcategoría
-
-#### Scenario: Drill-down desde "Sin subcategoría"
-
-- **WHEN** el usuario hace click en el slice "Sin subcategoría"
-- **THEN** el href agrega `&subcategory=__none__`
-- **AND** la lista filtra a tx de la categoría activa con `subcategory_id IS NULL`
 
 ### Requirement: El header de /accounts/[id] permanece visible durante carga y error del contenido
 
@@ -3014,9 +2956,9 @@ El `page.tsx` server-side se reserva exclusivamente para los guards terminales: 
 - **THEN** el `page.tsx` ejecuta `redirect('/cards/[id]')` antes de montar el shell client
 - **AND** el usuario nunca ve un loading state del shell de account detail
 
-### Requirement: El header de /transactions permanece visible durante carga y error del contenido
+### Requirement: El header de /activity permanece visible durante carga y error del contenido
 
-`apps/web` SHALL renderizar el header de `/transactions` (título + acceso primario para registrar un movimiento) desde el primer paint, sin estar tapado por un fallback de pantalla completa del layout group. Mientras las queries de la ruta están resolviendo o fallan, el chrome (header + estructura general) SHALL permanecer visible y operable.
+`apps/web` SHALL renderizar el header de `/activity` (título + acceso primario para registrar un movimiento) desde el primer paint, sin estar tapado por un fallback de pantalla completa del layout group. Mientras las queries de la ruta están resolviendo o fallan, el chrome (header + estructura general) SHALL permanecer visible y operable.
 
 La acción primaria del header (`RegisterMovementButton`) SHALL estar deshabilitada (botón disabled, no clickeable, sin envolver `<Link>` ni equivalente navegable) hasta que el `MovementDrawerProvider` esté disponible — i.e. hasta que las queries `accounts`, `categories` y `household` cargadas por `MovementDrawerLoader` resuelvan. Cuando el provider está listo, el botón SHALL habilitarse y al click SHALL invocar `useMovementDrawer().openCreate()`.
 
@@ -3024,8 +2966,8 @@ Si alguna de esas tres queries falla (no resuelve), el botón MAY habilitarse ig
 
 #### Scenario: Header visible mientras el contenido carga
 
-- **WHEN** el usuario navega a `/transactions` y las queries de las secciones aún están pendientes
-- **THEN** el header con el título "Movimientos" y el botón "Registrar movimiento" ya está visible
+- **WHEN** el usuario navega a `/activity` y las queries de las secciones aún están pendientes
+- **THEN** el header con el título "Actividad" y el botón "Registrar movimiento" ya está visible
 - **AND** el botón "Registrar movimiento" está visualmente disabled (no clickeable)
 - **AND** cada sección debajo del header muestra su propio estado de carga in-place (no un fallback de pantalla completa)
 
@@ -3041,54 +2983,17 @@ Si alguna de esas tres queries falla (no resuelve), el botón MAY habilitarse ig
 - **THEN** el botón se renderiza sin envolver un `<Link>` ni redirigir a ninguna URL al click
 - **AND** un click sobre el botón disabled no produce navegación
 
-### Requirement: El estado de filtros y navegación de /transactions vive en React state, no en URL
+### Requirement: Cada sección de /activity fetchea independientemente y entrega su propio loading/error
 
-`apps/web` SHALL mantener el estado interactivo de `/transactions` (filtros, navegación por mes, currency, modo egresos/ingresos, búsqueda, drill-down de subcategoría, paginación) en React state interno de la ruta, no en query strings de la URL.
-
-La URL de `/transactions` NO SHALL aceptar ni interpretar query parameters relacionados con filtros, navegación o paginación. La URL canónica de la ruta es `/transactions` sin parámetros.
-
-Recargar la página (F5) SHALL resetear todos los filtros al valor por defecto (mes actual según `getTodayAR()`, currency ARS, modo egresos, sin filtros adicionales, sin búsqueda). Este es el comportamiento intencional.
-
-Los componentes hijos de la ruta (chips de filtro removibles, navegador de mes, toggles de currency y modo, búsqueda, drill-down) SHALL leer y mutar este estado mediante un context y hook compartidos provistos por el shell de la ruta. Cualquier acción de "limpiar filtros" o "limpiar búsqueda" SHALL operar sobre este estado, no sobre la URL.
-
-#### Scenario: Cambiar de mes no toca la URL
-
-- **WHEN** el usuario está en `/transactions` y clickea "mes siguiente"
-- **THEN** el contenido se actualiza para mostrar el mes siguiente
-- **AND** la URL en la barra del browser sigue siendo `/transactions` (sin query params)
-- **AND** la historia del browser NO recibe una nueva entrada
-
-#### Scenario: F5 limpia todos los filtros
-
-- **WHEN** el usuario está en `/transactions` con filtros aplicados (ej. categoría X, búsqueda "café", currency USD)
-- **AND** recarga la página (F5)
-- **THEN** la pantalla vuelve al estado por defecto: mes actual, ARS, egresos, sin filtros ni búsqueda
-
-#### Scenario: La URL canónica no acepta query params
-
-- **WHEN** el usuario entra a `/transactions?month=2026-03` (ej. desde un bookmark antiguo)
-- **THEN** la ruta carga normalmente en el estado por defecto
-- **AND** los query params son ignorados
-- **AND** la URL queda como `/transactions` (sin params) o conserva los params pero sin efecto sobre el estado — el comportamiento elegido SHALL ser consistente y documentado
-
-#### Scenario: Acción "Limpiar filtros" opera sobre state, no URL
-
-- **WHEN** el usuario tiene filtros activos y clickea "Limpiar filtros" (en un chip o en un botón global)
-- **THEN** los filtros vuelven a su default
-- **AND** el contenido se reconsulta con los filtros limpios
-- **AND** la URL no cambia
-
-### Requirement: Cada sección de /transactions fetchea independientemente y entrega su propio loading/error
-
-`apps/web` SHALL renderizar las secciones de `/transactions` (`RecurrenceSuggestionBanner`, `PendingRecurrencesBlock`, `CategorySpendingOverview`, `PendingReimbursementsBlock`, `MovementFilters`, `MovementList`) como componentes client que fetchean independientemente vía TanStack Query. Cada sección SHALL exhibir su propio estado de loading (skeleton acotado al espacio que ocupa) y su propio estado de error (mensaje + retry localizados a la sección), sin bloquear el render de las demás.
+`apps/web` SHALL renderizar las secciones de `/activity` (`RecurrenceSuggestionBanner`, `PendingRecurrencesBlock`, `PendingReimbursementsBlock`, `MovementFilters`, `MovementList`) como componentes client que fetchean independientemente vía TanStack Query. Cada sección SHALL exhibir su propio estado de loading (skeleton acotado al espacio que ocupa) y su propio estado de error (mensaje + retry localizados a la sección), sin bloquear el render de las demás.
 
 NO SHALL haber un fetch monolítico server-side que awaitee múltiples queries antes del primer render. Cada `useQuery` se ejecuta tan pronto el componente se monta y muestra resultado en cuanto resuelve.
 
 #### Scenario: Una sección lenta no bloquea las rápidas
 
-- **WHEN** `getMonthSubcategoryBreakdown` (sección del overview) tarda 2s mientras `getPendingRecurrenceInstances` resuelve en 100ms
+- **WHEN** la página de movimientos (sección de la lista) tarda 2s mientras `getPendingRecurrenceInstances` resuelve en 100ms
 - **THEN** la sección de recurrencias pendientes aparece poblada a los 100ms
-- **AND** la sección del overview muestra su skeleton hasta los 2s
+- **AND** la lista muestra su skeleton hasta los 2s
 - **AND** ambas son visibles simultáneamente en la pantalla
 
 #### Scenario: Una sección que falla no derrumba el resto
@@ -3131,23 +3036,23 @@ Los helpers mínimos a definir:
 - **AND** la lista de movimientos NO refetchea (no se creó ningún movimiento)
 - **AND** los breakdowns NO refetchean
 
-#### Scenario: Una mutation desde /transactions deja /dashboard fresco al navegar
+#### Scenario: Una mutation desde /activity deja /dashboard fresco al navegar
 
-- **WHEN** el usuario crea un movimiento desde `/transactions` y luego navega a `/dashboard`
+- **WHEN** el usuario crea un movimiento desde `/activity` y luego navega a `/dashboard`
 - **THEN** el dashboard muestra el balance, el hero y los breakdowns con la data nueva
 - **AND** no es necesario recargar la página manualmente
 
 ### Requirement: El alta y edición de movimientos se presenta como drawer lateral en desktop
 
-El sistema SHALL presentar el formulario de **alta y edición** de movimientos en un drawer lateral derecho que se desliza sobre el contenido actual, sin perder el contexto. El drawer SHALL abrirse en modo **creación** desde todos los entry points del producto (FAB mobile-web, `RegisterMovementButton` del header de `/transactions`, botón "Nuevo movimiento" del header del dashboard en desktop-web, CTA "+ Agregar transacción" del detalle de cuenta, CTA equivalente del detalle de tarjeta y del header de tarjeta, empty state del listado global). El modo edición NO SHALL abrirse desde la fila del listado: el click en una fila navega a la página de **detalle** del movimiento (donde viven reintegros/cuotas), y es el botón "Editar" de ese detalle el que abre el drawer en modo edición. La ruta `/transactions/[txId]/edit` SHALL seguir resolviendo y renderizando el mismo formulario para deep-link y clientes sin JS. **No existe equivalente para el alta** — el alta solo vive en el drawer.
+El sistema SHALL presentar el formulario de **alta y edición** de movimientos en un drawer lateral derecho que se desliza sobre el contenido actual, sin perder el contexto. El drawer SHALL abrirse en modo **creación** desde todos los entry points del producto (FAB mobile-web, `RegisterMovementButton` del header de `/activity`, botón "Nuevo movimiento" del header del dashboard en desktop-web, CTA "+ Agregar transacción" del detalle de cuenta, CTA equivalente del detalle de tarjeta y del header de tarjeta, empty state del listado global). El modo edición NO SHALL abrirse desde la fila del listado: el click en una fila navega a la página de **detalle** del movimiento (donde viven reintegros/cuotas), y es el botón "Editar" de ese detalle el que abre el drawer en modo edición. La ruta `/activity/[txId]/edit` SHALL seguir resolviendo y renderizando el mismo formulario para deep-link y clientes sin JS. **No existe equivalente para el alta** — el alta solo vive en el drawer.
 
 El drawer SHALL tener header fijo, body scrolleable y footer fijo. Al abrir en modo creación, el campo de monto SHALL recibir el foco automáticamente una vez completada la animación de entrada.
 
-La lógica del formulario (estado, validaciones, mutators) SHALL ser la misma para creación y edición — el drawer es una capa de presentación, no una reimplementación. **Solo** la ruta `/transactions/[txId]/edit` (edición) resuelve y renderiza el formulario fuera del drawer; el alta no tiene equivalente.
+La lógica del formulario (estado, validaciones, mutators) SHALL ser la misma para creación y edición — el drawer es una capa de presentación, no una reimplementación. **Solo** la ruta `/activity/[txId]/edit` (edición) resuelve y renderiza el formulario fuera del drawer; el alta no tiene equivalente.
 
 #### Scenario: Abrir el drawer de alta desde el listado
 
-- **WHEN** el usuario, en `/transactions`, activa el FAB de alta o el botón "Registrar movimiento"
+- **WHEN** el usuario, en `/activity`, activa el FAB de alta o el botón "Registrar movimiento"
 - **THEN** el drawer entra desde la derecha sobre el listado
 - **AND** el listado permanece visible detrás del scrim
 - **AND** el campo de monto toma el foco al terminar la animación
@@ -3168,7 +3073,7 @@ La lógica del formulario (estado, validaciones, mutators) SHALL ser la misma pa
 
 #### Scenario: La ruta de edición sigue funcionando
 
-- **WHEN** el usuario navega directamente a `/transactions/[txId]/edit`
+- **WHEN** el usuario navega directamente a `/activity/[txId]/edit`
 - **THEN** el formulario se renderiza (en página) con la misma lógica que el drawer
 
 ### Requirement: El monto es el elemento hero del drawer con formato AR en vivo y color por tipo
@@ -3299,7 +3204,7 @@ El sistema SHALL alojar el estado, las cascadas (tab → cuentas elegibles / mon
 
 Las mutaciones que orquestan varias filas o tablas con rollback (`registerInstallments`, `registerCardPurchase`, `createRecurrenceFromMovement`) SHALL vivir en `@grana/transactions-mutations` como funciones puras que reciben un cliente de datos ya autenticado y un input ya validado, devolviendo `{ ok, formError?, fieldErrors?, id?/parentId? }`.
 
-Las **thin mutations** (creates/updates simples: `createIncome`, `createExpense`, `createTransfer`, `createAdjustment`, `createExchange`, `updateTransaction`, `updateTransfer`, `updateAdjustment`, `updateExchange`, `updateInstallmentParent`) SHALL vivir también en `@grana/transactions-mutations` como funciones isomórficas con la **misma frontera** que los orquestadores: reciben un cliente de datos **ya autenticado** (más el `userId` resuelto) y un input **ya validado**, devuelven `{ ok, id?, formError?, fieldErrors? }`, y NO SHALL redeclararse inline en cada plataforma. El pre-check de moneda activa (`verifyActiveCurrency`) SHALL acompañarlas en el package (lógica de dominio reusable). Auth (`getAuthenticatedUserId` / `getUserId()` del cliente de datos) y cache invalidation (`revalidatePath` en web / TanStack en mobile) SHALL quedar en el shell de cada plataforma — ni el orquestador ni la thin mutation conocen ninguno de los dos. Web SHALL consumir las thin mutations vía wrappers thin (validate + auth + delegate + `revalidateAfterMovementMutation`), preservando la firma pública de las server actions y los query keys previos; el comportamiento de `/transactions` y de los call-sites de alta/edición SHALL ser idéntico.
+Las **thin mutations** (creates/updates simples: `createIncome`, `createExpense`, `createTransfer`, `createAdjustment`, `createExchange`, `updateTransaction`, `updateTransfer`, `updateAdjustment`, `updateExchange`, `updateInstallmentParent`) SHALL vivir también en `@grana/transactions-mutations` como funciones isomórficas con la **misma frontera** que los orquestadores: reciben un cliente de datos **ya autenticado** (más el `userId` resuelto) y un input **ya validado**, devuelven `{ ok, id?, formError?, fieldErrors? }`, y NO SHALL redeclararse inline en cada plataforma. El pre-check de moneda activa (`verifyActiveCurrency`) SHALL acompañarlas en el package (lógica de dominio reusable). Auth (`getAuthenticatedUserId` / `getUserId()` del cliente de datos) y cache invalidation (`revalidatePath` en web / TanStack en mobile) SHALL quedar en el shell de cada plataforma — ni el orquestador ni la thin mutation conocen ninguno de los dos. Web SHALL consumir las thin mutations vía wrappers thin (validate + auth + delegate + `revalidateAfterMovementMutation`), preservando la firma pública de las server actions y los query keys previos; el comportamiento de `/activity` y de los call-sites de alta/edición SHALL ser idéntico.
 
 #### Scenario: Web binde el hook a sus server actions
 
@@ -3325,7 +3230,7 @@ Las **thin mutations** (creates/updates simples: `createIncome`, `createExpense`
 - **WHEN** web y mobile registran o editan un movimiento simple (ingreso, gasto, transferencia, ajuste, cambio de moneda)
 - **THEN** ambas plataformas invocan la misma función de `@grana/transactions-mutations` pasando su propio cliente autenticado y el input ya validado
 - **AND** la server action web es un wrapper thin (validate + auth + delegate + revalidate) sin lógica de insert propia
-- **AND** el comportamiento de `/transactions` y de los call-sites de alta/edición web no cambia
+- **AND** el comportamiento de `/activity` y de los call-sites de alta/edición web no cambia
 
 #### Scenario: El contrato `Mutators` es un drift detector
 
@@ -3337,7 +3242,7 @@ Las **thin mutations** (creates/updates simples: `createIncome`, `createExpense`
 
 El sistema SHALL montar `<MovementDrawerLoader>` adentro del `<AppShell>` envolviendo el slot `{children}` de las rutas autenticadas `(app)`. El loader SHALL cargar `accounts`, `categories` y `household` vía TanStack Query, deduplicadas con los demás consumers vía `QUERY_KEYS`, y SHALL montar `<MovementDrawerProvider>` cuando las tres queries resuelven; mientras tanto SHALL renderizar `children` sin el provider (los consumers de `useMovementDrawer()` reciben `null` y los CTAs aplican su convención de cold-load).
 
-Mountar el loader a este nivel SHALL hacer al drawer accesible desde cualquier ruta `(app)` (dashboard, accounts, cards, transactions, settings, shared, etc.), no solo desde `/transactions/*`. Sidebar, top-bar mobile y el menú-drawer mobile SHALL permanecer como peers del slot `{children}` dentro de `AppShell`, **fuera** del wrap del `MovementDrawerLoader`: la chrome no SHALL consumir el provider y NO SHALL ofrecer CTAs de alta de movimiento.
+Mountar el loader a este nivel SHALL hacer al drawer accesible desde cualquier ruta `(app)` (dashboard, accounts, cards, transactions, settings, shared, etc.), no solo desde `/activity/*`. Sidebar, top-bar mobile y el menú-drawer mobile SHALL permanecer como peers del slot `{children}` dentro de `AppShell`, **fuera** del wrap del `MovementDrawerLoader`: la chrome no SHALL consumir el provider y NO SHALL ofrecer CTAs de alta de movimiento.
 
 El loader NO SHALL re-mountar al cambiar de ruta dentro de `(app)`: como vive en `AppShell` (un componente client persistente del layout group), las queries cargadas se mantienen en cache de TanStack entre navegaciones.
 
@@ -3369,11 +3274,11 @@ El loader NO SHALL re-mountar al cambiar de ruta dentro de `(app)`: como vive en
 
 - **WHEN** el usuario hace un cold-load de cualquier ruta `(app)` (ej. `/settings`)
 - **THEN** las queries `accounts`, `categories` y `household` se disparan al primer paint del layout
-- **AND** se deduplican con cualquier otro consumer de los mismos `QUERY_KEYS` (ej. `TransactionsHeader` en `/transactions`)
+- **AND** se deduplican con cualquier otro consumer de los mismos `QUERY_KEYS` (ej. `TransactionsHeader` en `/activity`)
 
 #### Scenario: El loader no re-monta al cambiar de ruta
 
-- **WHEN** el usuario navega entre `/dashboard`, `/accounts`, `/transactions` y otras rutas `(app)` dentro de la misma sesión
+- **WHEN** el usuario navega entre `/dashboard`, `/accounts`, `/activity` y otras rutas `(app)` dentro de la misma sesión
 - **THEN** `MovementDrawerLoader` no se re-monta (vive en `AppShell`, persistente en el layout group)
 - **AND** las queries `accounts/categories/household` no se re-disparan (cache de TanStack las sirve)
 
@@ -3385,7 +3290,7 @@ El loader NO SHALL re-mountar al cambiar de ruta dentro de `(app)`: como vive en
 
 ### Requirement: El detalle de cuenta inyecta una fila sintética "Saldo inicial" en su listado
 
-El listado de movimientos del detalle de cuenta (`/accounts/[id]`) SHALL inyectar una fila sintética **"Saldo inicial"** por cada moneda activa de la cuenta cuyo `initial_balance != 0`. Esta fila NO es una transacción — no existe como row en `transactions`, no se persiste, no se replica en el módulo global `/transactions`, y NO SHALL aparecer en ninguna otra pantalla.
+El listado de movimientos del detalle de cuenta (`/accounts/[id]`) SHALL inyectar una fila sintética **"Saldo inicial"** por cada moneda activa de la cuenta cuyo `initial_balance != 0`. Esta fila NO es una transacción — no existe como row en `transactions`, no se persiste, no se replica en el módulo global `/activity`, y NO SHALL aparecer en ninguna otra pantalla.
 
 La fila SHALL renderizarse usando el contrato funcional `Movimiento` reutilizando la variante de `adjustment` (mismo grouping, mismas reglas de filtros y orden cronológico del listado), con `description = "Saldo inicial"` (label leído del catálogo i18n), `amount = |initial_balance|`, `sign = '+'` si `initial_balance > 0` o `'-'` si `initial_balance < 0`, y `currency_code` igual a la moneda de origen.
 
@@ -3413,9 +3318,9 @@ El running balance del listado scoped a cuenta SHALL incluir la fila "Saldo inic
 - **WHEN** el usuario abre `/accounts/[id]` de una cuenta cuya ARS tiene `initial_balance = 50000` y USD `initial_balance = 200`
 - **THEN** el listado muestra dos filas "Saldo inicial" — una por moneda — cada una con su monto, signo y fecha derivados de su `account_currency` correspondiente
 
-#### Scenario: La fila no aparece en el listado global de Movimientos
+#### Scenario: La fila no aparece en el listado global de Actividad
 
-- **WHEN** el usuario abre `/transactions`
+- **WHEN** el usuario abre `/activity`
 - **THEN** ninguna fila "Saldo inicial" aparece en el listado
 - **AND** los filtros por cuenta, categoría, moneda y rango de monto operan sin tener que excluir la fila (nunca está presente)
 
@@ -3527,7 +3432,7 @@ Copy de referencia (canon español):
 
 ### Requirement: El detalle de una regla recurrente usa vista read-only + edición en drawer
 
-El sistema SHALL exponer la pantalla de detalle de una regla recurrente (`/transactions/recurring/[id]`) con el mismo lenguaje de interacción que el detalle de un movimiento (`/transactions/[txId]`): una **vista de solo lectura** del resumen de la regla por defecto, con las acciones en el header y la edición en un drawer. La pantalla NO SHALL abrir en modo edición.
+El sistema SHALL exponer la pantalla de detalle de una regla recurrente (`/activity/recurring/[id]`) con el mismo lenguaje de interacción que el detalle de un movimiento (`/activity/[txId]`): una **vista de solo lectura** del resumen de la regla por defecto, con las acciones en el header y la edición en un drawer. La pantalla NO SHALL abrir en modo edición.
 
 La vista read-only SHALL mostrar el monto como protagonista junto al tipo y, en filas de metadatos, la frecuencia, la cuenta (o cuenta → destino en transferencias), la categoría cuando aplique, la próxima fecha y la fecha de fin cuando exista. La lista de instancias generadas (`RecurrenceInstancesList`) SHALL mantenerse debajo del resumen.
 
@@ -3553,7 +3458,7 @@ Esta pantalla NO SHALL introducir mutaciones nuevas: reusa las operaciones exist
 
 #### Scenario: La pantalla abre en modo lectura
 
-- **WHEN** el usuario abre `/transactions/recurring/[id]`
+- **WHEN** el usuario abre `/activity/recurring/[id]`
 - **THEN** ve el resumen de la regla en modo solo lectura (monto, frecuencia, cuenta, categoría, próxima fecha y fin si aplica)
 - **AND** no hay un formulario de edición visible por defecto
 
@@ -3575,7 +3480,7 @@ Esta pantalla NO SHALL introducir mutaciones nuevas: reusa las operaciones exist
 
 - **WHEN** el usuario activa la acción Eliminar en el header
 - **THEN** el sistema muestra un diálogo de confirmación con copy contextual de la regla
-- **AND** al confirmar, la regla se elimina/desactiva y el usuario vuelve a `/transactions/recurring`
+- **AND** al confirmar, la regla se elimina/desactiva y el usuario vuelve a `/activity/recurring`
 - **AND** al cancelar, no se realiza ninguna mutación
 
 #### Scenario: Las instancias generadas se mantienen visibles
@@ -3629,16 +3534,17 @@ Esta pantalla NO SHALL introducir mutaciones nuevas: reusa las operaciones exist
 - **AND** la pregunta no menciona meses ni períodos, porque esta regla no tiene ninguno
 
 ### Requirement: El listado global permite mostrar u ocultar los movimientos compartidos
+El módulo global de movimientos SHALL ofrecer, en **ambas plataformas**, un control en la toolbar (un botón, junto a búsqueda/filtros) que muestra u oculta los movimientos compartidos (`is_shared = true`). Por defecto el control SHALL estar **encendido** (compartidos visibles). Cuando el usuario lo apaga, el listado SHALL consultar únicamente movimientos no compartidos.
 
-El módulo global de movimientos SHALL ofrecer un control en la toolbar (un botón, junto a búsqueda/filtros) que muestra u oculta los movimientos compartidos (`is_shared = true`). Por defecto el control SHALL estar **encendido** (compartidos visibles). Cuando el usuario lo apaga, el listado SHALL consultar únicamente movimientos no compartidos.
+A diferencia del resto de los filtros —que viven en React state y se resetean al recargar—, esta preferencia SHALL **persistir por usuario** entre sesiones y recargas (en web en el navegador; en nativo en el dispositivo, y sobrevive a cerrar la app): si el usuario la apaga, SHALL permanecer apagada hasta que el usuario la vuelva a encender. El control NO SHALL mostrarse como chip removible ni contar en el contador de "Filtros".
 
-A diferencia del resto de los filtros —que viven en React state y se resetean al recargar—, esta preferencia SHALL **persistir por usuario** entre sesiones y recargas: si el usuario la apaga, SHALL permanecer apagada hasta que el usuario la vuelva a encender. El control NO SHALL mostrarse como chip removible ni contar en el contador de "Filtros".
+**El filtro «Compartido» prevalece sobre esta preferencia.** Mientras «Compartido» está activo —puesto a mano o recibido al entrar—, la lista SHALL mostrar los compartidos aunque la preferencia esté apagada, y la preferencia guardada NO SHALL modificarse: al quitar el filtro, la lista vuelve a respetarla. Pedir «solo compartidos» y «sin compartidos» a la vez nunca SHALL producir una lista vacía.
 
 El filtrado SHALL aplicarse en la consulta paginada (RPC), no descartando filas en cliente, para preservar paginación y conteos.
 
 #### Scenario: Por defecto los compartidos se muestran
 
-- **WHEN** un usuario abre `/transactions` por primera vez (sin preferencia guardada)
+- **WHEN** un usuario abre `/activity` por primera vez (sin preferencia guardada)
 - **THEN** el control de visibilidad de compartidos está encendido
 - **AND** el listado incluye tanto movimientos propios como compartidos
 
@@ -3654,6 +3560,11 @@ El filtrado SHALL aplicarse en la consulta paginada (RPC), no descartando filas 
 - **THEN** el control sigue apagado y los compartidos siguen ocultos
 - **AND** permanece así hasta que el usuario lo vuelva a encender
 
+#### Scenario: La preferencia sobrevive a cerrar la app (mobile)
+
+- **WHEN** el usuario apagó el control en la app nativa, cerró la app y la vuelve a abrir
+- **THEN** el control sigue apagado y los compartidos siguen ocultos en Actividad
+
 #### Scenario: Volver a mostrar compartidos
 
 - **WHEN** el usuario enciende nuevamente el control
@@ -3666,15 +3577,21 @@ El filtrado SHALL aplicarse en la consulta paginada (RPC), no descartando filas 
 - **THEN** no aparece como chip removible bajo la barra ni incrementa el contador del botón "Filtros"
 - **AND** su estado se refleja en el propio botón de la toolbar
 
-### Requirement: La tab Movimientos de mobile muestra el feed global navegable por mes
+#### Scenario: Llegar desde Hogar con los compartidos ocultos
 
-La pestaña primaria **Movimientos** de la app mobile SHALL renderizar el feed global de movimientos del usuario, navegable por mes y **acotable por filtros**, como thin consumer del read compartido `getGlobalMovementsPage` de `@grana/transactions`.
+- **WHEN** el usuario tiene los compartidos ocultos y llega a Actividad desde «Ver todos» de Hogar
+- **THEN** la lista muestra los movimientos compartidos del mes
+- **AND** al quitar el chip «Compartido» la lista vuelve a ocultarlos, porque la preferencia sigue apagada
 
-La pantalla SHALL mostrar, desde el primer frame, el chrome siempre visible: el `PageHeader` nativo (navy) con el título de la sección y el acceso a recurrencias, y un **selector de mes** (el `MonthNavigator` compartido, con controles prev / ‹mes› / next). El mes inicial SHALL ser el mes actual (`monthOf(getTodayAR())`). Cambiar de mes SHALL recargar el feed de ese mes y resetear la paginación.
+### Requirement: La tab Actividad de mobile muestra el feed global acotado por fechas
 
-La lista SHALL reusar los primitivos nativos `MovementList` / `MovementRow` (`apps/mobile/components/movements/`), renderizando las filas del feed agrupadas por fecha. El estado de mes del feed SHALL ser **independiente** del mes del dashboard (navegar uno no mueve el otro).
+La pestaña primaria **Actividad** de la app mobile SHALL renderizar el feed global de movimientos del usuario, acotado por las fechas Desde/Hasta y **por filtros**, como thin consumer del read compartido `getGlobalMovementsPage` de `@grana/transactions`.
 
-**Barra de filtros.** La pantalla SHALL ofrecer, bajo el selector de mes: una **búsqueda de texto libre** (input inline que se despliega desde un botón de ícono), una **hoja de filtros** (`MovementFiltersSheet`) con tipo, cuenta, categoría, subcategoría, moneda y rango de monto, y los **chips de filtro activos removibles**. Los accesos a la búsqueda y a la hoja SHALL ser botones de ícono de 36px alineados a la derecha (`ToolbarIconButton`), los mismos que la web dibuja sobre su listado. El botón que abre la hoja SHALL mostrar el conteo de filtros de contenido activos; ese conteo SHALL **excluir el mes y la búsqueda**, que tienen sus propios controles. El **filtro de cuenta** SHALL ofrecerse sólo cuando hay dos o más cuentas que desambiguar.
+La pantalla SHALL mostrar, desde el primer frame, el chrome siempre visible: el `PageHeader` nativo (navy) con el título de la sección, sin acciones. NO SHALL haber selector de mes: el período son las fechas **Desde/Hasta** de la hoja de filtros, que al entrar valen del primer al último día del mes actual (`getTodayAR()`), salvo que la dirección traiga otro mes. Cambiar las fechas SHALL recargar el feed y resetear la paginación.
+
+La lista SHALL reusar los primitivos nativos `MovementList` / `MovementRow` (`apps/mobile/components/movements/`), renderizando las filas del feed agrupadas por fecha. Las fechas del feed SHALL ser **independientes** del mes del dashboard (cambiar uno no mueve el otro).
+
+**Barra de filtros.** La pantalla SHALL ofrecer, debajo de los avisos (sugerencia de recurrencia, vencimientos por revisar, reintegros a confirmar), la misma barra que la web: **búsqueda de texto libre** (input inline que se despliega desde un botón de ícono), **Recurrencias**, **Mostrar/ocultar compartidos** y la **hoja de filtros** (`MovementFiltersSheet`) con fechas Desde/Hasta, tipo, cuenta, categoría, subcategoría, moneda y rango de monto; debajo, los **chips de filtro activos removibles**. Los accesos SHALL ser botones de ícono de 36px alineados a la derecha (`ToolbarIconButton`), los mismos que la web dibuja sobre su listado. El botón que abre la hoja SHALL mostrar el conteo de filtros activos; ese conteo **incluye las fechas** y **excluye la búsqueda**, que tiene su propio control. El **filtro de cuenta** SHALL ofrecerse sólo cuando hay dos o más cuentas que desambiguar.
 
 **Los filtros SHALL resolverse en la base, no en memoria.** El estado de filtros SHALL proyectarse al contrato `MovementFilters` y viajar a la RPC `get_movements_page`; la pantalla NO SHALL filtrar las filas ya recibidas. La razón es de corrección, no de performance: el feed pagina, de modo que un filtro aplicado sobre la página cargada devolvería las coincidencias **de esa página** en vez de las del mes, y `hasMore` dejaría de describir el conjunto que el usuario está viendo. Esta es la diferencia de diseño con el toolbar del detalle de cuenta, que sí filtra en memoria porque tiene el historial completo de la cuenta cargado (ver la spec de `accounts`); las dos superficies comparten la hoja de filtros, no la forma de aplicarlos.
 
@@ -3684,31 +3601,32 @@ La lista SHALL reusar los primitivos nativos `MovementList` / `MovementRow` (`ap
 
 **La búsqueda del feed SHALL matchear el set canónico** definido en el requirement "Los campos buscables de la búsqueda de movimientos son un set único", resuelto por la RPC `get_movements_page`. El resultado SHALL coincidir con el del detalle de cuenta para la misma query: las dos superficies difieren en **dónde** corre el filtro (base vs. memoria), no en **qué** campos matchea.
 
-La paginación SHALL seguir el patrón limit+1 lookahead que el read expone (`{ movements, hasMore, nextLimit }`): mientras `hasMore`, la pantalla SHALL ofrecer una acción "cargar más" que sube el límite hasta `MAX_MOVEMENTS_LIMIT`, respetando los filtros activos. **Cualquier** cambio de filtro —mes, búsqueda, tipo, cuenta, categoría, subcategoría, moneda, rango de monto, o limpiar— SHALL resetear el límite a `DEFAULT_MOVEMENTS_LIMIT`, no sólo el cambio de mes. El reset y el cambio de filtro SHALL ocurrir en una sola actualización de estado, para que no se dispare un fetch intermedio con el filtro nuevo y el límite viejo.
+La paginación SHALL seguir el patrón limit+1 lookahead que el read expone (`{ movements, hasMore, nextLimit }`): mientras `hasMore`, la pantalla SHALL ofrecer una acción "cargar más" que sube el límite hasta `MAX_MOVEMENTS_LIMIT`, respetando los filtros activos. **Cualquier** cambio de filtro —fechas, búsqueda, tipo, cuenta, categoría, subcategoría, moneda, rango de monto, o limpiar— SHALL resetear el límite a `DEFAULT_MOVEMENTS_LIMIT`, no sólo el cambio de mes. El reset y el cambio de filtro SHALL ocurrir en una sola actualización de estado, para que no se dispare un fetch intermedio con el filtro nuevo y el límite viejo.
 
 Cuando la lista queda vacía, la pantalla SHALL mostrar un empty-state con **tres** variantes:
 
 1. **Sin resultados** — hay filtros de contenido o búsqueda activos. SHALL ofrecer una acción para limpiarlos.
 2. **Bienvenida** — no hay filtros activos y el usuario no tiene ningún movimiento (`hasAnyTransaction === false`).
-3. **Mes vacío** — no hay filtros activos, el usuario tiene historial en otros meses y este mes está vacío.
+3. **Mes vacío** — las fechas cubren exactamente un mes, no hay otros filtros activos, el usuario tiene historial en otros meses y ese mes está vacío.
 
 El discriminador SHALL resolverse sin I/O adicional: la presencia de filtros activos se evalúa primero, y sólo si no los hay se consulta `hasAnyTransaction`. Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`, sin agregar keys nuevas.
 
-Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/transactions/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El `QuickAddFab` está **habilitado** (alta de movimiento, ver su requirement). El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. Los **bloques de pendientes** (recurrencias y reintegros) SÍ se renderizan sobre la lista, cada uno especificado en su propio requirement.
+Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/activity/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El `QuickAddFab` está **habilitado** (alta de movimiento, ver su requirement). El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. Los **bloques de pendientes** (recurrencias y reintegros) SÍ se renderizan sobre la lista, cada uno especificado en su propio requirement.
 
 El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS path que web (sin cambios de datos, API ni RLS).
 
-#### Scenario: La tab Movimientos renderiza el feed del mes actual
+#### Scenario: La tab Actividad renderiza el feed del mes actual
 
-- **WHEN** el usuario abre la pestaña Movimientos
-- **THEN** ve el `PageHeader` + el selector de mes posicionado en el mes actual desde el primer frame
-- **AND** ve la lista de movimientos de ese mes agrupada por fecha usando `MovementList`/`MovementRow` nativos
-- **AND** el read se resuelve vía `getGlobalMovementsPage(supabase, { filters: { month } })` de `@grana/transactions`
+- **WHEN** el usuario abre la pestaña Actividad
+- **THEN** ve el `PageHeader` y la barra desde el primer frame, sin selector de mes
+- **AND** las fechas Desde/Hasta valen del primer al último día del mes actual, con su chip activo
+- **AND** ve la lista de movimientos de esas fechas agrupada por fecha usando `MovementList`/`MovementRow` nativos
+- **AND** el read se resuelve vía `getGlobalMovementsPage(supabase, { filters: { from, to } })` de `@grana/transactions`
 
-#### Scenario: Navegar entre meses recarga el feed
+#### Scenario: Cambiar las fechas recarga el feed
 
-- **WHEN** el usuario toca prev/next en el selector de mes
-- **THEN** el feed se recarga con los movimientos del nuevo mes (`shiftMonth`)
+- **WHEN** el usuario cambia las fechas Desde/Hasta en la hoja de filtros
+- **THEN** el feed se recarga con los movimientos de esas fechas
 - **AND** el límite de paginación se resetea a `DEFAULT_MOVEMENTS_LIMIT`
 - **AND** el mes del dashboard no se ve afectado
 
@@ -3731,11 +3649,11 @@ El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS pat
 - **THEN** la lista sube el límite a `nextLimit` (tope `MAX_MOVEMENTS_LIMIT`) y las filas adicionales cumplen los mismos filtros
 - **AND** `hasMore` describe el conjunto filtrado, no el mes completo
 
-#### Scenario: El conteo de "Filtros" excluye mes y búsqueda
+#### Scenario: El conteo de "Filtros" incluye las fechas y excluye la búsqueda
 
-- **WHEN** el usuario tiene seleccionado un mes distinto del actual y un texto de búsqueda, sin filtros de contenido
-- **THEN** el botón que abre la hoja no muestra conteo
-- **AND** al aplicar además un filtro de tipo y uno de moneda, el conteo muestra 2
+- **WHEN** el usuario tiene las fechas del mes actual y un texto de búsqueda, sin filtros de contenido
+- **THEN** el botón que abre la hoja muestra 1
+- **AND** al aplicar además un filtro de tipo y uno de moneda, el conteo muestra 3
 
 #### Scenario: El filtro de cuenta aparece sólo con dos o más cuentas
 
@@ -3757,7 +3675,7 @@ El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS pat
 
 #### Scenario: Empty-state distingue usuario nuevo de mes vacío
 
-- **WHEN** el mes seleccionado no tiene movimientos y no hay filtros de contenido ni búsqueda activos
+- **WHEN** las fechas cubren exactamente un mes sin movimientos y no hay otros filtros ni búsqueda activos
 - **THEN** si el usuario no tiene ningún movimiento en ningún mes (`hasAnyTransaction === false`), la pantalla muestra el copy de bienvenida
 - **AND** si tiene historial en otros meses, muestra el copy de mes-vacío
 - **AND** los tres copies se leen del catálogo compartido `@grana/i18n-messages`
@@ -3778,8 +3696,8 @@ El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS pat
 
 #### Scenario: Tocar una fila del feed abre el detalle
 
-- **WHEN** el usuario toca una fila del feed de Movimientos
-- **THEN** navega al detalle `/transactions/[txId]` de ese movimiento, pasando el contexto de origen (`?from=…`) para resolver el back
+- **WHEN** el usuario toca una fila del feed de Actividad
+- **THEN** navega al detalle `/activity/[txId]` de ese movimiento, pasando el contexto de origen (`?from=…`) para resolver el back
 - **AND** el feed no renderiza breakdown por categoría
 
 ### Requirement: Las opciones de filtro de movimientos viven en `@grana/transactions`
@@ -3802,9 +3720,9 @@ El package SHALL resolver por sí mismo el `select` de subcategorías en vez de 
 - **THEN** reciben la misma forma de datos y las mismas opciones que antes
 - **AND** sus imports y sus `queryKey` de TanStack quedan sin cambios
 
-### Requirement: La app nativa expone la pantalla de alta de movimiento `/transactions/new`
+### Requirement: La app nativa expone la pantalla de alta de movimiento `/activity/new`
 
-La app nativa SHALL exponer una pantalla full-screen `/transactions/new` para **registrar** un movimiento, como thin consumer del hook `useMovementForm` de `@grana/movement-form`. La pantalla SHALL montar el hook pasándole: las cuentas del usuario proyectadas a `MovementFormAccount`, el árbol de categorías (`getAllCategories`), el hogar (`getHousehold`, cuando exista), `today: getTodayAR()`, una `translate` wire al i18n mobile, y un objeto `Mutators` nativo. La JSX SHALL ser RN idiomática sobre los primitivos existentes (`PageHeader`, `Segmented`, `MoneyAmountInput`, `DateField`, `SelectField`/`SelectSheet`, `Switch`, `FormError`), con la chrome (`PageHeader` + CTA) visible desde el primer paint.
+La app nativa SHALL exponer una pantalla full-screen `/activity/new` para **registrar** un movimiento, como thin consumer del hook `useMovementForm` de `@grana/movement-form`. La pantalla SHALL montar el hook pasándole: las cuentas del usuario proyectadas a `MovementFormAccount`, el árbol de categorías (`getAllCategories`), el hogar (`getHousehold`, cuando exista), `today: getTodayAR()`, una `translate` wire al i18n mobile, y un objeto `Mutators` nativo. La JSX SHALL ser RN idiomática sobre los primitivos existentes (`PageHeader`, `Segmented`, `MoneyAmountInput`, `DateField`, `SelectField`/`SelectSheet`, `Switch`, `FormError`), con la chrome (`PageHeader` + CTA) visible desde el primer paint.
 
 La selección de **cuenta** y **categoría** SHALL renderizarse con el picker `SelectField` + `SelectSheet` (un trigger-row compacto que muestra la selección actual —avatar + nombre, o placeholder— y abre un `formSheet` modal con la lista), NO como listas de filas inline. El picker NO SHALL incluir buscador (paridad con web). La selección de categoría SHALL drillear **un nivel** dentro del mismo sheet, espejo del web: nivel de categorías (las que tienen subcategorías abren el drill; las que no, se seleccionan directo) → nivel drilleado con "volver", "Toda la categoría" y las subcategorías. El trigger de categoría SHALL mostrar `Categoría › Subcategoría` cuando hay subcategoría elegida.
 
@@ -3895,7 +3813,7 @@ Al guardar con éxito, `onSuccess` SHALL navegar de vuelta al feed y `onMutation
 
 #### Scenario: La chrome de la pantalla de alta está visible desde el primer paint
 
-- **WHEN** la pantalla `/transactions/new` hace cold-load y aún resuelve `accounts`/`categories`/`household`
+- **WHEN** la pantalla `/activity/new` hace cold-load y aún resuelve `accounts`/`categories`/`household`
 - **THEN** el `PageHeader` (back + título) y el CTA de guardar ya están presentes (el CTA deshabilitado hasta que el form está listo)
 - **AND** la carga no se cubre con un skeleton que tape la chrome
 
@@ -3991,9 +3909,9 @@ La cuenta nueva SHALL ser una cuenta de débito (efectivo o banco, no de crédit
 - **WHEN** el usuario intenta mover el pago a una cuenta que no tiene la moneda del pago activa
 - **THEN** el sistema rechaza el cambio y no altera la cuenta del pago
 
-### Requirement: La app nativa expone el detalle de movimiento `/transactions/[txId]`
+### Requirement: La app nativa expone el detalle de movimiento `/activity/[txId]`
 
-La app nativa SHALL exponer una pantalla de detalle `/transactions/[txId]` para cada movimiento. La pantalla SHALL ser thin consumer de los reads del grafo de la transacción extraídos a `@grana/transactions` (`getTransactionDetail`, `getInstallmentFamily`, `getReimbursementsForExpense`) más el mirror thin de `getMovementSharedInfo` en mobile, y SHALL reusar los VMs/tono compartidos (`toFinancialMovement`, `resolveMovementView`, `Tone`) y las keys `transactions.detail.*` de `@grana/i18n-messages` (cero i18n nuevo).
+La app nativa SHALL exponer una pantalla de detalle `/activity/[txId]` para cada movimiento. La pantalla SHALL ser thin consumer de los reads del grafo de la transacción extraídos a `@grana/transactions` (`getTransactionDetail`, `getInstallmentFamily`, `getReimbursementsForExpense`) más el mirror thin de `getMovementSharedInfo` en mobile, y SHALL reusar los VMs/tono compartidos (`toFinancialMovement`, `resolveMovementView`, `Tone`) y las keys `transactions.detail.*` de `@grana/i18n-messages` (cero i18n nuevo).
 
 Los reads del grafo de la transacción SHALL vivir en `@grana/transactions` como isomórficos (`GranaDbClient`), reusando `TRANSACTION_SELECT` / `attachLinkedExpenses` ya compartidos; **web SHALL consumirlos desde el package** (una sola implementación, sin cambio de comportamiento — los tests web siguen verdes). El read mobile SHALL usar el mismo camino que web, con el pase de la sesión y RLS; el detalle es **legible cross-user** (un movimiento compartido lo ven ambos miembros del hogar).
 
@@ -4003,14 +3921,14 @@ El **hero** SHALL mostrar: banda tintada por el **tono del tipo** (gasto → ter
 
 Los **tiles core por tipo** SHALL incluir: **medio de pago** (nombre + tipo de cuenta, NUNCA número de tarjeta), **progreso de cuotas** (barra pagadas/restantes + próxima/fin) para compras en cuotas, **flujo de transferencia/cambio** (origen → destino) con el callout "no cuenta como gasto ni ingreso", **reintegro-neto** (pagaste + reintegro = costo neto, con el gasto vinculado **tappable** a su detalle), **reparto compartido** ("Te toca pagar" + "Dividido entre", sin badge de liquidación) y **descripción**. El detalle SHALL mostrar un estado sólo cuando informa algo real (*Reintegrado* / *Completada* / *Acreditado*).
 
-El detalle SHALL exponer las afordancias de **editar** y **borrar** el movimiento, gateadas por permiso: SHALL calcular `canManage` (= el usuario actual es el dueño/pagador), `canEdit` (`canManage` && cuenta resoluble && no es cuota hija — un consumo con `status='paid'` **SÍ** es editable: conserva categoría y descripción, ver el requirement "El usuario puede editar una transacción") y `canDelete` (`canManage` && cuenta resoluble && sin `parent_id` && `status !== 'paid'`), con las mismas reglas que el detalle web. Un movimiento compartido pagado por el **otro** miembro SHALL ser legible pero NO editable ni borrable (las acciones se ocultan). La acción **Editar** SHALL navegar a `/transactions/[txId]/edit`; la acción **Borrar** SHALL confirmar de forma destructiva antes de ejecutar (ver el requirement de edición/borrado).
+El detalle SHALL exponer las afordancias de **editar** y **borrar** el movimiento, gateadas por permiso: SHALL calcular `canManage` (= el usuario actual es el dueño/pagador), `canEdit` (`canManage` && cuenta resoluble && no es cuota hija — un consumo con `status='paid'` **SÍ** es editable: conserva categoría y descripción, ver el requirement "El usuario puede editar una transacción") y `canDelete` (`canManage` && cuenta resoluble && sin `parent_id` && `status !== 'paid'`), con las mismas reglas que el detalle web. Un movimiento compartido pagado por el **otro** miembro SHALL ser legible pero NO editable ni borrable (las acciones se ocultan). La acción **Editar** SHALL navegar a `/activity/[txId]/edit`; la acción **Borrar** SHALL confirmar de forma destructiva antes de ejecutar (ver el requirement de edición/borrado).
 
 Los tiles de **contexto** que requieren reads adicionales — **"Peso en el mes"** (breakdown del mes), **recurrencia** (tile + historial + banner) y **composición de pago de resumen** — quedan **fuera de este alcance**; la pantalla SHALL omitirlos sin romper para esos kinds.
 
 #### Scenario: Tocar una fila abre el detalle
 
 - **WHEN** el usuario toca una fila del feed de un gasto categorizado en una cuenta cash
-- **THEN** navega a `/transactions/[txId]` y ve el hero con tono gasto (terracotta), monto con signo `−`, ícono de categoría tintado, título, línea de contexto y los chips fecha · medio · categoría · subcategoría
+- **THEN** navega a `/activity/[txId]` y ve el hero con tono gasto (terracotta), monto con signo `−`, ícono de categoría tintado, título, línea de contexto y los chips fecha · medio · categoría · subcategoría
 - **AND** la grilla muestra los tiles "Medio de pago" y "Descripción" (si la tiene)
 - **AND** el back resuelve al destino que indica `?from=` o, por defecto, al feed
 
@@ -4040,7 +3958,7 @@ Los tiles de **contexto** que requieren reads adicionales — **"Peso en el mes"
 
 #### Scenario: El topbar del detalle está visible desde el primer paint
 
-- **WHEN** la pantalla `/transactions/[txId]` hace cold-load y aún resuelve el read del detalle
+- **WHEN** la pantalla `/activity/[txId]` hace cold-load y aún resuelve el read del detalle
 - **THEN** el `PageHeader` (back + título) ya está presente
 - **AND** la carga no se cubre con un skeleton que tape el topbar
 
@@ -4054,7 +3972,7 @@ Los tiles de **contexto** que requieren reads adicionales — **"Peso en el mes"
 
 La app nativa SHALL permitir **editar** y **borrar** un movimiento desde el detalle, reusando la capa compartida: la edición SHALL usar `useMovementForm` en modo edición (`edit: MovementEditContext`) con el mismo `submitEdit()` y los mismos `update*` mutators ya bindeados en mobile; el borrado SHALL usar un thin `deleteTransaction(supabase, userId, id)` compartido en `@grana/transactions-mutations`, consumido por **web y mobile** (una sola implementación de los guards). **Cero i18n nuevo**: las acciones y los warnings de borrado ya viven en `@grana/i18n-messages`.
 
-**Edición.** La app SHALL exponer una pantalla `/transactions/[txId]/edit` que arma el `MovementEditContext` vía un mirror mobile de `buildMovementEditContext` (mismos reads del detalle + `getEditableFields` puro/compartido) y renderiza el `MovementForm` en modo edición. En modo edición el form SHALL: ocultar el selector de tipo (el tipo es inmutable); mostrar **filas de contexto read-only** (tipo · moneda · cuenta(s)) con caption de "no editable"; y **gatear cada campo** por `editableFields` — monto/fecha editables sólo cuando lo permite el estado (un consumo `paid` bloquea monto y fecha; una compra en cuotas madre bloquea el monto si alguna cuota está pagada; una cuota hija es totalmente inmutable), categoría/descripción según el tipo, la cuenta de débito editable **sólo** en un pago de resumen (`editable.account`), y el reintegro editable sólo si está **pendiente** (uno recibido/cancelado se muestra read-only). El submit SHALL rutear al `updateX` correspondiente (o `updateInstallmentParent` para la madre) y, si aplica, a `saveExpenseReimbursement`.
+**Edición.** La app SHALL exponer una pantalla `/activity/[txId]/edit` que arma el `MovementEditContext` vía un mirror mobile de `buildMovementEditContext` (mismos reads del detalle + `getEditableFields` puro/compartido) y renderiza el `MovementForm` en modo edición. En modo edición el form SHALL: ocultar el selector de tipo (el tipo es inmutable); mostrar **filas de contexto read-only** (tipo · moneda · cuenta(s)) con caption de "no editable"; y **gatear cada campo** por `editableFields` — monto/fecha editables sólo cuando lo permite el estado (un consumo `paid` bloquea monto y fecha; una compra en cuotas madre bloquea el monto si alguna cuota está pagada; una cuota hija es totalmente inmutable), categoría/descripción según el tipo, la cuenta de débito editable **sólo** en un pago de resumen (`editable.account`), y el reintegro editable sólo si está **pendiente** (uno recibido/cancelado se muestra read-only). El submit SHALL rutear al `updateX` correspondiente (o `updateInstallmentParent` para la madre) y, si aplica, a `saveExpenseReimbursement`.
 
 **Permisos.** El edit-context SHALL devolver `null` cuando el movimiento no es editable por este form — ajeno (`transaction.user_id !== user.id`), reintegro/liquidación, o padre sin cuenta resoluble — y la pantalla de edición SHALL responder con su estado de "no encontrado". El detalle SHALL ocultar la acción Editar en esos casos (ver `canEdit` en el requirement del detalle).
 
@@ -4065,7 +3983,7 @@ El borrado y la edición SHALL usar el mismo anon-key/RLS path que web (las muta
 #### Scenario: Editar un gasto simple
 
 - **WHEN** el dueño abre el detalle de un gasto propio cash/bank no pagado y toca Editar
-- **THEN** llega a `/transactions/[txId]/edit` con el form en modo edición, el tipo/moneda/cuenta como contexto read-only y los campos monto/categoría/fecha/descripción editables
+- **THEN** llega a `/activity/[txId]/edit` con el form en modo edición, el tipo/moneda/cuenta como contexto read-only y los campos monto/categoría/fecha/descripción editables
 - **AND** al guardar, el `updateTransaction` persiste los cambios, se invalida el cache y vuelve al detalle
 
 #### Scenario: Los campos bloqueados no se editan
@@ -4084,7 +4002,7 @@ El borrado y la edición SHALL usar el mismo anon-key/RLS path que web (las muta
 
 - **WHEN** un miembro del hogar abre el detalle de un gasto compartido que pagó el **otro** miembro
 - **THEN** ve el detalle completo pero sin las acciones Editar/Borrar
-- **AND** si fuerza `/transactions/[txId]/edit`, la pantalla responde con "no encontrado" (el edit-context es `null`)
+- **AND** si fuerza `/activity/[txId]/edit`, la pantalla responde con "no encontrado" (el edit-context es `null`)
 
 #### Scenario: Borrar un movimiento confirma y respeta los guards
 
@@ -4119,17 +4037,17 @@ Las funciones SHALL tomar `(supabase, userId, …)` y devolver data o un resulta
 - **THEN** `confirmRecurrenceInstance` mapea la instancia a un plan de movimiento y delega en los thin creates de `@grana/transactions-mutations`
 - **AND** la instancia queda `confirmed` con su `confirmed_transaction_id` y la regla avanza su `last_generated_date`
 
-### Requirement: La app nativa expone el hub de recurrencias `/transactions/recurring`
+### Requirement: La app nativa expone el hub de recurrencias `/activity/recurring`
 
-La app nativa SHALL exponer una pantalla hub `/transactions/recurring` como thin consumer de `@grana/recurrences`. La pantalla SHALL listar las reglas del usuario agrupadas por **tabs de estado** (Activas / Pausadas / Finalizadas) con cards read-only que muestran el monto, la próxima fecha, la frecuencia, un badge de estado y un badge de **compartida** cuando la regla pertenece a un hogar. Cada tab SHALL mostrar su **estado vacío** propio cuando no hay reglas en ese estado.
+La app nativa SHALL exponer una pantalla hub `/activity/recurring` como thin consumer de `@grana/recurrences`. La pantalla SHALL listar las reglas del usuario agrupadas por **tabs de estado** (Activas / Pausadas / Finalizadas) con cards read-only que muestran el monto, la próxima fecha, la frecuencia, un badge de estado y un badge de **compartida** cuando la regla pertenece a un hogar. Cada tab SHALL mostrar su **estado vacío** propio cuando no hay reglas en ese estado.
 
 El hub SHALL **materializar instancias vencidas de forma perezosa**: al enfocar la pantalla SHALL disparar `generateDueRecurrenceInstances` una sola vez por foco, fire-and-forget, e invalidar las queries del hub/pendientes cuando se generó al menos una instancia. El read path NO SHALL bloquearse esperando la generación (si falla, la instancia aparece en la próxima visita). El generador SHALL ser idempotente (un pending por regla), de modo que dobles disparos no dupliquen.
 
-El chrome (`PageHeader` con back al feed) SHALL estar visible desde el primer paint; la carga SHALL usar un skeleton que NO tape el chrome. El hub SHALL ser accesible desde una afordancia "Recurrencias" en el header del feed de Movimientos (es una pantalla pushed, no una tab — las tabs nativas están fijas). El header del hub SHALL ofrecer además una afordancia **"+"** para **crear una regla desde cero** → `/transactions/recurring/new`.
+El chrome (`PageHeader` con back al feed) SHALL estar visible desde el primer paint; la carga SHALL usar un skeleton que NO tape el chrome. El hub SHALL ser accesible desde una afordancia "Recurrencias" en el header del feed de Actividad (es una pantalla pushed, no una tab — las tabs nativas están fijas). El header del hub SHALL ofrecer además una afordancia **"+"** para **crear una regla desde cero** → `/activity/recurring/new`.
 
 #### Scenario: El hub lista las reglas por estado
 
-- **WHEN** el usuario abre `/transactions/recurring`
+- **WHEN** el usuario abre `/activity/recurring`
 - **THEN** ve las tabs Activas / Pausadas / Finalizadas y, en la activa, las cards de sus reglas con monto, próxima fecha, frecuencia y badge de estado
 - **AND** una regla compartida muestra además su badge de compartida
 - **AND** una tab sin reglas muestra su estado vacío
@@ -4143,11 +4061,11 @@ El chrome (`PageHeader` con back al feed) SHALL estar visible desde el primer pa
 #### Scenario: El hub ofrece crear una regla
 
 - **WHEN** el usuario toca la afordancia "+" del header del hub
-- **THEN** navega a `/transactions/recurring/new` para crear una regla desde cero
+- **THEN** navega a `/activity/recurring/new` para crear una regla desde cero
 
 ### Requirement: La app nativa expone el detalle de una regla recurrente con pausar/reanudar/eliminar
 
-La app nativa SHALL exponer una pantalla de detalle `/transactions/recurring/[id]` con el mismo lenguaje de interacción que el detalle de movimiento: una **vista read-only** del resumen de la regla y las acciones en el header como icon-buttons directos. La vista SHALL mostrar el monto como protagonista junto al tipo y, en filas de metadatos, la frecuencia, la cuenta (o cuenta → destino en transferencias), la categoría cuando aplique, la próxima fecha y la fecha de fin cuando exista. La lista de instancias generadas (pending/confirmed/skipped) SHALL mantenerse debajo del resumen.
+La app nativa SHALL exponer una pantalla de detalle `/activity/recurring/[id]` con el mismo lenguaje de interacción que el detalle de movimiento: una **vista read-only** del resumen de la regla y las acciones en el header como icon-buttons directos. La vista SHALL mostrar el monto como protagonista junto al tipo y, en filas de metadatos, la frecuencia, la cuenta (o cuenta → destino en transferencias), la categoría cuando aplique, la próxima fecha y la fecha de fin cuando exista. La lista de instancias generadas (pending/confirmed/skipped) SHALL mantenerse debajo del resumen.
 
 Las acciones del header SHALL ser **Editar** (abre el form de edición en un `Drawer`; ver el requirement de edición), **Pausar/Reactivar** (un único control que togglea según el estado de la regla, vía `pauseRecurrence`/`resumeRecurrence`) y **Eliminar** (`deleteRecurrence`). Eliminar SHALL confirmar de forma **destructiva** con un `Alert.alert` nativo (el patrón de confirmación destructiva ya usado en la app) antes de ejecutar; al éxito SHALL invalidar el cache y volver al hub. El borrado SHALL ser soft-delete (preserva las instancias confirmadas, elimina las pendientes). El chrome SHALL estar visible desde el primer paint.
 
@@ -4170,11 +4088,11 @@ Las acciones del header SHALL ser **Editar** (abre el form de edición en un `Dr
 
 ### Requirement: La app nativa crea una regla recurrente desde cero
 
-La app nativa SHALL exponer una pantalla `/transactions/recurring/new` con un form **dedicado** (`RecurrenceForm`) que compone los primitivos de UI existentes (`Segmented`, `SelectField`/`SelectSheet`, `MoneyAmountInput`, `Switch`, `DateField`, `Input`, `AccountAvatar`) — NO SHALL reusar `MovementForm` (evita acoplar la creación de regla al hot path del alta de movimiento). El form SHALL cubrir tipo (ingreso/gasto/transferencia — sin ajuste/cambio/cuotas), cuenta (con la misma elegibilidad por tipo del alta: sólo el gasto admite tarjeta de crédito), moneda, monto, categoría+subcategoría (ingreso/gasto) o cuenta destino (transferencia, ≠ origen), descripción, **fecha de inicio** (default hoy), **frecuencia** (preset o `custom` con intervalo), **fecha de fin** opcional, **máximo de ocurrencias** opcional, y **compartir** (template de split; sólo gasto + hogar de dos miembros).
+La app nativa SHALL exponer una pantalla `/activity/recurring/new` con un form **dedicado** (`RecurrenceForm`) que compone los primitivos de UI existentes (`Segmented`, `SelectField`/`SelectSheet`, `MoneyAmountInput`, `Switch`, `DateField`, `Input`, `AccountAvatar`) — NO SHALL reusar `MovementForm` (evita acoplar la creación de regla al hot path del alta de movimiento). El form SHALL cubrir tipo (ingreso/gasto/transferencia — sin ajuste/cambio/cuotas), cuenta (con la misma elegibilidad por tipo del alta: sólo el gasto admite tarjeta de crédito), moneda, monto, categoría+subcategoría (ingreso/gasto) o cuenta destino (transferencia, ≠ origen), descripción, **fecha de inicio** (default hoy), **frecuencia** (preset o `custom` con intervalo), **fecha de fin** opcional, **máximo de ocurrencias** opcional, y **compartir** (template de split; sólo gasto + hogar de dos miembros).
 
 Al guardar, el form SHALL validar client-side los casos comunes (monto > 0; categoría requerida en ingreso/gasto; destino requerido y distinto del origen en transferencia; fin ≥ inicio) y luego invocar `createRecurrence` de `@grana/recurrences` (vía el mutator mobile, que resuelve auth y pasa el hogar). `createRecurrence` SHALL crear **sólo la regla** — sin movimiento hoy; la primera ocurrencia vencida se materializa como instancia **pendiente** (visible en el bloque de pendientes del feed y en el hub). Al éxito SHALL invalidar el cache de recurrencias y volver al hub. El chrome (`PageHeader` + back) SHALL estar visible desde el primer paint; el cuerpo del form SHALL esperar a que carguen sus inputs (cuentas, categorías, hogar).
 
-El hub `/transactions/recurring` SHALL ofrecer la entrada a esta pantalla mediante una afordancia "+" en su header.
+El hub `/activity/recurring` SHALL ofrecer la entrada a esta pantalla mediante una afordancia "+" en su header.
 
 #### Scenario: Crear una regla desde el hub
 
@@ -4196,7 +4114,7 @@ El hub `/transactions/recurring` SHALL ofrecer la entrada a esta pantalla median
 
 ### Requirement: La app nativa edita los campos mutables de una regla recurrente
 
-La app nativa SHALL permitir editar una regla existente desde el detalle `/transactions/recurring/[id]` mediante un form (`RecurrenceEditForm`) montado en un `Drawer` (bottom sheet) que se abre con una afordancia **Editar** en el header del detalle. El form SHALL editar únicamente el **subconjunto mutable**: monto, frecuencia (sólo presets — weekly/biweekly/monthly/annual, sin `custom`), fecha de fin (opcional) y descripción. Cuenta, categoría y tipo de movimiento SHALL ser **inmutables** (fijados en la creación; la instancia es un snapshot de la regla) y NO SHALL aparecer en el form — paridad con el drawer de edición web.
+La app nativa SHALL permitir editar una regla existente desde el detalle `/activity/recurring/[id]` mediante un form (`RecurrenceEditForm`) montado en un `Drawer` (bottom sheet) que se abre con una afordancia **Editar** en el header del detalle. El form SHALL editar únicamente el **subconjunto mutable**: monto, frecuencia (sólo presets — weekly/biweekly/monthly/annual, sin `custom`), fecha de fin (opcional) y descripción. Cuenta, categoría y tipo de movimiento SHALL ser **inmutables** (fijados en la creación; la instancia es un snapshot de la regla) y NO SHALL aparecer en el form — paridad con el drawer de edición web.
 
 Al guardar, el form SHALL validar el monto (> 0) y luego invocar `updateRecurrence` de `@grana/recurrences` (vía el mutator mobile). Al éxito SHALL invalidar el detalle (`['recurrences','detail',id]`) y el hub, y cerrar el sheet; el resumen read-only SHALL reflejar los valores nuevos.
 
@@ -4213,7 +4131,7 @@ Al guardar, el form SHALL validar el monto (> 0) y luego invocar `updateRecurren
 
 ### Requirement: La app nativa muestra los reintegros pendientes accionables en el feed
 
-La pestaña **Movimientos** de la app mobile SHALL renderizar un bloque
+La pestaña **Actividad** de la app mobile SHALL renderizar un bloque
 **"Reintegros a confirmar"** arriba del listado, hermano nativo del bloque de
 pendientes recurrentes, como thin consumer del read compartido
 `getPendingReimbursements(supabase)` de `@grana/transactions` (sin scope de
@@ -4299,7 +4217,7 @@ Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`
 
 #### Scenario: El feed muestra el bloque de reintegros pendientes
 
-- **WHEN** el usuario abre la pestaña Movimientos y tiene al menos un reintegro
+- **WHEN** el usuario abre la pestaña Actividad y tiene al menos un reintegro
   pendiente (`type='reimbursement'`, `received_at IS NULL`, `cancelled_at IS NULL`)
 - **THEN** ve el bloque "Reintegros a confirmar" arriba del listado, resuelto vía
   `getPendingReimbursements(supabase)` de `@grana/transactions`
@@ -4367,7 +4285,7 @@ Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`
 
 #### Scenario: Sin reintegros pendientes el bloque no se renderiza
 
-- **WHEN** el usuario abre la pestaña Movimientos sin reintegros pendientes y sin
+- **WHEN** el usuario abre la pestaña Actividad sin reintegros pendientes y sin
   haber actuado sobre ninguno en esta sesión
 - **THEN** el bloque "Reintegros a confirmar" no se renderiza (no ocupa espacio ni
   muestra un empty-state en el feed)
@@ -4706,7 +4624,7 @@ La paridad se evalúa por **rol y estructura** de los elementos (qué es el hero
 
 ### Requirement: Los campos buscables de la búsqueda de movimientos son un set único
 
-Grana ofrece búsqueda de texto libre sobre movimientos en tres superficies: el feed global de `/transactions` (web), el detalle de cuenta `/accounts/[id]` (web) y sus dos equivalentes nativos —la tab Movimientos y el detalle de cuenta de mobile—. Las tres SHALL matchear **el mismo set de campos**, de modo que la misma query devuelva el mismo conjunto de movimientos en cualquiera de ellas.
+Grana ofrece búsqueda de texto libre sobre movimientos en tres superficies: el feed global de `/activity` (web), el detalle de cuenta `/accounts/[id]` (web) y sus dos equivalentes nativos —la tab Actividad y el detalle de cuenta de mobile—. Las tres SHALL matchear **el mismo set de campos**, de modo que la misma query devuelva el mismo conjunto de movimientos en cualquiera de ellas.
 
 El set canónico SHALL ser, y SHALL estar limitado a:
 
@@ -4757,7 +4675,7 @@ La búsqueda SHALL tratar el término como **texto literal**: los caracteres `%`
 
 #### Scenario: Las tres superficies devuelven lo mismo para la misma query
 
-- **WHEN** el usuario aplica el mismo término de búsqueda en `/transactions` y en el detalle de una cuenta, sobre el mismo mes
+- **WHEN** el usuario aplica el mismo término de búsqueda en `/activity` y en el detalle de una cuenta, sobre el mismo mes
 - **THEN** los movimientos de esa cuenta presentes en un resultado están presentes en el otro
 - **AND** la diferencia entre las superficies es sólo dónde corre el filtro (la base en el feed, memoria en el detalle), no qué campos matchea
 
@@ -4970,7 +4888,7 @@ la afirmación opuesta a la verdadera.
 
 #### Scenario: Entrar al inicio alcanza para que aparezca lo vencido
 
-- **WHEN** el usuario abre la aplicación en el inicio, sin pasar por Movimientos ni por el hub de
+- **WHEN** el usuario abre la aplicación en el inicio, sin pasar por Actividad ni por el hub de
   recurrencias, y tiene una ocurrencia vencida
 - **THEN** la ocurrencia queda materializada y visible
 
@@ -5422,7 +5340,7 @@ SHALL modificarse.
 - **WHEN** la regla «Prueba recurr» es de $500 en «Billetera», categoría Entretenimiento / Cine, y el usuario desvincula de su vencimiento del `2026-11-15` el movimiento «Comida» de $3.333,33 en «Visa Galicia»
 - **THEN** en «Vencimientos por revisar» el vencimiento del `2026-11-15` se llama «Prueba recurr», está en «Billetera» y es de $500
 - **AND** confirmarlo crea un gasto de $500 en «Billetera»
-- **AND** el movimiento «Comida» sigue igual en Movimientos
+- **AND** el movimiento «Comida» sigue igual en Actividad
 
 ### Requirement: Un movimiento vinculado se rotula como vinculado, no como originado
 
@@ -5549,7 +5467,7 @@ Deshacer es **todo o nada**. Si algo lo impide, ni el movimiento ni el vencimien
 #### Scenario: Deshacer desde la ficha borra el movimiento y devuelve el vencimiento a revisión
 
 - **WHEN** el usuario toca «Deshacer» en la fila del vencimiento del `2026-09-10` de «Celular», resuelto con un gasto de $14.482 que la recurrencia creó, y confirma
-- **THEN** el gasto de $14.482 desaparece de Movimientos y el saldo de su cuenta sube $14.482
+- **THEN** el gasto de $14.482 desaparece de Actividad y el saldo de su cuenta sube $14.482
 - **AND** el vencimiento del `2026-09-10` aparece en «Vencimientos por revisar»
 - **AND** en el historial de la ficha esa fila figura sin resolver, no omitida
 
@@ -5756,20 +5674,20 @@ ofrecer, no afirma que ya lo ofrezcan.
 
 ### Requirement: Los primitivos visuales de ledger (MovementFilters, MovementList, MovementRow) comparten un lenguaje visual único en todas las rutas y anchos de pantalla
 
-Los componentes compartidos `MovementFilters`, `MovementList`, `MovementRow` y `PendingReimbursementsBlock` (`apps/web/lib/transactions/components/`) SHALL renderizarse con el mismo lenguaje visual en las tres rutas que los consumen: `/accounts/[id]`, `/transactions`, `/cards/[id]`. El lenguaje SHALL ser el definido en `docs/design/accounts-detail/components/`:
+Los componentes compartidos `MovementFilters`, `MovementList`, `MovementRow` y `PendingReimbursementsBlock` (`apps/web/lib/transactions/components/`) SHALL renderizarse con el mismo lenguaje visual en las tres rutas que los consumen: `/accounts/[id]`, `/activity`, `/cards/[id]`. El lenguaje SHALL ser el definido en `docs/design/accounts-detail/components/`:
 
 - **`MovementRow`**: grid de 3 columnas en desktop `minmax(0, 1fr) 126px 126px` (icono + título/categoría / monto / running balance) y 2 columnas debajo de 760px `1fr 112px`. Debajo de 760px el running balance NO se oculta: SHALL mostrarse en la columna del monto, debajo de él, en tipografía chica y atenuada, separado del monto. Border-bottom suave entre filas, última sin border. Tipografía: título 13px font-semibold, meta 12px muted, monto tabular-nums con `text-expense` / `text-income` / `text-pending` / `text-neutral-amount` según corresponda. Un monto en dólares lleva su símbolo `US$` delante del número y NO SHALL repetir una etiqueta "USD" debajo; vale para todas las filas de movimiento, en web y en la app nativa.
 - **`MovementList`**: agrupación por día con headers (`Hoy`, `Ayer`, fecha formateada). La running balance per-row SHALL respetar `hasContentFilters` (se oculta cuando hay filtros de contenido activos), comportamiento existente preservado.
 - **`MovementFilters`**: barra compacta con navegación de mes (‹ ›) donde la ruta navega por mes —el mes se lee «Noviembre 2026», y «Nov 2026» en viewport de celular—, íconos compactos para búsqueda / recurrencia / filtros, y los chips de filtros activos debajo. Un host PUEDE ocupar el lado izquierdo de la barra con su propio contenido (el detalle de cuenta pone ahí su título y su selector ARS | USD) agregar una acción después de los íconos y ocultar el acceso a recurrencias (el detalle de cuenta lo oculta: lleva al listado general, ajeno a la cuenta). Los encabezados de día de `MovementList` SHALL leerse «Hoy», «Ayer» o «Viernes, 13 de noviembre» —mayúscula solo al principio—. Border y radius alineados al lenguaje de cards par.
 - **`PendingReimbursementsBlock`**: header con título y badge de conteo (`X pendiente`), lista con items expandidos mostrando los campos `Monto real` / `Fecha real` + botones `Confirmar` / `Cancelar` en línea. Superficie de tarjeta blanca cuando se renderiza dentro de `/accounts/[id]`.
 
-Los wrappers que envuelven estos primitivos (la `Tarjeta de movimientos` en `/accounts/[id]`, el `PageHeader` + `MovementListContainer` en `/transactions`, el `PeriodMovementsPane` en `/cards/[id]`) son responsables de su propio chrome (encabezado de sección, CTA primaria, navegación). Los primitivos NO SHALL imponer un wrapper visual; el lenguaje vive en row + lista + filtros, no en el contenedor.
+Los wrappers que envuelven estos primitivos (la `Tarjeta de movimientos` en `/accounts/[id]`, el `PageHeader` + `MovementListContainer` en `/activity`, el `PeriodMovementsPane` en `/cards/[id]`) son responsables de su propio chrome (encabezado de sección, CTA primaria, navegación). Los primitivos NO SHALL imponer un wrapper visual; el lenguaje vive en row + lista + filtros, no en el contenedor.
 
 Los comportamientos de los primitivos (filtering, running balance, empty states `none` / `filter` / `search`, drawer wiring, paginación, recurrence indicators) SHALL mantenerse inalterados respecto al estado previo. Esta requirement es exclusivamente sobre el contrato visual.
 
-#### Scenario: `/transactions` y `/cards/[id]` heredan el nuevo lenguaje visual sin cambios de comportamiento
+#### Scenario: `/activity` y `/cards/[id]` heredan el nuevo lenguaje visual sin cambios de comportamiento
 
-- **WHEN** el usuario navega a `/transactions` o a `/cards/[id]` después del rediseño
+- **WHEN** el usuario navega a `/activity` o a `/cards/[id]` después del rediseño
 - **THEN** las filas de movimiento, la lista, y la barra de filtros se renderizan con el mismo lenguaje visual que en `/accounts/[id]`
 - **AND** el filtrado, la paginación y el running balance siguen comportándose como antes
 
@@ -5796,7 +5714,7 @@ Los comportamientos de los primitivos (filtering, running balance, empty states 
 
 La URL de `/accounts/[id]` NO SHALL aceptar ni interpretar query parameters relacionados con filtros, navegación o paginación. La URL canónica de la ruta es `/accounts/[id]` sin parámetros.
 
-Recargar la página (F5) SHALL resetear todos los filtros al valor por defecto (lista corrida sin rango de fechas, sin filtros adicionales, sin búsqueda, y la moneda inicial del selector ARS | USD). Este es el comportamiento intencional, coherente con `/transactions`.
+Recargar la página (F5) SHALL resetear todos los filtros al valor por defecto (lista corrida sin rango de fechas, sin filtros adicionales, sin búsqueda, y la moneda inicial del selector ARS | USD). Este es el comportamiento intencional, coherente con `/activity`.
 
 El **filtro de cuenta** (`accountId`) NO SHALL exponerse en la barra de filtros — está implícito en la ruta (`accountId === params.id`). El componente `MovementFilters` SHALL renderizarse con `showAccountFilter={false}` y la query subyacente SHALL inyectar el `accountId` desde el shell.
 
@@ -5894,7 +5812,7 @@ Esta regla es independiente del modelo de estado de los filtros (URL, React stat
 
 #### Scenario: El listado global no muestra saldo corriente
 
-- **WHEN** el usuario abre `/transactions`
+- **WHEN** el usuario abre `/activity`
 - **THEN** las filas no muestran saldo corriente
 
 #### Scenario: Cómputo client-side preserva el resultado
@@ -5908,10 +5826,10 @@ El sistema SHALL mostrar las ocurrencias recurrentes sin resolver separadas del 
 movimientos, sin mezclarlas con las transacciones reales, en una **pantalla propia**: «Vencimientos
 por revisar». Las filas y sus acciones SHALL vivir **sólo** en esa pantalla.
 
-**El aviso.** El inicio de la aplicación, Movimientos y el hub de recurrencias SHALL mostrar, en lugar
+**El aviso.** El inicio de la aplicación, Actividad y el hub de recurrencias SHALL mostrar, en lugar
 de las filas, un **aviso de una sola línea** que dice cuántas ocurrencias hay por revisar («N
 vencimientos por revisar») y que, al tocarlo, lleva a la pantalla propia. El aviso SHALL estar en el
-inicio porque ahí empieza la sesión: cuando los vencimientos vivían sólo en Movimientos y en el hub, un
+inicio porque ahí empieza la sesión: cuando los vencimientos vivían sólo en Actividad y en el hub, un
 usuario podía tenerlos sin revisar y no enterarse nunca. El aviso NO SHALL desplegar filas, NO SHALL
 ofrecer acciones sobre los vencimientos y NO SHALL nombrar reglas: todo eso está en la pantalla a la
 que lleva. Antes era un bloque con las filas adentro, y con muchas ocurrencias empujaba el resto de la
@@ -5956,7 +5874,7 @@ persistente y descartable**, sin temporizador. Cuando el usuario resuelve la úl
 SHALL vaciarse sin explicación ni llevarlo a otra pantalla por su cuenta: SHALL mostrar que está todo
 al día y SHALL ofrecer volver.
 
-**Volver** SHALL llevar a la pantalla desde la que el usuario tocó el aviso —inicio, Movimientos o el
+**Volver** SHALL llevar a la pantalla desde la que el usuario tocó el aviso —inicio, Actividad o el
 hub—. Si llegó a la pantalla sin pasar por un aviso, SHALL llevar al hub de recurrencias.
 
 El lenguaje del aviso y de la pantalla SHALL expresar que hay **vencimientos por revisar** y NO SHALL
@@ -5969,12 +5887,12 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 #### Scenario: El aviso está en el inicio
 
 - **WHEN** el usuario abre la aplicación y tiene ocurrencias recurrentes sin resolver
-- **THEN** el inicio muestra el aviso con cuántas hay por revisar, sin navegar a Movimientos ni al hub
+- **THEN** el inicio muestra el aviso con cuántas hay por revisar, sin navegar a Actividad ni al hub
 - **AND** tocar el aviso abre la pantalla «Vencimientos por revisar»
 
 #### Scenario: El aviso ocupa una línea aunque haya muchas ocurrencias
 
-- **WHEN** el usuario tiene treinta ocurrencias sin resolver de seis reglas distintas y abre Movimientos
+- **WHEN** el usuario tiene treinta ocurrencias sin resolver de seis reglas distintas y abre Actividad
 - **THEN** ve un único aviso de una línea que dice «30 vencimientos por revisar»
 - **AND** el aviso no muestra filas, ni nombres de reglas, ni acciones
 
@@ -5991,7 +5909,7 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 #### Scenario: Sin nada por revisar no hay aviso
 
 - **WHEN** el usuario no tiene ocurrencias sin resolver
-- **THEN** ni el inicio, ni Movimientos, ni el hub muestran el aviso ni un estado vacío en su lugar
+- **THEN** ni el inicio, ni Actividad, ni el hub muestran el aviso ni un estado vacío en su lugar
 
 #### Scenario: Una lectura fallida no se presenta como nada por revisar
 
@@ -6001,7 +5919,7 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 #### Scenario: Pendiente recurrente visible sobre el historial
 
 - **WHEN** existen instancias recurrentes pendientes
-- **THEN** `/transactions` muestra el aviso arriba del historial
+- **THEN** `/activity` muestra el aviso arriba del historial
 - **AND** debajo muestra el historial real de movimientos, sin ninguna fila de pendientes mezclada
 
 #### Scenario: La pantalla lista todo sin plegar
@@ -6074,10 +5992,10 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 
 ### Requirement: La app nativa muestra el aviso de vencimientos por revisar, su pantalla y la sugerencia en el feed
 
-El inicio, el feed de Movimientos y el hub de recurrencias nativos SHALL mostrar el **aviso de
+El inicio, el feed de Actividad y el hub de recurrencias nativos SHALL mostrar el **aviso de
 vencimientos por revisar** que define el requirement «Los vencimientos por revisar viven en una
 pantalla propia, anunciada por un aviso», y tocarlo SHALL abrir la pantalla nativa «Vencimientos por
-revisar», en la misma ruta que en web (`/transactions/recurring/review`). La pantalla es un thin
+revisar», en la misma ruta que en web (`/activity/recurring/review`). La pantalla es un thin
 consumer de `@grana/recurrences`.
 
 Por cada instancia pendiente, la pantalla SHALL ofrecer **Confirmar**, **«Ya lo tengo cargado»** y
@@ -6112,12 +6030,12 @@ Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages` (`recurr
 El feed SHALL mostrar además un **banner de sugerencia de recurrencia** cuando `getTopRecurrenceSuggestion` detecta un patrón repetido, con **Aceptar** (crea la regla vía `acceptRecurrenceSuggestion`) y **Descartar** (`dismissRecurrenceSuggestion`, idempotente por fingerprint). El banner SHALL ofrecer un deep-link a la regla.
 
 La afordancia de navegación al **hub de recurrencias** SHALL vivir en el `PageHeader` de la pantalla
-de Movimientos, y NO SHALL duplicarse en el aviso ni en el banner: el aviso lleva a los vencimientos
+de Actividad, y NO SHALL duplicarse en el aviso ni en el banner: el aviso lleva a los vencimientos
 por revisar, no al hub.
 
 #### Scenario: Tocar el aviso abre la pantalla nativa
 
-- **WHEN** el usuario tiene ocurrencias sin resolver y toca el aviso en el inicio, en Movimientos o en el hub
+- **WHEN** el usuario tiene ocurrencias sin resolver y toca el aviso en el inicio, en Actividad o en el hub
 - **THEN** se abre la pantalla nativa «Vencimientos por revisar» con todas las filas
 
 #### Scenario: El hub nativo muestra el aviso
@@ -6155,7 +6073,7 @@ por revisar, no al hub.
 
 #### Scenario: Sin instancias pendientes no hay aviso
 
-- **WHEN** el usuario abre la pestaña Movimientos sin instancias recurrentes pendientes
+- **WHEN** el usuario abre la pestaña Actividad sin instancias recurrentes pendientes
 - **THEN** el aviso no se renderiza (no ocupa espacio ni muestra un empty-state en el feed)
 
 #### Scenario: Aceptar o descartar una sugerencia
@@ -6165,7 +6083,7 @@ por revisar, no al hub.
 
 #### Scenario: El acceso al hub vive en el header de la pantalla
 
-- **WHEN** el usuario está en la pestaña Movimientos
+- **WHEN** el usuario está en la pestaña Actividad
 - **THEN** la afordancia para ir al hub de recurrencias está en el `PageHeader` de la pantalla
 - **AND** ni el aviso ni el banner de sugerencia la duplican
 
@@ -6241,3 +6159,169 @@ hasta que se haga el sistema NO SHALL darse por cumplido en esa pantalla.
 
 - **WHEN** el usuario abre una regla sin descripción, con categoría «Servicios» y subcategoría «Internet»
 - **THEN** la ficha muestra las dos, categoría y subcategoría
+
+### Requirement: La sección de movimientos se llama Actividad y vive en `/activity`
+La sección global de movimientos SHALL llamarse **Actividad** en todo texto visible —pestaña, título de la pantalla, menú, accesos desde otras pantallas— en web y en la app nativa, leído del catálogo `@grana/i18n-messages` («Actividad» / «Activity»). La palabra «movimiento» SHALL seguir nombrando a cada registro individual («Nuevo movimiento», «Detalle del movimiento»): lo que cambia es el nombre de la sección, no el de la cosa.
+
+La dirección de la sección SHALL ser `/activity`, y toda su sub-árbol SHALL colgar de ahí: el detalle (`/activity/<id>`), la edición (`/activity/<id>/edit`), las recurrencias (`/activity/recurring/**`) y «Vencimientos por revisar» (`/activity/recurring/review`). En la app nativa las rutas SHALL llevar el mismo segmento `activity`.
+
+En web, toda dirección bajo `/transactions` SHALL **redirigir** a su equivalente bajo `/activity`, conservando el resto de la dirección y sus parámetros, para que un enlace guardado siga llevando al mismo lugar. Ningún enlace interno del producto SHALL apuntar a `/transactions`.
+
+#### Scenario: La pestaña dice Actividad
+
+- **WHEN** el usuario mira la barra de pestañas o el menú lateral, en web o en la app nativa
+- **THEN** la sección se llama «Actividad»
+- **AND** al entrar, el título de la pantalla es «Actividad»
+
+#### Scenario: Un enlace viejo sigue funcionando
+
+- **WHEN** el usuario abre un enlace guardado a `/transactions/<id>?from=account:abc`
+- **THEN** llega a `/activity/<id>?from=account:abc`
+- **AND** ve el mismo movimiento con la misma salida hacia atrás
+
+#### Scenario: Ningún enlace interno usa la dirección vieja
+
+- **WHEN** se busca `'/transactions` como destino de navegación en `apps/web` y `apps/mobile`
+- **THEN** no aparece ninguno, salvo la regla de redirección
+
+### Requirement: Actividad abre con los filtros que trae la dirección
+Actividad SHALL poder abrirse con filtros ya aplicados, en **ambas plataformas**: en web vía parámetros de la dirección (`/activity?…`), en la app nativa vía los parámetros con que se navega a la pestaña. Los filtros que PUEDEN llegar así son: **mes** (que se convierte en las fechas **Desde** y **Hasta** del primer al último día de ese mes), **moneda**, **tipo**, **categoría**, **subcategoría**, **cuenta**, **compartido** y **pagó**. La traducción entre parámetros y filtros SHALL ser **una sola**, compartida por las dos plataformas, para que el mismo enlace abra la misma vista en las dos.
+
+Los parámetros SHALL leerse **una única vez, al entrar**. A partir de ahí los filtros viven en el estado de la pantalla, como cualquier filtro que la persona ponga a mano: aparecen como chips removibles, cuentan en el contador de «Filtros» y se quitan igual. Cambiar un filtro después de entrar NO SHALL modificar la dirección, NO SHALL agregar una entrada al historial del navegador y NO SHALL recargar la pantalla.
+
+Un parámetro con un valor que no se entiende (un mes mal escrito, una categoría que no existe o no es visible para la persona, una subcategoría sin su categoría, un «pagó» sin «compartido») SHALL ignorarse en silencio: la pantalla abre con los demás filtros válidos, nunca con un error.
+
+Entrar a Actividad **sin** parámetros —desde la pestaña— SHALL abrir siempre en el estado por defecto (Desde y Hasta en el mes actual, sin otros filtros), aunque la visita anterior haya llegado con filtros.
+
+#### Scenario: Llegar con mes y categoría
+
+- **WHEN** el usuario abre `/activity` con el mes `2026-11`, la categoría «Comida» y la moneda ARS
+- **THEN** la lista muestra del 1 al 30 de noviembre de 2026, filtrada por «Comida» en pesos
+- **AND** aparecen los chips «Noviembre 2026», «Comida» y «ARS» y el contador de «Filtros» los cuenta
+
+#### Scenario: Cambiar un filtro después de llegar no toca la dirección
+
+- **WHEN** el usuario llegó con filtros y quita el chip «Comida»
+- **THEN** la lista se reconsulta sin esa categoría
+- **AND** la dirección no cambia, el historial no gana una entrada y la pantalla no se recarga
+
+#### Scenario: Un valor que no se entiende se ignora
+
+- **WHEN** el usuario abre Actividad con una categoría que no existe y el mes `2026-11`
+- **THEN** la pantalla abre en noviembre de 2026 sin filtro de categoría
+- **AND** no muestra ningún error
+
+#### Scenario: Volver desde el detalle conserva los filtros con que se llegó
+
+- **WHEN** el usuario llegó a Actividad desde Hogar con «Compartido» y el mes `2026-11`, abrió un movimiento y toca volver
+- **THEN** regresa a Actividad con «Compartido» y noviembre de 2026 todavía aplicados
+
+#### Scenario: Entrar desde la pestaña limpia lo que trajo la visita anterior
+
+- **WHEN** el usuario llegó a Actividad desde Hogar con «Compartido», fue a otra pestaña y vuelve a tocar «Actividad»
+- **THEN** la pantalla abre con Desde y Hasta en el mes actual y sin otros filtros
+
+#### Scenario: El mismo enlace abre lo mismo en las dos plataformas (mobile)
+
+- **WHEN** desde la app nativa se navega a Actividad con «compartido» y el mes `2026-11`
+- **THEN** la pantalla nativa abre con los mismos filtros y chips que la web para esos parámetros
+
+### Requirement: El filtro «Compartido» acota la lista a los movimientos del hogar
+El panel de filtros de Actividad SHALL ofrecer, en ambas plataformas, un filtro **«Compartido»** que deja en la lista solo los movimientos compartidos del hogar (`is_shared = true`): los que cargó la persona **y** los que cargó el otro miembro. El filtro SHALL ofrecerse solo cuando la persona pertenece a un hogar. Es un filtro de contenido: se muestra como chip removible, cuenta en el contador y se resuelve en la consulta paginada, nunca descartando filas ya recibidas.
+
+Mientras «Compartido» está activo, el panel SHALL ofrecer un segundo filtro **«Pagó»**, de tres valores: **Todos** (por defecto), **Yo** y **{nombre del otro miembro}**. «Yo» deja los movimientos que cargó la persona; el nombre del otro miembro, los que cargó él o ella. Elegir un valor distinto de «Todos» SHALL agregar el chip «Pagó: {valor}». Quitar el chip «Compartido» SHALL quitar también el de «Pagó».
+
+Combinar «Compartido» con una categoría SHALL tratarse como un filtro superpuesto: la lista usa la lectura general (la misma que con cuenta, tipo, monto o búsqueda), no la lista devengada del desglose.
+
+#### Scenario: Compartido muestra los gastos de las dos personas
+
+- **WHEN** en el mes el usuario pagó un súper compartido y el otro miembro pagó la luz compartida, y el usuario activa «Compartido»
+- **THEN** la lista muestra los dos
+- **AND** no muestra los gastos no compartidos del usuario
+
+#### Scenario: Pagó por la otra persona
+
+- **WHEN** con «Compartido» activo el usuario elige «Pagó: Ana»
+- **THEN** la lista muestra solo los movimientos compartidos que cargó Ana
+- **AND** aparece el chip «Pagó: Ana» junto al chip «Compartido»
+
+#### Scenario: Sin Compartido no hay Pagó
+
+- **WHEN** el usuario quita el chip «Compartido»
+- **THEN** desaparece también el chip «Pagó»
+- **AND** el panel deja de ofrecer el filtro «Pagó»
+
+#### Scenario: Sin hogar no hay filtro Compartido
+
+- **WHEN** el usuario no pertenece a ningún hogar
+- **THEN** el panel de filtros no ofrece «Compartido» ni «Pagó»
+
+### Requirement: El estado de filtros de Actividad vive en la pantalla y la dirección solo lo siembra al entrar
+`apps/web` SHALL mantener el estado interactivo de Actividad (`/activity`) —filtros (fechas incluidas), currency, búsqueda, paginación— en React state interno de la ruta, no en query strings de la URL.
+
+La dirección de Actividad SHALL interpretar parámetros de filtro **solo al entrar**, como semilla del estado inicial (ver el requirement «Actividad abre con los filtros que trae la dirección»). Después de esa lectura, ningún cambio de estado SHALL escribirse en la dirección. La paginación (`limit`) NO SHALL aceptarse como parámetro.
+
+Recargar la página (F5) SHALL volver a sembrar el estado con los parámetros que tenga la dirección en ese momento: sin parámetros, el estado por defecto (Desde y Hasta en el mes actual según `getTodayAR()`, sin filtros adicionales, sin búsqueda); con parámetros, los filtros con que se llegó. Lo que la persona cambió a mano después de entrar se pierde al recargar. Este es el comportamiento intencional.
+
+Los componentes hijos de la ruta (chips de filtro removibles, panel de filtros, búsqueda) SHALL leer y mutar este estado mediante un context y hook compartidos provistos por el shell de la ruta. Cualquier acción de "limpiar filtros" o "limpiar búsqueda" SHALL operar sobre este estado, no sobre la URL.
+
+#### Scenario: Cambiar las fechas no toca la URL
+
+- **WHEN** el usuario está en `/activity` y cambia «Desde» en el panel de filtros
+- **THEN** el contenido se actualiza para mostrar las nuevas fechas
+- **AND** la URL en la barra del browser no cambia
+- **AND** la historia del browser NO recibe una nueva entrada
+
+#### Scenario: F5 sin parámetros limpia todos los filtros
+
+- **WHEN** el usuario entró a `/activity` sin parámetros, aplicó filtros (ej. categoría X, búsqueda "café", currency USD)
+- **AND** recarga la página (F5)
+- **THEN** la pantalla vuelve al estado por defecto: Desde y Hasta en el mes actual, sin otros filtros ni búsqueda
+
+#### Scenario: F5 con parámetros vuelve a los filtros con que se llegó
+
+- **WHEN** el usuario llegó a `/activity` con «Compartido» y el mes `2026-11`, después quitó «Compartido»
+- **AND** recarga la página (F5)
+- **THEN** la pantalla vuelve a mostrar noviembre de 2026 con «Compartido» activo
+
+#### Scenario: La paginación no se acepta como parámetro
+
+- **WHEN** el usuario entra a `/activity` con un parámetro de límite de filas
+- **THEN** la lista abre con el tamaño de página por defecto
+
+#### Scenario: Acción "Limpiar filtros" opera sobre state, no URL
+
+- **WHEN** el usuario tiene filtros activos y clickea "Limpiar filtros" (en un chip o en un botón global)
+- **THEN** los filtros vuelven a su default
+- **AND** el contenido se reconsulta con los filtros limpios
+- **AND** la URL no cambia
+
+### Requirement: Las rutas de movimiento son canónicas bajo `/activity`
+Cada movimiento SHALL tener URLs canónicas bajo `/activity` para su **detalle** y su **edición**: el detalle en `/activity/<id>` y la edición en `/activity/<id>/edit`. Las direcciones equivalentes bajo `/transactions` SHALL existir solo como redirección (ver «La sección de movimientos se llama Actividad y vive en `/activity`»). **El alta NO tiene URL canónica** — vive exclusivamente en el drawer (ver requirement "El usuario puede registrar un movimiento desde el módulo global"). El árbol scoped por cuenta `/accounts/<id>/transactions/*` (alta, detalle, edición) NO SHALL existir.
+
+El contexto de cuenta SHALL transmitirse, para el detalle y la edición, por query param: `?from=<origen>` determina la navegación de retorno y la perspectiva de la pantalla; sin `from`, el retorno es `/activity`. Los accesos desde el listado de cuenta y de tarjeta al detalle (filas) SHALL apuntar a la ruta canónica con ese param. Los CTAs de alta desde detalle de cuenta o tarjeta SHALL invocar el drawer con la cuenta pre-seleccionada (`openCreate(<accountId>)`); NO SHALL navegar a una URL.
+
+#### Scenario: Una sola URL por movimiento
+
+- **WHEN** el usuario abre un movimiento desde la lista de Actividad o desde la lista de una cuenta
+- **THEN** llega a `/activity/<id>`, la misma URL en ambos casos
+- **AND** el `?from=` ajusta sólo el back-nav del detalle (a Actividad, a la cuenta o a la tarjeta de origen)
+
+#### Scenario: Alta pre-seleccionando una cuenta desde el detalle de una cuenta o tarjeta
+
+- **WHEN** el usuario toca "registrar" desde el detalle de una cuenta o "registrar consumo" desde una tarjeta
+- **THEN** el call-site llama `useMovementDrawer().openCreate(<accountId>)`
+- **AND** el drawer se abre sobre la pantalla actual con esa cuenta ya elegida en el selector
+- **AND** si la cuenta es una tarjeta de crédito, el formulario arranca en el tipo Gasto
+- **AND** al guardar se cierra el drawer y la pantalla actual (cuenta o tarjeta) refresca con el nuevo movimiento
+
+#### Scenario: Las rutas scoped ya no existen
+
+- **WHEN** se intenta acceder a `/accounts/<id>/transactions/...`
+- **THEN** la ruta no existe (404); el árbol fue eliminado y los enlaces internos apuntan a las rutas canónicas
+
+#### Scenario: La URL de alta no existe
+
+- **WHEN** se intenta acceder a `/activity/new` (con o sin query params)
+- **THEN** la ruta no existe (404)
+- **AND** ningún enlace interno del producto la genera

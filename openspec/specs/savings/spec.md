@@ -11,7 +11,7 @@ Dos invariantes lo gobiernan y explican casi todas las reglas de abajo:
 
 - **Guardar NO es un movimiento.** Vive fuera del ledger, en su propia tabla y sin `account_id`: una
   reserva no está en ninguna cuenta. No crea filas en `transactions`, no cambia el saldo de nada, y
-  no aparece en Movimientos. Lo único que cambia es **cuánto de lo que hay se puede gastar**.
+  no aparece en Actividad. Lo único que cambia es **cuánto de lo que hay se puede gastar**.
 - **El disponible es una resta, no una función.** `disponible = saldo de cuentas propias − guardado`
   es un hecho sobre la plata, así que se calcula una sola vez y en SQL, y todos los consumidores leen
   ese número en vez de recomponerlo.
@@ -23,7 +23,7 @@ disponible. Lo único que sí lo cambia es guardar y volver a usar.
 
 ### Requirement: Guardar es una decisión del usuario y vive fuera del ledger
 
-El sistema SHALL permitir al usuario **guardar** un monto en una moneda —declarar que esa parte de su dinero no la va a gastar— y **liberarlo**. Guardar NO SHALL mover dinero, NO SHALL crear ninguna fila en `transactions` y NO SHALL generar ningún movimiento visible en el módulo Movimientos: cambia la **función** de plata que el usuario ya tiene, no su ubicación.
+El sistema SHALL permitir al usuario **guardar** un monto en una moneda —declarar que esa parte de su dinero no la va a gastar— y **liberarlo**. Guardar NO SHALL mover dinero, NO SHALL crear ninguna fila en `transactions` y NO SHALL generar ningún movimiento visible en el módulo Actividad: cambia la **función** de plata que el usuario ya tiene, no su ubicación.
 
 Las decisiones SHALL registrarse en una tabla propia `availability_reserve`, con RLS por `user_id`, cuyas filas llevan **monto con signo** (guardar positivo, liberar negativo), `currency_code` y una **fecha contable**. El total guardado SHALL derivarse de la suma de sus filas y NO SHALL persistirse en ninguna columna, igual que todo saldo en Grana.
 
@@ -34,7 +34,7 @@ El nombre técnico es deliberado: lo que la tabla registra es una **reserva de d
 - **WHEN** el usuario guarda $200.000 en pesos
 - **THEN** se registra una fila en `availability_reserve` con `amount = 200000` y la fecha de hoy
 - **AND** no se crea ninguna fila en `transactions`
-- **AND** el listado de Movimientos no muestra ninguna entrada nueva
+- **AND** el listado de Actividad no muestra ninguna entrada nueva
 - **AND** los saldos de todas sus cuentas quedan sin cambios
 
 #### Scenario: Liberar es la operación simétrica
@@ -278,7 +278,7 @@ Se SHALL llegar a ella **tocando la fila de guardado del dashboard**, y esa fila
 
 La vista SHALL presentarse como **overlay sobre el dashboard** —`Drawer` lateral en web, `BottomSheet` en nativo— y NO SHALL tener ruta propia ni cambiar la URL. Es el mismo mecanismo con el que ya se edita una cuenta desde la lista. Que no entre a la navegación no es una postura de producto: no hay ninguna dirección a la que ir.
 
-La vista existe por una razón de fondo: como guardar no es un movimiento, **no aparece en Movimientos**, y sin este detalle el usuario no podría auditar su propia decisión — lo que contradiría el pilar de confianza contable.
+La vista existe por una razón de fondo: como guardar no es un movimiento, **no aparece en Actividad**, y sin este detalle el usuario no podría auditar su propia decisión — lo que contradiría el pilar de confianza contable.
 
 El historial SHALL incluir las operaciones de meses anteriores, pero la vista NO SHALL seguir el selector de mes del dashboard ni presentar ese historial como una reconciliación mensual. *"Guardaste $200.000 en mayo"* es un **dato histórico** y NO SHALL restarse del saldo al cierre de mayo en ninguna superficie: el saldo al cierre de un mes es un hecho del ledger, y una decisión tomada en mayo —que el usuario pudo haber revertido en junio— no puede deformarlo hacia atrás. La reconciliación del guardado vive en el mes corriente y en ningún otro.
 
@@ -936,14 +936,14 @@ momento en que hay plata nueva, y es una lectura que invita, no una casa.
 - **THEN** navega al módulo **Ahorro e inversión**
 - **AND** no se abre ningún overlay de detalle sobre el dashboard
 
-### Requirement: Cuentas y Movimientos no alojan operatoria de ahorro
+### Requirement: Cuentas y Actividad no alojan operatoria de ahorro
 
 El detalle de una cuenta SHALL seguir contestando **ubicación**: saldo de esa cuenta y sus
 movimientos. NO SHALL mostrar «Guardado» ni «disponible para gastar» atribuidos a la cuenta —una
 reserva no vive en ninguna cuenta, y repartirla por banco sería inventar una imputación— ni alojar
 formularios de ahorro.
 
-Guardar y destinar SHALL seguir fuera del ledger: NO SHALL aparecer en Movimientos.
+Guardar y destinar SHALL seguir fuera del ledger: NO SHALL aparecer en Actividad.
 
 #### Scenario: La cuenta no habla de guardado
 

@@ -66,7 +66,7 @@ Una vez aterrizado en `(app)/dashboard`, la pantalla SHALL renderizar el dashboa
 `apps/mobile` SHALL renderizar el cuarto slot del tab bar (la acción de abrir el menú) con un treatment visual distinto a las pestañas de navegación primaria. La composición de slots del tab bar SHALL ser, en orden:
 
 1. **Inicio** (route `dashboard`) — pestaña habilitada.
-2. **Movimientos** (route `transactions`) — pestaña habilitada.
+2. **Actividad** (route `activity`) — pestaña habilitada.
 3. **Hogar** (route `home`) — pestaña **habilitada**: navega al módulo Compartido (ver capability `shared`). La pantalla `home` NO SHALL renderizar un placeholder; el badge "Próximamente" NO SHALL mostrarse sobre este slot.
 4. **Botón de menú** — acción que abre el `AppMenu` (bottom sheet modal).
 
@@ -79,19 +79,19 @@ Reglas:
 - El comportamiento funcional del botón de menú NO cambia: presionar abre el `AppMenu`.
 - Las subpantallas de Compartido (setup, saldar, configuración, cuenta corriente) se pushean chromeless desde el tab Hogar; sus segmentos de ruta SHALL registrarse en la detección de chromeless del tab bar (ver capability `shared`).
 
-Los nombres de archivo bajo `apps/mobile/app/(app)/` SHALL estar en inglés (`transactions.tsx`, `cards.tsx`, etc.), alineados con la regla "código en inglés" definida en `project-conventions`. La etiqueta visible al usuario ("Movimientos", "Tarjetas") se resuelve via `@grana/i18n-messages` y es independiente del nombre del archivo.
+Los nombres de archivo bajo `apps/mobile/app/(app)/` SHALL estar en inglés (`activity`, `cards.tsx`, etc.), alineados con la regla "código en inglés" definida en `project-conventions`. La etiqueta visible al usuario ("Actividad", "Tarjetas") se resuelve via `@grana/i18n-messages` y es independiente del nombre del archivo.
 
 #### Scenario: El tab bar contiene los 4 slots en el orden definido
 
 - **WHEN** un usuario abre la app y observa el tab bar inferior
-- **THEN** ve, de izquierda a derecha: Inicio, Movimientos, Hogar, Botón de menú
+- **THEN** ve, de izquierda a derecha: Inicio, Actividad, Hogar, Botón de menú
 - **AND** no ve un slot llamado "Tarjetas"
 - **AND** el slot Hogar se ve habilitado (sin badge "Próximamente")
 
 #### Scenario: El cuarto slot se ve como botón, no como pestaña
 
 - **WHEN** un usuario observa el tab bar
-- **THEN** los primeros tres slots (Inicio, Movimientos, Hogar) muestran ícono + label vertical en colores normales
+- **THEN** los primeros tres slots (Inicio, Actividad, Hogar) muestran ícono + label vertical en colores normales
 - **AND** el cuarto slot muestra un botón circular con fondo emerald y un ícono blanco, sin label
 
 #### Scenario: El tab Hogar navega al módulo Compartido
@@ -278,7 +278,7 @@ La integración SHALL ser global (configurada una sola vez en `_layout.tsx` raí
 
 #### Scenario: Volver a una pantalla refresca queries stale
 
-- **WHEN** un usuario navega de `(app)/dashboard` a `(app)/transactions` y luego vuelve a `(app)/dashboard`
+- **WHEN** un usuario navega de `(app)/dashboard` a `(app)/activity` y luego vuelve a `(app)/dashboard`
 - **AND** el `staleTime` de las queries del dashboard se cumplió
 - **THEN** las queries del dashboard se reejecutan automáticamente al volver
 - **AND** el usuario ve un indicador no intrusivo de refetch (estado `isFetching` sin `isPending`)
@@ -312,7 +312,7 @@ Los headers visuales con fondo extendido fuera de `(app)` (ej. `CurvedNavyHeader
 
 #### Scenario: Las pantallas root del shell autenticado no quedan tapadas
 
-- **WHEN** un usuario navega a `/(app)/accounts`, `/(app)/cards`, `/(app)/transactions`, `/(app)/settings` o `/(app)/settings/categories`
+- **WHEN** un usuario navega a `/(app)/accounts`, `/(app)/cards`, `/(app)/activity`, `/(app)/settings` o `/(app)/settings/categories`
 - **THEN** el `PageHeader` aparece visible por debajo del notch en todos los casos
 - **AND** el inset superior lo provee el propio `PageHeader`, no una `SafeAreaView` declarada en la pantalla
 
@@ -611,9 +611,9 @@ Una pantalla de crear o editar SHALL seguir siendo una ruta. Se puede abrir desd
 
 Las pantallas de crear o editar que hoy existen y quedan alcanzadas son estas diez:
 
-- `/transactions/new`
-- `/transactions/[txId]/edit`
-- `/transactions/recurring/new`
+- `/activity/new`
+- `/activity/[txId]/edit`
+- `/activity/recurring/new`
 - `/accounts/new`
 - `/accounts/[id]/edit`
 - `/cards/new`
@@ -657,18 +657,18 @@ La web no adopta esta regla. Allí el formulario de movimientos es un `Drawer` l
 #### Scenario: El enlace de salida dice «Volver» aunque la pantalla se abra desde otra sección
 
 - **WHEN** una persona toca «+» en Inicio para cargar un movimiento
-- **THEN** el encabezado del formulario muestra «← Volver», no «← Movimientos»
+- **THEN** el encabezado del formulario muestra «← Volver», no «← Actividad»
 - **AND** al tocarlo, el formulario se cierra y la persona vuelve a Inicio
 
-#### Scenario: Desde Inicio el formulario sube igual que desde Movimientos
+#### Scenario: Desde Inicio el formulario sube igual que desde Actividad
 
-- **WHEN** una persona toca «+» en Inicio en un iPhone, sin haber abierto antes la pestaña Movimientos
+- **WHEN** una persona toca «+» en Inicio en un iPhone, sin haber abierto antes la pestaña Actividad
 - **THEN** el formulario sube desde abajo como hoja, con Inicio visible en la franja superior
 - **AND** al cerrarlo, la persona sigue en Inicio y la pestaña activa sigue siendo Inicio
 
 #### Scenario: Ver un detalle sigue entrando de costado
 
-- **WHEN** una persona toca un movimiento de la lista de Movimientos
+- **WHEN** una persona toca un movimiento de la lista de Actividad
 - **THEN** el detalle del movimiento entra de costado, no desde abajo
 
 #### Scenario: Elegir una opción dentro de un formulario es un panel, no una pantalla
@@ -679,7 +679,7 @@ La web no adopta esta regla. Allí el formulario de movimientos es un `Drawer` l
 
 #### Scenario: Ninguna pantalla de crear o editar muestra el tab bar
 
-- **WHEN** una persona abre la edición de un movimiento o una recurrencia nueva desde el tab Movimientos
+- **WHEN** una persona abre la edición de un movimiento o una recurrencia nueva desde el tab Actividad
 - **THEN** el tab bar no se ve en ningún momento, con el teclado abierto o cerrado
 
 #### Scenario: Abrir el alta de movimiento desde otra sección
