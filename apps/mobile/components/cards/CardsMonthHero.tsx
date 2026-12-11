@@ -2,14 +2,11 @@ import { Text, View } from 'react-native'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import type { CardsMonthSummary } from '@grana/cards'
 import { useT } from '../../lib/locale-context'
-import { useEyeMask } from '../dashboard/EyeMaskContext'
 import { useShowCents } from '../../lib/preferences-context'
 
 type Props = {
   summary: CardsMonthSummary
 }
-
-const MASK = '••••••'
 
 const formatDayMonth = (iso: string): string => {
   const [, mm, dd] = iso.split('-')
@@ -24,11 +21,10 @@ const formatDayMonth = (iso: string): string => {
  */
 export const CardsMonthHero = ({ summary }: Props) => {
   const t = useT()
-  const { masked } = useEyeMask()
   const showCents = useShowCents()
 
-  const renderARS = (amount: number) => (masked ? MASK : formatARS(amount, showCents))
-  const renderUSD = (amount: number) => (masked ? MASK : formatUSD(amount, showCents))
+  const renderARS = (amount: number) => formatARS(amount, showCents)
+  const renderUSD = (amount: number) => formatUSD(amount, showCents)
 
   return (
     <View className="rounded-2xl bg-navy p-6">

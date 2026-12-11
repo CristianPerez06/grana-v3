@@ -205,7 +205,7 @@ La card de compromisos SHALL seguir al selector con un **desfasaje de un mes**: 
 
 La tira "Compartido" NO SHALL seguir al selector: muestra el neto vigente del hogar.
 
-La navegación de mes NO SHALL modificar la URL/ruta ni provocar una navegación; el mes seleccionado NO se persiste (al re-montar, abre en el mes actual; en nativo, salir del tab y volver resetea al mes actual, mismo mecanismo de remount que el eye-mask). El rango alcanzable SHALL ser **hasta 12 meses hacia atrás y ninguno hacia el futuro** — en consecuencia la ventana de compromisos nunca se proyecta más allá de "mes actual + 1", que es el mismo horizonte que la card ya tenía. Cada sección mensual SHALL obtener los datos del mes no-actual client-side (web: TanStack sobre el cliente del browser; nativo: su hook TanStack existente) mostrando su propio estado de carga in-card; en web el mes actual llega server-rendered como initial data.
+La navegación de mes NO SHALL modificar la URL/ruta ni provocar una navegación; el mes seleccionado NO se persiste (al re-montar, abre en el mes actual; en nativo, salir del tab y volver resetea al mes actual vía remount de su propio provider — el eye toggle ya NO comparte ese mecanismo, porque su estado persiste). El rango alcanzable SHALL ser **hasta 12 meses hacia atrás y ninguno hacia el futuro** — en consecuencia la ventana de compromisos nunca se proyecta más allá de "mes actual + 1", que es el mismo horizonte que la card ya tenía. Cada sección mensual SHALL obtener los datos del mes no-actual client-side (web: TanStack sobre el cliente del browser; nativo: su hook TanStack existente) mostrando su propio estado de carga in-card; en web el mes actual llega server-rendered como initial data.
 
 #### Scenario: Cambiar el mes mueve la card de saldo entera
 
@@ -451,7 +451,7 @@ Una columna cuya moneda no tiene saldo NO SHALL renderizar filas vacías. Un usu
 
 ### Requirement: El eye toggle enmascara todos los importes del dashboard
 
-El sistema SHALL exponer un botón "ojo" que, al activarse, reemplaza visualmente todos los importes numéricos del dashboard por un placeholder genérico (`••••••` o equivalente) sin alterar los datos subyacentes. El estado del eye toggle SHALL ser client-side y SHALL NOT persistir entre sesiones ni navegaciones fuera del dashboard (en nativo, salir del tab y volver lo resetea vía remount del provider).
+El sistema SHALL exponer un botón "ojo" que, al activarse, reemplaza visualmente todos los importes numéricos del dashboard por un placeholder genérico (`••••••` o equivalente) sin alterar los datos subyacentes. El estado del eye toggle SHALL persistir **por dispositivo** y SHALL respetarse en los tres momentos en que el usuario puede perderlo: al navegar dentro del dashboard, al salir de la pantalla y volver, y al cerrar y reabrir la aplicación. Es una preferencia declarada, no un gesto momentáneo: quien lo activa no debería tener que volver a activarlo. En **web** el estado SHALL persistirse en la cookie `eye_masked`, leída server-side por el layout del dashboard, para que el primer paint ya venga enmascarado y no haya un destello de importes reales. En **nativo** SHALL persistirse en el almacenamiento local del dispositivo por el mismo camino que `show_cents` (`apps/mobile/lib/preferences.ts` + `PreferencesProvider`, montado en el layout de la app), y mientras la lectura asincrónica no resuelva los importes SHALL mostrarse enmascarados — ante la duda se tapa, nunca se destapa. La preferencia es independiente por plataforma, igual que `show_cents` y `locale`; unificarlas es el change `migrate-ui-prefs-to-db`.
 
 El botón SHALL vivir **dentro de la card de saldo**, la primera card del dashboard, en las dos plataformas. Ahí es donde empiezan los montos que enmascara, y es una preferencia de privacidad —no un control de alcance—, así que no comparte naturaleza con el selector de mes ni tiene por qué compartir fila con él. NO SHALL renderizarse en el header del dashboard.
 
@@ -476,6 +476,14 @@ Como el toggle ya no vive en el header, NO SHALL depender del estado de carga de
 - **WHEN** la card de saldo ya se renderizó pero la query del nombre del perfil no resolvió
 - **THEN** el botón "ojo" responde a la interacción normalmente
 ---
+
+#### Scenario: El ojo se respeta al volver a la pantalla y al reabrir la app
+
+- **WHEN** el usuario activa el ojo en el dashboard, sale a otra pantalla y vuelve
+- **THEN** los importes siguen enmascarados
+- **WHEN** además cierra la aplicación por completo y la vuelve a abrir
+- **THEN** los importes siguen enmascarados desde el primer paint, sin destello de importes reales
+- **AND** el selector de mes SÍ volvió al mes actual, porque su estado no persiste
 
 ### Requirement: El dashboard tolera datos parciales sin romperse
 
