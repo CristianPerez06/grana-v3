@@ -8,17 +8,14 @@ import { SetupForm } from '../setup/_components/setup-form'
 import { HeroSectionContainer } from './_components/hero-section-container'
 import { HeroSkeleton } from './_components/hero-skeleton'
 import { DebtSection } from './_components/debt-section'
-import { OutlookSection } from './_components/outlook-section'
 import { TileSkeleton } from './_components/tile-skeleton'
 import { TeaserSection } from './_components/teaser-section'
 import { PendingSection } from './_components/pending-section'
-import { RecentSectionContainer } from './_components/recent-section-container'
-import { RecentSkeleton } from './_components/recent-skeleton'
 
 // The household name + register CTA + settings icon + month navigator live in
 // (home)/layout.tsx. Each section below streams behind its own Suspense with a
 // shape-matched skeleton and owns its error state; the month navigator drives
-// only the month-scoped sections (hero + últimos) via SharedMonthProvider.
+// only the month-scoped section that is left (the hero) via SharedMonthProvider.
 export default async function SharedPage() {
   const t = await getTranslations('shared')
   const supabase = await createClient()
@@ -49,14 +46,11 @@ export default async function SharedPage() {
         <HeroSectionContainer />
       </Suspense>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Suspense fallback={<TileSkeleton />}>
-          <DebtSection />
-        </Suspense>
-        <Suspense fallback={<TileSkeleton />}>
-          <OutlookSection />
-        </Suspense>
-      </div>
+      {/* Full width: the projection tile that shared this row is gone, and a
+          half-width tile beside a gap reads as something that failed to load. */}
+      <Suspense fallback={<TileSkeleton />}>
+        <DebtSection />
+      </Suspense>
 
       <Suspense fallback={null}>
         <TeaserSection />
@@ -66,18 +60,6 @@ export default async function SharedPage() {
         <PendingSection />
       </Suspense>
 
-      <Suspense
-        fallback={
-          <section className="flex flex-col gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-text-soft">
-              {t('dashboard.recent_title')}
-            </h2>
-            <RecentSkeleton />
-          </section>
-        }
-      >
-        <RecentSectionContainer />
-      </Suspense>
     </div>
   )
 }

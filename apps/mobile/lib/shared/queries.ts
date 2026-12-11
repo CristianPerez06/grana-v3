@@ -8,12 +8,10 @@ import { supabase } from '../supabase'
 import {
   getHousehold as getHouseholdImpl,
   getHouseholdDebt as getHouseholdDebtImpl,
-  getHouseholdOutlook as getHouseholdOutlookImpl,
   getCurrentAccount as getCurrentAccountImpl,
   getPendingSettlements as getPendingSettlementsImpl,
   getSharedAccruedMovements as getSharedAccruedMovementsImpl,
   getMovementSharedInfo as getMovementSharedInfoImpl,
-  getSharedExpenses as getSharedExpensesImpl,
 } from '@grana/shared'
 import type {
   Household,
@@ -45,11 +43,6 @@ export function getHouseholdDebt(asOf?: string): Promise<DebtByCurrency | null> 
   return getHouseholdDebtImpl(supabase, asOf)
 }
 
-/** Per-month projection of what enters the debt in the next `monthsAhead` months. */
-export function getHouseholdOutlook(monthsAhead = 3) {
-  return getHouseholdOutlookImpl(supabase, monthsAhead)
-}
-
 /** The household current account (extracto + ecuación + saldo + projection). */
 export function getCurrentAccount(): Promise<CurrentAccountData | null> {
   return getCurrentAccountImpl(supabase)
@@ -71,13 +64,6 @@ export function getMovementSharedInfo(
   isParent: boolean,
 ): Promise<MovementSharedInfo | null> {
   return getMovementSharedInfoImpl(supabase, transactionId, isParent)
-}
-
-/** Recent shared expenses with this user's share (by month, or latest `limit`). */
-export function getSharedExpenses(
-  opts: { limit?: number; month?: string } = {},
-): Promise<SharedExpenseItem[]> {
-  return getSharedExpensesImpl(supabase, opts)
 }
 
 // Pure derivations: no Supabase client to inject, so they pass straight through.
