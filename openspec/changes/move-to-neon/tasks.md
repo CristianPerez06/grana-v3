@@ -70,7 +70,7 @@ El 2026-12-09 se decidió ensayar sobre `production` y no sobre `development`: n
 - [ ] 7.4 **(usuario)** Entrar en `development` con la cuenta de prueba por el camino elegido. Verificar: ve sus cuentas, movimientos y saldos, y tiene una sola `Billetera` por defecto.
 - [x] 7.5 Pedir un código de recuperación desde `development` a una dirección externa. Verificar: el email llega. *Comprobado el 2026-12-10: el código de recuperación llegó a una dirección externa y la recuperación se completó desde el Android.*
 - [ ] 7.6 **(usuario)** Con todo funcionando en `development`, registrarse con un email que ya tiene cuenta, en web y en nativo. Verificar: la app va a la pantalla del código, muestra la línea para quien ya tiene cuenta, no llega ningún email, y la cuenta existente sigue entrando con su contraseña.
-- [ ] 7.7 Medir de nuevo cuánto dura un código (`expiresAt` de `neon_auth.verification`). Verificar: si no son 5 minutos, corregir los textos de 6.2.
+- [x] 7.7 Medir de nuevo cuánto dura un código (`expiresAt` de `neon_auth.verification`). Verificar: si no son 5 minutos, corregir los textos de 6.2. *Hecho 2026-12-11: 5 minutos exactos (código de recuperación, `expiresAt − createdAt` = 00:05:00); los textos quedan como están.*
 
 ## 8. Documentación del repo
 

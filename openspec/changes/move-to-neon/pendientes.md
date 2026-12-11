@@ -16,7 +16,7 @@ Estado al 2026-12-09: la base `production` de Neon tiene el esquema y una copia 
 
 ## 2. Medir
 
-- [ ] **Cuánto dura el código.** Al pedir uno, mirar en la base si siguen siendo 5 minutos; si no, corregir los textos de la app. (7.7)
+- [x] **Cuánto dura el código.** Al pedir uno, mirar en la base si siguen siendo 5 minutos; si no, corregir los textos de la app. (7.7) *Medido el 2026-12-11: 5 minutos.*
 
 ## 3. Documentación del repo
 
