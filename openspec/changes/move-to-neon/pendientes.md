@@ -29,7 +29,7 @@ Estado al 2026-12-09: la base `production` de Neon tiene el esquema y una copia 
 
 - [x] **Pasos del día del cambio real**, agregados a `database/scripts/cutover-from-supabase.md`. (9.1)
 - [x] **Esa lista, como checklist en el ticket #218.** (9.2)
-- [ ] **Variables definitivas en Vercel (Production y Preview) y en Expo `production`.** Las de Preview y Expo ya están cargadas para las pruebas; faltan las de Production en Vercel, que se cargan el día del cambio. (9.3, usuario)
+- [x] **Variables definitivas en Vercel (Production y Preview) y en Expo `production`.** Cargadas en los tres entornos (2026-12-11). (9.3, usuario)
 - [x] **Especificaciones:** corregir donde dicen «Supabase» y solo quieren decir «la base». (9.4)
 - [x] **Comentario en el ticket #217** sobre dónde quedaron las plantillas de email y cuánto dura el código. (9.5)
 - [x] **Borrar `docs/supabase-to-neon-lessons.md`.** (9.6)
