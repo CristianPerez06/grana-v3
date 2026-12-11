@@ -16,8 +16,10 @@
       un instante es el único que no se puede deshacer. En la práctica la carrera casi no existe:
       este valor viene del dispositivo en milisegundos y los importes vienen de la red.
 - [ ] 5. Confirmar en el dispositivo que el ojo responde igual dentro de la pantalla y que el
-      estado sobrevive salir del tab y reabrir la app. **Pendiente: lo hace la usuaria en QA.** No
-      puedo correr la app nativa desde acá.
+      estado sobrevive salir del tab y reabrir la app. **Destildada a propósito**: la app nativa
+      no se puede correr desde la máquina de desarrollo y el cambio es de presentación, así que el
+      merge no esperó por esta prueba. Quedó anotada en `docs/qa/pruebas-pendientes.md`, con los
+      pasos y con lo que se juega si está mal.
 
 ## Nativo — borrar el enmascarado muerto de Tarjetas
 
