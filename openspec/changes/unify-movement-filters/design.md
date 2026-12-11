@@ -50,14 +50,17 @@ El estado compartido es `MovementFiltersState`, que se muda del nativo al paquet
 - `setCategory` borra la subcategoría.
 - `setSubcategory` sin categoría no cambia nada.
 - `setShared(false)` se lleva `paidBy`, y `setPaidBy` sin `shared` no cambia nada.
-- `clearSheetFilters` borra todo menos la búsqueda.
+- `clearSheetFilters` borra todo menos la búsqueda (es «Limpiar todo» del panel y de la fila de chips).
 - `clearFiltersAndSearch` borra todo.
+- `clearEmptyState` es la acción del estado vacío: con filtros borra filtros y búsqueda; con solo búsqueda borra solo la búsqueda, así el mes queda.
+- En las tres limpiezas, la moneda queda si es la lente de la cuenta.
+- `normalizeFilters` aplica las dos dependencias a un estado entero: es lo que pasa el borrador del panel antes de aplicarse.
 - `seedFilters(params, today)` arma el estado al entrar: fechas del mes que llega o del actual.
 
 **4. Chips y conteo como descriptores, con el texto puesto por cada app.**
 
 `activeFilterChips(state, options)` devuelve en orden fijo `{ key, clear }`, más el id que hace falta para nombrarlo:
-- `key` es uno de `dateRange · type · account · category · subcategory · currency · amount · shared · paidBy`;
+- `key` es uno de `dateRange · type · account · category · subcategory · currency · shared · paidBy · amountMin · amountMax`, en ese orden (el que ya tenía el nativo);
 - `clear` es la transición que lo quita.
 
 El conteo del botón es `activeFilterCount(state, options)` y sale de la misma lista. `options` dice lo que cambia por superficie:
@@ -70,6 +73,8 @@ El texto de cada chip lo pone cada app, con su traductor y su catálogo. Ya est�
 - `wholeMonth(state)`: el mes que cubren exactamente las fechas.
 - `isPureCategoryDrill(state)`.
 - `emptyVariant(state, options)`: devuelve `'filter' | 'search' | 'none'`. Unas fechas que cubren un mes entero no cuentan como filtro en Actividad; en el detalle de cuenta, cualquier fecha cuenta.
+- `filtersSkipRows(state)`: si los filtros saltean filas del detalle de cuenta, y entonces el saldo corriente se oculta. La moneda y las fechas no lo ocultan.
+- La web deja de mostrar la búsqueda como chip: la búsqueda tiene su propio control, como en el nativo, y así las dos apps muestran los mismos chips.
 
 **6. Un solo criterio de coincidencia en memoria para el detalle de cuenta.**
 

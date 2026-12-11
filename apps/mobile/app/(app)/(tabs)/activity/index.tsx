@@ -8,13 +8,24 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { Repeat, Search, SlidersHorizontal, Users, X } from 'lucide-react-native'
 import { getTodayAR, formatDateISO } from '@grana/money-logic'
-import { formatARS, formatUSD } from '@grana/i18n-messages'
 import {
+  activeFilterChips,
+  activeFilterCount,
+  adaptFiltersForQuery,
+  clearEmptyState,
   DEFAULT_MOVEMENTS_LIMIT,
+  emptyVariant,
+  isPureCategoryDrill,
   monthOf,
+  movesTheQuery,
   parseActivityParams,
   pruneActivityParams,
+  seedFilters,
+  setCategory,
+  setSubcategory,
+  wholeMonth as wholeMonthOf,
   type ActivityParams,
+  type MovementFiltersState,
 } from '@grana/transactions'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { MovementList } from '../../../../components/movements/MovementList'
@@ -35,44 +46,12 @@ import {
   getMovementsFeedPage,
   hasAnyTransaction,
 } from '../../../../lib/transactions/queries'
-import {
-  activeFilterCount,
-  adaptFiltersForQuery,
-  clearFiltersAndSearch,
-  hasActiveContentFilters,
-  hasActiveSearch,
-  drillMonth,
-  isPureCategoryDrill,
-  seedFeedFilters,
-  setShared,
-  type MovementFiltersState,
-} from '../../../../lib/transactions/feed-filters'
 import { getHousehold } from '../../../../lib/shared/queries'
 import { useLocale, useT } from '../../../../lib/locale-context'
 import { usePreferences, useShowCents } from '../../../../lib/preferences-context'
 import { colors } from '../../../../lib/colors'
-import type { Locale } from '../../../../lib/locale'
+import { filterChipLabel, monthName } from '../../../../lib/transactions/filter-chips'
 import { activityVisitKey } from '../../../../lib/transactions/activity-route'
-
-// Hermes has no full `Intl`, so the month-year label (date chip, empty-state
-// copy) is composed from a hand-rolled table (same approach as MovementList /
-// the accounts rows).
-const MONTHS: Record<Locale, readonly string[]> = {
-  es: [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-  ],
-  en: [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ],
-}
-
-/** `YYYY-MM` → «diciembre 2026», from the table above. */
-const monthName = (month: string, locale: Locale): string => {
-  const [y, n] = month.split('-').map(Number)
-  return `${MONTHS[locale][n - 1]} ${y}`
-}
 
 /** Same debounce web uses; without it every keystroke is a round-trip to the DB. */
 const SEARCH_DEBOUNCE_MS = 300
@@ -111,7 +90,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const currentMonth = monthOf(getTodayAR())
 
   const [filters, setFilters] = useState<MovementFiltersState>(() =>
-    seedFeedFilters(arrival, currentMonth),
+    seedFilters(arrival, currentMonth),
   )
   const [limit, setLimit] = useState(DEFAULT_MOVEMENTS_LIMIT)
   const [searchMode, setSearchMode] = useState(false)
@@ -132,13 +111,10 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   // The reset is keyed on the projected query, not on "some field changed", so
   // a change that does not reach the feed never collapses an expanded list.
   const applyFilters = (next: MovementFiltersState) => {
-    const movesTheQuery =
-      JSON.stringify(adaptFiltersForQuery(next)) !== JSON.stringify(adaptFiltersForQuery(filters))
+    const moves = movesTheQuery(filters, next, { showShared: showShared ?? true })
     setFilters(next)
-    if (movesTheQuery) setLimit(DEFAULT_MOVEMENTS_LIMIT)
+    if (moves) setLimit(DEFAULT_MOVEMENTS_LIMIT)
   }
-  const patchFilters = (patch: Partial<MovementFiltersState>) =>
-    applyFilters({ ...filters, ...patch })
 
   // Debounced search: the draft drives the input, the committed value drives the
   // query key.
@@ -153,7 +129,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
 
   // The month Desde/Hasta cover exactly (null for any other stretch): the one
   // the drilled list reads and the one the chip and the empty copy name.
-  const wholeMonth = drillMonth(filters)
+  const wholeMonth = wholeMonthOf(filters)
 
   const adapted = useMemo(
     () => adaptFiltersForQuery(filters, { showShared: showShared ?? true }),
@@ -224,11 +200,13 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- one-time check of the arrival */
     setArrivalChecked(true)
     const pruned = pruneActivityParams(arrival, options)
-    const patch: Partial<MovementFiltersState> = {}
-    if (arrival.categoryId && !pruned.categoryId) Object.assign(patch, { categoryId: null, subcategoryId: null })
-    else if (arrival.subcategoryId && !pruned.subcategoryId) patch.subcategoryId = null
-    if (arrival.accountId && !pruned.accountId) patch.accountId = null
-    if (Object.keys(patch).length > 0) setFilters((prev) => ({ ...prev, ...patch }))
+    setFilters((prev) => {
+      let next = prev
+      if (arrival.categoryId && !pruned.categoryId) next = setCategory(next, null)
+      else if (arrival.subcategoryId && !pruned.subcategoryId) next = setSubcategory(next, null)
+      if (arrival.accountId && !pruned.accountId) next = { ...next, accountId: null }
+      return next
+    })
   }, [arrivalChecked, options, optionsCategoryId, arrival])
 
   // Who is looking, for the «Compartido» filter and the shared rows. Members are
@@ -245,11 +223,9 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const isEmpty = listQuery.isSuccess && movements.length === 0
   // Dates covering one whole month are the screen's period, not a narrowing to
   // undo: an empty month keeps «No hay movimientos en {mes}».
-  const hasFilters = hasActiveContentFilters(
-    wholeMonth ? { ...filters, dateFrom: null, dateTo: null } : filters,
-  )
-  const hasSearch = hasActiveSearch(filters)
-  const narrowed = hasFilters || hasSearch
+  const variant = emptyVariant(filters, { surface: 'activity' })
+  const hasFilters = variant === 'filter'
+  const narrowed = variant !== 'none'
 
   // Only needed to pick between the welcome and month-empty copies. Skipped when
   // the list was narrowed by the user: in that case the cause is already known,
@@ -263,7 +239,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const clearAll = () => {
     setSearchDraft('')
     setSearchMode(false)
-    applyFilters(clearFiltersAndSearch(filters))
+    applyFilters(clearEmptyState(filters, { surface: 'activity' }))
   }
 
   const emptyState = !isEmpty
@@ -294,111 +270,15 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
           }
 
   const activeCount = activeFilterCount(filters)
-  const formatAmount = (amount: number) =>
-    filters.currency === 'USD' ? formatUSD(amount, showCents) : formatARS(amount, showCents)
 
-  // Active-filter chips (removable). The query has its own control.
-  const chips: ActiveFilterChip[] = []
-  if (filters.dateFrom || filters.dateTo) {
-    const fmt = (iso: string) => {
-      const [y, m, d] = iso.split('-')
-      return `${d}/${m}/${y.slice(2)}`
-    }
-    const label = wholeMonth
-      ? monthName(wholeMonth, locale).replace(/^./, (c) => c.toUpperCase())
-      : filters.dateFrom && filters.dateTo
-        ? `${fmt(filters.dateFrom)} – ${fmt(filters.dateTo)}`
-        : filters.dateFrom
-          ? `${t('transactions.filters.from')} ${fmt(filters.dateFrom)}`
-          : `${t('transactions.filters.to')} ${fmt(filters.dateTo!)}`
-    chips.push({
-      key: 'dateRange',
-      label,
-      // Without dates the feed reads the whole history.
-      onRemove: () => patchFilters({ dateFrom: null, dateTo: null }),
-    })
-  }
-  if (filters.type) {
-    chips.push({
-      key: 'type',
-      label: t(`transactions.movement_kinds.${filters.type}`),
-      onRemove: () => patchFilters({ type: null }),
-    })
-  }
-  if (filters.accountId) {
-    chips.push({
-      key: 'account',
-      label:
-        options?.accounts.find((a) => a.id === filters.accountId)?.name ??
-        t('transactions.filters.account'),
-      onRemove: () => patchFilters({ accountId: null }),
-    })
-  }
-  if (filters.categoryId) {
-    const category = options?.categories.find((c) => c.id === filters.categoryId)
-    chips.push({
-      key: 'category',
-      label: category
-        ? category.user_id === null
-          ? t(`categories.${category.canonical_name}`)
-          : category.name
-        : t('transactions.filters.category'),
-      onRemove: () => patchFilters({ categoryId: null, subcategoryId: null }),
-    })
-  }
-  if (filters.categoryId && filters.subcategoryId) {
-    const sub = options?.subcategories.find((s) => s.id === filters.subcategoryId)
-    chips.push({
-      key: 'subcategory',
-      label: sub
-        ? sub.user_id === null
-          ? t(`subcategories.${sub.canonical_name}`)
-          : sub.name
-        : t('transactions.filters.subcategory'),
-      onRemove: () => patchFilters({ subcategoryId: null }),
-    })
-  }
-  if (filters.currency) {
-    chips.push({
-      key: 'currency',
-      label: filters.currency,
-      onRemove: () => patchFilters({ currency: null }),
-    })
-  }
-  if (filters.shared) {
-    chips.push({
-      key: 'shared',
-      label: t('transactions.filters.shared'),
-      // Removing Compartido takes Pagó with it.
-      onRemove: () => applyFilters(setShared(filters, false)),
-    })
-  }
-  if (filters.shared && filters.paidBy) {
-    chips.push({
-      key: 'paidBy',
-      label: t('transactions.filters.active_chip_paid_by', {
-        who:
-          filters.paidBy === 'me'
-            ? t('transactions.filters.paid_by_me')
-            : otherName || t('transactions.filters.paid_by_other_fallback'),
-      }),
-      onRemove: () => patchFilters({ paidBy: null }),
-    })
-  }
-  if (filters.amountMin != null) {
-    chips.push({
-      key: 'amountMin',
-      label: `≥ ${formatAmount(filters.amountMin)}`,
-      onRemove: () => patchFilters({ amountMin: null }),
-    })
-  }
-  if (filters.amountMax != null) {
-    chips.push({
-      key: 'amountMax',
-      label: `≤ ${formatAmount(filters.amountMax)}`,
-      onRemove: () => patchFilters({ amountMax: null }),
-    })
-  }
+  // Active-filter chips (removable): the list, order and what each one removes
+  // come from the shared module; only the words are native. The query has its
+  // own control.
+  const chips: ActiveFilterChip[] = activeFilterChips(filters).map((chip) => ({
+    key: chip.key,
+    label: filterChipLabel(chip.key, filters, { t, locale, options, otherName, showCents }),
+    onRemove: () => applyFilters(chip.clear(filters)),
+  }))
 
   // Pagination restarts when the visible set changes, like web's reducer.
   const toggleShared = () => {

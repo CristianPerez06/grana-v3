@@ -107,3 +107,36 @@ export {
   activityBackHref,
 } from './activity-params'
 export type { ActivityParams, PaidByFilter } from './activity-params'
+
+// THE movement-filter rules (state, seed, transitions, chips and count, query
+// projection, drill, empty state, in-memory match), shared by web and native for
+// Actividad and the account detail (spec `transactions`).
+export {
+  emptyFilters,
+  seedFilters,
+  normalizeFilters,
+  setCategory,
+  setSubcategory,
+  setShared,
+  setPaidBy,
+  clearSheetFilters,
+  clearFiltersAndSearch,
+  hasActiveSearch,
+  adaptFiltersForQuery,
+  movesTheQuery,
+  activeFilterChips,
+  activeFilterCount,
+  wholeMonth,
+  isPureCategoryDrill,
+  emptyVariant,
+  clearEmptyState,
+  filtersSkipRows,
+  movementMatchesFilters,
+} from './movement-filters-state'
+export type {
+  MovementFiltersState,
+  FilterSurfaceOptions,
+  FilterChip,
+  FilterChipKey,
+  EmptyVariant,
+} from './movement-filters-state'

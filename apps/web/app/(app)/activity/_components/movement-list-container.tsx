@@ -17,29 +17,17 @@ import {
 import { getRecurrenceLinkedTransactionIds } from "@/lib/recurrences/queries";
 import { QUERY_KEYS } from "@/lib/transactions/query-keys";
 import { useMovementDrawer } from "@/lib/transactions/movement-drawer-context";
-import {
-  adaptFiltersForQuery,
-  hasActiveContentFilters,
-  hasActiveSearch,
-  rangeMonth,
-  type TransactionsFilters,
-} from "@/lib/transactions/filters-state";
 import { useTransactionsFilters } from "@/lib/transactions/filters-context";
 import { useActivityArrival } from "@/lib/transactions/arrival-context";
 import { getHousehold } from "@grana/shared";
-import { activityFrom } from "@grana/transactions";
-
-function resolveEmptyVariant(
-  filters: TransactionsFilters,
-): "none" | "search" | "filter" {
-  // Dates that cover one whole month are the screen's period, not a narrowing
-  // the person has to undo: an empty month keeps the «No hay movimientos en
-  // {mes}» copy instead of «sin resultados con estos filtros».
-  const period = rangeMonth(filters) ? { ...filters, customRange: null } : filters;
-  if (hasActiveContentFilters(period)) return "filter";
-  if (hasActiveSearch(filters)) return "search";
-  return "none";
-}
+import {
+  activityFrom,
+  adaptFiltersForQuery,
+  clearEmptyState,
+  emptyVariant,
+  isPureCategoryDrill,
+  wholeMonth,
+} from "@grana/transactions";
 
 /**
  * Client container for `<MovementList>` plus the "Load more" action and the
@@ -48,12 +36,15 @@ function resolveEmptyVariant(
  * the list with empty-state callbacks wired to the filter reducer.
  */
 export function MovementListContainer() {
-  const { filters, dispatch } = useTransactionsFilters();
+  const { filters, limit, showShared, apply, loadMore } = useTransactionsFilters();
   const drawer = useMovementDrawer();
   const tCommon = useTranslations("common");
   const t = useTranslations("transactions");
 
-  const adapted = useMemo(() => adaptFiltersForQuery(filters), [filters]);
+  const adapted = useMemo(
+    () => adaptFiltersForQuery(filters, { showShared }),
+    [filters, showShared],
+  );
 
   // Drilled reconciliation view: in the PURE drill state (a category selected —
   // via the donut or the filter bar — with no other content filter or search
@@ -66,24 +57,17 @@ export function MovementListContainer() {
   // subcategory are part of the drill, so they don't break it.
   // The drill reconciles with the donut over ONE month: the dates must cover a
   // whole calendar month, which is also the month the devengado list reads.
-  const drillMonth = rangeMonth(filters);
-  const pureCategoryDrill =
-    filters.categoryId != null &&
-    drillMonth != null &&
-    !filters.type &&
-    !filters.accountId &&
-    filters.amountMin == null &&
-    filters.amountMax == null &&
-    !filters.shared &&
-    filters.query.trim().length === 0;
+  // The rule is the shared `isPureCategoryDrill`, the same native reads.
+  const drillMonth = useMemo(() => wholeMonth(filters), [filters]);
+  const pureCategoryDrill = useMemo(() => isPureCategoryDrill(filters), [filters]);
   const overviewCurrency: "ARS" | "USD" =
     filters.currency === "USD" ? "USD" : "ARS";
 
   const pageQ = useQuery({
-    queryKey: QUERY_KEYS.transactionsPage(filters.limit, adapted),
+    queryKey: QUERY_KEYS.transactionsPage(limit, adapted),
     queryFn: () =>
       getGlobalMovementsPage(createClient(), {
-        limit: filters.limit,
+        limit,
         filters: adapted,
       }),
     enabled: !pureCategoryDrill,
@@ -166,7 +150,9 @@ export function MovementListContainer() {
       </div>
     );
   }
-  const variant = resolveEmptyVariant(filters);
+  // Dates covering one whole month are the screen's period, not a narrowing:
+  // an empty month keeps «No hay movimientos en {mes}».
+  const variant = emptyVariant(filters, { surface: "activity" });
   const showAccount = false; // sin filter-options aquí; el container de filtros decide
 
   // Empty-state messaging for the 'none' variant: welcome (first time ever)
@@ -210,12 +196,11 @@ export function MovementListContainer() {
         // Open the drawer when available; rendered disabled while the
         // app-shell loader still resolves (drawer === null).
         onAdd: drawer ? () => drawer.openCreate() : undefined,
+        // Shared with native: filters go with the search; a search alone goes by itself.
         onClear:
-          variant === "filter"
-            ? () => dispatch({ type: "clearFilters" })
-            : variant === "search"
-              ? () => dispatch({ type: "clearSearch" })
-              : undefined,
+          variant === "none"
+            ? undefined
+            : () => apply(clearEmptyState(filters, { surface: "activity" })),
         title: emptyTitle,
         body: emptyBody,
         cta: emptyCta,
@@ -244,7 +229,7 @@ export function MovementListContainer() {
               href="#"
               onClick={(e) => {
                 e.preventDefault();
-                dispatch({ type: "incrementLimit" });
+                loadMore();
               }}
             >
               {tCommon("load_more")}

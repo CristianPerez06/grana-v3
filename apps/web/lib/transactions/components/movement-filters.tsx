@@ -5,46 +5,44 @@ import Link from 'next/link'
 import { Repeat, Search, SlidersHorizontal, Users, X } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
+import {
+  activeFilterChips,
+  activeFilterCount,
+  normalizeFilters,
+  setCategory,
+  setPaidBy,
+  setShared,
+  setSubcategory,
+  wholeMonth,
+  type FilterChipKey,
+  type MovementFiltersState,
+} from '@grana/transactions'
 import { MoneyAmountInput } from '@/components/ui/money-amount-input'
 import { AccountAvatar } from '@/components/ui/account-avatar'
 import { Label } from '@/components/ui/label'
 import { DatePicker } from '@/components/ui/date-picker'
 import { FilterSelect } from './filter-select'
-import { getTodayAR } from '@/lib/date'
 import { translateCategoryLabel, translateSubcategoryLabel } from '@/lib/categories/display'
-import {
-  MOVEMENT_TYPE_KEYS,
-  monthOf,
-  shiftMonth,
-  wholeMonthOf,
-  SUBCATEGORY_NONE_MARKER,
-  type MovementCurrencyFilter,
-  type MovementFilters as MovementFiltersState,
-  type MovementTypeFilter,
-} from '../filters'
-
-/**
- * Controller delegates every filter mutation to the caller. Required: the
- * /activity and /accounts/[id] shells both pass one, plugging filter
- * mutations into their reducer.
- */
-export type MovementFiltersController = {
-  onSetQuery: (query: string) => void
-  onSetType: (type: MovementTypeFilter | null) => void
-  onSetAccount: (accountId: string | null) => void
-  onSetCategory: (categoryId: string | null) => void
-  onSetSubcategory: (subcategoryId: string | null) => void
-  onSetCurrency: (currency: MovementCurrencyFilter | null) => void
-  onSetAmountMin: (min: number | null) => void
-  onSetAmountMax: (max: number | null) => void
-  onSetMonth: (month: string) => void
-  /** Desde / Hasta. Only hosts that pass `showDateRange` need it. */
-  onSetCustomRange?: (range: { from?: string; to?: string } | null) => void
-  onClearAll: () => void
-}
+import { MOVEMENT_TYPE_KEYS, SUBCATEGORY_NONE_MARKER } from '../filters'
 
 type MovementFiltersProps = {
+  /** The applied filters (the shared state of `@grana/transactions`). */
   filters: MovementFiltersState
+  /**
+   * Replace the applied filters. The panel calls it once, on «Aplicar», with its
+   * draft; a removed chip calls it with that chip's transition.
+   */
+  onApply: (next: MovementFiltersState) => void
+  /** «Limpiar todo»: clear the list's filters (the host knows what its surface keeps). */
+  onClearAll: () => void
+  /** The search, applied right away (debounced) — it lives outside the panel. */
+  onSetQuery: (query: string) => void
+  /**
+   * Reports the category the panel is showing (the draft's while it is open,
+   * the applied one once it closes) so the host fetches that category's
+   * subcategories for the selector.
+   */
+  onDraftCategoryChange?: (categoryId: string | null) => void
   accounts: Array<{
     id: string
     name: string
@@ -64,7 +62,7 @@ type MovementFiltersProps = {
     icon?: string | null
     color?: string | null
   }>
-  /** Subcategories of the active category (empty when no category is filtered, or when the host view chooses not to support this filter). */
+  /** Subcategories of the category the panel is showing. */
   subcategories?: Array<{
     id: string
     name: string
@@ -77,98 +75,85 @@ type MovementFiltersProps = {
   /** Account detail view hides the account filter (already scoped to one account). */
   showAccountFilter?: boolean
   /**
-   * Hide the currency filter (sheet control, active chip and badge count). The
-   * account detail of a two-currency account does: its ARS | USD lens next to
-   * the «Movimientos» title already owns the currency, and showing it again as
-   * a removable filter repeated the choice and let «Limpiar todo» undo it.
+   * The currency is the account's ARS | USD lens (the account detail of a
+   * two-currency account): the lens next to the «Movimientos» title owns it, so
+   * the panel does not offer it and it has no chip nor count.
    */
-  showCurrencyFilter?: boolean
-  /**
-   * Offer «Desde / Hasta» in the sheet (with its own chip and badge count). The
-   * account detail does: it has no month navigator — the account's movements
-   * read as one continuous list, like a bank statement — so a date range is
-   * how a specific stretch is found. Requires `controller.onSetCustomRange`.
-   */
+  currencyIsLens?: boolean
+  /** Offer «Desde / Hasta» in the panel. */
   showDateRange?: boolean
   /**
-   * Replaces the left side of the toolbar row (where the month nav would go).
-   * The account detail puts its «Movimientos» title and ARS | USD lens here, so
-   * title and tools share one row.
+   * Replaces the left side of the toolbar row. The account detail puts its
+   * «Movimientos» title and ARS | USD lens here, so title and tools share one row.
    */
   leading?: ReactNode
   /** Rendered after the icons (the account detail's «+ Agregar»). */
   trailing?: ReactNode
   /**
    * The recurrences shortcut. The account detail hides it: it opens the global
-   * recurrences hub, which has nothing to do with the account on screen, and
-   * that toolbar row is the tightest one on a phone.
+   * recurrences hub, which has nothing to do with the account on screen.
    */
   showRecurrencesLink?: boolean
-  /** Hide the month navigator when another control (the spending overview) owns it. */
-  showMonthNav?: boolean
-  /** Required controller — every filter mutation dispatches through it. */
-  controller: MovementFiltersController
   /**
    * Optional "show shared movements" toggle, rendered as a toolbar button. Only
-   * the global module passes it (the account detail view omits it). `active`
-   * means shared movements are currently shown; `onToggle` flips the persisted
-   * preference. It is intentionally NOT a chip filter and does not affect the
-   * "Filtros (N)" count.
+   * Actividad passes it. `active` means shared movements are currently shown. It
+   * is a persisted view preference, NOT a chip filter, and does not count.
    */
   sharedToggle?: { active: boolean; onToggle: () => void }
   /**
-   * The «Compartido» content filter and its «Pagó» sub-filter (spec
-   * `transactions`). Only Actividad passes it. `available` says whether the sheet
-   * offers it (the person has a household); its chips render whenever the filter
-   * is on, so one that arrived in the address can always be removed.
+   * The «Compartido» filter and its «Pagó» sub-filter (spec `transactions`).
+   * Only Actividad passes it. `available` says whether the panel offers it (the
+   * person has a household); its chips render whenever the filter is on, so one
+   * that arrived in the address can always be removed.
    */
   sharedFilter?: {
     available: boolean
     /** The other member's name, for «Pagó: {nombre}». */
     otherName: string | null
-    onSetShared: (value: boolean) => void
-    onSetPaidBy: (paidBy: 'me' | 'other' | null) => void
   }
   /**
-   * When true the toolbar (search / filter sheet / chip clears / clear-all)
-   * renders visually disabled and stops accepting clicks. The shell uses this
-   * while the movement list query is pending so the user gets clear feedback
-   * that the list is loading. Active chips still render so the current filter
+   * When true the toolbar renders visually disabled and stops accepting clicks
+   * (the list is loading). Active chips still render so the current filter
    * state stays legible.
    */
   disabled?: boolean
 }
 
-/** Filters that narrow content (the count shown on the "Filtros" button badge). */
-const activeContentCount = (f: MovementFiltersState) =>
-  [f.type, f.categoryId, f.subcategoryId, f.accountId, f.currency, f.amountMin, f.amountMax].filter(
-    (v) => v != null,
-  ).length
+/** A money field's text → its number, or null when empty or not a number. */
+const parseAmount = (raw: string): number | null => {
+  if (raw.trim() === '') return null
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : null
+}
 
 /**
- * MovementFilters — three discreet icon buttons sit at the top-right of the
- * list zone: Search (expands to a full-width input), Recurrences (link), and
- * Filters (opens a sheet from the right). Active filters render as removable
- * chips below; the sheet shape mirrors the rest of the v3 form vocabulary.
+ * MovementFilters — discreet icon buttons at the top-right of the list zone:
+ * Search (expands to a full-width input), Recurrences (link), show/hide shared,
+ * and Filters (opens a panel from the right). Active filters render as removable
+ * chips below.
  *
- * The pattern follows v2's `MovimientosTopBar` but ungrouped from the page
- * header: the header stays editorial-minimal and these affordances live next
- * to the content they act on.
+ * The panel works on a DRAFT (spec `transactions`): it copies the applied
+ * filters when it opens, its controls edit the copy, «Aplicar» hands the copy to
+ * the list and closes, and closing any other way discards it. Which chips exist,
+ * the count and every transition come from `@grana/transactions`, shared with
+ * the native app; only the words and the markup are web's.
  */
 export const MovementFilters = ({
   filters,
+  onApply,
+  onClearAll,
+  onSetQuery,
+  onDraftCategoryChange,
   accounts,
   categories,
   subcategories = [],
   showAccount,
   showAccountFilter = true,
-  showCurrencyFilter = true,
+  currencyIsLens = false,
   showDateRange = false,
   leading,
   trailing,
   showRecurrencesLink = true,
-  showMonthNav = true,
-  controller,
   sharedToggle,
   sharedFilter,
   disabled = false,
@@ -206,221 +191,153 @@ export const MovementFilters = ({
   )
 
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [searchMode, setSearchMode] = useState((filters.query ?? '').length > 0)
-  const [search, setSearch] = useState(filters.query ?? '')
+  const [searchMode, setSearchMode] = useState(filters.query.length > 0)
+  const [search, setSearch] = useState(filters.query)
   const searchInputRef = useRef<HTMLInputElement>(null)
-  // Local drafts for the money-amount fields. MoneyAmountInput is controlled,
-  // so we mirror the parsed filter as a canonical decimal string and commit
-  // back to the reducer on blur (matches the previous defaultValue+onBlur
-  // behavior, but routed through the money-safe primitive — AGENTS.md forbids
-  // <input type="number"> for money amounts).
-  const [amountMinDraft, setAmountMinDraft] = useState(
-    filters.amountMin != null ? String(filters.amountMin) : '',
-  )
-  const [amountMaxDraft, setAmountMaxDraft] = useState(
-    filters.amountMax != null ? String(filters.amountMax) : '',
-  )
 
-  // Sync local draft when external state changes (e.g. a chip is cleared,
-  // which mutates the filters and so should mirror to the local search box).
+  // The panel's draft. The money fields keep their TEXT while editing
+  // (MoneyAmountInput is controlled; AGENTS.md forbids <input type="number"> for
+  // money) and become numbers on «Aplicar».
+  const [draft, setDraft] = useState<MovementFiltersState>(filters)
+  const [amountMinDraft, setAmountMinDraft] = useState('')
+  const [amountMaxDraft, setAmountMaxDraft] = useState('')
+
+  // Mirror the applied search into the box when it changes from outside (the
+  // empty state's clearing, a new arrival).
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
-    setSearch(filters.query ?? '')
-    setSearchMode((filters.query ?? '').length > 0)
+    setSearch(filters.query)
+    if (filters.query.length > 0) setSearchMode(true)
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [filters.query])
 
-  // Same sync for the amount drafts — chip clears / clearAll mutate the
-  // filters and the local input must reflect the new state.
-  useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect */
-    setAmountMinDraft(filters.amountMin != null ? String(filters.amountMin) : '')
-  }, [filters.amountMin])
-  useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect */
-    setAmountMaxDraft(filters.amountMax != null ? String(filters.amountMax) : '')
-  }, [filters.amountMax])
-
-  // Single dispatch point for filter mutations. Every patch routes through
-  // the controller's callbacks (React-state filters on the host route).
-  const setParams = (updates: Record<string, string | null>) => {
-    if ('q' in updates) controller.onSetQuery(updates.q ?? '')
-    if ('type' in updates)
-      controller.onSetType((updates.type as MovementTypeFilter | null) ?? null)
-    if ('account' in updates) controller.onSetAccount(updates.account ?? null)
-    if ('category' in updates) {
-      controller.onSetCategory(updates.category ?? null)
-      // The legacy URL builder always sent `subcategory: null` alongside a
-      // category clear; the reducer enforces the same invariant, so we don't
-      // need to forward an explicit subcategory clear when category changes.
-    }
-    if ('subcategory' in updates) controller.onSetSubcategory(updates.subcategory ?? null)
-    if ('currency' in updates) {
-      const c = updates.currency
-      controller.onSetCurrency(
-        c === 'ARS' || c === 'USD' ? (c as MovementCurrencyFilter) : null,
-      )
-    }
-    if ('amount_min' in updates) {
-      const raw = updates.amount_min
-      const parsed = raw == null || raw === '' ? null : Number(raw)
-      controller.onSetAmountMin(Number.isFinite(parsed as number) ? (parsed as number) : null)
-    }
-    if ('amount_max' in updates) {
-      const raw = updates.amount_max
-      const parsed = raw == null || raw === '' ? null : Number(raw)
-      controller.onSetAmountMax(Number.isFinite(parsed as number) ? (parsed as number) : null)
-    }
-    if ('month' in updates && updates.month) controller.onSetMonth(updates.month)
-  }
-
-  // Instant search: debounce the input, then push `q` to the URL.
+  // Instant search: debounce the input, then apply it. It is outside the panel,
+  // so it never waits for «Aplicar».
   useEffect(() => {
     const handler = setTimeout(() => {
-      if (search !== (filters.query ?? '')) setParams({ q: search || null })
+      if (search !== filters.query) onSetQuery(search)
     }, 300)
     return () => clearTimeout(handler)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search])
 
-  // Month navigation (used only when the parent asks for it; the spending
-  // overview card owns the canonical nav on /activity).
-  const month = filters.month ?? monthOf(getTodayAR())
-  const isCustomRange = filters.month == null
-  // «Noviembre 2026» / «Nov 2026» — same words as the native app's month nav.
-  // Built by hand: the locale's long form is «noviembre de 2026», and a CSS
-  // `capitalize` over it turned the connector into «De».
-  const monthName = (style: 'long' | 'short', of: string = month) => {
+  const openSheet = () => {
+    setDraft(filters)
+    setAmountMinDraft(filters.amountMin != null ? String(filters.amountMin) : '')
+    setAmountMaxDraft(filters.amountMax != null ? String(filters.amountMax) : '')
+    onDraftCategoryChange?.(filters.categoryId)
+    setSheetOpen(true)
+  }
+
+  // Closing without «Aplicar» discards the draft — and the catalog goes back to
+  // the applied category.
+  const dismissSheet = () => {
+    setSheetOpen(false)
+    onDraftCategoryChange?.(filters.categoryId)
+  }
+
+  const applySheet = () => {
+    const next = normalizeFilters({
+      ...draft,
+      // The search is not the panel's: keep the applied one.
+      query: filters.query,
+      amountMin: parseAmount(amountMinDraft),
+      amountMax: parseAmount(amountMaxDraft),
+    })
+    setSheetOpen(false)
+    onDraftCategoryChange?.(next.categoryId)
+    onApply(next)
+  }
+
+  const clearAllFromSheet = () => {
+    setSheetOpen(false)
+    onDraftCategoryChange?.(null)
+    onClearAll()
+  }
+
+  // Escape closes the panel like a tap outside: discarding.
+  useEffect(() => {
+    if (!sheetOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismissSheet()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetOpen])
+
+  const pickDraftCategory = (categoryId: string | null) => {
+    setDraft((d) => setCategory(d, categoryId))
+    onDraftCategoryChange?.(categoryId)
+  }
+
+  // «Noviembre 2026» — same words as the native app's date chip.
+  const monthName = (of: string) => {
     const [y, m] = of.split('-').map(Number)
     const name = new Date(y, m - 1, 1)
-      .toLocaleDateString(locale === 'en' ? 'en-US' : 'es-AR', { month: style })
+      .toLocaleDateString(locale === 'en' ? 'en-US' : 'es-AR', { month: 'long' })
       .replace('.', '')
     return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${y}`
   }
-  const monthLabel = monthName('long')
-  // Phone width: the long form broke onto two lines next to the three icons.
-  const monthLabelShort = monthName('short')
-  const goToMonth = (next: string) =>
-    setParams({ month: next, from: null, to: null })
 
-  const hasDateRange = showDateRange && (filters.from != null || filters.to != null)
-  const sharedOn = sharedFilter != null && filters.onlyShared === true
-  const paidBy = sharedOn ? (filters.paidBy ?? null) : null
+  const surface = { currencyIsLens, showAccountFilter }
+  const count = activeFilterCount(filters, surface)
   const otherLabel = sharedFilter?.otherName || t('filters.paid_by_other_fallback')
-  const count =
-    activeContentCount(showCurrencyFilter ? filters : { ...filters, currency: undefined }) +
-    (hasDateRange ? 1 : 0) +
-    (sharedOn ? 1 : 0) +
-    (paidBy ? 1 : 0)
 
-  // Active-filter chips derived from the URL state.
-  const chips: Array<{ key: string; label: string; clear: () => void }> = []
-  if (filters.query)
-    chips.push({
-      key: 'q',
-      label: `"${filters.query}"`,
-      clear: () => {
-        setSearch('')
-        setParams({ q: null })
-      },
-    })
-  if (filters.type)
-    chips.push({
-      key: 'type',
-      label: t(`movement_kinds.${filters.type}`),
-      clear: () => setParams({ type: null }),
-    })
-  if (filters.categoryId) {
-    const c = categories.find((x) => x.id === filters.categoryId)
-    chips.push({
-      key: 'category',
-      // Clearing the category also clears subcategory — a subcategory without
-      // its parent category has no meaning and the parser would drop it anyway.
-      label: c ? categoryLabel(c) : t('filters.category'),
-      clear: () => setParams({ category: null, subcategory: null }),
-    })
-  }
-  if (filters.subcategoryId) {
-    const activeSub = subcategories.find((s) => s.id === filters.subcategoryId)
-    const name =
-      filters.subcategoryId === SUBCATEGORY_NONE_MARKER
-        ? t('filters.no_subcategory')
-        : activeSub
-          ? subcategoryLabel(activeSub)
-          : t('filters.subcategory')
-    chips.push({
-      key: 'subcategory',
-      label: t('filters.active_chip_subcategory', { name }),
-      clear: () => setParams({ subcategory: null }),
-    })
-  }
-  if (filters.accountId) {
-    const a = accounts.find((x) => x.id === filters.accountId)
-    chips.push({
-      key: 'account',
-      label: a?.name ?? t('filters.account'),
-      clear: () => setParams({ account: null }),
-    })
-  }
-  if (filters.currency && showCurrencyFilter)
-    chips.push({
-      key: 'currency',
-      label: filters.currency,
-      clear: () => setParams({ currency: null }),
-    })
-  if (hasDateRange) {
-    const fmt = (iso: string) => {
-      const [y, m, d] = iso.split('-')
-      return `${d}/${m}/${y.slice(2)}`
+  // The words of each chip; which chips there are comes from the shared module.
+  const chipLabel = (key: FilterChipKey): string => {
+    switch (key) {
+      case 'dateRange': {
+        const fmt = (iso: string) => {
+          const [y, m, d] = iso.split('-')
+          return `${d}/${m}/${y.slice(2)}`
+        }
+        // Dates covering one whole month read as that month («Diciembre 2026»).
+        const whole = wholeMonth(filters)
+        if (whole) return monthName(whole)
+        if (filters.dateFrom && filters.dateTo) return `${fmt(filters.dateFrom)} – ${fmt(filters.dateTo)}`
+        return filters.dateFrom
+          ? `${t('filters.from')} ${fmt(filters.dateFrom)}`
+          : `${t('filters.to')} ${fmt(filters.dateTo!)}`
+      }
+      case 'type':
+        return t(`movement_kinds.${filters.type}`)
+      case 'account':
+        return accounts.find((x) => x.id === filters.accountId)?.name ?? t('filters.account')
+      case 'category': {
+        const c = categories.find((x) => x.id === filters.categoryId)
+        return c ? categoryLabel(c) : t('filters.category')
+      }
+      case 'subcategory': {
+        const activeSub = subcategories.find((x) => x.id === filters.subcategoryId)
+        const name =
+          filters.subcategoryId === SUBCATEGORY_NONE_MARKER
+            ? t('filters.no_subcategory')
+            : activeSub
+              ? subcategoryLabel(activeSub)
+              : t('filters.subcategory')
+        return t('filters.active_chip_subcategory', { name })
+      }
+      case 'currency':
+        return filters.currency ?? ''
+      case 'shared':
+        return t('filters.shared')
+      case 'paidBy':
+        return t('filters.active_chip_paid_by', {
+          who: filters.paidBy === 'me' ? t('filters.paid_by_me') : otherLabel,
+        })
+      case 'amountMin':
+        return `≥ ${filters.amountMin}`
+      case 'amountMax':
+        return `≤ ${filters.amountMax}`
     }
-    // Dates covering one whole month read as that month («Diciembre 2026»).
-    const whole = wholeMonthOf(filters.from, filters.to)
-    const label = whole
-      ? monthName('long', whole)
-      : filters.from && filters.to
-        ? `${fmt(filters.from)} – ${fmt(filters.to)}`
-        : filters.from
-          ? `${t('filters.from')} ${fmt(filters.from)}`
-          : `${t('filters.to')} ${fmt(filters.to!)}`
-    chips.push({
-      key: 'date_range',
-      label,
-      clear: () => controller.onSetCustomRange?.(null),
-    })
   }
-  if (sharedOn)
-    chips.push({
-      key: 'shared',
-      label: t('filters.shared'),
-      // Removing «Compartido» takes «Pagó» with it (the reducer enforces it).
-      clear: () => sharedFilter.onSetShared(false),
-    })
-  if (paidBy)
-    chips.push({
-      key: 'paid_by',
-      label: t('filters.active_chip_paid_by', {
-        who: paidBy === 'me' ? t('filters.paid_by_me') : otherLabel,
-      }),
-      clear: () => sharedFilter?.onSetPaidBy(null),
-    })
-  if (filters.amountMin != null)
-    chips.push({
-      key: 'amount_min',
-      label: `≥ ${filters.amountMin}`,
-      clear: () => setParams({ amount_min: null }),
-    })
-  if (filters.amountMax != null)
-    chips.push({
-      key: 'amount_max',
-      label: `≤ ${filters.amountMax}`,
-      clear: () => setParams({ amount_max: null }),
-    })
 
-  const clearAll = () => {
-    setSearch('')
-    setSearchMode(false)
-    controller.onClearAll()
-  }
+  const chips = activeFilterChips(filters, surface).map((chip) => ({
+    key: chip.key,
+    label: chipLabel(chip.key),
+    clear: () => onApply(chip.clear(filters)),
+  }))
 
   const enterSearch = () => {
     setSearchMode(true)
@@ -431,7 +348,7 @@ export const MovementFilters = ({
     setSearchMode(false)
     if (search) {
       setSearch('')
-      setParams({ q: null })
+      onSetQuery('')
     }
   }
 
@@ -463,7 +380,7 @@ export const MovementFilters = ({
                 type="button"
                 onClick={() => {
                   setSearch('')
-                  setParams({ q: null })
+                  onSetQuery('')
                   searchInputRef.current?.focus()
                 }}
                 className="flex items-center text-text-soft hover:text-text"
@@ -483,42 +400,8 @@ export const MovementFilters = ({
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2">
-          {/* Left side: the host's own content (account detail title + lens),
-              else the optional month nav (when there is no breakdown card). */}
-          {leading ? (
-            <div className="min-w-0 flex-1">{leading}</div>
-          ) : showMonthNav ? (
-            <div className="flex items-center gap-1 rounded-md border border-border px-1">
-              <button
-                type="button"
-                aria-label={t('filters.prev_month')}
-                onClick={() => goToMonth(shiftMonth(month, -1))}
-                className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-              >
-                ‹
-              </button>
-              <span className="whitespace-nowrap px-0.5 text-center text-sm font-medium md:min-w-28">
-                {isCustomRange ? (
-                  t('filters.custom_range')
-                ) : (
-                  <>
-                    <span className="md:hidden">{monthLabelShort}</span>
-                    <span className="hidden md:inline">{monthLabel}</span>
-                  </>
-                )}
-              </span>
-              <button
-                type="button"
-                aria-label={t('filters.next_month')}
-                onClick={() => goToMonth(shiftMonth(month, 1))}
-                className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-              >
-                ›
-              </button>
-            </div>
-          ) : (
-            <span />
-          )}
+          {/* Left side: the host's own content (account detail title + lens). */}
+          {leading ? <div className="min-w-0 flex-1">{leading}</div> : <span />}
 
           <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
             <button
@@ -567,7 +450,7 @@ export const MovementFilters = ({
             )}
             <button
               type="button"
-              onClick={() => setSheetOpen(true)}
+              onClick={openSheet}
               disabled={disabled}
               className={`${disabled ? iconButtonDisabledCls : iconButtonCls} relative`}
               aria-label={t('filters.filters_button')}
@@ -603,7 +486,7 @@ export const MovementFilters = ({
           ))}
           <button
             type="button"
-            onClick={clearAll}
+            onClick={onClearAll}
             disabled={disabled}
             className={`text-xs transition-colors ${
               disabled
@@ -624,7 +507,7 @@ export const MovementFilters = ({
         <div
           className="fixed inset-0 z-50 flex justify-end bg-ink/40"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSheetOpen(false)
+            if (e.target === e.currentTarget) dismissSheet()
           }}
           role="dialog"
           aria-modal="true"
@@ -642,7 +525,7 @@ export const MovementFilters = ({
               </div>
               <button
                 type="button"
-                onClick={() => setSheetOpen(false)}
+                onClick={dismissSheet}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-text-muted hover:text-text hover:bg-muted/40 transition-colors"
                 aria-label={t('filters.close')}
               >
@@ -656,8 +539,8 @@ export const MovementFilters = ({
                 <FilterSelect
                   ariaLabel={t('filters.type')}
                   allLabel={t('filters.all_masc')}
-                  value={filters.type ?? null}
-                  onChange={(v) => setParams({ type: v })}
+                  value={draft.type}
+                  onChange={(v) => setDraft((d) => ({ ...d, type: v as MovementFiltersState['type'] }))}
                   options={MOVEMENT_TYPE_KEYS.map((value) => ({
                     value,
                     label: t(`movement_kinds.${value}`),
@@ -670,11 +553,10 @@ export const MovementFilters = ({
                 <FilterSelect
                   ariaLabel={t('filters.category')}
                   allLabel={t('filters.all_fem')}
-                  value={filters.categoryId ?? null}
-                  // Changing the parent category invalidates the active
-                  // subcategory: subcategories belong to a single category, so
-                  // the previously selected one is no longer reachable.
-                  onChange={(v) => setParams({ category: v, subcategory: null })}
+                  value={draft.categoryId}
+                  // Changing the parent category drops the subcategory (shared
+                  // `setCategory`): subcategories belong to a single category.
+                  onChange={pickDraftCategory}
                   options={categories.map((category) => ({
                     value: category.id,
                     label: categoryLabel(category),
@@ -683,14 +565,14 @@ export const MovementFilters = ({
                 />
               </div>
 
-              {filters.categoryId && (
+              {draft.categoryId && (
                 <div className="flex flex-col gap-2">
                   <Label>{t('filters.subcategory')}</Label>
                   <FilterSelect
                     ariaLabel={t('filters.subcategory')}
                     allLabel={t('filters.all_fem')}
-                    value={filters.subcategoryId ?? null}
-                    onChange={(v) => setParams({ subcategory: v })}
+                    value={draft.subcategoryId}
+                    onChange={(v) => setDraft((d) => setSubcategory(d, v))}
                     options={[
                       ...subcategories.map((subcategory) => ({
                         value: subcategory.id,
@@ -708,8 +590,8 @@ export const MovementFilters = ({
                   <FilterSelect
                     ariaLabel={t('filters.account')}
                     allLabel={t('filters.all_fem')}
-                    value={filters.accountId ?? null}
-                    onChange={(v) => setParams({ account: v })}
+                    value={draft.accountId}
+                    onChange={(v) => setDraft((d) => ({ ...d, accountId: v }))}
                     options={accounts.map((account) => ({
                       value: account.id,
                       label: account.name,
@@ -721,7 +603,7 @@ export const MovementFilters = ({
                 </div>
               )}
 
-              {showCurrencyFilter && (
+              {!currencyIsLens && (
               <div className="flex flex-col gap-2">
                 <Label>{t('filters.currency')}</Label>
                 {/* Two chips instead of a dropdown: tapping the active one again
@@ -729,13 +611,13 @@ export const MovementFilters = ({
                     <select>'s empty option represented. */}
                 <div className="flex items-center gap-2">
                   {(['ARS', 'USD'] as const).map((code) => {
-                    const active = filters.currency === code
+                    const active = draft.currency === code
                     return (
                       <button
                         key={code}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setParams({ currency: active ? null : code })}
+                        onClick={() => setDraft((d) => ({ ...d, currency: active ? null : code }))}
                         className={`h-11 flex-1 rounded-[12px] border text-sm font-semibold transition-colors ${
                           active
                             ? 'border-emerald bg-emerald text-white'
@@ -755,10 +637,10 @@ export const MovementFilters = ({
                   <Label>{t('filters.shared')}</Label>
                   <button
                     type="button"
-                    aria-pressed={sharedOn}
-                    onClick={() => sharedFilter.onSetShared(!sharedOn)}
+                    aria-pressed={draft.shared}
+                    onClick={() => setDraft((d) => setShared(d, !d.shared))}
                     className={`h-11 rounded-[12px] border text-sm font-semibold transition-colors ${
-                      sharedOn
+                      draft.shared
                         ? 'border-emerald bg-emerald text-white'
                         : 'border-border bg-card text-text-muted hover:bg-muted/40'
                     }`}
@@ -768,7 +650,7 @@ export const MovementFilters = ({
                 </div>
               )}
 
-              {sharedFilter?.available && sharedOn && (
+              {sharedFilter?.available && draft.shared && (
                 <div className="flex flex-col gap-2">
                   <Label>{t('filters.paid_by')}</Label>
                   <div className="flex items-center gap-2">
@@ -779,13 +661,13 @@ export const MovementFilters = ({
                         ['other', otherLabel],
                       ] as const
                     ).map(([value, label]) => {
-                      const active = paidBy === value
+                      const active = draft.paidBy === value
                       return (
                         <button
                           key={value ?? 'all'}
                           type="button"
                           aria-pressed={active}
-                          onClick={() => sharedFilter.onSetPaidBy(value)}
+                          onClick={() => setDraft((d) => setPaidBy(d, value))}
                           className={`h-11 min-w-0 flex-1 truncate rounded-[12px] border px-2 text-sm font-semibold transition-colors ${
                             active
                               ? 'border-emerald bg-emerald text-white'
@@ -805,33 +687,21 @@ export const MovementFilters = ({
                   <DatePicker
                     id="f-date-from"
                     label={t('filters.from')}
-                    value={filters.from ?? ''}
-                    max={filters.to ?? undefined}
+                    value={draft.dateFrom ?? ''}
+                    max={draft.dateTo ?? undefined}
                     compact
-                    onChange={(from) =>
-                      controller.onSetCustomRange?.({ from, to: filters.to ?? undefined })
-                    }
-                    onClear={() =>
-                      controller.onSetCustomRange?.(
-                        filters.to ? { to: filters.to } : null,
-                      )
-                    }
+                    onChange={(from) => setDraft((d) => ({ ...d, dateFrom: from || null }))}
+                    onClear={() => setDraft((d) => ({ ...d, dateFrom: null }))}
                     clearLabel={t('filters.clear')}
                   />
                   <DatePicker
                     id="f-date-to"
                     label={t('filters.to')}
-                    value={filters.to ?? ''}
-                    min={filters.from ?? undefined}
+                    value={draft.dateTo ?? ''}
+                    min={draft.dateFrom ?? undefined}
                     compact
-                    onChange={(to) =>
-                      controller.onSetCustomRange?.({ from: filters.from ?? undefined, to })
-                    }
-                    onClear={() =>
-                      controller.onSetCustomRange?.(
-                        filters.from ? { from: filters.from } : null,
-                      )
-                    }
+                    onChange={(to) => setDraft((d) => ({ ...d, dateTo: to || null }))}
+                    onClear={() => setDraft((d) => ({ ...d, dateTo: null }))}
                     clearLabel={t('filters.clear')}
                   />
                 </div>
@@ -844,7 +714,6 @@ export const MovementFilters = ({
                     id="f-amount-min"
                     value={amountMinDraft}
                     onChange={setAmountMinDraft}
-                    onBlur={() => setParams({ amount_min: amountMinDraft || null })}
                     className="flex h-11 w-full rounded-[var(--radius-md)] border border-border bg-card px-3 py-2 text-sm text-text transition-colors duration-[var(--duration-fast)] placeholder:text-text-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   />
                 </div>
@@ -855,7 +724,6 @@ export const MovementFilters = ({
                     id="f-amount-max"
                     value={amountMaxDraft}
                     onChange={setAmountMaxDraft}
-                    onBlur={() => setParams({ amount_max: amountMaxDraft || null })}
                     className="flex h-11 w-full rounded-[var(--radius-md)] border border-border bg-card px-3 py-2 text-sm text-text transition-colors duration-[var(--duration-fast)] placeholder:text-text-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   />
                 </div>
@@ -865,17 +733,14 @@ export const MovementFilters = ({
             <div className="flex items-center gap-2 border-t border-border-soft px-6 py-4">
               <button
                 type="button"
-                onClick={() => {
-                  clearAll()
-                  setSheetOpen(false)
-                }}
+                onClick={clearAllFromSheet}
                 className="flex-1 h-11 rounded-[12px] border border-border bg-card text-sm font-medium text-text-muted hover:text-text transition-colors"
               >
                 {t('filters.clear_all')}
               </button>
               <button
                 type="button"
-                onClick={() => setSheetOpen(false)}
+                onClick={applySheet}
                 className="flex-1 h-11 rounded-[12px] bg-emerald text-sm font-semibold text-white hover:bg-emerald-deep transition-colors"
               >
                 {t('filters.apply')}

@@ -1,40 +1,50 @@
 'use client'
 
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
+import type { MovementFiltersState } from '@grana/transactions'
 import {
-  createInitialFilters,
-  transactionsFiltersReducer,
-  type TransactionsFilters,
-  type TransactionsFiltersAction,
+  createInitialView,
+  transactionsViewReducer,
+  type TransactionsView,
 } from './filters-state'
 
-type FiltersContextValue = {
-  filters: TransactionsFilters
-  dispatch: React.Dispatch<TransactionsFiltersAction>
+type FiltersContextValue = TransactionsView & {
+  /** Replace the filters (built with the shared transitions of `@grana/transactions`). */
+  apply: (filters: MovementFiltersState) => void
+  setShowShared: (value: boolean) => void
+  loadMore: () => void
 }
 
 const FiltersContext = createContext<FiltersContextValue | null>(null)
 
 type Props = {
   children: ReactNode
-  /** Test seam: lets storybook / tests inject a deterministic initial state. */
-  initialState?: TransactionsFilters
+  /** The state the screen opens with (Actividad seeds it from the address). */
+  initialState?: TransactionsView
 }
 
 export function FiltersProvider({ children, initialState }: Props) {
-  const [filters, dispatch] = useReducer(
-    transactionsFiltersReducer,
+  const [view, dispatch] = useReducer(
+    transactionsViewReducer,
     initialState,
-    (seed) => seed ?? createInitialFilters(),
+    (seed) => seed ?? createInitialView(),
   )
-  const value = useMemo(() => ({ filters, dispatch }), [filters])
+  const value = useMemo<FiltersContextValue>(
+    () => ({
+      ...view,
+      apply: (filters) => dispatch({ type: 'apply', filters }),
+      setShowShared: (value) => dispatch({ type: 'setShowShared', value }),
+      loadMore: () => dispatch({ type: 'incrementLimit' }),
+    }),
+    [view],
+  )
   return <FiltersContext.Provider value={value}>{children}</FiltersContext.Provider>
 }
 
 /**
- * Consume the transactions filter state + dispatcher. Throws when used outside
- * the provider so misuse is loud (instead of silently rendering with stale or
- * empty defaults).
+ * Consume the movement filters, the page size and the show-shared preference.
+ * Throws when used outside the provider so misuse is loud (instead of silently
+ * rendering with stale or empty defaults).
  */
 export function useTransactionsFilters(): FiltersContextValue {
   const ctx = useContext(FiltersContext)

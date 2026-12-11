@@ -1,9 +1,10 @@
 'use client'
 
 import { useMemo } from 'react'
-import { activityQuery, type ActivityParams } from '@grana/transactions'
+import { activityQuery, monthOf, seedFilters, type ActivityParams } from '@grana/transactions'
+import { getTodayAR } from '@/lib/date'
 import { FiltersProvider } from '@/lib/transactions/filters-context'
-import { seedFilters } from '@/lib/transactions/filters-state'
+import { createInitialView } from '@/lib/transactions/filters-state'
 import { ArrivalProvider } from '@/lib/transactions/arrival-context'
 import { TransactionsContent } from './transactions-content'
 
@@ -23,7 +24,10 @@ import { TransactionsContent } from './transactions-content'
  */
 export function TransactionsShell({ arrival = {} }: { arrival?: ActivityParams }) {
   const key = activityQuery(arrival)
-  const initialState = useMemo(() => seedFilters(arrival), [arrival])
+  const initialState = useMemo(
+    () => createInitialView({ filters: seedFilters(arrival, monthOf(getTodayAR())) }),
+    [arrival],
+  )
   return (
     <ArrivalProvider value={arrival}>
       <FiltersProvider key={key} initialState={initialState}>
