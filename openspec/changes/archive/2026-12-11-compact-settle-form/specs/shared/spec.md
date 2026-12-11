@@ -12,6 +12,7 @@ El formulario de saldar SHALL entrar **sin scroll** en el caso común, con el bo
 - La fecha SHALL ofrecer los atajos **Hoy** y **Ayer**, como el alta de movimiento, además del calendario. Ayer no se ofrece cuando cae antes de la fecha de alta del usuario.
 - El campo de fecha SHALL medir lo que mide su contenido, no estirarse para llenar la fila, y SHALL ir **junto a Hoy y Ayer, alineado a la derecha**. En el teléfono la fecha va en formato corto (`11/12/26`).
 - La cuenta de origen SHALL mostrar su saldo como **importe solo**, sin la palabra «disponible»: debajo del nombre de la cuenta, el número ya se lee como lo que tiene.
+- La cuenta de origen SHALL mostrar su **ícono y color** (su identidad visual, la misma del listado de cuentas) en la fila de «Pagar desde» y en la lista para elegirla, en las dos plataformas.
 - En el **teléfono** (web y nativo) NO SHALL mostrarse la línea «Le debés {monto} a {nombre}» sobre el monto: el chip Total ya muestra la deuda, y el monto gana aire. En escritorio se mantiene.
 - El encabezado SHALL ser sólo el título «Saldar deuda», sin la línea «Compartido · {nombre}» encima.
 - El selector de moneda SHALL usar la variante fina (`size="sm"`) del primitivo `Segmented`.

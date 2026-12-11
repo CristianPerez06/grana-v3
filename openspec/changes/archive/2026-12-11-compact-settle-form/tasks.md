@@ -43,6 +43,8 @@
       $15.997: el motor del iPhone redondea el .5 al par) y faltaba la calculadora. Ahora abre con la
       primera cuenta, el formateador de montos redondea antes de pasar el número al motor (test que
       falla sin el arreglo) y la calculadora está junto al monto. Montando la pantalla real: 5 de 5.
+- [x] 8c. Nativo: la cuenta no mostraba su ícono, que web sí muestra. Ahora aparece en «Pagar desde» y
+      en la lista para elegirla, y cambia al elegir otra. Montando la pantalla real: 1 de 1.
 - [ ] 9. Ver en un teléfono que la pantalla nativa entra sin scroll. **Destildada a propósito**: la
       altura real sólo se mide en el aparato. Anotada en `docs/qa/pruebas-pendientes.md`.
 

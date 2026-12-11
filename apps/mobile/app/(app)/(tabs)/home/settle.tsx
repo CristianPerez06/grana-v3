@@ -14,6 +14,7 @@ import { MoneyAmountInput } from '../../../../components/ui/MoneyAmountInput'
 import { DateField } from '../../../../components/ui/DateField'
 import { Segmented } from '../../../../components/ui/Segmented'
 import { SelectSheet } from '../../../../components/ui/SelectSheet'
+import { AccountAvatar } from '../../../../components/ui/AccountAvatar'
 import { Button } from '../../../../components/ui/Button'
 import { Alert } from '../../../../components/ui/Alert'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
@@ -89,6 +90,8 @@ export default function SettleScreen() {
       id: a.id,
       name: a.name,
       balance: a.balances[activeCurrency] ?? 0,
+      // Same visual identity as the accounts list and web's picker.
+      avatar: a.avatar,
     }))
   }, [accountsQuery.data, activeCurrency])
   // Same default as web: the first account is preselected, so the form opens
@@ -256,6 +259,7 @@ export default function SettleScreen() {
                     phone leaves ~280px per row — with a fixed column the date
                     and the Hoy/Ayer chips no longer fit on one line. */}
                 <Text className="text-sm text-text-muted">{t('shared.settle.pay_from')}</Text>
+                {selected && <AccountAvatar {...selected.avatar} size="sm" />}
                 <View className="min-w-0 flex-1">
                   <Text numberOfLines={1} className={`text-sm font-semibold ${selected ? 'text-text' : 'text-text-soft'}`}>
                     {selected ? selected.name : t('shared.settle.account_label')}
@@ -403,9 +407,12 @@ export default function SettleScreen() {
               setAccountId(a.id)
               setPickerOpen(false)
             }}
-            className="flex-row items-center justify-between px-4 py-3"
+            className="flex-row items-center justify-between gap-3 px-4 py-3"
           >
-            <Text className="text-base text-text">{a.name}</Text>
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <AccountAvatar {...a.avatar} size="sm" />
+              <Text numberOfLines={1} className="shrink text-base text-text">{a.name}</Text>
+            </View>
             <Text className="text-sm text-text-soft">{fmtMoney(a.balance, activeCurrency)}</Text>
           </Pressable>
         )}
