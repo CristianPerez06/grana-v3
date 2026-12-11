@@ -4,6 +4,8 @@ import {
   createInitialFilters,
   hasActiveContentFilters,
   hasActiveSearch,
+  rangeMonth,
+  seedFilters,
   transactionsFiltersReducer,
   type TransactionsFilters,
 } from '../filters-state'
@@ -330,5 +332,58 @@ describe('hasActiveContentFilters / hasActiveSearch', () => {
   it('search whitespace does not count as active', () => {
     expect(hasActiveSearch(baseState({ query: '   ' }))).toBe(false)
     expect(hasActiveSearch(baseState({ query: 'café' }))).toBe(true)
+  })
+})
+
+// Spec `transactions` — Actividad has no month selector: Desde/Hasta, seeded
+// with the current month (or the one that arrived), removable like any filter.
+describe('Actividad dates (range mode)', () => {
+  const seeded = (month?: string) => seedFilters(month ? { month } : {}, { today: FIXED_TODAY })
+
+  it('seeds Desde/Hasta with the current month', () => {
+    const s = seeded()
+    expect(s.customRange).toEqual({ from: '2026-06-01', to: '2026-06-30' })
+    expect(adaptFiltersForQuery(s)).toMatchObject({ from: '2026-06-01', to: '2026-06-30' })
+    expect(adaptFiltersForQuery(s).month).toBeUndefined()
+    expect(rangeMonth(s)).toBe('2026-06')
+  })
+
+  it('turns the month that arrived into its dates', () => {
+    expect(seeded('2026-02').customRange).toEqual({ from: '2026-02-01', to: '2026-02-28' })
+  })
+
+  it('counts the dates as a filter', () => {
+    expect(hasActiveContentFilters(seeded())).toBe(true)
+  })
+
+  it('without dates reads the whole history, never the month', () => {
+    const s = transactionsFiltersReducer(seeded(), { type: 'setCustomRange', range: null })
+    const q = adaptFiltersForQuery(s)
+    expect(q.month).toBeUndefined()
+    expect(q.from).toBeUndefined()
+    expect(q.to).toBeUndefined()
+    expect(rangeMonth(s)).toBeNull()
+  })
+
+  it('clear actions remove the dates', () => {
+    expect(transactionsFiltersReducer(seeded(), { type: 'clearAll' }).customRange).toBeNull()
+    expect(transactionsFiltersReducer(seeded(), { type: 'clearFilters' }).customRange).toBeNull()
+  })
+
+  it('a partial month is not a whole month', () => {
+    const s = transactionsFiltersReducer(seeded(), {
+      type: 'setCustomRange',
+      range: { from: '2026-06-01', to: '2026-06-15' },
+    })
+    expect(rangeMonth(s)).toBeNull()
+  })
+
+  it('the account detail (month mode) keeps its range on clear', () => {
+    const s = baseState({ customRange: { from: '2026-06-01', to: '2026-06-10' } })
+    expect(transactionsFiltersReducer(s, { type: 'clearAll' }).customRange).toEqual({
+      from: '2026-06-01',
+      to: '2026-06-10',
+    })
+    expect(hasActiveContentFilters(s)).toBe(false)
   })
 })

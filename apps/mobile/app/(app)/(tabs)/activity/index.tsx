@@ -6,7 +6,7 @@ import {
 } from '../../../../components/layout/keyboard-aware-scroll-view'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
-import { Repeat, Search, SlidersHorizontal, X } from 'lucide-react-native'
+import { Repeat, Search, SlidersHorizontal, Users, X } from 'lucide-react-native'
 import { getTodayAR, formatDateISO } from '@grana/money-logic'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import {
@@ -15,11 +15,9 @@ import {
   monthOf,
   parseActivityParams,
   pruneActivityParams,
-  shiftMonth,
   type ActivityParams,
 } from '@grana/transactions'
 import { PageHeader } from '../../../../components/ui/PageHeader'
-import { MonthNavigator } from '../../../../components/ui/MonthNavigator'
 import { MovementList } from '../../../../components/movements/MovementList'
 import { MovementListSkeleton } from '../../../../components/movements/MovementListSkeleton'
 import {
@@ -44,6 +42,7 @@ import {
   clearFiltersAndSearch,
   hasActiveContentFilters,
   hasActiveSearch,
+  drillMonth,
   isPureCategoryDrill,
   seedFeedFilters,
   setShared,
@@ -51,13 +50,13 @@ import {
 } from '../../../../lib/transactions/feed-filters'
 import { getHousehold } from '../../../../lib/shared/queries'
 import { useLocale, useT } from '../../../../lib/locale-context'
-import { useShowCents } from '../../../../lib/preferences-context'
+import { usePreferences, useShowCents } from '../../../../lib/preferences-context'
 import { colors } from '../../../../lib/colors'
 import type { Locale } from '../../../../lib/locale'
 
-// Hermes has no full `Intl`, so the month-year label for the empty-state copy is
-// composed from a hand-rolled table (same approach as MovementList / the accounts
-// rows). The MonthNavigator renders its own Spanish label above the list.
+// Hermes has no full `Intl`, so the month-year label (date chip, empty-state
+// copy) is composed from a hand-rolled table (same approach as MovementList /
+// the accounts rows).
 const MONTHS: Record<Locale, readonly string[]> = {
   es: [
     'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -69,13 +68,12 @@ const MONTHS: Record<Locale, readonly string[]> = {
   ],
 }
 
-/** Absolute month index for bounds math (`YYYY-MM` → year*12 + monthIndex). */
-const monthIndex = (month: string): number => {
-  const [y, m] = month.split('-').map(Number)
-  return y * 12 + (m - 1)
+/** `YYYY-MM` → «diciembre 2026», from the table above. */
+const monthName = (month: string, locale: Locale): string => {
+  const [y, n] = month.split('-').map(Number)
+  return `${MONTHS[locale][n - 1]} ${y}`
 }
 
-const HISTORY_MONTHS_BACK = 12
 /** Same debounce web uses; without it every keystroke is a round-trip to the DB. */
 const SEARCH_DEBOUNCE_MS = 300
 
@@ -105,6 +103,9 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const locale = useLocale()
   const router = useRouter()
   const showCents = useShowCents()
+  // «Mostrar/ocultar compartidos»: a view preference kept on the device, not a
+  // chip filter. `null` while it loads — the feed waits for it.
+  const { showShared, setShowShared } = usePreferences()
 
   const todayISO = formatDateISO(getTodayAR())
   const currentMonth = monthOf(getTodayAR())
@@ -152,13 +153,14 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchDraft])
 
-  const { month } = filters
-  const monthsBack = monthIndex(currentMonth) - monthIndex(month)
-  const canGoBack = monthsBack < HISTORY_MONTHS_BACK
-  const canGoForward = monthsBack > 0
-  const [year, monthNum] = month.split('-').map(Number)
+  // The month Desde/Hasta cover exactly (null for any other stretch): the one
+  // the drilled list reads and the one the chip and the empty copy name.
+  const wholeMonth = drillMonth(filters)
 
-  const adapted = useMemo(() => adaptFiltersForQuery(filters), [filters])
+  const adapted = useMemo(
+    () => adaptFiltersForQuery(filters, { showShared: showShared ?? true }),
+    [filters, showShared],
+  )
 
   // ── Which lens the list below reads ────────────────────────────────────────
   // In a PURE CATEGORY DRILL (the category is the only content filter) the list
@@ -174,21 +176,21 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const feedQuery = useQuery({
     queryKey: ['transactions', 'feed', { filters: adapted, limit }] as const,
     queryFn: () => getMovementsFeedPage(adapted, limit),
-    enabled: !drilling,
+    enabled: !drilling && showShared !== null,
   })
 
   const drillQuery = useQuery({
     queryKey: [
       'transactions',
       'category-lines',
-      filters.month,
+      wholeMonth,
       filters.categoryId,
       drillCurrency,
       filters.subcategoryId,
     ] as const,
     queryFn: () =>
       getMonthCategoryLinesFeed(
-        filters.month,
+        wholeMonth as string,
         filters.categoryId as string,
         drillCurrency,
         filters.subcategoryId ?? undefined,
@@ -199,14 +201,15 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   // One list, two sources. The drilled read returns a whole month of one
   // category, so it does not paginate and never offers "cargar más".
   const listQuery = drilling ? drillQuery : feedQuery
-  const installmentChips = useMemo(() => {
-    if (!drilling || !drillQuery.data) return undefined
-    const chips = new Map<string, string>()
+  // Plain derivation: the React Compiler memoizes it (a manual `useMemo` here
+  // tripped its "memoization could not be preserved" check).
+  let installmentChips: Map<string, string> | undefined
+  if (drilling && drillQuery.data) {
+    installmentChips = new Map<string, string>()
     for (const [id, { n, total }] of drillQuery.data.installments) {
-      chips.set(id, t('cards.detail.installment_chip', { n, total }))
+      installmentChips.set(id, t('cards.detail.installment_chip', { n, total }))
     }
-    return chips
-  }, [drilling, drillQuery.data, t])
+  }
 
   const optionsQuery = useQuery({
     queryKey: ['transactions', 'filter-options', optionsCategoryId] as const,
@@ -242,7 +245,11 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
 
   const movements = (drilling ? drillQuery.data?.movements : feedQuery.data?.movements) ?? []
   const isEmpty = listQuery.isSuccess && movements.length === 0
-  const hasFilters = hasActiveContentFilters(filters)
+  // Dates covering one whole month are the screen's period, not a narrowing to
+  // undo: an empty month keeps «No hay movimientos en {mes}».
+  const hasFilters = hasActiveContentFilters(
+    wholeMonth ? { ...filters, dateFrom: null, dateTo: null } : filters,
+  )
   const hasSearch = hasActiveSearch(filters)
   const narrowed = hasFilters || hasSearch
 
@@ -261,7 +268,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     applyFilters(clearFiltersAndSearch(filters))
   }
 
-  const monthLabel = `${MONTHS[locale][monthNum - 1]} ${year}`
   const emptyState = !isEmpty
     ? undefined
     : narrowed
@@ -279,13 +285,13 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
             onPress: clearAll,
           },
         }
-      : hasAnyQuery.data === false
+      : hasAnyQuery.data === false || !wholeMonth
         ? {
             title: t('transactions.empty.welcome.title'),
             body: t('transactions.empty.welcome.body'),
           }
         : {
-            title: t('transactions.empty.month.title', { month: monthLabel }),
+            title: t('transactions.empty.month.title', { month: monthName(wholeMonth, locale) }),
             body: t('transactions.empty.month.body'),
           }
 
@@ -293,8 +299,27 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const formatAmount = (amount: number) =>
     filters.currency === 'USD' ? formatUSD(amount, showCents) : formatARS(amount, showCents)
 
-  // Active-filter chips (removable). month + query have their own controls.
+  // Active-filter chips (removable). The query has its own control.
   const chips: ActiveFilterChip[] = []
+  if (filters.dateFrom || filters.dateTo) {
+    const fmt = (iso: string) => {
+      const [y, m, d] = iso.split('-')
+      return `${d}/${m}/${y.slice(2)}`
+    }
+    const label = wholeMonth
+      ? monthName(wholeMonth, locale).replace(/^./, (c) => c.toUpperCase())
+      : filters.dateFrom && filters.dateTo
+        ? `${fmt(filters.dateFrom)} – ${fmt(filters.dateTo)}`
+        : filters.dateFrom
+          ? `${t('transactions.filters.from')} ${fmt(filters.dateFrom)}`
+          : `${t('transactions.filters.to')} ${fmt(filters.dateTo!)}`
+    chips.push({
+      key: 'dateRange',
+      label,
+      // Without dates the feed reads the whole history.
+      onRemove: () => patchFilters({ dateFrom: null, dateTo: null }),
+    })
+  }
   if (filters.type) {
     chips.push({
       key: 'type',
@@ -377,6 +402,12 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     })
   }
 
+  // Pagination restarts when the visible set changes, like web's reducer.
+  const toggleShared = () => {
+    setLimit(DEFAULT_MOVEMENTS_LIMIT)
+    void setShowShared(!(showShared ?? true))
+  }
+
   const toggleSearch = () => {
     setSearchMode((prev) => {
       const next = !prev
@@ -413,44 +444,47 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
 
   return (
     <View className="flex-1 bg-page">
-      <PageHeader
-        title={t('nav.movements')}
-        actions={
-          <Pressable
-            onPress={() => router.push('/activity/recurring')}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('recurrences.title')}
-            className="h-9 w-9 items-center justify-center rounded-lg"
-          >
-            <Repeat size={20} color={colors.white} />
-          </Pressable>
-        }
-      />
+      <PageHeader title={t('nav.movements')} />
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-4 px-6 py-6 pb-28"
       >
-        {/* The ONLY month control on this screen: it governs the pending
-            blocks and the feed at once. The «¿En qué se fue?» card moved to the
-            dashboard (change `movements-become-activity`). */}
-        <MonthNavigator
-          year={year}
-          month={monthNum}
-          onPrev={canGoBack ? () => patchFilters({ month: shiftMonth(month, -1) }) : undefined}
-          onNext={canGoForward ? () => patchFilters({ month: shiftMonth(month, +1) }) : undefined}
-        />
+        {/* Notices first, above the filters — same order as web's Actividad. */}
+        <RecurrenceSuggestionBanner />
+        <ReviewPendingAlert origin="transactions" />
+        <PendingReimbursementsBlock todayISO={todayISO} />
 
-        {/* Toolbar: Buscar / Filtros icons, right-aligned — the same buttons
-            web's Movimientos draws above its list. Recurrencias is NOT here: it
-            already lives in this screen's PageHeader. */}
+        {/* Toolbar, right-aligned: Buscar · Recurrencias · Compartidos ·
+            Filtros — the same buttons, in the same order, as web's Actividad. */}
         <View className="flex-row items-center justify-end gap-1.5">
           <ToolbarIconButton
             icon={<Search size={16} color={searchMode ? colors.emeraldDeep : colors.textMuted} />}
             label={t('transactions.filters.search')}
             active={searchMode}
             onPress={toggleSearch}
+          />
+          <ToolbarIconButton
+            icon={<Repeat size={16} color={colors.textMuted} />}
+            label={t('transactions.header.see_recurrences')}
+            onPress={() => router.push('/activity/recurring')}
+          />
+          <ToolbarIconButton
+            icon={
+              <Users
+                size={16}
+                color={showShared === false ? colors.emeraldDeep : colors.textMuted}
+              />
+            }
+            label={
+              showShared === false
+                ? t('transactions.filters.show_shared')
+                : t('transactions.filters.hide_shared')
+            }
+            // Highlighted while shared movements are HIDDEN: the narrowing is
+            // what needs noticing, as on web.
+            active={showShared === false}
+            onPress={toggleShared}
           />
           <ToolbarIconButton
             icon={
@@ -499,9 +533,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         )}
 
         <ActiveFilterChips chips={chips} />
-        <ReviewPendingAlert origin="transactions" />
-        <PendingReimbursementsBlock todayISO={todayISO} />
-        <RecurrenceSuggestionBanner />
 
         {listQuery.isPending ? (
           <View className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -545,6 +576,8 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         onApply={applyFilters}
         options={options}
         onDraftCategoryChange={setOptionsCategoryId}
+        // No month selector: Desde/Hasta are the period (spec `transactions`).
+        showDateRange
         sharedFilter={household ? { otherName } : undefined}
       />
       <QuickAddFab />

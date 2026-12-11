@@ -25,19 +25,19 @@ En web, toda dirección bajo `/transactions` SHALL **redirigir** a su equivalent
 - **THEN** no aparece ninguno, salvo la regla de redirección
 
 ### Requirement: Actividad abre con los filtros que trae la dirección
-Actividad SHALL poder abrirse con filtros ya aplicados, en **ambas plataformas**: en web vía parámetros de la dirección (`/activity?…`), en la app nativa vía los parámetros con que se navega a la pestaña. Los filtros que PUEDEN llegar así son: **mes**, **moneda**, **tipo**, **categoría**, **subcategoría**, **cuenta**, **compartido** y **pagó**. La traducción entre parámetros y filtros SHALL ser **una sola**, compartida por las dos plataformas, para que el mismo enlace abra la misma vista en las dos.
+Actividad SHALL poder abrirse con filtros ya aplicados, en **ambas plataformas**: en web vía parámetros de la dirección (`/activity?…`), en la app nativa vía los parámetros con que se navega a la pestaña. Los filtros que PUEDEN llegar así son: **mes** (que se convierte en las fechas **Desde** y **Hasta** del primer al último día de ese mes), **moneda**, **tipo**, **categoría**, **subcategoría**, **cuenta**, **compartido** y **pagó**. La traducción entre parámetros y filtros SHALL ser **una sola**, compartida por las dos plataformas, para que el mismo enlace abra la misma vista en las dos.
 
 Los parámetros SHALL leerse **una única vez, al entrar**. A partir de ahí los filtros viven en el estado de la pantalla, como cualquier filtro que la persona ponga a mano: aparecen como chips removibles, cuentan en el contador de «Filtros» y se quitan igual. Cambiar un filtro después de entrar NO SHALL modificar la dirección, NO SHALL agregar una entrada al historial del navegador y NO SHALL recargar la pantalla.
 
-Un parámetro con un valor que no se entiende (un mes mal escrito, una categoría que no existe o no es visible para la persona, una subcategoría sin su categoría, un «pagó» sin «compartido») SHALL ignorarse en silencio: la pantalla abre con los demás filtros válidos, nunca con un error. Un mes fuera del rango que la pantalla navega SHALL ignorarse igual.
+Un parámetro con un valor que no se entiende (un mes mal escrito, una categoría que no existe o no es visible para la persona, una subcategoría sin su categoría, un «pagó» sin «compartido») SHALL ignorarse en silencio: la pantalla abre con los demás filtros válidos, nunca con un error.
 
-Entrar a Actividad **sin** parámetros —desde la pestaña— SHALL abrir siempre en el estado por defecto (mes actual, sin filtros), aunque la visita anterior haya llegado con filtros.
+Entrar a Actividad **sin** parámetros —desde la pestaña— SHALL abrir siempre en el estado por defecto (Desde y Hasta en el mes actual, sin otros filtros), aunque la visita anterior haya llegado con filtros.
 
 #### Scenario: Llegar con mes y categoría
 
 - **WHEN** el usuario abre `/activity` con el mes `2026-11`, la categoría «Comida» y la moneda ARS
-- **THEN** la lista muestra noviembre de 2026, filtrada por «Comida» en pesos
-- **AND** aparecen los chips «Comida» y «ARS» y el contador de «Filtros» los cuenta
+- **THEN** la lista muestra del 1 al 30 de noviembre de 2026, filtrada por «Comida» en pesos
+- **AND** aparecen los chips «Noviembre 2026», «Comida» y «ARS» y el contador de «Filtros» los cuenta
 
 #### Scenario: Cambiar un filtro después de llegar no toca la dirección
 
@@ -59,7 +59,7 @@ Entrar a Actividad **sin** parámetros —desde la pestaña— SHALL abrir siemp
 #### Scenario: Entrar desde la pestaña limpia lo que trajo la visita anterior
 
 - **WHEN** el usuario llegó a Actividad desde Hogar con «Compartido», fue a otra pestaña y vuelve a tocar «Actividad»
-- **THEN** la pantalla abre en el mes actual sin filtros
+- **THEN** la pantalla abre con Desde y Hasta en el mes actual y sin otros filtros
 
 #### Scenario: El mismo enlace abre lo mismo en las dos plataformas (mobile)
 
@@ -97,18 +97,18 @@ Combinar «Compartido» con una categoría SHALL tratarse como un filtro superpu
 - **THEN** el panel de filtros no ofrece «Compartido» ni «Pagó»
 
 ### Requirement: El estado de filtros de Actividad vive en la pantalla y la dirección solo lo siembra al entrar
-`apps/web` SHALL mantener el estado interactivo de Actividad (`/activity`) —filtros, navegación por mes, currency, búsqueda, paginación— en React state interno de la ruta, no en query strings de la URL.
+`apps/web` SHALL mantener el estado interactivo de Actividad (`/activity`) —filtros (fechas incluidas), currency, búsqueda, paginación— en React state interno de la ruta, no en query strings de la URL.
 
 La dirección de Actividad SHALL interpretar parámetros de filtro **solo al entrar**, como semilla del estado inicial (ver el requirement «Actividad abre con los filtros que trae la dirección»). Después de esa lectura, ningún cambio de estado SHALL escribirse en la dirección. La paginación (`limit`) NO SHALL aceptarse como parámetro.
 
-Recargar la página (F5) SHALL volver a sembrar el estado con los parámetros que tenga la dirección en ese momento: sin parámetros, el estado por defecto (mes actual según `getTodayAR()`, sin filtros adicionales, sin búsqueda); con parámetros, los filtros con que se llegó. Lo que la persona cambió a mano después de entrar se pierde al recargar. Este es el comportamiento intencional.
+Recargar la página (F5) SHALL volver a sembrar el estado con los parámetros que tenga la dirección en ese momento: sin parámetros, el estado por defecto (Desde y Hasta en el mes actual según `getTodayAR()`, sin filtros adicionales, sin búsqueda); con parámetros, los filtros con que se llegó. Lo que la persona cambió a mano después de entrar se pierde al recargar. Este es el comportamiento intencional.
 
-Los componentes hijos de la ruta (chips de filtro removibles, navegador de mes, búsqueda) SHALL leer y mutar este estado mediante un context y hook compartidos provistos por el shell de la ruta. Cualquier acción de "limpiar filtros" o "limpiar búsqueda" SHALL operar sobre este estado, no sobre la URL.
+Los componentes hijos de la ruta (chips de filtro removibles, panel de filtros, búsqueda) SHALL leer y mutar este estado mediante un context y hook compartidos provistos por el shell de la ruta. Cualquier acción de "limpiar filtros" o "limpiar búsqueda" SHALL operar sobre este estado, no sobre la URL.
 
-#### Scenario: Cambiar de mes no toca la URL
+#### Scenario: Cambiar las fechas no toca la URL
 
-- **WHEN** el usuario está en `/activity` y clickea "mes siguiente"
-- **THEN** el contenido se actualiza para mostrar el mes siguiente
+- **WHEN** el usuario está en `/activity` y cambia «Desde» en el panel de filtros
+- **THEN** el contenido se actualiza para mostrar las nuevas fechas
 - **AND** la URL en la barra del browser no cambia
 - **AND** la historia del browser NO recibe una nueva entrada
 
@@ -116,7 +116,7 @@ Los componentes hijos de la ruta (chips de filtro removibles, navegador de mes, 
 
 - **WHEN** el usuario entró a `/activity` sin parámetros, aplicó filtros (ej. categoría X, búsqueda "café", currency USD)
 - **AND** recarga la página (F5)
-- **THEN** la pantalla vuelve al estado por defecto: mes actual, sin filtros ni búsqueda
+- **THEN** la pantalla vuelve al estado por defecto: Desde y Hasta en el mes actual, sin otros filtros ni búsqueda
 
 #### Scenario: F5 con parámetros vuelve a los filtros con que se llegó
 
@@ -169,11 +169,11 @@ El contexto de cuenta SHALL transmitirse, para el detalle y la edición, por que
 ## MODIFIED Requirements
 
 ### Requirement: El módulo global de movimientos permite búsqueda y filtros
-El sistema SHALL permitir filtrar el listado de Actividad por texto, tipo de movimiento, categoría, cuenta, **moneda**, **rango de monto** y **compartido** (con su sub-filtro **pagó**), y navegar el período **por mes**. Los filtros SHALL vivir en el state interno del cliente (React state via context), no en la URL; la dirección solo los siembra al entrar (ver «Actividad abre con los filtros que trae la dirección»).
+El sistema SHALL permitir filtrar el listado de Actividad por texto, **fechas (Desde y Hasta)**, tipo de movimiento, categoría, cuenta, **moneda**, **rango de monto** y **compartido** (con su sub-filtro **pagó**). Los filtros SHALL vivir en el state interno del cliente (React state via context en web), no en la URL; la dirección solo los siembra al entrar (ver «Actividad abre con los filtros que trae la dirección»).
 
-La UI de filtros SHALL ser una **barra compacta** (búsqueda + navegación por mes + botón "Filtros" con un contador de filtros activos); los filtros detallados (tipo, categoría, cuenta, moneda, rango de monto, compartido, pagó) SHALL vivir en un **panel desplegable**, y los filtros activos SHALL mostrarse como **chips removibles** bajo la barra, junto con una acción "Limpiar todo". La búsqueda SHALL ser **instantánea** (sin botón de aplicar, con un breve debounce) y SHALL buscar en **todo el historial** del usuario, no solo en los movimientos ya paginados. El set de campos que la búsqueda matchea SHALL ser el canónico definido en el requirement "Los campos buscables de la búsqueda de movimientos son un set único"; en esta superficie el match lo resuelve la RPC `get_movements_page`.
+La UI de filtros SHALL ser una **barra compacta** con los mismos botones y en el mismo orden en web y en nativo: **Buscar · Recurrencias · Mostrar/ocultar compartidos · Filtros** (este último con un contador de filtros activos); los filtros detallados (fechas, tipo, categoría, cuenta, moneda, rango de monto, compartido, pagó) SHALL vivir en un **panel desplegable** —el panel lateral en web de escritorio, la hoja inferior en web a ancho de teléfono y en nativo—, y los filtros activos SHALL mostrarse como **chips removibles** bajo la barra, junto con una acción "Limpiar todo". La búsqueda SHALL ser **instantánea** (sin botón de aplicar, con un breve debounce) y SHALL buscar en **todo el historial** del usuario, no solo en los movimientos ya paginados. El set de campos que la búsqueda matchea SHALL ser el canónico definido en el requirement "Los campos buscables de la búsqueda de movimientos son un set único"; en esta superficie el match lo resuelve la RPC `get_movements_page`.
 
-El período SHALL navegarse **por mes** (mes anterior / mes siguiente) como control primario, con el selector de mes (`MonthNavigator`) **arriba de la lista**, en web igual que en nativo: con el desglose mudado al Inicio, ya no hay una card que lo lleve. Debe haber **un solo** control de mes en la pantalla. Por defecto SHALL mostrarse el **mes actual** (computado en la zona horaria financiera con `getTodayAR()`), conservando una opción de rango personalizado que tiene prioridad sobre el mes. El filtro por cuenta SHALL mostrarse únicamente cuando el usuario tiene **dos o más cuentas**; con una sola cuenta no se ofrece.
+Actividad NO SHALL tener selector de mes. El período SHALL elegirse con las fechas **Desde** y **Hasta** del panel, en web igual que en nativo. Por defecto SHALL valer **Desde = el 1 y Hasta = el último día del mes actual** (computado en la zona horaria financiera con `getTodayAR()`). Las fechas son un filtro más: un chip removible que cuenta en el contador; cuando cubren exactamente un mes calendario el chip SHALL nombrar ese mes («Diciembre 2026»), y si no, las fechas. Quitar el chip, o «Limpiar todo», SHALL dejar la lista **sin límite de fechas** (todo el historial). Se puede fijar solo una de las dos fechas. El filtro por cuenta SHALL mostrarse únicamente cuando el usuario tiene **dos o más cuentas**; con una sola cuenta no se ofrece.
 
 #### Scenario: Buscar por descripción de forma instantánea
 
@@ -184,23 +184,36 @@ El período SHALL navegarse **por mes** (mes anterior / mes siguiente) como cont
 
 #### Scenario: Navegación por mes como período por defecto
 
-- **WHEN** el usuario abre `/activity` sin parámetros
-- **THEN** el sistema muestra los movimientos del mes actual (según `getTodayAR()`)
-- **AND** el usuario puede navegar al mes anterior o siguiente con las flechas del selector que está arriba de la lista
+- **WHEN** el usuario abre `/activity` sin parámetros el 11 de diciembre de 2026
+- **THEN** el sistema muestra los movimientos del 1 al 31 de diciembre de 2026
+- **AND** el panel de filtros tiene Desde = 01/12/2026 y Hasta = 31/12/2026
+- **AND** bajo la barra aparece el chip «Diciembre 2026»
 - **AND** interpreta las fechas como fecha contable, no como timestamp UTC
-- **AND** el cambio de mes muta el estado interno; la URL no cambia
 
-#### Scenario: Un solo control de mes
+#### Scenario: La misma barra en las dos plataformas (mobile)
+
+- **WHEN** el usuario abre Actividad en la app nativa
+- **THEN** la barra muestra Buscar, Recurrencias, Mostrar/ocultar compartidos y Filtros, en ese orden, como en web
+- **AND** Recurrencias no se repite en el encabezado de la pantalla
+
+#### Scenario: No hay selector de mes
 
 - **WHEN** el usuario abre Actividad en web o en nativo
-- **THEN** hay exactamente un selector de mes visible, arriba de la lista
+- **THEN** no hay flechas ni selector de mes en la pantalla
+- **AND** las fechas se cambian desde el panel de filtros
 - **AND** no hay un gráfico por categoría en la pantalla
 
 #### Scenario: Rango personalizado
 
-- **WHEN** el usuario define un rango de fechas personalizado
-- **THEN** el sistema muestra los movimientos de ese rango
-- **AND** el rango personalizado tiene prioridad sobre el mes seleccionado
+- **WHEN** el usuario fija Desde = 15/11/2026 y Hasta = 10/12/2026 en el panel
+- **THEN** la lista muestra los movimientos de ese tramo
+- **AND** el chip muestra «15/11/26 – 10/12/26»
+- **AND** la URL no cambia
+
+#### Scenario: Quitar las fechas muestra todo el historial
+
+- **WHEN** el usuario quita el chip de fechas
+- **THEN** la lista muestra todos sus movimientos, del más nuevo al más viejo, paginados
 
 #### Scenario: Filtrar por moneda
 
@@ -222,9 +235,9 @@ El período SHALL navegarse **por mes** (mes anterior / mes siguiente) como cont
 - **AND** la URL no se modifica
 
 ### Requirement: El listado global permite mostrar u ocultar los movimientos compartidos
-El módulo global de movimientos SHALL ofrecer un control en la toolbar (un botón, junto a búsqueda/filtros) que muestra u oculta los movimientos compartidos (`is_shared = true`). Por defecto el control SHALL estar **encendido** (compartidos visibles). Cuando el usuario lo apaga, el listado SHALL consultar únicamente movimientos no compartidos.
+El módulo global de movimientos SHALL ofrecer, en **ambas plataformas**, un control en la toolbar (un botón, junto a búsqueda/filtros) que muestra u oculta los movimientos compartidos (`is_shared = true`). Por defecto el control SHALL estar **encendido** (compartidos visibles). Cuando el usuario lo apaga, el listado SHALL consultar únicamente movimientos no compartidos.
 
-A diferencia del resto de los filtros —que viven en React state y se resetean al recargar—, esta preferencia SHALL **persistir por usuario** entre sesiones y recargas: si el usuario la apaga, SHALL permanecer apagada hasta que el usuario la vuelva a encender. El control NO SHALL mostrarse como chip removible ni contar en el contador de "Filtros".
+A diferencia del resto de los filtros —que viven en React state y se resetean al recargar—, esta preferencia SHALL **persistir por usuario** entre sesiones y recargas (en web en el navegador; en nativo en el dispositivo, y sobrevive a cerrar la app): si el usuario la apaga, SHALL permanecer apagada hasta que el usuario la vuelva a encender. El control NO SHALL mostrarse como chip removible ni contar en el contador de "Filtros".
 
 **El filtro «Compartido» prevalece sobre esta preferencia.** Mientras «Compartido» está activo —puesto a mano o recibido al entrar—, la lista SHALL mostrar los compartidos aunque la preferencia esté apagada, y la preferencia guardada NO SHALL modificarse: al quitar el filtro, la lista vuelve a respetarla. Pedir «solo compartidos» y «sin compartidos» a la vez nunca SHALL producir una lista vacía.
 
@@ -247,6 +260,11 @@ El filtrado SHALL aplicarse en la consulta paginada (RPC), no descartando filas 
 - **WHEN** el usuario apagó el control y luego recarga la página o vuelve más tarde
 - **THEN** el control sigue apagado y los compartidos siguen ocultos
 - **AND** permanece así hasta que el usuario lo vuelva a encender
+
+#### Scenario: La preferencia sobrevive a cerrar la app (mobile)
+
+- **WHEN** el usuario apagó el control en la app nativa, cerró la app y la vuelve a abrir
+- **THEN** el control sigue apagado y los compartidos siguen ocultos en Actividad
 
 #### Scenario: Volver a mostrar compartidos
 

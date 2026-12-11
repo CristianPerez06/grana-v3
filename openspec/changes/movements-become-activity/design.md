@@ -66,3 +66,14 @@ El número se elige contra `main` al aplicar (hoy el último es `0003`). Se apli
 - [Un redirect permanente queda en caché del navegador] → aceptable: no hay vuelta atrás prevista a `/transactions`.
 - [La RPC cambia de forma] → los campos nuevos son aditivos; un cliente viejo los ignora. El orden de despliegue es base primero, código después.
 - [Las reglas en `openspec/specs` mencionan `/transactions` y «Movimientos» en muchos lugares solo como nombre] → barrido editorial al archivar, sin tocar comportamiento.
+
+## Decisión: fechas Desde/Hasta en lugar del selector de mes
+
+Pedido de la persona durante la prueba a mano: Actividad no tiene selector de mes; el período se elige con **Desde** y **Hasta** en el panel de filtros (web) y en la hoja (nativo). Las dos plataformas ya tenían ese par de campos para el detalle de cuenta, así que se reusan.
+
+- **Por defecto**: el mes actual, del 1 al último día. Se decidió así para que abrir Actividad siga mostrando «este mes», como antes.
+- **Las fechas son un filtro más**: chip removible (nombra el mes cuando cubren uno entero), cuentan en el contador, y quitarlas —o «Limpiar todo»— deja todo el historial.
+- **El parámetro `month` de la dirección no cambia**: el códec compartido sigue igual y la pantalla lo convierte en Desde/Hasta al sembrar. Los enlaces del Inicio y de Hogar no se tocan.
+- **Drill de categoría**: sigue siendo la lista devengada solo si las fechas cubren exactamente un mes calendario; ese mes es el que lee `getMonthCategoryLines`. Cualquier otro tramo vuelve a la lectura general.
+- **Web**: el estado de filtros gana `dateMode: 'month' | 'range'`. Actividad siembra `'range'` (sin rango ⇒ sin límite de fechas, no cae al mes); el detalle de cuenta queda en `'month'` y no cambia de comportamiento.
+- **Lista vacía**: si el único filtro son fechas de un mes entero, se mantiene el texto «No hay movimientos en {mes}» en lugar del de «sin resultados con estos filtros».

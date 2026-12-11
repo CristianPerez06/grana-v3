@@ -30,7 +30,7 @@ Fuera de alcance: copiar una dirección que refleje los filtros que se están mi
 
 ## Impact
 
-- **Web**: rutas `app/(app)/transactions/**` → `app/(app)/activity/**` con redirecciones; la card del desglose pasa a `dashboard/_components`; la barra de filtros de Actividad suma el selector de mes que antes vivía dentro de la card; lectura de la dirección al entrar.
+- **Web**: rutas `app/(app)/transactions/**` → `app/(app)/activity/**` con redirecciones; la card del desglose pasa a `dashboard/_components`; Actividad deja de tener selector de mes: el período pasa a las fechas Desde y Hasta del panel de filtros, por defecto el mes actual; lectura de la dirección al entrar.
 - **Nativo**: `(tabs)/transactions` y `(forms)/transactions` → `activity`; la card pasa al dashboard nativo; la pantalla lee los parámetros con los que se la abre.
 - **Paquetes**: `@grana/transactions` gana la traducción compartida «dirección ↔ filtros» y los filtros nuevos; `@grana/i18n-messages` cambia «Movimientos» por «Actividad».
 - **Base de datos**: una migración que hace que `get_movements_page` devuelva quién pagó y tu parte, y acepte el filtro «Pagó». Se aplica en `development` y después en `production`, con el refresco del esquema de la Data API; `packages/backend/src/types.ts` se actualiza a mano.

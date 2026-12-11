@@ -67,6 +67,7 @@ export type {
 // mobile Movimientos tab, and the account-detail client filtering).
 export {
   resolveMonthRange,
+  wholeMonthOf,
   monthOf,
   shiftMonth,
   movementMatchesText,

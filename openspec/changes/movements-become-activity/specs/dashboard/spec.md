@@ -95,7 +95,7 @@ Por debajo del ancho máximo de contenido, el layout SHALL colapsar a **una sola
 - **AND** el sidebar deja de renderizarse
 
 ### Requirement: El selector de mes del dashboard gobierna las secciones mensuales
-El dashboard SHALL exponer un selector de mes cuyo estado vive en un context client-side compartido (`DashboardMonthProvider` en web; su espejo nativo en mobile), inicializado en el mes actual derivado de `getTodayAR()`. Su **superficie es la línea de la fecha del header**, idéntica en las dos plataformas: la línea nombra el mes seleccionado y, al activarse, abre la hoja de meses (ver el requirement de la hoja). El dashboard NO SHALL renderizar el pill `‹ Mes Año ›` (`MonthNavigator`) en su header; ese componente sigue existiendo y en uso en Actividad, arriba de su lista.
+El dashboard SHALL exponer un selector de mes cuyo estado vive en un context client-side compartido (`DashboardMonthProvider` en web; su espejo nativo en mobile), inicializado en el mes actual derivado de `getTodayAR()`. Su **superficie es la línea de la fecha del header**, idéntica en las dos plataformas: la línea nombra el mes seleccionado y, al activarse, abre la hoja de meses (ver el requirement de la hoja). El dashboard NO SHALL renderizar el pill `‹ Mes Año ›` (`MonthNavigator`) en su header; ese componente sigue existiendo y en uso en la home de Hogar.
 
 El selector NO SHALL ocupar alto propio: ni una fila full-width —que costaba ~44px de la pantalla donde el alto es el recurso escaso, y que la app nativa ya tuvo y descartó— ni un pill al lado de la fecha, que le robaba el ancho a una línea que necesita todo el suyo.
 

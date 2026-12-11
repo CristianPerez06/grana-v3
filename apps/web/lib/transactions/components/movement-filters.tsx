@@ -16,6 +16,7 @@ import {
   MOVEMENT_TYPE_KEYS,
   monthOf,
   shiftMonth,
+  wholeMonthOf,
   SUBCATEGORY_NONE_MARKER,
   type MovementCurrencyFilter,
   type MovementFilters as MovementFiltersState,
@@ -289,8 +290,8 @@ export const MovementFilters = ({
   // «Noviembre 2026» / «Nov 2026» — same words as the native app's month nav.
   // Built by hand: the locale's long form is «noviembre de 2026», and a CSS
   // `capitalize` over it turned the connector into «De».
-  const monthName = (style: 'long' | 'short') => {
-    const [y, m] = month.split('-').map(Number)
+  const monthName = (style: 'long' | 'short', of: string = month) => {
+    const [y, m] = of.split('-').map(Number)
     const name = new Date(y, m - 1, 1)
       .toLocaleDateString(locale === 'en' ? 'en-US' : 'es-AR', { month: style })
       .replace('.', '')
@@ -372,8 +373,11 @@ export const MovementFilters = ({
       const [y, m, d] = iso.split('-')
       return `${d}/${m}/${y.slice(2)}`
     }
-    const label =
-      filters.from && filters.to
+    // Dates covering one whole month read as that month («Diciembre 2026»).
+    const whole = wholeMonthOf(filters.from, filters.to)
+    const label = whole
+      ? monthName('long', whole)
+      : filters.from && filters.to
         ? `${fmt(filters.from)} – ${fmt(filters.to)}`
         : filters.from
           ? `${t('filters.from')} ${fmt(filters.from)}`

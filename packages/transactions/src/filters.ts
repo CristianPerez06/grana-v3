@@ -97,6 +97,20 @@ export const MOVEMENT_TYPE_KEYS: ReadonlyArray<MovementTypeFilter> = [
 export const monthOf = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 
+/**
+ * The month that a `Desde`/`Hasta` pair covers EXACTLY — from its first day to
+ * its last — or `null` for any other stretch (one bound missing, a partial
+ * month, several months). Actividad uses it twice: the chip names the month
+ * instead of the dates, and the category drill reconciles with the donut only
+ * over a whole month (spec `spending-by-category`).
+ */
+export function wholeMonthOf(from: string | null | undefined, to: string | null | undefined): string | null {
+  if (!from || !to) return null
+  const month = from.slice(0, 7)
+  const range = resolveMonthRange(month)
+  return range.from === from && range.to === to ? month : null
+}
+
 /** Shift a `YYYY-MM` month by `delta` months. */
 export const shiftMonth = (month: string, delta: number): string => {
   const [year, m] = month.split('-').map(Number)

@@ -5,7 +5,9 @@ import {
   MAX_MOVEMENTS_LIMIT,
   MOVEMENTS_LIMIT_STEP,
   monthOf,
+  resolveMonthRange,
   shiftMonth,
+  wholeMonthOf,
   type MovementCurrencyFilter,
   type MovementTypeFilter,
 } from './filters'
@@ -17,6 +19,14 @@ export type TransactionsFilters = {
   month: string
   /** Custom date range; when present, takes priority over `month`. */
   customRange: { from?: string; to?: string } | null
+  /**
+   * How the period is chosen. `'month'` (the account detail): `customRange`
+   * wins when set, else the list reads `month`. `'range'` (Actividad, which
+   * has no month selector): only `customRange` counts — without one the list
+   * has NO date limit, it never falls back to `month`. The dates are a
+   * chip-removable filter there (spec `transactions`).
+   */
+  dateMode: 'month' | 'range'
   /**
    * Active currency filter. `null` means "show both currencies" (matches the
    * legacy URL behavior where `?currency=` absent = no filter); the spending
@@ -87,6 +97,7 @@ export function createInitialFilters(
   return {
     month: monthOf(today),
     customRange: null,
+    dateMode: 'month',
     currency: null,
     overviewMode: 'egresos',
     type: null,
@@ -118,6 +129,10 @@ export function seedFilters(
   return {
     ...base,
     month: params.month ?? base.month,
+    // Actividad has no month selector: the month that arrived (or the current
+    // one) becomes its Desde/Hasta, from the first to the last day.
+    dateMode: 'range',
+    customRange: resolveMonthRange(params.month ?? base.month),
     currency: params.currency ?? null,
     type: params.type ?? null,
     categoryId: params.categoryId ?? null,
@@ -242,6 +257,8 @@ export function transactionsFiltersReducer(
         amountMax: null,
         shared: false,
         paidBy: null,
+        // In Actividad the dates are a removable filter like the rest.
+        customRange: state.dateMode === 'range' ? null : state.customRange,
         limit: DEFAULT_MOVEMENTS_LIMIT,
       }
     case 'clearAll':
@@ -257,6 +274,7 @@ export function transactionsFiltersReducer(
         amountMax: null,
         shared: false,
         paidBy: null,
+        customRange: state.dateMode === 'range' ? null : state.customRange,
         query: '',
         limit: DEFAULT_MOVEMENTS_LIMIT,
       }
@@ -281,8 +299,28 @@ export function hasActiveContentFilters(filters: TransactionsFilters): boolean {
       filters.amountMin != null ||
       filters.amountMax != null ||
       filters.shared ||
-      filters.paidBy != null,
+      filters.paidBy != null ||
+      hasDateFilter(filters),
   )
+}
+
+/** Whether Actividad's Desde/Hasta narrow the list (always false outside it). */
+export function hasDateFilter(filters: TransactionsFilters): boolean {
+  return (
+    filters.dateMode === 'range' &&
+    filters.customRange != null &&
+    Boolean(filters.customRange.from || filters.customRange.to)
+  )
+}
+
+/**
+ * The month Actividad's dates cover exactly, or `null` for any other stretch.
+ * Drives the category drill (it reconciles with the donut only over one whole
+ * month) and the month-empty copy.
+ */
+export function rangeMonth(filters: TransactionsFilters): string | null {
+  if (filters.dateMode !== 'range') return filters.customRange ? null : filters.month
+  return wholeMonthOf(filters.customRange?.from, filters.customRange?.to)
 }
 
 /**
@@ -309,7 +347,7 @@ export function adaptFiltersForQuery(
   if (filters.customRange) {
     if (filters.customRange.from) out.from = filters.customRange.from
     if (filters.customRange.to) out.to = filters.customRange.to
-  } else {
+  } else if (filters.dateMode === 'month') {
     out.month = filters.month
   }
   if (filters.query) out.query = filters.query

@@ -115,6 +115,7 @@ export function MovementFiltersContainer() {
       onSetAmountMax: (max) =>
         dispatch({ type: 'setAmountRange', min: filters.amountMin, max }),
       onSetMonth: (month) => dispatch({ type: 'setMonth', month }),
+      onSetCustomRange: (range) => dispatch({ type: 'setCustomRange', range }),
       onClearAll: () => dispatch({ type: 'clearAll' }),
     }),
     [dispatch, filters.amountMin, filters.amountMax],
@@ -131,9 +132,10 @@ export function MovementFiltersContainer() {
       categories={filterOptions?.categories ?? []}
       subcategories={filterOptions?.subcategories ?? []}
       showAccount={(filterOptions?.accounts.length ?? 0) >= 2}
-      // The breakdown card moved to the dashboard, so the month control lives
-      // here, above the list — the screen's only one (spec `transactions`).
-      showMonthNav
+      // No month selector: the period is the Desde/Hasta pair in the panel,
+      // seeded with the current month (spec `transactions`).
+      showMonthNav={false}
+      showDateRange
       controller={controller}
       sharedToggle={{ active: filters.showShared, onToggle: toggleShared }}
       sharedFilter={{

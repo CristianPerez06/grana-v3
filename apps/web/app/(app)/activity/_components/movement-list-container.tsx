@@ -21,6 +21,7 @@ import {
   adaptFiltersForQuery,
   hasActiveContentFilters,
   hasActiveSearch,
+  rangeMonth,
   type TransactionsFilters,
 } from "@/lib/transactions/filters-state";
 import { useTransactionsFilters } from "@/lib/transactions/filters-context";
@@ -31,7 +32,11 @@ import { activityFrom } from "@grana/transactions";
 function resolveEmptyVariant(
   filters: TransactionsFilters,
 ): "none" | "search" | "filter" {
-  if (hasActiveContentFilters(filters)) return "filter";
+  // Dates that cover one whole month are the screen's period, not a narrowing
+  // the person has to undo: an empty month keeps the «No hay movimientos en
+  // {mes}» copy instead of «sin resultados con estos filtros».
+  const period = rangeMonth(filters) ? { ...filters, customRange: null } : filters;
+  if (hasActiveContentFilters(period)) return "filter";
   if (hasActiveSearch(filters)) return "search";
   return "none";
 }
@@ -59,8 +64,12 @@ export function MovementListContainer() {
   // another filter (account, type, amount, search) they've left the drill, so we
   // fall back to the general feed that honours ALL filters. Currency and
   // subcategory are part of the drill, so they don't break it.
+  // The drill reconciles with the donut over ONE month: the dates must cover a
+  // whole calendar month, which is also the month the devengado list reads.
+  const drillMonth = rangeMonth(filters);
   const pureCategoryDrill =
     filters.categoryId != null &&
+    drillMonth != null &&
     !filters.type &&
     !filters.accountId &&
     filters.amountMin == null &&
@@ -82,7 +91,7 @@ export function MovementListContainer() {
 
   const linesQ = useQuery({
     queryKey: QUERY_KEYS.categoryLines(
-      filters.month,
+      drillMonth ?? "",
       filters.categoryId ?? "",
       overviewCurrency,
       filters.subcategoryId,
@@ -90,7 +99,7 @@ export function MovementListContainer() {
     queryFn: () =>
       getMonthCategoryLines(
         createClient(),
-        filters.month,
+        drillMonth as string,
         filters.categoryId as string,
         overviewCurrency,
         filters.subcategoryId ?? undefined,
@@ -171,8 +180,8 @@ export function MovementListContainer() {
       emptyTitle = t("empty.welcome.title");
       emptyBody = t("empty.welcome.body");
       emptyCta = t("empty.welcome.cta");
-    } else if (hasAny === true) {
-      const [yy, mm] = filters.month.split("-").map(Number);
+    } else if (hasAny === true && drillMonth) {
+      const [yy, mm] = drillMonth.split("-").map(Number);
       const monthLabel = new Date(yy, mm - 1, 1).toLocaleDateString("es-AR", {
         month: "long",
         year: "numeric",

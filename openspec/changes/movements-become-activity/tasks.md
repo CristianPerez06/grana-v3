@@ -45,3 +45,17 @@
 - [x] 7.2 QA a mano en web de escritorio, web a ancho de teléfono y app nativa: Hogar → Ver todos → detalle → volver; Inicio → categoría → la lista suma la porción; pestaña Actividad abre limpia; enlace viejo `/transactions` redirige. Dejar los comandos para que la persona corra la app nativa
 - [ ] 7.3 Archivar: barrido editorial de `/transactions` → `/activity` y «Movimientos» (sección) → «Actividad» en `openspec/specs/**` sin cambiar comportamiento; actualizar `Purpose` de `spending-by-category` y `dashboard`; actualizar `AGENTS.md` (referencias a `/transactions` como implementación de referencia, tabla de módulos). Verificar con `pnpm openspec:check`
 - [ ] 7.4 Aplicar la migración en `production` cuando se publique el código, y refrescar su esquema de la Data API
+
+## 8. Fechas Desde/Hasta en lugar del selector de mes
+
+- [x] 8.1 Helpers puros en `@grana/transactions`: rango de un mes y «¿estas fechas cubren exactamente un mes?», con tests
+- [x] 8.2 Web: Actividad sin selector de mes; Desde/Hasta en el panel, sembradas con el mes actual o el `month` que llega; chip que nombra el mes; limpiar deja todo el historial; drill solo con un mes entero; texto de lista vacía
+- [x] 8.3 Nativo: lo mismo en la hoja de filtros, sin `MonthNavigator` en Actividad
+- [x] 8.4 Verificar con lint, typecheck (web y nativo) y tests
+
+## 9. Misma barra en la app nativa
+
+- [x] 9.1 Avisos de Actividad nativa arriba de la barra, en el orden de web
+- [x] 9.2 Recurrencias pasa del encabezado a la barra nativa
+- [x] 9.3 Mostrar/ocultar compartidos en nativo, recordado en el dispositivo (cierra #76)
+- [x] 9.4 Verificar con lint, typecheck y tests

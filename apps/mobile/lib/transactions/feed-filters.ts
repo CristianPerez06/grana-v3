@@ -1,5 +1,7 @@
 import {
   DEFAULT_MOVEMENTS_LIMIT,
+  resolveMonthRange,
+  wholeMonthOf,
   type ActivityParams,
   type PaidByFilter,
   type MovementCurrencyFilter,
@@ -11,11 +13,13 @@ import {
 // `TransactionsFilters` (`apps/web/lib/transactions/filters-state.ts`), trimmed
 // to what mobile ships:
 //
-//   - no `customRange`: mobile navigates by month only. Web declares the field
-//     but no UI ever sets it, so adding it here would put native AHEAD of web
-//     rather than at parity — see issue #77, which decides for both platforms.
-//   - no `showShared`: it is a persisted VIEW PREFERENCE, not a chip filter, so
-//     porting it means native storage. See issue #76.
+//   - the period is `dateFrom` / `dateTo`, on both surfaces. Actividad has no
+//     month selector (change `movements-become-activity`): the feed seeds the
+//     pair with the current month and, without them, reads the whole history.
+//     `month` is still carried — only as the anchor `emptyFilters` takes.
+//   - no `showShared` field: it is a persisted VIEW PREFERENCE, not a chip
+//     filter, so it lives in the preferences context (device storage) and
+//     reaches the query as `adaptFiltersForQuery`'s second argument.
 //   - `overviewMode` IS here (it was not, while the category breakdown was
 //     web-only). It drives the Egresos / Ingresos selector of the "En qué se
 //     fue" card and, in Ingresos, what a tap on a row filters — so it belongs to
@@ -52,10 +56,9 @@ export type MovementFiltersState = {
   amountMin: number | null
   amountMax: number | null
   /**
-   * «Desde / Hasta» (`YYYY-MM-DD`). Only the account detail offers it: it has no
-   * month navigator — its movements read as one continuous list, like a bank
-   * statement — so a date range is how a stretch is found. The feed leaves them
-   * unset (it navigates by month).
+   * «Desde / Hasta» (`YYYY-MM-DD`). The period of both surfaces: neither has a
+   * month navigator. Actividad seeds them with the current month (or the one
+   * that arrived); removing them shows the whole history.
    */
   dateFrom?: string | null
   dateTo?: string | null
@@ -92,6 +95,9 @@ export function emptyFilters(month: string): MovementFiltersState {
 export function seedFeedFilters(params: ActivityParams, currentMonth: string): MovementFiltersState {
   return {
     ...emptyFilters(params.month ?? currentMonth),
+    // No month selector: the month becomes Desde/Hasta, first to last day.
+    dateFrom: resolveMonthRange(params.month ?? currentMonth).from,
+    dateTo: resolveMonthRange(params.month ?? currentMonth).to,
     type: params.type ?? null,
     accountId: params.accountId ?? null,
     categoryId: params.categoryId ?? null,
@@ -109,7 +115,8 @@ export function setShared(filters: MovementFiltersState, value: boolean): Moveme
 
 /**
  * Active CONTENT-filter count for the "Filtros" badge. Excludes `month`,
- * `query` and `overviewMode`: the three have their own controls, so counting
+ * `query` and `overviewMode`: the three have their own controls (or none, for
+ * `month`), so counting
  * them would make the badge describe something other than what the sheet holds.
  * Mirror of web's `hasActiveContentFilters`.
  */
@@ -167,8 +174,15 @@ export function clearFiltersAndSearch(filters: MovementFiltersState): MovementFi
  * identity of the feed, so two equal filter states must produce the same object.
  * Mirror of web's `adaptFiltersForQuery`.
  */
-export function adaptFiltersForQuery(filters: MovementFiltersState): MovementFilters {
-  const out: MovementFilters = { month: filters.month }
+export function adaptFiltersForQuery(
+  filters: MovementFiltersState,
+  view: { showShared?: boolean } = {},
+): MovementFilters {
+  // The period is Desde/Hasta only: without them the feed has no date limit.
+  // `month` is never sent, or the read would fall back to it.
+  const out: MovementFilters = {}
+  if (filters.dateFrom) out.from = filters.dateFrom
+  if (filters.dateTo) out.to = filters.dateTo
   const query = filters.query.trim()
   if (query) out.query = query
   if (filters.type) out.type = filters.type
@@ -182,7 +196,9 @@ export function adaptFiltersForQuery(filters: MovementFiltersState): MovementFil
     out.onlyShared = true
     if (filters.paidBy) out.paidBy = filters.paidBy
   }
-  // `excludeShared` is never projected: hiding shared movements is issue #76.
+  // Only projected when shared movements are hidden: shown (the default), the
+  // field stays absent, like web. «Compartido» wins over it in the RPC payload.
+  if (view.showShared === false) out.excludeShared = true
   // `overviewMode` is never projected either: it selects which breakdown the
   // card reads, not which rows the feed returns.
   return out
@@ -203,6 +219,8 @@ export function adaptFiltersForQuery(filters: MovementFiltersState): MovementFil
  */
 export function isPureCategoryDrill(filters: MovementFiltersState): boolean {
   if (!filters.categoryId) return false
+  // The donut is one month: the dates must cover exactly one.
+  if (drillMonth(filters) === null) return false
   return (
     filters.accountId === null &&
     filters.type === null &&
@@ -214,3 +232,12 @@ export function isPureCategoryDrill(filters: MovementFiltersState): boolean {
 }
 
 export { DEFAULT_MOVEMENTS_LIMIT }
+
+/**
+ * The month Desde/Hasta cover exactly, or `null` for any other stretch. It is
+ * the month the drilled (devengado) list reads, and the one the empty-state
+ * copy names. Mirror of web's `rangeMonth`.
+ */
+export function drillMonth(filters: MovementFiltersState): string | null {
+  return wholeMonthOf(filters.dateFrom, filters.dateTo)
+}
