@@ -129,10 +129,8 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   // intermediate fetch with the new filter and the old limit — `limit` is part
   // of the query key.
   //
-  // The reset is keyed on the projected query, not on "some field changed":
-  // `overviewMode` lives in this state but never reaches the feed (it selects
-  // which breakdown the card reads), so flipping Egresos / Ingresos must not
-  // collapse a list the user had already expanded.
+  // The reset is keyed on the projected query, not on "some field changed", so
+  // a change that does not reach the feed never collapses an expanded list.
   const applyFilters = (next: MovementFiltersState) => {
     const movesTheQuery =
       JSON.stringify(adaptFiltersForQuery(next)) !== JSON.stringify(adaptFiltersForQuery(filters))

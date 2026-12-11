@@ -20,11 +20,6 @@ import {
 //   - no `showShared` field: it is a persisted VIEW PREFERENCE, not a chip
 //     filter, so it lives in the preferences context (device storage) and
 //     reaches the query as `adaptFiltersForQuery`'s second argument.
-//   - `overviewMode` IS here (it was not, while the category breakdown was
-//     web-only). It drives the Egresos / Ingresos selector of the "En qué se
-//     fue" card and, in Ingresos, what a tap on a row filters — so it belongs to
-//     the same state the card and the feed read. It is deliberately NOT counted
-//     as a content filter; see `activeFilterCount`.
 //
 // Both native surfaces share this SHAPE, not the way they apply it: the global
 // feed projects it to `MovementFilters` and lets the RPC filter (it paginates,
@@ -33,12 +28,6 @@ import {
 export type MovementFiltersState = {
   /** Selected month as `YYYY-MM`. */
   month: string
-  /**
-   * Which side of the month the spending overview reads: expenses ("En qué se
-   * fue") or income ("De dónde vino"). Not a content filter — it has its own
-   * control on the card and no removable chip.
-   */
-  overviewMode: 'egresos' | 'ingresos'
   /** Free-text search. */
   query: string
   /**
@@ -74,7 +63,6 @@ export type MovementFiltersState = {
 export function emptyFilters(month: string): MovementFiltersState {
   return {
     month,
-    overviewMode: 'egresos',
     query: '',
     type: null,
     accountId: null,
@@ -114,10 +102,10 @@ export function setShared(filters: MovementFiltersState, value: boolean): Moveme
 }
 
 /**
- * Active CONTENT-filter count for the "Filtros" badge. Excludes `month`,
- * `query` and `overviewMode`: the three have their own controls (or none, for
- * `month`), so counting
- * them would make the badge describe something other than what the sheet holds.
+ * Active CONTENT-filter count for the "Filtros" badge. Excludes `month` and
+ * `query`: the search has its own control and `month` is only an anchor, so
+ * counting them would make the badge describe something other than what the
+ * sheet holds.
  * Mirror of web's `hasActiveContentFilters`.
  */
 export function activeFilterCount(filters: MovementFiltersState): number {
@@ -144,25 +132,18 @@ export function hasActiveSearch(filters: MovementFiltersState): boolean {
 }
 
 /**
- * Clear the content filters, keeping month, search and overview mode (each has
- * its own control, so clearing the sheet must not reach them).
+ * Clear the content filters, keeping month and search (the search has its own
+ * control, so clearing the sheet must not reach it).
  */
 export function clearContentFilters(filters: MovementFiltersState): MovementFiltersState {
-  return {
-    ...emptyFilters(filters.month),
-    query: filters.query,
-    overviewMode: filters.overviewMode,
-  }
+  return { ...emptyFilters(filters.month), query: filters.query }
 }
 
 /**
  * Clear the content filters AND the search. Drives the no-results empty state.
- * The overview mode survives: it is a reading lens on the card, not a narrowing
- * of the list, so "limpiar filtros" flipping the card back to Egresos would
- * undo something the user never asked to undo.
  */
 export function clearFiltersAndSearch(filters: MovementFiltersState): MovementFiltersState {
-  return { ...emptyFilters(filters.month), overviewMode: filters.overviewMode }
+  return emptyFilters(filters.month)
 }
 
 /**
@@ -199,8 +180,6 @@ export function adaptFiltersForQuery(
   // Only projected when shared movements are hidden: shown (the default), the
   // field stays absent, like web. «Compartido» wins over it in the RPC payload.
   if (view.showShared === false) out.excludeShared = true
-  // `overviewMode` is never projected either: it selects which breakdown the
-  // card reads, not which rows the feed returns.
   return out
 }
 

@@ -24,7 +24,6 @@ describe('createInitialFilters', () => {
     expect(state.month).toBe('2026-06')
     expect(state.customRange).toBeNull()
     expect(state.currency).toBeNull()
-    expect(state.overviewMode).toBe('egresos')
     expect(state.type).toBeNull()
     expect(state.accountId).toBeNull()
     expect(state.categoryId).toBeNull()
@@ -124,54 +123,9 @@ describe('transactionsFiltersReducer — filters', () => {
     expect(next.subcategoryId).toBeNull()
   })
 
-  it('setOverviewMode drops the drill filters of the previous mode (type, category, subcategory)', () => {
-    // An income row pins type=income + its category; flipping back to egresos
-    // must not leave the list filtered by incomes under an expenses donut.
-    const state = baseState({
-      overviewMode: 'ingresos',
-      type: 'income',
-      categoryId: 'cat-sueldo',
-      subcategoryId: null,
-      limit: 200,
-    })
-    const next = transactionsFiltersReducer(state, { type: 'setOverviewMode', mode: 'egresos' })
-    expect(next.overviewMode).toBe('egresos')
-    expect(next.type).toBeNull()
-    expect(next.categoryId).toBeNull()
-    expect(next.subcategoryId).toBeNull()
-    expect(next.limit).toBe(DEFAULT_MOVEMENTS_LIMIT)
-  })
 
-  it('setOverviewMode keeps the user\'s own filters (month, currency, search, account, amounts)', () => {
-    const state = baseState({
-      overviewMode: 'egresos',
-      categoryId: 'cat-comida',
-      currency: 'USD',
-      query: 'coto',
-      accountId: 'acc-1',
-      amountMin: 10,
-      amountMax: 500,
-    })
-    const next = transactionsFiltersReducer(state, { type: 'setOverviewMode', mode: 'ingresos' })
-    expect(next.categoryId).toBeNull()
-    expect(next.currency).toBe('USD')
-    expect(next.query).toBe('coto')
-    expect(next.accountId).toBe('acc-1')
-    expect(next.amountMin).toBe(10)
-    expect(next.amountMax).toBe(500)
-    expect(next.month).toBe(state.month)
-  })
 
-  it('setOverviewMode without a drill filter keeps the expanded list limit', () => {
-    const state = baseState({ overviewMode: 'egresos', limit: 200 })
-    const next = transactionsFiltersReducer(state, { type: 'setOverviewMode', mode: 'ingresos' })
-    expect(next.limit).toBe(200)
-  })
 
-  it('setOverviewMode to the current mode is a no-op', () => {
-    const state = baseState({ overviewMode: 'egresos', categoryId: 'cat-comida' })
-    expect(transactionsFiltersReducer(state, { type: 'setOverviewMode', mode: 'egresos' })).toBe(state)
-  })
 
   it('setSubcategory without a parent category is a no-op', () => {
     const state = baseState({ categoryId: null })
@@ -205,12 +159,6 @@ describe('transactionsFiltersReducer — filters', () => {
     ).toBe(DEFAULT_MOVEMENTS_LIMIT)
   })
 
-  it('setOverviewMode does NOT reset the limit (mode only affects the overview card)', () => {
-    const state = baseState({ limit: 150 })
-    const next = transactionsFiltersReducer(state, { type: 'setOverviewMode', mode: 'ingresos' })
-    expect(next.overviewMode).toBe('ingresos')
-    expect(next.limit).toBe(150)
-  })
 
   it('setQuery updates the search term and resets the limit', () => {
     const state = baseState({ limit: 200 })
@@ -256,11 +204,10 @@ describe('transactionsFiltersReducer — clear actions', () => {
     expect(next.currency).toBe('USD')
   })
 
-  it('clearFilters wipes chip-removable filters but keeps period, search, overview', () => {
+  it('clearFilters wipes chip-removable filters but keeps period and search', () => {
     const state = baseState({
       month: '2026-03',
       query: 'café',
-      overviewMode: 'ingresos',
       type: 'expense',
       accountId: 'acc-1',
       categoryId: 'cat-a',
@@ -273,7 +220,6 @@ describe('transactionsFiltersReducer — clear actions', () => {
     const next = transactionsFiltersReducer(state, { type: 'clearFilters' })
     expect(next.month).toBe('2026-03')
     expect(next.query).toBe('café')
-    expect(next.overviewMode).toBe('ingresos')
     expect(next.type).toBeNull()
     expect(next.accountId).toBeNull()
     expect(next.categoryId).toBeNull()
@@ -284,16 +230,14 @@ describe('transactionsFiltersReducer — clear actions', () => {
     expect(next.limit).toBe(DEFAULT_MOVEMENTS_LIMIT)
   })
 
-  it('clearAll wipes chips AND search, keeps period and overview mode', () => {
+  it('clearAll wipes chips AND search, keeps the period', () => {
     const state = baseState({
       month: '2026-03',
       query: 'café',
-      overviewMode: 'ingresos',
       categoryId: 'cat-a',
     })
     const next = transactionsFiltersReducer(state, { type: 'clearAll' })
     expect(next.month).toBe('2026-03')
-    expect(next.overviewMode).toBe('ingresos')
     expect(next.query).toBe('')
     expect(next.categoryId).toBeNull()
   })
@@ -302,11 +246,9 @@ describe('transactionsFiltersReducer — clear actions', () => {
     const state = baseState({
       month: '2026-03',
       query: 'café',
-      overviewMode: 'ingresos',
     })
     const next = transactionsFiltersReducer(state, { type: 'reset' })
     expect(next.query).toBe('')
-    expect(next.overviewMode).toBe('egresos')
     expect(next.currency).toBeNull()
     // We cannot pin month here because `reset` re-reads getTodayAR(); we just
     // assert it's a well-formed YYYY-MM.
