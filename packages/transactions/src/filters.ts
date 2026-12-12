@@ -46,7 +46,7 @@ export type MovementFilters = {
   /**
    * The «Compartido» filter: only the household's shared movements, loaded by
    * either member. Wins over `excludeShared` — asking for both never empties
-   * the list (spec `transactions`).
+   * the list (spec `activity`).
    */
   onlyShared?: boolean
   /** «Pagó»: who loaded the shared movement. Ignored without `onlyShared`. */

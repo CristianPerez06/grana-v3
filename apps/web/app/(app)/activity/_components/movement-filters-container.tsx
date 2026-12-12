@@ -117,7 +117,7 @@ export function MovementFiltersContainer() {
       subcategories={filterOptions?.subcategories ?? []}
       showAccount={(filterOptions?.accounts.length ?? 0) >= 2}
       // No month selector: the period is the Desde/Hasta pair in the panel,
-      // empty by default — the whole history (spec `transactions`).
+      // empty by default — the whole history (spec `activity`).
       showDateRange
       sharedToggle={{ active: showShared, onToggle: toggleShared }}
       sharedFilter={{

@@ -55,7 +55,7 @@ type Props = {
   showDateRange?: boolean
   /**
    * Offer «Compartido» and, while it is on, «Pagó: Todos · Yo · {nombre}»
-   * (spec `transactions`). Only Actividad passes it, and only when the person
+   * (spec `activity`). Only Actividad passes it, and only when the person
    * has a household. `otherName` is the other member's name.
    */
   sharedFilter?: { otherName: string | null }

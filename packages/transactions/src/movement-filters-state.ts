@@ -12,7 +12,7 @@ import { toMovementViewInput, type FinancialMovement } from './movements'
 import type { ActivityParams, PaidByFilter } from './activity-params'
 
 // THE movement-filter rules, written once for web and native, for Actividad and
-// for the account detail (spec `transactions`: «Web y nativo comparten una sola
+// for the account detail (spec `activity`: «Web y nativo comparten una sola
 // implementación de los filtros de movimientos»). Everything here is pure: each
 // app only decides WHERE it keeps the state (web: a reducer behind a context;
 // native: screen state) and HOW it draws the panel and the chips.
@@ -90,7 +90,7 @@ export function emptyFilters(): MovementFiltersState {
 }
 
 /**
- * The state an Actividad visit opens with (spec `transactions`: «Actividad abre
+ * The state an Actividad visit opens with (spec `activity`: «Actividad abre
  * con los filtros que trae la dirección»). Read ONCE; nothing writes back to the
  * address afterwards. `params` must already be parsed by `parseActivityParams`.
  * There is no default month: without one in the address the dates stay empty and

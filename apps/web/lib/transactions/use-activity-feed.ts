@@ -13,7 +13,7 @@ import { getGlobalMovementsPage, getMonthCategoryLines } from './queries'
 import { QUERY_KEYS } from './query-keys'
 
 /**
- * Actividad's list as an infinite query (spec `transactions`: «El listado
+ * Actividad's list as an infinite query (spec `activity`: «El listado
  * global está paginado»): pages of 50 asked once each, at `offset` = rows
  * already loaded, with no ceiling. Keyed by the projected filters alone, so a
  * change that moves the query starts a new list on its first page, and the

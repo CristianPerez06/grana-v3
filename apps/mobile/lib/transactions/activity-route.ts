@@ -8,7 +8,7 @@ import { activityParamsRecord, activityQuery, type ActivityParams } from '@grana
 // by the filters ALONE, arriving twice with the SAME filters (Hogar → Actividad,
 // change something, Hogar → «Ver todo» again) reused the previous visit and kept
 // what the person had changed, instead of opening on Hogar's filters again
-// (spec `transactions`: «Actividad abre con los filtros que trae la dirección»).
+// (spec `activity`: «Actividad abre con los filtros que trae la dirección»).
 //
 // So every entry carries a VISIT mark, unique per navigation, and the key
 // includes it. Going back to the list from a movement's detail is not an entry

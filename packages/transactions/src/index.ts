@@ -94,7 +94,7 @@ export { getMovementFilterOptions } from './filter-options'
 export type { MovementFilterOptions } from './filter-options'
 
 // Activity's address ↔ filters codec, shared by web and native so the same link
-// opens the same view (spec `transactions`).
+// opens the same view (spec `activity`).
 export {
   ACTIVITY_PATH,
   parseActivityParams,
@@ -110,7 +110,7 @@ export type { ActivityParams, PaidByFilter } from './activity-params'
 
 // THE movement-filter rules (state, seed, transitions, chips and count, query
 // projection, drill, empty state, in-memory match), shared by web and native for
-// Actividad and the account detail (spec `transactions`).
+// Actividad and the account detail (spec `activity`).
 export {
   emptyFilters,
   seedFilters,

@@ -148,7 +148,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const drilling = isPureCategoryDrill(filters)
   const drillCurrency: 'ARS' | 'USD' = filters.currency === 'USD' ? 'USD' : 'ARS'
 
-  // Infinite scroll (spec `transactions`: «El listado global está paginado»):
+  // Infinite scroll (spec `activity`: «El listado global está paginado»):
   // pages of 50 asked once each by offset, with no ceiling. Keyed by the
   // projected filters alone; the `['transactions']` invalidations refetch the
   // loaded pages in order.
@@ -491,7 +491,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         onApply={applyFilters}
         options={options}
         onDraftCategoryChange={setOptionsCategoryId}
-        // No month selector: Desde/Hasta are the period (spec `transactions`).
+        // No month selector: Desde/Hasta are the period (spec `activity`).
         showDateRange
         sharedFilter={household ? { otherName } : undefined}
       />

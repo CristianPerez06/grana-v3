@@ -124,7 +124,7 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
   )
   // Continuous list, paged like web («Ver más»). It starts over only when what
   // is asked for changes: a change that leaves the result equal keeps the rows
-  // the person expanded (spec `transactions`).
+  // the person expanded (spec `activity`).
   const [limit, setLimit] = useState(DEFAULT_MOVEMENTS_LIMIT)
   const [prevFilters, setPrevFilters] = useState(filters)
   if (prevFilters !== filters) {
