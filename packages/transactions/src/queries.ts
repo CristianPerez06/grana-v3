@@ -14,8 +14,6 @@ import type {
 import { toFinancialMovement, type FinancialMovement } from './movements'
 import {
   DEFAULT_MOVEMENTS_LIMIT,
-  MAX_MOVEMENTS_LIMIT,
-  MOVEMENTS_LIMIT_STEP,
   resolveMonthRange,
   SUBCATEGORY_NONE_MARKER,
   toMovementsPageFilters,
@@ -251,6 +249,10 @@ export async function getPendingReimbursements(
 // lookahead — is resolved by the `get_movements_page` RPC in ONE round-trip
 // (migration 0029). These functions only translate the `MovementFilters`
 // contract to the RPC's jsonb input and map rows to `FinancialMovement`.
+//
+// Actividad scrolls forever: each page is asked once, at `offset` = rows
+// already loaded, and appended (spec `transactions`: «El listado global está
+// paginado»). There is no ceiling — `hasMore` comes from the lookahead row alone.
 
 export async function getGlobalMovements(
   supabase: GranaDbClient,
@@ -260,14 +262,18 @@ export async function getGlobalMovements(
   return page.movements
 }
 
+export type MovementsPage = {
+  movements: FinancialMovement[]
+  /** Whether rows remain after this page (the RPC's limit+1 lookahead). */
+  hasMore: boolean
+  /** The `offset` that asks for the next page. */
+  nextOffset: number
+}
+
 export async function getGlobalMovementsPage(
   supabase: GranaDbClient,
   options: { limit?: number; offset?: number; filters?: MovementFilters } = {},
-): Promise<{
-  movements: FinancialMovement[]
-  hasMore: boolean
-  nextLimit: number
-}> {
+): Promise<MovementsPage> {
   const { limit = DEFAULT_MOVEMENTS_LIMIT, offset = 0, filters = {} } = options
 
   // Period resolution (custom range wins over `month`) and the shared-filter
@@ -282,17 +288,17 @@ export async function getGlobalMovementsPage(
 
   const rows = (data ?? []) as unknown as TransactionWithDetails[]
 
+  const movements = rows.slice(0, limit).map(toFinancialMovement)
   return {
-    movements: rows.slice(0, limit).map(toFinancialMovement),
-    hasMore: rows.length > limit && limit < MAX_MOVEMENTS_LIMIT,
-    nextLimit: Math.min(limit + MOVEMENTS_LIMIT_STEP, MAX_MOVEMENTS_LIMIT),
+    movements,
+    hasMore: rows.length > limit,
+    nextOffset: offset + movements.length,
   }
 }
 
-// Lightweight check used by the empty-state copy in the movements feed. Decides
-// between the welcome variant (first-time user) and the month-vacío variant
-// (user has history elsewhere, just navigated to an empty month). LIMIT 1 so
-// the cost is constant regardless of dataset size.
+// Lightweight check used by the empty-state copy in the movements feed: with no
+// filters and no search, an empty list is the welcome variant (first-time user).
+// LIMIT 1 so the cost is constant regardless of dataset size.
 
 export async function hasAnyTransaction(supabase: GranaDbClient): Promise<boolean> {
   const { data, error } = await supabase.from('transactions').select('id').limit(1)

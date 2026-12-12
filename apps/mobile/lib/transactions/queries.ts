@@ -6,6 +6,7 @@
 
 import { db } from '../backend'
 import {
+  DEFAULT_MOVEMENTS_LIMIT,
   getGlobalMovementsPage,
   getInstallmentFamily,
   getMonthCategoryLines,
@@ -19,6 +20,7 @@ import {
   type MonthCategoryLines,
   type MovementFilterOptions,
   type MovementFilters,
+  type MovementsPage,
   type PendingReimbursementVM,
 } from '@grana/transactions'
 import { getMovementSharedInfo } from '../shared/queries'
@@ -26,15 +28,11 @@ import type { MovementDetailData } from '../../components/transactions/detail/Mo
 
 export type { FinancialMovement }
 
-export type MovementsFeedPage = {
-  movements: FinancialMovement[]
-  hasMore: boolean
-  nextLimit: number
-}
+export type MovementsFeedPage = MovementsPage
 
-// One page of the global movements feed for a given filter set. `limit` grows via
-// the "load more" action (the shared read applies the limit+1 lookahead and
-// returns `hasMore` / `nextLimit`).
+// One page of the global movements feed for a given filter set, from `offset`:
+// the screen's infinite scroll asks for each page once (the shared read applies
+// the limit+1 lookahead and returns `hasMore` / `nextOffset`).
 //
 // The WHOLE filter set goes to the RPC, not just the month: the feed paginates,
 // so narrowing the page it got back would answer "which of these 50 rows match"
@@ -43,9 +41,9 @@ export type MovementsFeedPage = {
 // memory, and only because it loads its account's full history.
 export async function getMovementsFeedPage(
   filters: MovementFilters,
-  limit: number,
+  offset: number,
 ): Promise<MovementsFeedPage> {
-  return getGlobalMovementsPage(db, { limit, filters })
+  return getGlobalMovementsPage(db, { limit: DEFAULT_MOVEMENTS_LIMIT, offset, filters })
 }
 
 // ── Drilled reconciliation list ───────────────────────────────────────────────
@@ -86,7 +84,9 @@ export async function getMovementFilterOptions(
   })
 }
 
-// Welcome vs. month-empty empty-state discriminator (LIMIT 1, constant cost).
+// Whether the person ever registered a movement (LIMIT 1, constant cost): an
+// empty unfiltered list is the welcome only when they never did; otherwise
+// something else hides the rows (e.g. «ocultar compartidos»).
 export async function hasAnyTransaction(): Promise<boolean> {
   return hasAnyTransactionImpl(db)
 }

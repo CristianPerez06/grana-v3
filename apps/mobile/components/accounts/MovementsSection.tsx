@@ -150,7 +150,7 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
   // would be wrong, so it hides — but not for the currency lens or the dates
   // (shared rule, same as the web account detail).
   const showRunningBalance = !filtersSkipRows(filters)
-  const variant = emptyVariant(filters, { ...surface, surface: 'account' })
+  const variant = emptyVariant(filters, surface)
 
   // Active-filter chips (removable): list, order and removal from the shared
   // module; only the words are native. The query has its own control.
@@ -162,7 +162,7 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
 
   const clearAll = () => {
     setSearchMode(false)
-    setFilters(clearEmptyState(filters, { ...surface, surface: 'account' }))
+    setFilters(clearEmptyState(filters, surface))
   }
 
   const toggleSearch = () => {

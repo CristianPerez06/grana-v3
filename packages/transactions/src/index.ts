@@ -24,7 +24,7 @@ export {
   attachLinkedExpenses,
   isHistoryRow,
 } from './queries'
-export type { ExpenseReimbursementVM, MonthCategoryLines } from './queries'
+export type { ExpenseReimbursementVM, MonthCategoryLines, MovementsPage } from './queries'
 
 export type {
   Transaction,

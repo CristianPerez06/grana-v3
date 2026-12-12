@@ -50,3 +50,20 @@ export const MovementListSkeleton = () => {
     </View>
   )
 }
+
+// Rows only, for the next page of the infinite feed: rendered INSIDE the card
+// that already holds the loaded rows, right after the last one, so loading
+// reads as the same list growing — not as a second list. No day header: the
+// next page may well continue the day already on screen. A few rows suffice:
+// the page is asked before the end of the list is reached. Twin of web's
+// `MovementListSkeletonRows`.
+export const MovementListSkeletonRows = ({ rows = 5 }: { rows?: number }) => {
+  const t = useT()
+  return (
+    <View accessibilityState={{ busy: true }} accessibilityLabel={t('transactions.route.feed_loading')}>
+      {Array.from({ length: rows }).map((_, i) => (
+        <SkeletonRow key={i} withTopBorder />
+      ))}
+    </View>
+  )
+}

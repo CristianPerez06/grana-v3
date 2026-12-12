@@ -1046,6 +1046,7 @@
     "route": {
       "feed_loading": "Cargando tus movimientos…",
       "feed_error": "No pudimos cargar tus movimientos.",
+      "more_error": "No pudimos cargar más movimientos.",
       "detail_loading": "Cargando el movimiento…",
       "form_loading": "Cargando el formulario…"
     },
@@ -1431,11 +1432,6 @@
         "title": "Acá va a aparecer cada peso que se mueva.",
         "body": "Empezá con lo último que pagaste o cobraste. A medida que cargues, la app aprende y te lo hace más fácil.",
         "cta": "Registrar el primero"
-      },
-      "month": {
-        "title": "No registraste nada en {month} todavía.",
-        "body": "Cuando registres algo este mes, lo vas a ver acá.",
-        "cta": "Registrar movimiento"
       }
     },
     "account_groups": {
