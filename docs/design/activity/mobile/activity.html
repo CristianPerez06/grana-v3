@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Actividad — mobile</title>
+<link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+</svg>
+
+<div class="canvas">
+  <header>
+    <h1>Actividad · mobile</h1>
+    <p class="lede">Una sola vista para la web en el celular y la app nativa. Paleta y componentes actuales, sin cambios. Lo que cambia: el aviso de vencimientos pasa a ser un botón en el header, la barra de filtros muestra la búsqueda siempre, cada día es su propia card y el fondo detrás del formulario se oscurece más.</p>
+  </header>
+
+  <div class="frames">
+
+    <!-- 1. Con vencimientos -->
+    <div>
+      <div class="frame-label">1 · Con vencimientos <span class="note">dos por revisar, uno ya llegó</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <h2>Actividad</h2>
+          <div class="actions">
+            <span class="rv-n due" aria-label="2 vencimientos por revisar"><svg><use href="#i-clock"/></svg><span class="count">2</span></span>
+          </div>
+        </div>
+        <div class="scroll">
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg><span class="count">1</span></span>
+          </div>
+          <div class="chips"><span class="chip">Desde 1 dic ✕</span></div>
+          <div class="days">
+            <div>
+              <div class="day-label">Hoy</div>
+              <div class="card">
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-6)">🍝</span><div style="min-width:0"><div class="t">Almuerzo con Juli <span class="badge">👥 Compartido</span></div><div class="s">Pagaste · Comida › Restaurantes</div></div></div><div class="amt neg">-$ 18.400<small>Tu parte $ 9.200</small></div></div>
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-4)">🛒</span><div style="min-width:0"><div class="t">Coto</div><div class="s">Supermercado</div></div></div><div class="amt neg">-$ 46.320</div></div>
+              </div>
+            </div>
+            <div>
+              <div class="day-label">Ayer</div>
+              <div class="card">
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-1)">💼</span><div style="min-width:0"><div class="t">Sueldo diciembre</div><div class="s">Ingresos › Sueldo</div></div></div><div class="amt pos">+$ 1.250.000</div></div>
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-5)">📺</span><div style="min-width:0"><div class="t">Netflix <span class="badge slate">↻ Recurrente</span></div><div class="s">Entretenimiento › Streaming</div></div></div><div class="amt neg">-$ 9.990</div></div>
+              </div>
+            </div>
+            <div>
+              <div class="day-label">Lunes, 9 de diciembre</div>
+              <div class="card">
+                <div class="row"><div class="lead"><span class="tile struct"><svg><use href="#i-swap"/></svg></span><div style="min-width:0"><div class="t">Transferencia</div><div class="s">Galicia → Billetera</div></div></div><div class="amt">$ 30.000</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="fab"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 2. Sin vencimientos -->
+    <div>
+      <div class="frame-label">2 · Sin vencimientos <span class="note">o mientras cargan</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <h2>Actividad</h2>
+          <div class="actions"></div>
+        </div>
+        <div class="scroll">
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg><span class="count">1</span></span>
+          </div>
+          <div class="chips"><span class="chip">Desde 1 dic ✕</span></div>
+          <div class="days">
+            <div>
+              <div class="day-label">Hoy</div>
+              <div class="card">
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-6)">🍝</span><div style="min-width:0"><div class="t">Almuerzo con Juli <span class="badge">👥 Compartido</span></div><div class="s">Pagaste · Comida › Restaurantes</div></div></div><div class="amt neg">-$ 18.400<small>Tu parte $ 9.200</small></div></div>
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-4)">🛒</span><div style="min-width:0"><div class="t">Coto</div><div class="s">Supermercado</div></div></div><div class="amt neg">-$ 46.320</div></div>
+              </div>
+            </div>
+            <div>
+              <div class="day-label">Ayer</div>
+              <div class="card">
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-1)">💼</span><div style="min-width:0"><div class="t">Sueldo diciembre</div><div class="s">Ingresos › Sueldo</div></div></div><div class="amt pos">+$ 1.250.000</div></div>
+                <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-5)">📺</span><div style="min-width:0"><div class="t">Netflix <span class="badge slate">↻ Recurrente</span></div><div class="s">Entretenimiento › Streaming</div></div></div><div class="amt neg">-$ 9.990</div></div>
+              </div>
+            </div>
+            <div>
+              <div class="day-label">Lunes, 9 de diciembre</div>
+              <div class="card">
+                <div class="row"><div class="lead"><span class="tile struct"><svg><use href="#i-swap"/></svg></span><div style="min-width:0"><div class="t">Transferencia</div><div class="s">Galicia → Billetera</div></div></div><div class="amt">$ 30.000</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="fab"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 3. Formulario abierto -->
+    <div>
+      <div class="frame-label">3 · Registrar <span class="note">bottom-sheet con el fondo oscurecido</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <h2>Actividad</h2>
+          <div class="actions"><span class="rv-n due"><svg><use href="#i-clock"/></svg><span class="count">2</span></span></div>
+        </div>
+        <div class="scroll">
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div class="days"><div><div class="day-label">Hoy</div><div class="card">
+            <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-6)">🍝</span><div><div class="t">Almuerzo con Juli</div><div class="s">Comida › Restaurantes</div></div></div><div class="amt neg">-$ 18.400</div></div>
+            <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-4)">🛒</span><div><div class="t">Coto</div><div class="s">Supermercado</div></div></div><div class="amt neg">-$ 46.320</div></div>
+          </div></div></div>
+        </div>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grabber"></div>
+          <div class="seg"><span class="on">Gasto</span><span>Ingreso</span><span>Otros</span></div>
+          <div class="amount-hero">$ 18.400<span class="cur">ARS ▾</span></div>
+          <div><div class="flabel">Categoría</div><div class="cchips"><span class="cchip on">🍝 Comida</span><span class="cchip">🛒 Súper</span><span class="cchip">🚌 Transporte</span><span class="cchip">🏠 Hogar</span><span class="cchip">Ver todas</span></div></div>
+          <div class="frow"><span class="k">Cuenta</span>Galicia</div>
+          <div class="frow"><span class="k">Fecha</span><span class="cchip on" style="padding:4px 10px">Hoy</span><span class="cchip" style="padding:4px 10px">Ayer</span></div>
+          <span class="btn block">Registrar gasto</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div><span class="pin">1</span><span><b>El aviso es un botón.</b> Reloj con la cantidad, en el header. Dorado si alguno ya llegó; neutro si todos son futuros. Tocarlo lleva a «Vencimientos por revisar», como hoy.</span></div>
+    <div><span class="pin">2</span><span><b>Sin vencimientos, la pantalla es idéntica.</b> Compará 1 y 2: la barra de filtros y la lista arrancan a la misma altura. Mientras carga, el botón tampoco se muestra.</span></div>
+    <div><span class="pin">3</span><span><b>La búsqueda siempre a la vista.</b> Antes era un ícono que se desplegaba. Al lado: recurrencias, mostrar/ocultar compartidos y filtros (con la cantidad activa).</span></div>
+    <div><span class="pin">4</span><span><b>Una card por día.</b> El día queda arriba de su card, con el mismo estilo de hoy. Las filas no cambian.</span></div>
+    <div><span class="pin">5</span><span><b>Fondo más oscuro.</b> Lo que queda detrás del formulario se oscurece bastante más que hoy, para que el foco quede en el formulario. Vale para todos los paneles y bottom-sheets propios de la app.</span></div>
+    <div><span class="pin">6</span><span><b>App nativa:</b> el alta de movimiento se abre como pantalla del sistema (modal de iOS/Android), así que ese oscurecido lo pone el sistema. El fondo más oscuro aplica a las hojas propias: filtros, selectores, etc.</span></div>
+  </section>
+</div>
+</body>
+</html>
