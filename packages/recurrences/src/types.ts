@@ -145,7 +145,7 @@ export type RecurrenceSummary = Recurrence & {
    * "próximo" the surfaces announce), or null if the rule has no further
    * occurrence. It answers "what is announced as next", never "what can be acted
    * on": an existing occurrence — resolved or still pending, past or future —
-   * is excluded here and operated on from its own row (spec `transactions`, «Qué
+   * is excluded here and operated on from its own row (spec `recurring-occurrences`, «Qué
    * se puede hacer sobre un vencimiento depende de su estado, no de la pantalla»).
    */
   next_occurrence: string | null

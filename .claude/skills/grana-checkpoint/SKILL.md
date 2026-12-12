@@ -95,7 +95,7 @@ Los specs **vivos en `openspec/changes/<name>/specs/`** usan `## ADDED Requireme
 
 ### G4. Capabilities pueden compartirse
 
-Algunos módulos no tienen su propia capability porque sus deltas fueron a una capability cross-cutting. Ejemplo: `recurring-movements` no tiene `openspec/specs/recurring-movements/` porque sus requirements viven en `openspec/specs/transactions/`. **Antes de reportar un spec faltante, buscar el nombre del módulo dentro de los specs existentes con grep.**
+Algunos módulos no tienen su propia capability porque sus deltas fueron a una capability cross-cutting. Y al revés, un módulo puede repartirse en varias capabilities, una por tema. Ejemplo: `recurring-movements` no tiene `openspec/specs/recurring-movements/` porque sus requirements viven en `openspec/specs/recurring-rules/` y `openspec/specs/recurring-occurrences/`; la fila del módulo en AGENTS.md nombra sus specs. **Antes de reportar un spec faltante, buscar el nombre del módulo dentro de los specs existentes con grep.**
 
 ### G5. Tabla "Modules" de AGENTS.md como verdad declarada
 

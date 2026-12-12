@@ -251,7 +251,7 @@ export async function getPendingReimbursements(
 // contract to the RPC's jsonb input and map rows to `FinancialMovement`.
 //
 // Actividad scrolls forever: each page is asked once, at `offset` = rows
-// already loaded, and appended (spec `transactions`: «El listado global está
+// already loaded, and appended (spec `activity`: «El listado global está
 // paginado»). There is no ceiling — `hasMore` comes from the lookahead row alone.
 
 export async function getGlobalMovements(

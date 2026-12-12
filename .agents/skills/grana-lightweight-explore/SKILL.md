@@ -40,9 +40,13 @@ Never ask what you could have looked up.
 2. `openspec list --json` — what is already in flight. Before proposing anything new,
    check that no active change touches the same capability (`AGENTS.md` § Pre-change
    check); if one does, ordering is part of what has to be decided.
-3. `openspec list --specs` — then read every relevant one **in full**, scenarios
-   included: `openspec show "<id>" --type spec`. The rules in force live there, and a
-   question is usually already half-answered by them.
+3. `openspec list --specs` — then, for each relevant one, list its requirement titles
+   (`grep -n '^### Requirement:' openspec/specs/<id>/spec.md`) and read **in full,
+   scenarios included,** the requirements the question touches, by line range. Never
+   the whole spec when the topic is a part of it (`AGENTS.md` § Reading specs). The
+   rules in force live there, and a question is usually already half-answered by them.
+   `openspec/changes/archive/` is history: look there only to learn why a rule is
+   what it is.
 4. Read the code the question is actually about.
 5. `AGENTS.md` § Domain, § Cross-cutting principles and § Modules for the standing
    rules a feature cannot contradict, and `docs/` for what has already been explored.

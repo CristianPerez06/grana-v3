@@ -102,7 +102,7 @@ type MovementFiltersProps = {
    */
   sharedToggle?: { active: boolean; onToggle: () => void }
   /**
-   * The «Compartido» filter and its «Pagó» sub-filter (spec `transactions`).
+   * The «Compartido» filter and its «Pagó» sub-filter (spec `activity`).
    * Only Actividad passes it. `available` says whether the panel offers it (the
    * person has a household); its chips render whenever the filter is on, so one
    * that arrived in the address can always be removed.
@@ -133,7 +133,7 @@ const parseAmount = (raw: string): number | null => {
  * and Filters (opens a panel from the right). Active filters render as removable
  * chips below.
  *
- * The panel works on a DRAFT (spec `transactions`): it copies the applied
+ * The panel works on a DRAFT (spec `activity`): it copies the applied
  * filters when it opens, its controls edit the copy, «Aplicar» hands the copy to
  * the list and closes, and closing any other way discards it. Which chips exist,
  * the count and every transition come from `@grana/transactions`, shared with

@@ -122,7 +122,7 @@ export function TabBar({ state, navigation, onMenuPress, menuActive }: Props) {
             canPreventDefault: true,
           })
           if (!event.defaultPrevented) {
-            // Actividad seeds its filters from its params (spec `transactions`):
+            // Actividad seeds its filters from its params (spec `activity`):
             // the tab opens it clean, so it hands its root screen EMPTY params
             // explicitly — otherwise the stack would keep the ones the last
             // filtered entry (dashboard, Hogar) brought.

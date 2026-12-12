@@ -7,7 +7,7 @@ Reemplaza el banner verde + “¿Cada cuánto?” con 5 chips en dos filas + “
 Referencia visual: [`recurrente-bloque-final.html`](./recurrente-bloque-final.html) (canvas con estados + spec).
 
 > **Alcance y decisión pendiente.** Este doc define **cómo se ve** el bloque; el **qué/por qué**
-> (reglas de recurrencia, generación de instancias) vive en `openspec/` y la spec `transactions`.
+> (reglas de recurrencia, generación de instancias) vive en `openspec/` y la spec `recurring-rules`.
 > Parte del rediseño del alta — ver el doc padre [`../README.md`](../README.md).
 >
 > **Alcance de "Anual"/"años" (decidido con el PO):** el diseño **oculta "Anual"** de las frecuencias

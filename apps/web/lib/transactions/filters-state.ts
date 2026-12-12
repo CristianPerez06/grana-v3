@@ -9,7 +9,7 @@ import {
 
 // The movement-filter RULES (state shape, seed, transitions, chips and count,
 // projection, drill, empty state) live once in `@grana/transactions`, shared
-// with the native app (spec `transactions`). This is only web's wrapper around
+// with the native app (spec `activity`). This is only web's wrapper around
 // them: where the state is kept, next to the two things that are NOT filters —
 //
 //   - `limit`, the page size of the ACCOUNT DETAIL's «Cargar más». It goes back

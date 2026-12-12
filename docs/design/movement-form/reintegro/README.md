@@ -9,7 +9,7 @@ Archivo de referencia visual: [`reintegro-bloque-final.html`](./reintegro-bloque
 > actual — en particular la **sugerencia de la cuenta de la misma entidad bancaria del medio de
 > pago** (ver "Reglas de negocio" → *Tocar "Cuenta"*), la bidireccionalidad monto ↔ %, el tope y
 > el estado acreditado/pendiente. Este doc solo define **cómo se ve**; el **qué/por qué** contable
-> vive en `openspec/changes/` y en la spec `transactions`. Parte del rediseño del alta —
+> vive en `openspec/changes/` y en la spec `reimbursements`. Parte del rediseño del alta —
 > ver el doc padre [`../README.md`](../README.md).
 
 ---

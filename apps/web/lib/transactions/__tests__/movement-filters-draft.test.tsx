@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { emptyFilters, type MovementFiltersState } from '@grana/transactions'
 
 /**
- * The filters panel works on a DRAFT (spec `transactions`: «Elegir en el panel
+ * The filters panel works on a DRAFT (spec `activity`: «Elegir en el panel
  * no cambia la lista hasta Aplicar» and «Cerrar sin aplicar descarta lo
  * elegido»). It used to apply every choice the moment it was made, so the list
  * moved behind the panel while the person was still choosing. What this pins is

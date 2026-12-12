@@ -8,6 +8,7 @@
 #   - monorepo-health: pnpm-lock.yaml freshness + peer dep dedup + test timezone
 #   - specs          : openspec master-spec validation + TBD placeholder gate
 #                      + the generated workflow list stays at five
+#                      + specs and AGENTS.md stay within their size budgets
 #
 # Mobile builds (eas build) are NOT run from CI today — they consume
 # EAS free-tier credits. Local validation (pnpm eas:android:local /
@@ -179,6 +180,18 @@ jobs:
       - name: Check the generated OpenSpec workflows
         if: always()
         run: pnpm check:openspec-workflows
+
+      # The size budgets: every master spec at most 120 KB (cards and dashboard
+      # keep their size of the day as their own ceiling) and AGENTS.md at most
+      # its own. A spec is read to work on it and AGENTS.md is loaded in every
+      # agent session; `transactions` reached 486 KB one change at a time, with
+      # no single diff looking wrong. Normative in `project-conventions`.
+      #
+      # Its own step, not a link in `openspec:check`'s chain: a spec can be well
+      # formed and still too big, so a red icon here says which rule fired.
+      - name: Check the documentation size budgets
+        if: always()
+        run: pnpm check:doc-budgets
 
       # AGENTS.md: archive happens in the branch, before the merge to main —
       # "Do not defer the archive to a follow-up PR". Nothing enforced that.
