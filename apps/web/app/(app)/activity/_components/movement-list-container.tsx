@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { MovementList } from "@/lib/transactions/components/movement-list";
 import { MovementListSkeleton } from "@/lib/transactions/components/movement-list-skeleton";
 import { Button } from "@/components/ui/button";
 import { formatDateISO, getTodayAR } from "@/lib/date";
 import { createClient } from "@/lib/backend/client";
-import { getMonthCategoryLines, hasAnyTransaction } from "@/lib/transactions/queries";
-import { useActivityFeed } from "@/lib/transactions/use-activity-feed";
+import { hasAnyTransaction } from "@/lib/transactions/queries";
+import { useActivityDrillLines, useActivityFeed } from "@/lib/transactions/use-activity-feed";
 import { getRecurrenceLinkedTransactionIds } from "@/lib/recurrences/queries";
 import { QUERY_KEYS } from "@/lib/transactions/query-keys";
 import { useMovementDrawer } from "@/lib/transactions/movement-drawer-context";
@@ -22,7 +22,6 @@ import {
   clearEmptyState,
   emptyVariant,
   isPureCategoryDrill,
-  wholeMonth,
 } from "@grana/transactions";
 
 /**
@@ -45,39 +44,14 @@ export function MovementListContainer() {
   // Drilled reconciliation view: in the PURE drill state (a category selected —
   // via the donut or the filter bar — with no other content filter or search
   // active), the list shows the movements that COMPOSE that category's donut
-  // weight (devengado lens — cuota children by due month, the user's part of
-  // shared, received reimbursements netting), NOT the general CAJA feed.
-  // Per-currency, like the donut it drills into. As soon as the user layers on
-  // another filter (account, type, amount, search) they've left the drill, so we
-  // fall back to the general feed that honours ALL filters. Currency and
-  // subcategory are part of the drill, so they don't break it.
-  // The drill reconciles with the donut over ONE month: the dates must cover a
-  // whole calendar month, which is also the month the devengado list reads.
-  // The rule is the shared `isPureCategoryDrill`, the same native reads.
-  const drillMonth = useMemo(() => wholeMonth(filters), [filters]);
+  // weight (devengado lens), NOT the general CAJA feed. As soon as the user
+  // layers on another filter they've left the drill, so we fall back to the
+  // general feed that honours ALL filters. The rule is the shared
+  // `isPureCategoryDrill`, the same native reads. Only one of the two lists is
+  // ever asked for.
   const pureCategoryDrill = useMemo(() => isPureCategoryDrill(filters), [filters]);
-  const overviewCurrency: "ARS" | "USD" =
-    filters.currency === "USD" ? "USD" : "ARS";
-
   const pageQ = useActivityFeed(adapted, { enabled: !pureCategoryDrill });
-
-  const linesQ = useQuery({
-    queryKey: QUERY_KEYS.categoryLines(
-      drillMonth ?? "",
-      filters.categoryId ?? "",
-      overviewCurrency,
-      filters.subcategoryId,
-    ),
-    queryFn: () =>
-      getMonthCategoryLines(
-        createClient(),
-        drillMonth as string,
-        filters.categoryId as string,
-        overviewCurrency,
-        filters.subcategoryId ?? undefined,
-      ),
-    enabled: pureCategoryDrill,
-  });
+  const linesQ = useActivityDrillLines(filters);
 
   const activeQ = pureCategoryDrill ? linesQ : pageQ;
   const movements = useMemo(
@@ -94,12 +68,30 @@ export function MovementListContainer() {
   const moreFailed = !pureCategoryDrill && pageQ.isFetchNextPageError;
   const { fetchNextPage } = pageQ;
 
-  const movementIds = useMemo(() => movements.map((m) => m.id), [movements]);
-
-  const linkedQ = useQuery({
-    queryKey: QUERY_KEYS.transactionsLinkedRecurrenceIds(movementIds),
-    queryFn: () => getRecurrenceLinkedTransactionIds(createClient(), movementIds),
-    enabled: movementIds.length > 0,
+  // Which rows carry the recurrence badge, asked ONE PAGE AT A TIME: each page
+  // keeps its own cached answer, so a new page asks only about its own rows
+  // instead of re-asking about everything loaded so far (which grew with every
+  // page). The drilled list is a single batch.
+  const idBatches = useMemo(
+    () =>
+      (pureCategoryDrill
+        ? [linesQ.data?.movements ?? []]
+        : (pageQ.data?.pages.map((page) => page.movements) ?? [])
+      )
+        .map((batch) => batch.map((m) => m.id))
+        .filter((ids) => ids.length > 0),
+    [pureCategoryDrill, linesQ.data, pageQ.data],
+  );
+  const recurrenceLinkedIds = useQueries({
+    queries: idBatches.map((ids) => ({
+      queryKey: QUERY_KEYS.transactionsLinkedRecurrenceIds(ids),
+      queryFn: () => getRecurrenceLinkedTransactionIds(createClient(), ids),
+    })),
+    // undefined until at least one batch answered, as before; then the union.
+    combine: (results) =>
+      results.some((r) => r.data)
+        ? new Set(results.flatMap((r) => (r.data ? [...r.data] : [])))
+        : undefined,
   });
 
   // "Cuota n de N" chips for the drilled installment children, keyed by row id.
@@ -179,7 +171,6 @@ export function MovementListContainer() {
     emptyCta = t("empty.welcome.cta");
   }
 
-  const recurrenceLinkedIds = linkedQ.data ? new Set(linkedQ.data) : undefined;
 
   const list = (
     <MovementList

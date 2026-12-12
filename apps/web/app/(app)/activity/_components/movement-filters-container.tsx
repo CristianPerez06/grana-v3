@@ -6,6 +6,7 @@ import { getHousehold } from '@grana/shared'
 import {
   adaptFiltersForQuery,
   clearSheetFilters,
+  isPureCategoryDrill,
   pruneActivityParams,
   setCategory,
   setSubcategory,
@@ -14,7 +15,7 @@ import { MovementFilters } from '@/lib/transactions/components/movement-filters'
 import { createClient } from '@/lib/backend/client'
 import { getMovementFilterOptions } from '@/lib/transactions/queries'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
-import { useActivityFeed } from '@/lib/transactions/use-activity-feed'
+import { useActivityDrillLines, useActivityFeed } from '@/lib/transactions/use-activity-feed'
 import { useTransactionsFilters } from '@/lib/transactions/filters-context'
 import { useActivityArrival } from '@/lib/transactions/arrival-context'
 
@@ -53,15 +54,19 @@ export function MovementFiltersContainer() {
 
   // Which category the OPTIONS catalog is fetched for: the panel's draft while
   // it is open (so a picked category shows its subcategories at once), the
-  // applied one otherwise. Each category fetches its own option set. The movement feed is also read here — TanStack dedupes
-  // it with the list container by queryKey, so this is a free lookup that lets
-  // the toolbar buttons reflect the list's loading state without adding I/O.
+  // applied one otherwise. Each category fetches its own option set. The list
+  // on screen is also read here — the feed, or the drilled category list when
+  // the filters are a pure drill. TanStack dedupes both with the list container
+  // by queryKey, so this is a free lookup that lets the toolbar buttons reflect
+  // the list's loading state without adding I/O.
   const [optionsCategoryId, setOptionsCategoryId] = useState(filters.categoryId)
   const adapted = useMemo(
     () => adaptFiltersForQuery(filters, { showShared }),
     [filters, showShared],
   )
-  const pageQ = useActivityFeed(adapted)
+  const drilling = isPureCategoryDrill(filters)
+  const pageQ = useActivityFeed(adapted, { enabled: !drilling })
+  const linesQ = useActivityDrillLines(filters)
   const [filterOptionsQ, householdQ] = useQueries({
     queries: [
       {
@@ -74,7 +79,7 @@ export function MovementFiltersContainer() {
     ],
   })
   const filterOptions = filterOptionsQ.data
-  const listLoading = pageQ.isPending
+  const listLoading = drilling ? linesQ.isPending : pageQ.isPending
   const household = householdQ.data ?? null
   const otherMember = household?.members[1] ?? null
 
@@ -112,7 +117,7 @@ export function MovementFiltersContainer() {
       subcategories={filterOptions?.subcategories ?? []}
       showAccount={(filterOptions?.accounts.length ?? 0) >= 2}
       // No month selector: the period is the Desde/Hasta pair in the panel,
-      // seeded with the current month (spec `transactions`).
+      // empty by default — the whole history (spec `transactions`).
       showDateRange
       sharedToggle={{ active: showShared, onToggle: toggleShared }}
       sharedFilter={{
