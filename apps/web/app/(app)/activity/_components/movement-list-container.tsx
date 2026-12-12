@@ -6,7 +6,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { MovementList } from "@/lib/transactions/components/movement-list";
 import {
   MovementListSkeleton,
-  MovementListSkeletonRows,
+  MovementListSkeletonNextPage,
 } from "@/lib/transactions/components/movement-list-skeleton";
 import { Button } from "@/components/ui/button";
 import { formatDateISO, getTodayAR } from "@/lib/date";
@@ -146,7 +146,7 @@ export function MovementListContainer() {
     return () => observer.disconnect();
   }, [hasMore, loadingMore, moreFailed, fetchNextPage, movements.length]);
 
-  if (activeQ.isPending) return <MovementListSkeleton />;
+  if (activeQ.isPending) return <MovementListSkeleton dayCards />;
   // Only when NOTHING loaded: a later page that fails keeps the rows already on
   // screen and offers «Reintentar» at the end (an infinite query reports that
   // failure as its error too, with the loaded pages still in `data`).
@@ -185,6 +185,7 @@ export function MovementListContainer() {
       installmentChips={installmentChips}
       globalFrom={activityFrom(arrival)}
       sharedViewer={sharedViewer}
+      dayCards
       emptyState={{
         variant,
         query: filters.query,
@@ -203,19 +204,18 @@ export function MovementListContainer() {
     />
   );
 
-  // Same ledger-surface wrapper as the cards/period-movements pane: when there
-  // are rows, the list sits on a single bordered card so date groups + rows
-  // read as one ledger. Empty/loading falls through bare so its own dashed
-  // empty-state surface owns the visual.
+  // Each day is its own card (`dayCards`), so the list brings its own surfaces
+  // and is not wrapped in one here. Empty/loading falls through bare so its own
+  // dashed empty-state surface owns the visual.
   return (
     <div id="movement-list" className="scroll-mt-6 flex flex-col gap-6">
       {movements.length === 0 ? (
         list
       ) : (
-        <div className="overflow-hidden pt-2 rounded-2xl border border-border bg-card">
+        <div className="flex flex-col gap-4">
           {list}
-          {/* The next page loads inside the same card, after the last row. */}
-          {loadingMore && <MovementListSkeletonRows />}
+          {/* The next page loads after the last card. */}
+          {loadingMore && <MovementListSkeletonNextPage />}
         </div>
       )}
 

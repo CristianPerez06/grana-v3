@@ -36,12 +36,17 @@ const NATIVE_ALERT = 'apps/mobile/components/recurrences/ReviewPendingAlert.tsx'
 // The surfaces that show the alert — and must not show the rows.
 const ALERT_SURFACES = [
   ['apps/web/app/(app)/dashboard/_components/dashboard-content.tsx', 'dashboard'],
-  ['apps/web/app/(app)/activity/_components/transactions-content.tsx', 'transactions'],
   ['apps/web/app/(app)/activity/recurring/page.tsx', 'hub'],
   ['apps/mobile/app/(app)/(tabs)/dashboard.tsx', 'dashboard'],
-  ['apps/mobile/app/(app)/(tabs)/activity/index.tsx', 'transactions'],
   ['apps/mobile/app/(app)/(tabs)/activity/recurring/index.tsx', 'hub'],
 ] as const
+
+// Actividad shows the alert as a header button instead (`tidy-activity-screen`).
+const WEB_BUTTON = 'apps/web/lib/recurrences/components/review-pending-button.tsx'
+const NATIVE_BUTTON = 'apps/mobile/components/recurrences/ReviewPendingButton.tsx'
+const WEB_ACTIVITY_HEADER = 'apps/web/app/(app)/activity/_components/transactions-header.tsx'
+const WEB_ACTIVITY_CONTENT = 'apps/web/app/(app)/activity/_components/transactions-content.tsx'
+const NATIVE_ACTIVITY = 'apps/mobile/app/(app)/(tabs)/activity/index.tsx'
 
 // Every surface that used to host the materialization notice, or a generation
 // trigger of its own. None of them may host one now: the notice is the shell's.
@@ -158,6 +163,36 @@ describe('the review alert is the same on both platforms', () => {
   it.each(ALERT_SURFACES)('%s shows the alert, not the rows', (file, origin) => {
     const source = read(file)
     expect(source).toContain(`<ReviewPendingAlert origin="${origin}"`)
+    expect(source).not.toMatch(/PendingRecurrencesList|PendingRecurrencesBlock/)
+  })
+})
+
+describe('on Actividad the review alert is a header button', () => {
+  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s takes its state and tone from the shared decisions', (file) => {
+    const source = read(file)
+    expect(source).toContain('reviewFeedState')
+    expect(source).toContain('reviewAlertTone')
+    expect(source).toContain('pending.alert')
+    expect(source).toContain("reviewScreenHref('transactions')")
+  })
+
+  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s shows up only when there is something to review', (file) => {
+    // The inline alert's placeholder vanished when there was nothing to review
+    // and the list jumped up. The button renders nothing until it has rows —
+    // while reading, with nothing, and when the read failed: on Actividad those
+    // are the same (Inicio and the review screen still report the failure).
+    const source = read(file)
+    expect(source).toContain("if (feed.kind !== 'list') return null")
+    expect(source).not.toMatch(/SkeletonBlock|animate-pulse|RecurrenceFailureNotice|read_failed/)
+  })
+
+  it.each([WEB_ACTIVITY_HEADER, NATIVE_ACTIVITY])('%s mounts the button', (file) => {
+    expect(read(file)).toContain('<ReviewPendingButton')
+  })
+
+  it.each([WEB_ACTIVITY_CONTENT, NATIVE_ACTIVITY])('%s no longer shows the inline alert', (file) => {
+    const source = read(file)
+    expect(source).not.toContain('ReviewPendingAlert')
     expect(source).not.toMatch(/PendingRecurrencesList|PendingRecurrencesBlock/)
   })
 })

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Botón de vencimientos y fondo oscurecido</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .grid { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: 200px 1fr 1fr; border-radius: 18px; overflow: hidden; background: #fff; }
+  .grid > div { padding: 18px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; gap: 10px; font-size: 13.5px; line-height: 1.45; }
+  .grid .h { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); background: var(--page); }
+  .navybar { background: var(--navy); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: flex-end; align-items: center; min-height: 64px; width: 100%; }
+  .muted { color: var(--text-muted); }
+  .cmp { max-width: 1060px; margin: 40px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .box { position: relative; height: 240px; border-radius: 18px; overflow: hidden; background: var(--page); padding: 18px; }
+  .box .card { height: 40px; margin-bottom: 10px; }
+  .box .panel { position: absolute; right: 0; top: 0; bottom: 0; width: 46%; background: #fff; padding: 18px; font-weight: 700; font-size: 14px; }
+  h3 { max-width: 1060px; margin: 48px auto 14px; font-size: 18px; font-weight: 800; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<div class="canvas">
+  <header>
+    <h1>Botón de vencimientos · estados</h1>
+    <p class="lede">Reemplaza, solo en Actividad, el aviso de una línea que hoy aparece arriba de la lista. Las reglas de cuándo se muestra y de qué color salen de la spec <code>transactions</code> («Los vencimientos por revisar viven en una pantalla propia, anunciada por un aviso»); lo único que cambia es la forma y el lugar.</p>
+  </header>
+
+  <div class="grid">
+    <div class="h">Estado</div><div class="h">Escritorio</div><div class="h">Celular (header azul)</div>
+
+    <div><b>Cargando</b></div>
+    <div class="muted">No se muestra nada y no se reserva lugar. El botón de registrar no se mueve.</div>
+    <div><div class="navybar"></div></div>
+
+    <div><b>Nada por revisar</b></div>
+    <div class="muted">Igual que cargando: no está.</div>
+    <div><div class="navybar"></div></div>
+
+    <div><b>Todos futuros</b><br><span class="muted">neutro</span></div>
+    <div><span class="rv"><svg><use href="#i-clock"/></svg>1 por revisar</span><span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span></div>
+    <div><div class="navybar"><span class="rv-n"><svg><use href="#i-clock"/></svg><span class="count">1</span></span></div></div>
+
+    <div><b>Alguno ya llegó</b><br><span class="muted">destacado</span></div>
+    <div><span class="rv due"><svg><use href="#i-clock"/></svg>2 por revisar</span><span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span></div>
+    <div><div class="navybar"><span class="rv-n due"><svg><use href="#i-clock"/></svg><span class="count">2</span></span></div></div>
+
+    <div><b>No se pudieron leer</b></div>
+    <div><span class="rv err"><svg><use href="#i-alert"/></svg>Vencimientos</span><span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span></div>
+    <div><div class="navybar"><span class="rv-n err"><svg><use href="#i-clock"/></svg><span class="count">!</span></span></div></div>
+  </div>
+
+  <section class="notes">
+    <div><span class="pin">1</span><span><b>Tocarlo lleva a «Vencimientos por revisar»</b>, con «Volver» de regreso a Actividad, igual que el aviso de hoy.</span></div>
+    <div><span class="pin">2</span><span><b>Lectura fallida:</b> el botón aparece en tono de error y lleva a la misma pantalla, que ya muestra el problema con «Reintentar». Una falla nunca se esconde como si no hubiera nada.</span></div>
+    <div><span class="pin">3</span><span><b>El nombre completo va siempre para lectores de pantalla:</b> «2 vencimientos por revisar». En el celular el botón es solo ícono y número, pero conserva el área táctil de 44px.</span></div>
+    <div><span class="pin">4</span><span><b>Inicio y el hub de recurrencias no cambian:</b> siguen con el aviso de una línea.</span></div>
+  </section>
+
+  <h3>Fondo detrás del formulario</h3>
+  <div class="cmp">
+    <div>
+      <div class="frame-label">Hoy <span class="note">azul al 30%</span></div>
+      <div class="box"><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div><div class="scrim today"></div><div class="panel">Formulario</div></div>
+    </div>
+    <div>
+      <div class="frame-label">Propuesto <span class="note">azul al ~60%</span></div>
+      <div class="box"><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div><div class="scrim"></div><div class="panel">Formulario</div></div>
+    </div>
+  </div>
+  <section class="notes">
+    <div><span class="pin">5</span><span><b>Mismo color, más intensidad.</b> Sigue siendo el azul de la marca, con el mismo desenfoque suave. Pasa a ser un solo valor compartido entre web y la app nativa, en lugar de estar escrito a mano en cada panel.</span></div>
+    <div><span class="pin">6</span><span><b>Alcance:</b> todos los paneles laterales y bottom-sheets propios de la app, no solo los de Actividad. Es el mismo componente; tenerlo distinto por pantalla sería raro.</span></div>
+  </section>
+</div>
+</body>
+</html>

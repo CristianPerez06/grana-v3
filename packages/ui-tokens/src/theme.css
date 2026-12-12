@@ -78,6 +78,12 @@
      written inline as a hex on the web block; one value for both platforms. */
   --warning-border: #EAD9A8;
 
+  /* Overlay scrim — what dims the screen behind a Drawer, Dialog or sheet.
+     Brand navy at ~60%: with a form open, the rest of the screen should stop
+     competing for attention. One value for both platforms and both themes,
+     so `.dark` carries no override. */
+  --scrim: rgba(11, 26, 43, 0.62);
+
   /* Estado — «sin destino» de Ahorro: plata guardada a la que todavía no se le
      dijo para qué.
 
@@ -289,6 +295,7 @@
   --color-warning-soft: var(--warning-soft);
   --color-warning-bg: var(--warning-bg);
   --color-warning-border: var(--warning-border);
+  --color-scrim: var(--scrim);
   --color-error: var(--error);
   --color-error-deep: var(--error-deep);
   --color-error-soft: var(--error-soft);

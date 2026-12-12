@@ -46,7 +46,7 @@ export function Drawer({
       <Pressable
         accessibilityLabel={ariaLabel}
         onPress={onClose}
-        style={{ flex: 1, backgroundColor: 'rgba(11,26,43,0.30)' }}
+        className="flex-1 bg-scrim"
       >
         <Pressable
           onPress={() => {}}

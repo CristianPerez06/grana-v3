@@ -88,6 +88,13 @@ type MovementFiltersProps = {
    * «Movimientos» title and ARS | USD lens here, so title and tools share one row.
    */
   leading?: ReactNode
+  /**
+   * `'expandable'` (default): search is an icon that turns the row into a
+   * full-width field with «Cancelar» — the account detail, whose row also holds
+   * its title. `'inline'`: the field is always in view and takes the width the
+   * other icons leave, with a clear control and no «Cancelar» — Actividad.
+   */
+  searchMode?: 'inline' | 'expandable'
   /** Rendered after the icons (the account detail's «+ Agregar»). */
   trailing?: ReactNode
   /**
@@ -129,9 +136,9 @@ const parseAmount = (raw: string): number | null => {
 
 /**
  * MovementFilters — discreet icon buttons at the top-right of the list zone:
- * Search (expands to a full-width input), Recurrences (link), show/hide shared,
- * and Filters (opens a panel from the right). Active filters render as removable
- * chips below.
+ * Search (an always-visible field, or an icon that expands — `searchMode`),
+ * Recurrences (link), show/hide shared, and Filters (opens a panel from the
+ * right). Active filters render as removable chips below.
  *
  * The panel works on a DRAFT (spec `activity`): it copies the applied
  * filters when it opens, its controls edit the copy, «Aplicar» hands the copy to
@@ -153,6 +160,7 @@ export const MovementFilters = ({
   currencyIsLens = false,
   showDateRange = false,
   leading,
+  searchMode = 'expandable',
   trailing,
   showRecurrencesLink = true,
   sharedToggle,
@@ -193,7 +201,8 @@ export const MovementFilters = ({
   )
 
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [searchMode, setSearchMode] = useState(filters.query.length > 0)
+  const inlineSearch = searchMode === 'inline'
+  const [searchOpen, setSearchOpen] = useState(filters.query.length > 0)
   const [search, setSearch] = useState(filters.query)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
@@ -209,7 +218,7 @@ export const MovementFilters = ({
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
     setSearch(filters.query)
-    if (filters.query.length > 0) setSearchMode(true)
+    if (filters.query.length > 0) setSearchOpen(true)
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [filters.query])
 
@@ -342,12 +351,12 @@ export const MovementFilters = ({
   }))
 
   const enterSearch = () => {
-    setSearchMode(true)
+    setSearchOpen(true)
     setTimeout(() => searchInputRef.current?.focus(), 0)
   }
 
   const cancelSearch = () => {
-    setSearchMode(false)
+    setSearchOpen(false)
     if (search) {
       setSearch('')
       onSetQuery('')
@@ -362,36 +371,106 @@ export const MovementFilters = ({
   const iconButtonDisabledCls =
     'inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-border bg-card text-text-soft opacity-60 cursor-not-allowed'
 
+  // The search box: one markup for both modes. The field wears the icon
+  // buttons' border, background and radius; the height comes from the mode.
+  const searchField = (sizeCls: string) => (
+    <div
+      className={`flex flex-1 items-center gap-2 px-3 rounded-[10px] border border-border bg-card ${sizeCls}`}
+    >
+      <Search size={16} className="shrink-0 text-text-soft" />
+      <input
+        ref={searchInputRef}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder={t('filters.search_placeholder')}
+        aria-label={t('filters.search')}
+        className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-text-soft"
+      />
+      {search.length > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            setSearch('')
+            onSetQuery('')
+            searchInputRef.current?.focus()
+          }}
+          className="flex items-center text-text-soft hover:text-text"
+          aria-label={t('filters.clear_search')}
+        >
+          <X size={14} />
+        </button>
+      )}
+    </div>
+  )
+
+  // Recurrencias · Compartidos · Filtros, shared by both modes.
+  const otherIcons = (
+    <>
+      {showRecurrencesLink &&
+        (disabled ? (
+          <span className={iconButtonDisabledCls} aria-disabled aria-label={t('header.see_recurrences')}>
+            <Repeat size={16} />
+          </span>
+        ) : (
+          <Link
+            href="/activity/recurring"
+            className={iconButtonCls}
+            aria-label={t('header.see_recurrences')}
+          >
+            <Repeat size={16} />
+          </Link>
+        ))}
+      {sharedToggle && (
+        <button
+          type="button"
+          onClick={sharedToggle.onToggle}
+          disabled={disabled}
+          aria-pressed={!sharedToggle.active}
+          className={
+            disabled
+              ? iconButtonDisabledCls
+              : sharedToggle.active
+                ? iconButtonCls
+                : 'inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-primary bg-primary text-primary-foreground transition-colors'
+          }
+          aria-label={
+            sharedToggle.active ? t('filters.hide_shared') : t('filters.show_shared')
+          }
+          title={sharedToggle.active ? t('filters.hide_shared') : t('filters.show_shared')}
+        >
+          <Users size={16} />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={openSheet}
+        disabled={disabled}
+        className={`${disabled ? iconButtonDisabledCls : iconButtonCls} relative`}
+        aria-label={t('filters.filters_button')}
+      >
+        <SlidersHorizontal size={16} />
+        {count > 0 && (
+          <span className="absolute -top-1 -right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+            {count}
+          </span>
+        )}
+      </button>
+    </>
+  )
+
   return (
     <div className="flex flex-col gap-3">
-      {/* Top toolbar: search expands inline when active; otherwise three icons */}
-      {searchMode ? (
+      {/* Top toolbar: the search is a field (inline) or an icon that expands. */}
+      {inlineSearch ? (
+        // Actividad: the field is always in view, the other icons to its right.
+        <div className="flex items-center gap-1 md:gap-1.5">
+          {searchField('h-9 min-w-0')}
+          {otherIcons}
+          {trailing}
+        </div>
+      ) : searchOpen ? (
         <div className="flex items-center gap-2">
-          <div className="flex flex-1 items-center gap-2 h-10 px-3 rounded-[10px] border border-border bg-card">
-            <Search size={16} className="shrink-0 text-text-soft" />
-            <input
-              ref={searchInputRef}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('filters.search_placeholder')}
-              aria-label={t('filters.search')}
-              className="flex-1 bg-transparent text-sm outline-none placeholder:text-text-soft"
-            />
-            {search.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('')
-                  onSetQuery('')
-                  searchInputRef.current?.focus()
-                }}
-                className="flex items-center text-text-soft hover:text-text"
-                aria-label={t('filters.clear_search')}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+          {searchField('h-10')}
           <button
             type="button"
             onClick={cancelSearch}
@@ -415,55 +494,7 @@ export const MovementFilters = ({
             >
               <Search size={16} />
             </button>
-            {showRecurrencesLink &&
-              (disabled ? (
-                <span className={iconButtonDisabledCls} aria-disabled aria-label={t('header.see_recurrences')}>
-                  <Repeat size={16} />
-                </span>
-              ) : (
-                <Link
-                  href="/activity/recurring"
-                  className={iconButtonCls}
-                  aria-label={t('header.see_recurrences')}
-                >
-                  <Repeat size={16} />
-                </Link>
-              ))}
-            {sharedToggle && (
-              <button
-                type="button"
-                onClick={sharedToggle.onToggle}
-                disabled={disabled}
-                aria-pressed={!sharedToggle.active}
-                className={
-                  disabled
-                    ? iconButtonDisabledCls
-                    : sharedToggle.active
-                      ? iconButtonCls
-                      : 'inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-primary bg-primary text-primary-foreground transition-colors'
-                }
-                aria-label={
-                  sharedToggle.active ? t('filters.hide_shared') : t('filters.show_shared')
-                }
-                title={sharedToggle.active ? t('filters.hide_shared') : t('filters.show_shared')}
-              >
-                <Users size={16} />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={openSheet}
-              disabled={disabled}
-              className={`${disabled ? iconButtonDisabledCls : iconButtonCls} relative`}
-              aria-label={t('filters.filters_button')}
-            >
-              <SlidersHorizontal size={16} />
-              {count > 0 && (
-                <span className="absolute -top-1 -right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                  {count}
-                </span>
-              )}
-            </button>
+            {otherIcons}
             {trailing}
           </div>
         </div>

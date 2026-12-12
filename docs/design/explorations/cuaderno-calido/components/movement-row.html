@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fila de movimiento — variantes</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .board { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .case h4 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5a5146; margin-bottom: 8px; }
+  .case p { font-size: 12.5px; color: #5a5146; margin-top: 8px; line-height: 1.45; }
+  .wrap { padding: 18px; border-radius: 20px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0ZM19 7l-3 7a4 4 0 0 0 6 0Z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></symbol>
+</svg>
+<div class="canvas">
+  <header>
+    <h1>Fila de movimiento</h1>
+    <p class="lede">Una sola fila para todos los casos que la lista ya muestra hoy. Ícono con el color de la categoría (o neutro si el movimiento no tiene categoría), título, línea secundaria, etiquetas opcionales y monto a la derecha, siempre en la misma línea que el título.</p>
+  </header>
+  <div class="board">
+    <div class="case"><h4>Gasto</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile" style="--c:var(--cat-super)">🛒</div><div><div class="title">Coto</div><div class="sub">Supermercado</div></div><div class="amt neg">−$ 46.320</div></div>
+    </div></div><p>Sin descripción, el título es la categoría y la línea de abajo la subcategoría (como hoy).</p></div>
+
+    <div class="case"><h4>Ingreso</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile" style="--c:var(--cat-salary)">💼</div><div><div class="title">Sueldo diciembre</div><div class="sub">Ingresos › Sueldo</div></div><div class="amt pos">+$ 1.250.000</div></div>
+    </div></div></div>
+
+    <div class="case"><h4>Compartido</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile" style="--c:var(--cat-food)">🍝</div><div><div class="title">Almuerzo con Juli</div><div class="sub">Pagó Juli · Comida › Restaurantes</div><div class="tags"><span class="tag plum">👥 Compartido</span></div></div><div class="amt neg">−$ 18.400<small>Tu parte $ 9.200</small></div></div>
+    </div></div><p>El total manda; «Tu parte» es el detalle. Ciruela es el color del otro integrante del Hogar.</p></div>
+
+    <div class="case"><h4>Compra en cuotas</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile" style="--c:var(--cat-home)">🛋️</div><div><div class="title">Sillón</div><div class="sub">Hogar › Muebles</div><div class="tags"><span class="tag">6 cuotas</span></div></div><div class="amt neg">−$ 480.000</div></div>
+    </div></div></div>
+
+    <div class="case"><h4>Recurrente + a revisar</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile" style="--c:var(--cat-fun)">📺</div><div><div class="title">Netflix</div><div class="sub">Entretenimiento › Streaming</div><div class="tags"><span class="tag slate">↻ Recurrente</span><span class="tag gold">⚠ Revisar</span></div></div><div class="amt neg">−$ 9.990</div></div>
+    </div></div></div>
+
+    <div class="case"><h4>Reintegro</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile" style="--c:var(--cat-health)">💊</div><div><div class="title">Reintegro</div><div class="sub">Salud › Farmacia</div><div class="tags"><span class="tag green">Recibido</span></div></div><div class="amt pos">+$ 3.810</div></div>
+      <div class="row"><div class="tile" style="--c:var(--cat-health)">💊</div><div><div class="title">Reintegro</div><div class="sub">Salud › Óptica</div><div class="tags"><span class="tag off">Cancelado</span></div></div><div class="amt pend">$ 12.000</div></div>
+    </div></div><p>Los pendientes no están en la lista: viven en el aviso «Reintegros a confirmar», como hoy.</p></div>
+
+    <div class="case"><h4>Transferencia · ajuste · pago de tarjeta</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile struct"><svg><use href="#i-swap"/></svg></div><div><div class="title">Transferencia</div><div class="sub">Galicia → Billetera</div></div><div class="amt neu">$ 30.000</div></div>
+      <div class="row"><div class="tile struct"><svg><use href="#i-scale"/></svg></div><div><div class="title">Ajuste</div><div class="sub">Billetera</div></div><div class="amt neg">−$ 2.500</div></div>
+      <div class="row"><div class="tile struct"><svg><use href="#i-card"/></svg></div><div><div class="title">Pago de tarjeta</div><div class="sub">Desde Galicia</div></div><div class="amt neg">−$ 612.400</div></div>
+    </div></div><p>Sin categoría: ícono de línea sobre papel, sin color. El color queda reservado para la vida, no para la mecánica.</p></div>
+
+    <div class="case"><h4>Compra de dólares</h4><div class="wrap paper"><div class="sheet ledger">
+      <div class="row"><div class="tile struct"><svg><use href="#i-coins"/></svg></div><div><div class="title">Compra de dólares</div><div class="sub">Galicia → Galicia</div></div><div class="amt neu">−$ 1.180.000<small style="color:var(--emerald)">+US$ 1.000</small></div></div>
+    </div></div><p>Pesos arriba y grandes, dólares abajo y chicos: bimoneda sin mezclar.</p></div>
+  </div>
+</div>
+</body>
+</html>

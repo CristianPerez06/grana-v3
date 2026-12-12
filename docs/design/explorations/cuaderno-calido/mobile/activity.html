@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Actividad — cuaderno cálido (mobile)</title>
+<link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 9h8M8 13h6"/></symbol>
+</svg>
+
+<div class="canvas">
+  <header>
+    <h1>Actividad · dirección «cuaderno cálido»</h1>
+    <p class="lede">Vista mobile, común a la web en el celular y a la app nativa. El chrome (header azul y barra de pestañas) lo pone la app y no cambia en esta prueba: está dibujado solo para dar contexto. Los datos son de ejemplo, pero todos salen de lo que la pantalla ya muestra hoy.</p>
+  </header>
+
+  <div class="frames">
+
+    <!-- ============ 1. Lista ============ -->
+    <div>
+      <div class="frame-label">1 · Lista <span class="note">con avisos y un filtro activo</span></div>
+      <div class="phone paper">
+        <div class="chrome">
+          <h2>Actividad</h2>
+          <div class="actions"><span class="icon-btn"><svg><use href="#i-receipt"/></svg></span></div>
+        </div>
+        <div class="scroll">
+          <div class="notice gold">
+            <span class="dot">⏰</span>
+            <span class="txt">2 vencimientos por revisar<small>Uno ya llegó, el otro es el viernes</small></span>
+            <span class="arrow">›</span>
+          </div>
+          <div class="notice">
+            <span class="dot" style="background:var(--emerald-soft)">↩︎</span>
+            <span class="txt">1 reintegro a confirmar<small>Farmacia · esperabas $ 3.810</small></span>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="icon-btn"><svg><use href="#i-repeat"/></svg></span>
+            <span class="icon-btn"><svg><use href="#i-users"/></svg></span>
+            <span class="icon-btn"><svg><use href="#i-sliders"/></svg><span class="count">1</span></span>
+          </div>
+          <div class="chips"><span class="chip on">Desde 1 dic <span class="x">✕</span></span></div>
+
+          <div>
+            <div class="day"><h3>Hoy</h3><span>jue 12 dic</span></div>
+            <div class="sheet ledger">
+              <div class="row">
+                <div class="tile" style="--c:var(--cat-food)">🍝</div>
+                <div><div class="title">Almuerzo con Juli</div><div class="sub">Pagaste · Comida › Restaurantes</div><div class="tags"><span class="tag plum">👥 Compartido</span></div></div>
+                <div class="amt neg">−$ 18.400<small>Tu parte $ 9.200</small></div>
+              </div>
+              <div class="row">
+                <div class="tile" style="--c:var(--cat-super)">🛒</div>
+                <div><div class="title">Coto</div><div class="sub">Supermercado</div></div>
+                <div class="amt neg">−$ 46.320</div>
+              </div>
+              <div class="row">
+                <div class="tile struct"><svg><use href="#i-swap"/></svg></div>
+                <div><div class="title">Transferencia</div><div class="sub">Galicia → Billetera</div></div>
+                <div class="amt neu">$ 30.000</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="day"><h3>Ayer</h3><span>mié 11 dic</span></div>
+            <div class="sheet ledger">
+              <div class="row">
+                <div class="tile" style="--c:var(--cat-salary)">💼</div>
+                <div><div class="title">Sueldo diciembre</div><div class="sub">Ingresos › Sueldo</div></div>
+                <div class="amt pos">+$ 1.250.000</div>
+              </div>
+              <div class="row">
+                <div class="tile" style="--c:var(--cat-fun)">📺</div>
+                <div><div class="title">Netflix</div><div class="sub">Entretenimiento › Streaming</div><div class="tags"><span class="tag slate">↻ Recurrente</span></div></div>
+                <div class="amt neg">−$ 9.990</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="fab"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- ============ 2. Vacía ============ -->
+    <div>
+      <div class="frame-label">2 · Primera vez <span class="note">sin movimientos todavía</span></div>
+      <div class="phone paper">
+        <div class="chrome"><h2>Actividad</h2></div>
+        <div class="scroll" style="justify-content:center; padding-bottom:160px">
+          <div class="sheet" style="padding:30px 24px 24px; text-align:center">
+            <svg width="150" height="96" viewBox="0 0 150 96" fill="none" style="margin:0 auto 18px; display:block">
+              <rect x="22" y="10" width="106" height="78" rx="12" fill="#F5F0E6" stroke="#1E1A15" stroke-width="2"/>
+              <path d="M38 32h50M38 46h70M38 60h40" stroke="#E4D9C6" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="114" cy="66" r="17" fill="#0E9F6E" stroke="#1E1A15" stroke-width="2"/>
+              <path d="M114 58v16M106 66h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <path d="M10 20c4-2 6 0 8-3M138 8c2 3 5 3 7 1" stroke="#1E1A15" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <h3 style="font-family:var(--display); font-weight:600; font-size:25px; line-height:1.15; letter-spacing:-0.02em">Acá va a aparecer cada peso que se mueva.</h3>
+            <p style="color:var(--ink-2); font-size:14.5px; line-height:1.5; margin:12px 0 22px">Empezá con lo último que pagaste o cobraste. A medida que cargues, la app aprende y te lo hace más fácil.</p>
+            <div class="btn"><span>Registrar el primero</span><span class="go"><svg width="15" height="15"><use href="#i-arrow"/></svg></span></div>
+          </div>
+        </div>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- ============ 3. Alta de gasto (débito) ============ -->
+    <div>
+      <div class="frame-label">3 · Registrar gasto <span class="note">el caso de todos los días</span></div>
+      <div class="phone paper" style="background:#3b352d">
+        <div style="height:56px"></div>
+        <div class="sheet-top">
+          <div class="grabber"></div>
+          <div class="form-body">
+            <div class="form-head">
+              <div class="seg"><span class="on exp">Gasto</span><span>Ingreso</span><span>Otros</span></div>
+              <span class="icon-btn"><svg><use href="#i-x"/></svg></span>
+            </div>
+
+            <div class="hero-amt">
+              <div class="val"><span class="sym">$</span>18.400<span class="caret"></span></div>
+              <div class="meta"><span class="mini">ARS ▾</span><span class="mini"><svg width="14" height="14"><use href="#i-calc"/></svg></span></div>
+            </div>
+
+            <div>
+              <div class="field-label">Categoría <a>Ver todas</a></div>
+              <div class="cats">
+                <div class="cat on" style="--c:var(--cat-food)"><span class="tile" style="--c:var(--cat-food)">🍝</span>Comida</div>
+                <div class="cat"><span class="tile" style="--c:var(--cat-super)">🛒</span>Súper</div>
+                <div class="cat"><span class="tile" style="--c:var(--cat-transport)">🚌</span>Transporte</div>
+                <div class="cat"><span class="tile" style="--c:var(--cat-home)">🏠</span>Hogar</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <div class="line-row"><span class="lbl">Pagás con</span><span class="grow"><span class="chip on" style="height:28px">Débito · Efvo</span><span class="chip" style="height:28px">Crédito</span></span></div>
+              <div class="line-row"><span class="lbl">Cuenta</span><span class="grow"><span class="avatar" style="background:#E8590C">G</span>Galicia</span><span style="color:var(--ink-3)">›</span></div>
+              <div class="line-row"><span class="lbl">Fecha</span><span class="grow"><span class="chip on" style="height:28px">Hoy</span><span class="chip" style="height:28px">Ayer</span></span><svg width="17" height="17" style="color:var(--ink-3)"><use href="#i-cal"/></svg></div>
+              <div class="line-row" style="color:var(--ink-3)"><svg width="16" height="16"><use href="#i-pen"/></svg>Agregar nota</div>
+            </div>
+
+            <div class="extras">
+              <div class="extra"><b>↩︎</b>Reintegro</div>
+              <div class="extra"><b>👥</b>Compartir</div>
+              <div class="extra"><b>↻</b>Repetir</div>
+            </div>
+
+            <div class="btn" style="margin-top:auto"><span>Registrar gasto</span><span class="go"><svg width="15" height="15"><use href="#i-check"/></svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 4. Alta en crédito + compartir ============ -->
+    <div>
+      <div class="frame-label">4 · Con tarjeta y compartido <span class="note">pantalla completa, con scroll</span></div>
+      <div class="phone paper" style="background:#3b352d; height:auto">
+        <div style="height:56px"></div>
+        <div class="sheet-top">
+          <div class="grabber"></div>
+          <div class="form-body">
+            <div class="form-head">
+              <div class="seg"><span class="on exp">Gasto</span><span>Ingreso</span><span>Otros</span></div>
+              <span class="icon-btn"><svg><use href="#i-x"/></svg></span>
+            </div>
+            <div class="hero-amt">
+              <div class="val"><span class="sym">$</span>480.000</div>
+              <div class="meta"><span class="mini">ARS ▾</span><span class="mini"><svg width="14" height="14"><use href="#i-calc"/></svg></span></div>
+            </div>
+            <div>
+              <div class="field-label">Categoría <a>Ver todas</a></div>
+              <div class="cats">
+                <div class="cat"><span class="tile" style="--c:var(--cat-food)">🍝</span>Comida</div>
+                <div class="cat"><span class="tile" style="--c:var(--cat-super)">🛒</span>Súper</div>
+                <div class="cat"><span class="tile" style="--c:var(--cat-transport)">🚌</span>Transporte</div>
+                <div class="cat on" style="--c:var(--cat-home)"><span class="tile" style="--c:var(--cat-home)">🛋️</span>Hogar</div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <div class="line-row"><span class="lbl">Pagás con</span><span class="grow"><span class="chip" style="height:28px">Débito · Efvo</span><span class="chip on" style="height:28px">Crédito</span></span></div>
+              <div class="line-row"><span class="lbl">Tarjeta</span><span class="grow"><span class="avatar" style="background:#1A3FA8">V</span>Visa Galicia</span><span style="color:var(--ink-3)">›</span></div>
+              <div class="line-row" style="flex-direction:column; align-items:stretch; gap:10px; background:var(--sheet); border-color:var(--line)">
+                <div style="display:flex; justify-content:space-between; align-items:baseline"><span class="lbl" style="width:auto">Cuotas</span><span style="font-size:12.5px; color:var(--ink-2)">6 cuotas de <b style="color:var(--ink)">$ 80.000</b></span></div>
+                <div class="chips"><span class="chip">1 pago</span><span class="chip">3x</span><span class="chip on">6x</span><span class="chip">12x</span><span class="chip">Otras</span></div>
+              </div>
+              <div class="line-row"><span class="lbl">Fecha</span><span class="grow"><span class="chip on" style="height:28px">Hoy</span><span class="chip" style="height:28px">Ayer</span></span><svg width="17" height="17" style="color:var(--ink-3)"><use href="#i-cal"/></svg></div>
+            </div>
+            <div class="extras">
+              <div class="extra"><b>↩︎</b>Reintegro</div>
+              <div class="extra on"><b>👥</b>Compartir</div>
+            </div>
+            <div style="border:1.5px solid var(--emerald); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; background:#F7FCF9">
+              <div class="chips"><span class="chip on">Mitad</span><span class="chip">70/30</span><span class="chip">75/25</span><span class="chip">Todo suyo</span><span class="chip">Otro</span></div>
+              <div style="display:flex; height:30px; border-radius:10px; overflow:hidden; font-size:12px; font-weight:800">
+                <div style="flex:1; background:var(--ink); color:var(--sheet); display:flex; align-items:center; padding-left:10px">Vos · $ 240.000</div>
+                <div style="flex:1; background:var(--plum); color:#fff; display:flex; align-items:center; justify-content:flex-end; padding-right:10px">Juli · $ 240.000</div>
+              </div>
+            </div>
+            <div class="btn"><span>Registrar gasto</span><span class="go"><svg width="15" height="15"><use href="#i-check"/></svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 5. Recién guardado ============ -->
+    <div>
+      <div class="frame-label">5 · Recién guardado <span class="note">el aviso dura unos segundos</span></div>
+      <div class="phone paper">
+        <div class="chrome"><h2>Actividad</h2><div class="actions"><span class="icon-btn"><svg><use href="#i-receipt"/></svg></span></div></div>
+        <div class="scroll">
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="icon-btn"><svg><use href="#i-repeat"/></svg></span>
+            <span class="icon-btn"><svg><use href="#i-users"/></svg></span>
+            <span class="icon-btn"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div>
+            <div class="day"><h3>Hoy</h3><span>jue 12 dic</span></div>
+            <div class="sheet ledger">
+              <div class="row" style="background:color-mix(in srgb, var(--cat-food) 9%, #fff)">
+                <div class="tile" style="--c:var(--cat-food); transform:rotate(-6deg) scale(1.06)">🍝</div>
+                <div><div class="title">Comida</div><div class="sub">Restaurantes</div></div>
+                <div class="amt neg">−$ 18.400</div>
+              </div>
+              <div class="row">
+                <div class="tile" style="--c:var(--cat-super)">🛒</div>
+                <div><div class="title">Coto</div><div class="sub">Supermercado</div></div>
+                <div class="amt neg">−$ 46.320</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="day"><h3>Lunes</h3><span>9 dic</span></div>
+            <div class="sheet ledger">
+              <div class="row">
+                <div class="tile struct"><svg><use href="#i-coins"/></svg></div>
+                <div><div class="title">Compra de dólares</div><div class="sub">Galicia → Galicia</div></div>
+                <div class="amt neu">−$ 1.180.000<small style="color:var(--emerald)">+US$ 1.000</small></div>
+              </div>
+              <div class="row">
+                <div class="tile" style="--c:var(--cat-health)">💊</div>
+                <div><div class="title">Reintegro</div><div class="sub">Salud › Farmacia</div><div class="tags"><span class="tag green">Recibido</span></div></div>
+                <div class="amt pos">+$ 3.810</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast">
+          <span class="ok"><svg width="18" height="18" style="color:#fff"><use href="#i-check"/></svg></span>
+          <div><b>Listo, anotado.</b><small>$ 18.400 en Comida</small></div>
+          <span class="undo">Ver</span>
+        </div>
+        <span class="fab" style="bottom:184px"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="notes">
+    <div><span class="pin">1</span><span><b>Papel, no banco.</b> El fondo pasa de gris frío a papel cálido con una trama de puntos muy suave, como un cuaderno. Las tarjetas son hojas blancas con borde tibio.</span></div>
+    <div><span class="pin">2</span><span><b>Los días se leen como un diario.</b> «Hoy», «Ayer», «Lunes» van en una tipografía con serifa e itálica (Fraunces), separados por una línea punteada. Ayuda a ubicarse en el tiempo de un vistazo.</span></div>
+    <div><span class="pin">3</span><span><b>El color lo pone tu vida, no la app.</b> Cada fila lleva el color de su categoría en el ícono. Al bajar por la lista se ve el «ritmo» de lo que gastaste sin leer nada.</span></div>
+    <div><span class="pin">4</span><span><b>Las etiquetas son discretas.</b> Compartido, Recurrente y Recibido son pastillas chicas con su color, debajo del título; no compiten con el monto.</span></div>
+    <div><span class="pin">5</span><span><b>El monto es el protagonista del formulario.</b> Grande, en la tipografía con carácter, con el cursor verde. Las categorías son fichas que se tocan, no una lista.</span></div>
+    <div><span class="pin">6</span><span><b>Botón principal en tinta, no en verde.</b> El verde queda para lo que significa algo: plata que entra, algo elegido, algo confirmado. El botón negro con sombra «se siente» apretable.</span></div>
+    <div><span class="pin">7</span><span><b>Guardar tiene su momento.</b> Aviso corto «Listo, anotado.», la fila nueva aparece con un pequeño giro del ícono y se ilumina un instante. Nada de confeti.</span></div>
+    <div><span class="pin">8</span><span><b>Lo que no cambia:</b> pesos grandes y dólares subordinados, terracota para lo que sale (nunca rojo), el chrome de la app, el orden del formulario y todo lo que hace.</span></div>
+  </section>
+</div>
+</body>
+</html>

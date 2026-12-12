@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Actividad — escritorio</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .browser { width: 1280px; height: 840px; border-radius: 16px; overflow: hidden; display: flex; position: relative; background: var(--page); box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); border: 1px solid #c4cbd3; }
+  .side { width: 232px; margin: 14px; border-radius: 22px; background: var(--navy); color: #fff; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+  .side .brand { font-size: 22px; font-weight: 800; padding: 0 10px 22px; }
+  .side a { padding: 10px 12px; border-radius: 12px; color: var(--navy-muted); }
+  .side a.on { background: var(--navy-soft); color: #fff; }
+  .main { flex: 1; overflow: hidden; padding: 32px 44px; }
+  .col { max-width: 768px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .ph { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .ph h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+  .ph p { font-size: 14px; color: var(--slate); font-weight: 500; margin-top: 4px; }
+  .ph .acts { display: flex; gap: 8px; align-items: center; min-height: 42px; }
+  .ghost-slot { outline: 1.5px dashed #E2533B; outline-offset: 4px; border-radius: 10px; }
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 460px; background: #fff; box-shadow: -20px 0 40px -20px rgba(0,0,0,.4); padding: 24px 26px; display: flex; flex-direction: column; gap: 18px; }
+  .drawer .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+</svg>
+
+<div class="canvas">
+  <header>
+    <h1>Actividad · escritorio</h1>
+    <p class="lede">El botón de vencimientos va a la izquierda de «Registrar movimiento». Como en escritorio sobra lugar, lleva texto además del ícono. Cuando no hay nada, ese lugar queda vacío y nada se mueve: los botones están alineados a la derecha y la lista empieza siempre a la misma altura.</p>
+  </header>
+
+  <div class="frames" style="flex-direction:column; align-items:center">
+    <div>
+      <div class="frame-label">A · Lista con vencimientos</div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a><a>Cuentas</a><a>Tarjetas</a><a>Ahorro e inversión</a><a>Ajustes</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph">
+            <div><h2>Actividad</h2></div>
+            <div class="acts">
+              <span class="rv due"><svg><use href="#i-clock"/></svg>2 por revisar</span>
+              <span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Descripción, cuenta o texto visible</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib on"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg><span class="count">1</span></span>
+          </div>
+          <div class="chips"><span class="chip">Desde 1 dic ✕</span></div>
+          <div class="days">
+            <div><div class="day-label">Hoy</div><div class="card">
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-6)">🍝</span><div><div class="t">Almuerzo con Juli <span class="badge">👥 Compartido</span></div><div class="s">Pagaste · Comida › Restaurantes · Galicia</div></div></div><div class="amt neg">-$ 18.400<small>Tu parte $ 9.200</small></div></div>
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-4)">🛒</span><div><div class="t">Coto</div><div class="s">Supermercado · Visa Galicia</div></div></div><div class="amt neg">-$ 46.320</div></div>
+            </div></div>
+            <div><div class="day-label">Ayer</div><div class="card">
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-1)">💼</span><div><div class="t">Sueldo diciembre</div><div class="s">Ingresos › Sueldo · Galicia</div></div></div><div class="amt pos">+$ 1.250.000</div></div>
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-5)">📺</span><div><div class="t">Netflix <span class="badge slate">↻ Recurrente</span></div><div class="s">Entretenimiento › Streaming · Visa Galicia</div></div></div><div class="amt neg">-$ 9.990</div></div>
+            </div></div>
+            <div><div class="day-label">Lunes, 9 de diciembre</div><div class="card">
+              <div class="row"><div class="lead"><span class="tile struct"><svg><use href="#i-swap"/></svg></span><div><div class="t">Transferencia</div><div class="s">Galicia → Billetera</div></div></div><div class="amt">$ 30.000</div></div>
+            </div></div>
+          </div>
+        </div></main>
+      </div>
+    </div>
+
+    <div>
+      <div class="frame-label">B · Sin vencimientos <span class="note">el lugar punteado queda vacío; nada se mueve</span></div>
+      <div class="browser" style="height:330px">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph">
+            <div><h2>Actividad</h2></div>
+            <div class="acts">
+              <span class="ghost-slot" style="width:132px; height:40px"></span>
+              <span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Descripción, cuenta o texto visible</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div><div class="day-label">Hoy</div><div class="card" style="height:80px"></div></div>
+        </div></main>
+      </div>
+    </div>
+
+    <div>
+      <div class="frame-label">C · Registrar movimiento <span class="note">panel lateral, fondo bastante más oscuro que hoy</span></div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a><a>Cuentas</a><a>Tarjetas</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph"><div><h2>Actividad</h2></div><div class="acts"><span class="rv due"><svg><use href="#i-clock"/></svg>2 por revisar</span><span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span></div></div>
+          <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg>Buscar</div><span class="ib"><svg><use href="#i-repeat"/></svg></span><span class="ib"><svg><use href="#i-users"/></svg></span><span class="ib"><svg><use href="#i-sliders"/></svg></span></div>
+          <div><div class="day-label">Hoy</div><div class="card" style="height:260px"></div></div>
+        </div></main>
+        <div class="scrim"></div>
+        <aside class="drawer">
+          <div class="top">Nuevo <span style="font-size:20px; letter-spacing:0; color:var(--text-soft)">✕</span></div>
+          <div class="seg"><span class="on">Gasto</span><span>Ingreso</span><span>Otros</span></div>
+          <div class="amount-hero">$ 18.400<span class="cur">ARS ▾</span></div>
+          <div><div class="flabel">Categoría</div><div class="cchips"><span class="cchip on">🍝 Comida</span><span class="cchip">🛒 Súper</span><span class="cchip">🚌 Transporte</span><span class="cchip">🏠 Hogar</span><span class="cchip">Ver todas</span></div></div>
+          <div class="frow"><span class="k">Cuenta</span>Galicia</div>
+          <div class="frow"><span class="k">Fecha</span><span class="cchip on" style="padding:4px 10px">Hoy</span><span class="cchip" style="padding:4px 10px">Ayer</span></div>
+          <div class="frow" style="color:var(--text-soft)">Agregar nota</div>
+          <span class="btn block" style="margin-top:auto">Registrar gasto</span>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

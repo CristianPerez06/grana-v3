@@ -1,12 +1,11 @@
 'use client'
 
-import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useQueries } from '@tanstack/react-query'
 import { PageHeader } from '@/components/ui/page-header'
 import { RegisterMovementButton } from '@/lib/transactions/components/register-movement-button'
+import { ReviewPendingButton } from '@/lib/recurrences/components/review-pending-button'
 import { createClient } from '@/lib/backend/client'
 import { getAccounts } from '@/lib/accounts/queries'
 import { getAllCategories } from '@/lib/categories/queries'
@@ -18,6 +17,11 @@ import { QUERY_KEYS } from '@/lib/transactions/query-keys'
  * and gates the "Registrar movimiento" CTA on the data the drawer needs to
  * open: `accounts`, `categories`, `household`. While any of the three is
  * pending the button is disabled; once they all resolve the button enables.
+ *
+ * Its actions are the review button (only when there is something to review —
+ * it reserves no space, so its arrival moves nothing) and, from `md` up, the
+ * CTA. Right-aligned, so «Registrar movimiento» keeps its place either way. The
+ * recurrences hub is reached from the filters bar, not from here.
  *
  * The actual MovementDrawerProvider is mounted by `<MovementDrawerLoader>`
  * downstream — TanStack dedupes the queries between this component and the
@@ -44,16 +48,12 @@ export function TransactionsHeader() {
   return (
     <PageHeader
       title={t('title')}
-      descriptionExtras={
-        <Link
-          href="/activity/recurring"
-          className="inline-flex items-center gap-0.5 text-slate hover:opacity-80 transition-opacity font-medium"
-        >
-          {t('header.see_recurrences')}
-          <ChevronRight size={13} className="mt-px" />
-        </Link>
+      actions={
+        <div className="flex items-center gap-2">
+          <ReviewPendingButton />
+          <RegisterMovementButton disabled={!drawerReady} />
+        </div>
       }
-      actions={<RegisterMovementButton disabled={!drawerReady} />}
     />
   )
 }
