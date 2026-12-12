@@ -48,6 +48,8 @@ export function MovementListAccountContainer({ accountId }: Props) {
   const drawer = useMovementDrawer()
   const tCommon = useTranslations('common')
   const tAccounts = useTranslations('accounts')
+  const tTransactions = useTranslations('transactions')
+  const tError = useTranslations('error')
 
   const [ascendingQ, accountQ] = useQueries({
     queries: [
@@ -157,8 +159,11 @@ export function MovementListAccountContainer({ accountId }: Props) {
   if (ascendingQ.isPending) return <MovementListSkeleton />
   if (ascendingQ.error || !ascendingQ.data) {
     return (
-      <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-text-muted">
-        No pudimos cargar los movimientos. Recargá para reintentar.
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-8 text-center text-sm text-text-muted">
+        <p>{tTransactions('route.feed_error')}</p>
+        <Button variant="secondary" onPress={() => void ascendingQ.refetch()}>
+          {tError('retry_action')}
+        </Button>
       </div>
     )
   }

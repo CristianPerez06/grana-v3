@@ -39,7 +39,7 @@ export type MovementEmptyState = {
   body: string
   /**
    * Optional way out. The feed's "no movement matches your filters" variant
-   * needs one: unlike an empty month, that state is a consequence of what the
+   * needs one: unlike the welcome, that state is a consequence of what the
    * user just did, so showing it without an undo strands them.
    */
   action?: { label: string; onPress: () => void }

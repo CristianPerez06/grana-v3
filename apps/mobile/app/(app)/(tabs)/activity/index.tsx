@@ -49,6 +49,7 @@ import {
   getMonthCategoryLinesFeed,
   getMovementFilterOptions,
   getMovementsFeedPage,
+  hasAnyTransaction,
 } from '../../../../lib/transactions/queries'
 import { getHousehold } from '../../../../lib/shared/queries'
 import { useLocale, useT } from '../../../../lib/locale-context'
@@ -229,11 +230,19 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const hasData = drilling ? drillQuery.data !== undefined : feedQuery.data !== undefined
   const isEmpty = hasData && movements.length === 0
   // The dates are a filter like any other: there is no empty-month variant.
-  // Without filters or search the list is the whole history, so empty means the
-  // person never registered a movement — the welcome.
   const variant = emptyVariant(filters)
   const hasFilters = variant === 'filter'
   const narrowed = variant !== 'none'
+
+  // Without filters or search, an empty list is the welcome only when the
+  // person never registered a movement. Otherwise something else hides the rows
+  // («ocultar compartidos» over a history of shared ones) and the copy is the
+  // generic one — same as web. Skipped when narrowed: the cause is known.
+  const hasAnyQuery = useQuery({
+    queryKey: ['transactions', 'has-any'] as const,
+    queryFn: hasAnyTransaction,
+    enabled: isEmpty && !narrowed,
+  })
 
   const clearAll = () => {
     setSearchDraft('')
@@ -275,10 +284,15 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
             onPress: clearAll,
           },
         }
-      : {
-          title: t('transactions.empty.welcome.title'),
-          body: t('transactions.empty.welcome.body'),
-        }
+      : hasAnyQuery.data === false
+        ? {
+            title: t('transactions.empty.welcome.title'),
+            body: t('transactions.empty.welcome.body'),
+          }
+        : {
+            title: t('transactions.empty.title'),
+            body: t('transactions.list.global_empty_description'),
+          }
 
   const activeCount = activeFilterCount(filters)
 

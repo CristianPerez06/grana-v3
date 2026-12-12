@@ -14,6 +14,7 @@ import {
   getPendingReimbursements as getPendingReimbursementsImpl,
   getReimbursementsForExpense,
   getTransactionDetail,
+  hasAnyTransaction as hasAnyTransactionImpl,
   toFinancialMovement,
   type FinancialMovement,
   type MonthCategoryLines,
@@ -81,6 +82,13 @@ export async function getMovementFilterOptions(
   return getMovementFilterOptionsImpl(db, {
     categoryId: categoryId ?? undefined,
   })
+}
+
+// Whether the person ever registered a movement (LIMIT 1, constant cost): an
+// empty unfiltered list is the welcome only when they never did; otherwise
+// something else hides the rows (e.g. «ocultar compartidos»).
+export async function hasAnyTransaction(): Promise<boolean> {
+  return hasAnyTransactionImpl(db)
 }
 
 // Pending reimbursements across all accounts (unscoped), for the feed's

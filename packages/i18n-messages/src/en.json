@@ -1432,11 +1432,6 @@
         "title": "Every peso that moves will show up here.",
         "body": "Start with the last thing you paid or got paid. As you log entries, the app learns and makes it easier.",
         "cta": "Log the first one"
-      },
-      "month": {
-        "title": "Nothing logged in {month} yet.",
-        "body": "When you log something this month, it'll appear here.",
-        "cta": "Log a movement"
       }
     },
     "account_groups": {

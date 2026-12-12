@@ -6220,7 +6220,7 @@ El valor al entrar de Actividad SHALL ser el mismo en las dos apps: sin parámet
 
 Cuando el listado global de Actividad no tiene resultados, el sistema SHALL mostrar un estado vacío acorde al **motivo**, no un único mensaje genérico. SHALL distinguir tres variantes:
 
-- **Sin movimientos** (no hay búsqueda ni filtros activos): la persona nunca registró un movimiento. SHALL mostrar el mensaje de bienvenida ("Acá va a aparecer cada peso que se mueva") y una acción para registrar el primer movimiento. Como la lista sin filtros muestra todo el historial, esta variante solo puede darse en la primera vez.
+- **Sin movimientos** (no hay búsqueda ni filtros activos): la persona nunca registró un movimiento. SHALL mostrar el mensaje de bienvenida ("Acá va a aparecer cada peso que se mueva") y una acción para registrar el primer movimiento. Como la lista sin filtros muestra todo el historial, la bienvenida solo puede darse en la primera vez. Si la persona sí tiene movimientos y la lista queda vacía igual (por ejemplo, «Ocultar compartidos» con un historial hecho solo de compartidos), SHALL mostrar en web y en nativo el mismo mensaje genérico: "Todavía no hay movimientos".
 - **Sin resultados de búsqueda** (hay un término de búsqueda activo y ningún filtro): un mensaje que indica que no se encontraron coincidencias y una acción para **limpiar la búsqueda**.
 - **Sin resultados de filtro** (hay filtros activos: fechas, tipo, categoría, subcategoría, cuenta, moneda, rango de monto, compartido o pagó): un mensaje que indica que ningún movimiento cumple los filtros y una acción para **limpiar los filtros**.
 
@@ -6231,6 +6231,11 @@ Las **fechas** SHALL contar como un filtro más para esta clasificación, tambi�
 - **WHEN** el usuario abre `/activity` por primera vez (sin ningún movimiento registrado) sin búsqueda ni filtros activos
 - **THEN** el sistema muestra un estado de bienvenida con copy "Acá va a aparecer cada peso que se mueva"
 - **AND** la acción abre el drawer de alta de movimiento (o `/activity/new` como fallback)
+
+#### Scenario: Ocultar compartidos sobre un historial solo compartido no muestra la bienvenida
+
+- **WHEN** la persona solo tiene movimientos compartidos, activa «Ocultar compartidos» y no tiene búsqueda ni filtros
+- **THEN** web y nativo muestran «Todavía no hay movimientos», no la bienvenida
 
 #### Scenario: Un mes en curso sin movimientos no es un estado vacío
 

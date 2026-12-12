@@ -156,10 +156,12 @@ export function MovementListContainer() {
   // screen and offers «Reintentar» at the end (an infinite query reports that
   // failure as its error too, with the loaded pages still in `data`).
   if (!activeQ.data) {
-    // Generic inline fallback; group 8 upgrades to <RouteError> with retry.
     return (
-      <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-text-muted">
-        No pudimos cargar los movimientos. Recargá para reintentar.
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-8 text-center text-sm text-text-muted">
+        <p>{t("route.feed_error")}</p>
+        <Button variant="secondary" onPress={() => void activeQ.refetch()}>
+          {tError("retry_action")}
+        </Button>
       </div>
     );
   }
