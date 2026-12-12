@@ -968,13 +968,30 @@ movimientos, sin mezclarlas con las transacciones reales, en una **pantalla prop
 por revisar». Las filas y sus acciones SHALL vivir **sólo** en esa pantalla.
 
 **El aviso.** El inicio de la aplicación, Actividad y el hub de recurrencias SHALL mostrar, en lugar
-de las filas, un **aviso de una sola línea** que dice cuántas ocurrencias hay por revisar («N
+de las filas, un **aviso**. En el inicio y en el hub, el aviso SHALL ser **de una sola línea** que dice cuántas ocurrencias hay por revisar («N
 vencimientos por revisar») y que, al tocarlo, lleva a la pantalla propia. El aviso SHALL estar en el
 inicio porque ahí empieza la sesión: cuando los vencimientos vivían sólo en Actividad y en el hub, un
 usuario podía tenerlos sin revisar y no enterarse nunca. El aviso NO SHALL desplegar filas, NO SHALL
 ofrecer acciones sobre los vencimientos y NO SHALL nombrar reglas: todo eso está en la pantalla a la
 que lleva. Antes era un bloque con las filas adentro, y con muchas ocurrencias empujaba el resto de la
 pantalla fuera de la vista en cada visita.
+
+**En Actividad, el aviso es un botón del encabezado.** En Actividad, el aviso SHALL presentarse como
+un **botón en el encabezado de la pantalla**, no como una línea sobre el listado:
+
+- en escritorio, a la izquierda de «Registrar movimiento», con el ícono de reloj y un rótulo corto con
+  la cantidad («2 por revisar»);
+- en el celular —la web a ancho de teléfono y la app nativa—, en el header azul, como ícono de reloj
+  con la cantidad en una insignia.
+
+El botón SHALL tener como nombre accesible el texto completo del aviso («2 vencimientos por
+revisar»). **Mientras se lee, el botón NO SHALL mostrarse ni reservar lugar.** Como los botones del
+encabezado se alinean a la derecha, que el botón aparezca o no SHALL dejar quieto el resto de la
+pantalla: la barra de filtros y el listado empiezan siempre a la misma altura. La razón es que el
+aviso en línea dejaba un hueco mientras cargaba y, si no había nada, desaparecía y el listado saltaba
+hacia arriba justo cuando la persona empezaba a leer. Conteo, tono y destino son los de este
+requirement, con la forma de botón. La regla de lectura fallida tiene una excepción en Actividad,
+descrita en el párrafo siguiente.
 
 El conteo del aviso SHALL incluir **toda** ocurrencia sin resolver que la pantalla lista, también las
 de fecha futura —por ejemplo, la que deja desvincular—: están en la lista y se pueden resolver. El
@@ -984,7 +1001,15 @@ no hay ninguna ocurrencia sin resolver, el aviso NO SHALL renderizarse ni ocupar
 
 **Una lectura fallida no es una lista vacía.** Si las ocurrencias sin resolver no se pudieron leer, el
 lugar del aviso SHALL mostrar que no se pudieron leer y SHALL ofrecer reintentar. NO SHALL ocultarse
-como si no hubiera nada por revisar.
+como si no hubiera nada por revisar. Esto vale para el inicio, el hub y la pantalla «Vencimientos
+por revisar».
+
+**La excepción es el botón de Actividad.** Cuando la lectura falla, el botón NO SHALL mostrarse, igual
+que cuando no hay nada por revisar, y Actividad NO SHALL mostrar ningún otro aviso de la falla. Un
+botón del encabezado no tiene lugar para explicar la falla ni para ofrecer reintentar, y Actividad
+existe para ver movimientos. La falla no queda escondida: el inicio, que es donde empieza la sesión, y
+la pantalla de revisión siguen informándola. Si una lectura anterior ya había traído ocurrencias y
+solo falla la actualización, el botón SHALL seguir mostrando lo que ya se había leído.
 
 **La pantalla.** La pantalla SHALL listar todas las ocurrencias sin resolver, sin plegar nada. Cada
 fila SHALL ofrecer las acciones que el requirement «Qué se puede hacer sobre un vencimiento depende de
@@ -1033,7 +1058,7 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 
 #### Scenario: El aviso ocupa una línea aunque haya muchas ocurrencias
 
-- **WHEN** el usuario tiene treinta ocurrencias sin resolver de seis reglas distintas y abre Actividad
+- **WHEN** el usuario tiene treinta ocurrencias sin resolver de seis reglas distintas y abre el inicio
 - **THEN** ve un único aviso de una línea que dice «30 vencimientos por revisar»
 - **AND** el aviso no muestra filas, ni nombres de reglas, ni acciones
 
@@ -1051,6 +1076,7 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 
 - **WHEN** el usuario no tiene ocurrencias sin resolver
 - **THEN** ni el inicio, ni Actividad, ni el hub muestran el aviso ni un estado vacío en su lugar
+- **AND** el encabezado de Actividad no muestra el botón de vencimientos
 
 #### Scenario: Una lectura fallida no se presenta como nada por revisar
 
@@ -1060,8 +1086,35 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 #### Scenario: Pendiente recurrente visible sobre el historial
 
 - **WHEN** existen instancias recurrentes pendientes
-- **THEN** `/activity` muestra el aviso arriba del historial
-- **AND** debajo muestra el historial real de movimientos, sin ninguna fila de pendientes mezclada
+- **THEN** `/activity` muestra el botón de vencimientos en su encabezado
+- **AND** el listado muestra el historial real de movimientos, sin ninguna fila de pendientes mezclada
+
+#### Scenario: En Actividad de escritorio el aviso es un botón junto a «Registrar movimiento»
+
+- **WHEN** el usuario tiene dos ocurrencias sin resolver, una con fecha de ayer, y abre `/activity` en escritorio
+- **THEN** el encabezado muestra, a la izquierda de «Registrar movimiento», un botón destacado con el ícono de reloj que dice «2 por revisar»
+- **AND** sobre el listado no hay ninguna línea de aviso
+- **AND** tocar el botón abre «Vencimientos por revisar», y volver regresa a Actividad
+
+#### Scenario: En Actividad del celular el aviso es un ícono con la cantidad
+
+- **WHEN** el usuario tiene una ocurrencia sin resolver con fecha futura y abre Actividad en la app nativa o en la web a ancho de teléfono
+- **THEN** el header azul muestra un botón neutro con el ícono de reloj y la insignia «1»
+- **AND** su nombre accesible es «1 vencimiento por revisar»
+
+#### Scenario: Mientras se leen los vencimientos, Actividad no se mueve
+
+- **WHEN** el usuario abre Actividad y la lectura de los vencimientos todavía no terminó
+- **THEN** el encabezado no muestra el botón ni un espacio reservado para él
+- **AND** cuando la lectura termina sin nada por revisar, la barra de filtros y el listado siguen exactamente donde estaban
+- **AND** cuando termina con ocurrencias, el botón aparece en el encabezado sin desplazar la barra ni el listado
+
+#### Scenario: En Actividad, una lectura fallida no muestra el botón
+
+- **WHEN** la lectura de las ocurrencias sin resolver falla al abrir Actividad y no hay datos anteriores
+- **THEN** el encabezado no muestra el botón de vencimientos, igual que cuando no hay nada por revisar
+- **AND** Actividad no muestra ningún aviso de la falla
+- **AND** al abrir el inicio, el lugar del aviso informa que no se pudieron leer y ofrece reintentar
 
 #### Scenario: La pantalla lista todo sin plegar
 
@@ -1134,7 +1187,7 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 ### Requirement: La app nativa muestra el aviso de vencimientos por revisar, su pantalla y la sugerencia en el feed
 
 El inicio, el feed de Actividad y el hub de recurrencias nativos SHALL mostrar el **aviso de
-vencimientos por revisar** que define el requirement «Los vencimientos por revisar viven en una
+vencimientos por revisar** —en el feed de Actividad, como botón del header— que define el requirement «Los vencimientos por revisar viven en una
 pantalla propia, anunciada por un aviso», y tocarlo SHALL abrir la pantalla nativa «Vencimientos por
 revisar», en la misma ruta que en web (`/activity/recurring/review`). La pantalla es un thin
 consumer de `@grana/recurrences`.
@@ -1155,7 +1208,8 @@ no bloquea el confirmar.
 SHALL expresar sus colores con los tokens de `@grana/ui-tokens`. El destacado del aviso SHALL ser
 **dorado** (`warning`, `warning-bg`): algo que vence, distinto del slate informacional del bloque de
 reintegros. El aviso neutro SHALL usar slate. NO SHALL copiarse el hex literal que la implementación
-web escribe inline. El aviso SHALL tener un área táctil de al menos 44px: toda la fila es
+web escribe inline. El botón del header de Actividad SHALL tener un área táctil de al menos 44px aunque su ícono sea
+más chico. El aviso SHALL tener un área táctil de al menos 44px: toda la fila es
 tocable.
 
 **Feedback después de actuar.** Confirmar u omitir con éxito SHALL dejar en la pantalla un **aviso de
@@ -1170,13 +1224,13 @@ Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages` (`recurr
 
 El feed SHALL mostrar además un **banner de sugerencia de recurrencia** cuando `getTopRecurrenceSuggestion` detecta un patrón repetido, con **Aceptar** (crea la regla vía `acceptRecurrenceSuggestion`) y **Descartar** (`dismissRecurrenceSuggestion`, idempotente por fingerprint). El banner SHALL ofrecer un deep-link a la regla.
 
-La afordancia de navegación al **hub de recurrencias** SHALL vivir en el `PageHeader` de la pantalla
-de Actividad, y NO SHALL duplicarse en el aviso ni en el banner: el aviso lleva a los vencimientos
-por revisar, no al hub.
+La afordancia de navegación al **hub de recurrencias** SHALL vivir en la barra de filtros de la
+pantalla de Actividad (el ícono Recurrencias), y NO SHALL duplicarse en el botón de vencimientos ni en
+el banner: el botón lleva a los vencimientos por revisar, no al hub.
 
 #### Scenario: Tocar el aviso abre la pantalla nativa
 
-- **WHEN** el usuario tiene ocurrencias sin resolver y toca el aviso en el inicio, en Actividad o en el hub
+- **WHEN** el usuario tiene ocurrencias sin resolver y toca el aviso en el inicio o en el hub, o el botón de vencimientos del header de Actividad
 - **THEN** se abre la pantalla nativa «Vencimientos por revisar» con todas las filas
 
 #### Scenario: El hub nativo muestra el aviso
@@ -1215,7 +1269,7 @@ por revisar, no al hub.
 #### Scenario: Sin instancias pendientes no hay aviso
 
 - **WHEN** el usuario abre la pestaña Actividad sin instancias recurrentes pendientes
-- **THEN** el aviso no se renderiza (no ocupa espacio ni muestra un empty-state en el feed)
+- **THEN** el header no muestra el botón de vencimientos y el feed no muestra ningún aviso (nada ocupa espacio ni muestra un empty-state)
 
 #### Scenario: Aceptar o descartar una sugerencia
 
@@ -1224,9 +1278,11 @@ por revisar, no al hub.
 
 #### Scenario: El acceso al hub vive en el header de la pantalla
 
+Ya no en el `PageHeader`: el acceso vive en la barra de filtros, debajo del header.
+
 - **WHEN** el usuario está en la pestaña Actividad
-- **THEN** la afordancia para ir al hub de recurrencias está en el `PageHeader` de la pantalla
-- **AND** ni el aviso ni el banner de sugerencia la duplican
+- **THEN** la afordancia para ir al hub de recurrencias es el ícono Recurrencias de la barra de filtros
+- **AND** ni el botón de vencimientos ni el banner de sugerencia la duplican
 
 #### Scenario: Una instancia compartida se confirma como gasto compartido
 

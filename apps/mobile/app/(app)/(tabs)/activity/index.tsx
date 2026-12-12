@@ -36,7 +36,7 @@ import { PageHeader } from '../../../../components/ui/PageHeader'
 import { MovementList } from '../../../../components/movements/MovementList'
 import {
   MovementListSkeleton,
-  MovementListSkeletonRows,
+  MovementListSkeletonNextPage,
 } from '../../../../components/movements/MovementListSkeleton'
 import {
   ActiveFilterChips,
@@ -45,7 +45,7 @@ import {
 import { MovementFiltersSheet } from '../../../../components/movements/MovementFiltersSheet'
 import { ToolbarIconButton } from '../../../../components/movements/ToolbarIconButton'
 import { QuickAddFab } from '../../../../components/transactions/QuickAddFab'
-import { ReviewPendingAlert } from '../../../../components/recurrences/ReviewPendingAlert'
+import { ReviewPendingButton } from '../../../../components/recurrences/ReviewPendingButton'
 import { PendingReimbursementsBlock } from '../../../../components/transactions/PendingReimbursementsBlock'
 import { RecurrenceSuggestionBanner } from '../../../../components/recurrences/RecurrenceSuggestionBanner'
 import {
@@ -102,7 +102,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
 
   // Without a month in the address there are no dates: the whole history.
   const [filters, setFilters] = useState<MovementFiltersState>(() => seedFilters(arrival))
-  const [searchMode, setSearchMode] = useState(false)
   const [searchDraft, setSearchDraft] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
   // Which category the OPTIONS catalog is fetched for. Tracks the sheet's draft
@@ -249,7 +248,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
 
   const clearAll = () => {
     setSearchDraft('')
-    setSearchMode(false)
     applyFilters(clearEmptyState(filters))
   }
 
@@ -313,21 +311,16 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     void setShowShared(!(showShared ?? true))
   }
 
-  const toggleSearch = () => {
-    setSearchMode((prev) => {
-      const next = !prev
-      if (!next) {
-        setSearchDraft('')
-        applyFilters({ ...filters, query: '' })
-      }
-      return next
-    })
+  // Clearing does not wait for the debounce: the field empties and the search
+  // goes in the same tap.
+  const clearSearch = () => {
+    setSearchDraft('')
+    applyFilters({ ...filters, query: '' })
   }
 
-  // The rows/skeleton sit on a `bg-card` surface (mirror of the card pane and
-  // the account detail), which the pale skeleton blocks need for contrast. The
-  // empty state renders bare — MovementList draws its own dashed-border card, so
-  // wrapping it here would nest a card in a card.
+  // Each day's rows sit on their own `Card` (`dayCards`, mirror of web's
+  // Actividad), which the pale skeleton blocks need for contrast. The empty
+  // state renders bare — MovementList draws its own dashed-border card.
   const list = (
     <MovementList
       movements={movements}
@@ -336,6 +329,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       emptyState={emptyState}
       showAccount
       showFeedBadges
+      dayCards
       // Only set while drilled: the "Cuota n de N" chip is what tells the user
       // the row is the cuota of THIS month and not the whole purchase — which is
       // exactly why the amounts add up to the donut.
@@ -349,7 +343,9 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
 
   return (
     <View className="flex-1 bg-page">
-      <PageHeader title={t('nav.movements')} />
+      {/* The review alert is a header button here, not a line over the list: it
+          reserves no space while reading, so the list never jumps. */}
+      <PageHeader title={t('nav.movements')} actions={<ReviewPendingButton />} />
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         keyboardShouldPersistTaps="handled"
@@ -359,18 +355,36 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       >
         {/* Notices first, above the filters — same order as web's Actividad. */}
         <RecurrenceSuggestionBanner />
-        <ReviewPendingAlert origin="transactions" />
         <PendingReimbursementsBlock todayISO={todayISO} />
 
-        {/* Toolbar, right-aligned: Buscar · Recurrencias · Compartidos ·
-            Filtros — the same buttons, in the same order, as web's Actividad. */}
-        <View className="flex-row items-center justify-end gap-1.5">
-          <ToolbarIconButton
-            icon={<Search size={16} color={searchMode ? colors.emeraldDeep : colors.textMuted} />}
-            label={t('transactions.filters.search')}
-            active={searchMode}
-            onPress={toggleSearch}
-          />
+        {/* Toolbar: the search field, always in view, takes the free width;
+            Recurrencias · Compartidos · Filtros sit right of it — the same
+            controls, in the same order, as web's Actividad. The field wears the
+            icon buttons' border and radius. */}
+        <View className="flex-row items-center gap-1.5">
+          <View className="h-9 flex-1 flex-row items-center gap-2 rounded-[10px] border border-border bg-card px-3">
+            <Search size={16} color={colors.textSoft} />
+            <TextInput
+              value={searchDraft}
+              onChangeText={setSearchDraft}
+              placeholder={t('transactions.filters.search_placeholder')}
+              placeholderTextColor={colors.textSoft}
+              accessibilityLabel={t('transactions.filters.search')}
+              autoCorrect={false}
+              returnKeyType="search"
+              className="h-9 flex-1 py-0 text-sm text-text"
+            />
+            {searchDraft.length > 0 && (
+              <Pressable
+                onPress={clearSearch}
+                accessibilityRole="button"
+                accessibilityLabel={t('transactions.filters.clear_search')}
+                hitSlop={10}
+              >
+                <X size={16} color={colors.textMuted} />
+              </Pressable>
+            )}
+          </View>
           <ToolbarIconButton
             icon={<Repeat size={16} color={colors.textMuted} />}
             label={t('transactions.header.see_recurrences')}
@@ -407,44 +421,10 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
           />
         </View>
 
-        {searchMode && (
-          <View className="flex-row items-center gap-2">
-            <View className="flex-1 flex-row items-center gap-2 rounded-lg border border-border bg-card px-3">
-              <Search size={16} color={colors.textSoft} />
-              <TextInput
-                value={searchDraft}
-                onChangeText={setSearchDraft}
-                placeholder={t('transactions.filters.search_placeholder')}
-                placeholderTextColor={colors.textSoft}
-                autoFocus
-                autoCorrect={false}
-                className="h-11 flex-1 text-sm text-text"
-              />
-              {searchDraft.length > 0 && (
-                <Pressable
-                  onPress={() => setSearchDraft('')}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('transactions.filters.clear_search')}
-                  hitSlop={6}
-                >
-                  <X size={16} color={colors.textMuted} />
-                </Pressable>
-              )}
-            </View>
-            <Pressable onPress={toggleSearch} accessibilityRole="button" hitSlop={6}>
-              <Text className="text-sm font-medium text-emerald">
-                {t('transactions.filters.cancel')}
-              </Text>
-            </Pressable>
-          </View>
-        )}
-
         <ActiveFilterChips chips={chips} />
 
         {listQuery.isPending ? (
-          <View className="overflow-hidden rounded-2xl border border-border bg-card">
-            <MovementListSkeleton />
-          </View>
+          <MovementListSkeleton dayCards />
         ) : !hasData ? (
           <View className="rounded-[20px] border border-dashed border-border p-8">
             <Text className="text-center text-sm text-text-muted">
@@ -456,12 +436,13 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
             {movements.length === 0 ? (
               list
             ) : (
-              <View className="overflow-hidden rounded-2xl border border-border bg-card">
+              <View className="gap-4">
+                {/* Each day is its own card (`dayCards`), so the list is not
+                    wrapped in one here. */}
                 {list}
-                {/* The next page loads inside the same card, after the last
-                    row. The drilled list is a whole month of one category: it
-                    does not paginate. */}
-                {!drilling && feedQuery.isFetchingNextPage && <MovementListSkeletonRows />}
+                {/* The next page loads after the last card. The drilled list is
+                    a whole month of one category: it does not paginate. */}
+                {!drilling && feedQuery.isFetchingNextPage && <MovementListSkeletonNextPage />}
               </View>
             )}
             {/* A later page that fails keeps the rows on screen and offers

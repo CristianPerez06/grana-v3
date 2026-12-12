@@ -251,7 +251,8 @@ export function MovementFiltersSheet({
         <Pressable
           onPress={dismiss}
           accessibilityLabel={t('transactions.filters.close')}
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(11,26,43,0.30)' }]}
+          className="bg-scrim"
+          style={StyleSheet.absoluteFill}
         />
         {/* The panel hugs its content: the height bound lives on the scrolling
             body below, so a short sheet stays short and a long one scrolls. */}

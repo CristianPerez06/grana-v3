@@ -4,11 +4,11 @@
 
 En Actividad, web y app nativa, el listado SHALL presentar **cada día como su propia card**: el rótulo del día («Hoy», «Ayer», «Viernes, 13 de noviembre») va **arriba y afuera** de la card, y adentro van las filas de ese día. Las cards de días consecutivos SHALL separarse por un espacio vertical. La card SHALL componer el primitivo `Card` de cada plataforma, con su borde, fondo y radio actuales; el rótulo del día SHALL conservar el estilo actual. Las filas NO SHALL cambiar.
 
-Con el scroll infinito, las filas de una página nueva que pertenecen a un día ya mostrado SHALL sumarse a la card de ese día, no abrir una card nueva para el mismo día. El esqueleto de la página siguiente SHALL mostrarse después de la última card.
+Con el scroll infinito, las filas de una página nueva que pertenecen a un día ya mostrado SHALL sumarse a la card de ese día, no abrir una card nueva para el mismo día. El esqueleto de la página siguiente SHALL mostrarse después de la última card, con la misma forma que un día del esqueleto inicial: la barra en el lugar del rótulo y, debajo, una card con filas grises.
 
 Esta presentación es **de Actividad**. El detalle de una cuenta y el resumen de una tarjeta, que ya muestran su lista dentro de una tarjeta propia, SHALL seguir con una sola superficie y los días separados por su rótulo, sin cards anidadas.
 
-Los estados vacíos (sin movimientos, sin resultados) y el esqueleto de la carga inicial NO cambian.
+Los estados vacíos (sin movimientos, sin resultados) NO cambian. El esqueleto de la carga inicial SHALL tener la misma forma que el listado cargado: por cada día, el lugar del rótulo arriba y afuera, y debajo una card con las filas. Así, al terminar la carga, no aparece de golpe una fecha que el esqueleto no tenía.
 
 #### Scenario: Tres días, tres cards
 
@@ -21,6 +21,17 @@ Los estados vacíos (sin movimientos, sin resultados) y el esqueleto de la carga
 - **WHEN** la última card visible es la del 2 de diciembre y la página siguiente trae más movimientos del 2 de diciembre
 - **THEN** esas filas se agregan a la card del 2 de diciembre
 - **AND** no aparece una segunda card con el mismo rótulo
+
+#### Scenario: El esqueleto ya muestra el lugar de la fecha
+
+- **WHEN** el usuario abre Actividad y el listado todavía está cargando, en web o en la app nativa
+- **THEN** cada bloque del esqueleto muestra arriba una barra en el lugar del rótulo del día y, debajo, una card con filas grises
+- **AND** al terminar la carga, la fecha ocupa el lugar de esa barra y las filas el de las grises
+
+#### Scenario: El esqueleto de la página siguiente también muestra el lugar de la fecha
+
+- **WHEN** el usuario baja hasta el final de lo cargado y la página siguiente todavía está cargando, en web o en la app nativa
+- **THEN** después de la última card aparece una barra en el lugar del rótulo del día y, debajo, una card con filas grises
 
 #### Scenario: El detalle de cuenta no anida cards
 

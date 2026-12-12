@@ -98,7 +98,7 @@ export function BottomSheet({
       <Pressable
         accessibilityLabel={ariaLabel}
         onPress={onClose}
-        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(11,26,43,0.30)' }}
+        className="flex-1 justify-end bg-scrim"
       >
         <Animated.View
           className="overflow-hidden rounded-t-2xl bg-page"

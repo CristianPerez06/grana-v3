@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { BalanceCurrency, MovementPerspective } from '@grana/money-logic'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import type { FinancialMovement } from '../movements'
 import { MovementRow } from './movement-row'
 
@@ -55,6 +56,12 @@ type Props = {
   installmentChipBelow?: boolean
   /** Group rows under date headers (Hoy / Ayer / weekday). On by default; pass false for a flat list. */
   groupByDate?: boolean
+  /**
+   * Each day on its own `Card`, with its label above it (Actividad). Off by
+   * default: the account detail and the card statement already sit inside a
+   * card of their own and would nest one. Only applies with `groupByDate`.
+   */
+  dayCards?: boolean
   /** Empty-state reason + actions. Absent ⇒ generic "no movements". */
   emptyState?: MovementEmptyState
   /**
@@ -78,6 +85,7 @@ export const MovementList = ({
   installmentChips,
   installmentChipBelow = false,
   groupByDate = true,
+  dayCards = false,
   emptyState,
   globalFrom = 'transactions',
   sharedViewer = null,
@@ -202,6 +210,25 @@ export const MovementList = ({
     const existing = grouped.get(movement.date) ?? []
     existing.push(movement)
     grouped.set(movement.date, existing)
+  }
+
+  // Grouping runs over every loaded page at once, so a page that continues a day
+  // already on screen joins that day's card instead of opening a second one.
+  if (dayCards) {
+    return (
+      <div className="flex flex-col gap-4">
+        {Array.from(grouped.entries()).map(([date, dayMovements]) => (
+          <section key={date}>
+            <p className="px-1 pb-2 text-[12px] leading-4 font-extrabold text-muted-foreground">
+              {formatGroupDate(date)}
+            </p>
+            <Card className="flex flex-col overflow-hidden">
+              {dayMovements.map(renderRow)}
+            </Card>
+          </section>
+        ))}
+      </div>
+    )
   }
 
   return (

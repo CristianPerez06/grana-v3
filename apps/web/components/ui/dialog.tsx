@@ -32,7 +32,7 @@ export function Dialog({ open, onClose, ariaLabel, children, className }: Dialog
       }}
     >
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="grana-scrim fixed inset-0 z-40 bg-[rgba(11,26,43,0.30)] backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+        <RadixDialog.Overlay className="grana-scrim fixed inset-0 z-40 bg-scrim backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <RadixDialog.Content
           aria-label={ariaLabel}
           aria-describedby={undefined}

@@ -108,6 +108,8 @@ export function MovementFiltersContainer() {
   return (
     <MovementFilters
       filters={filters}
+      // The search is always in view on Actividad (spec `activity`).
+      searchMode="inline"
       onApply={apply}
       onClearAll={() => apply(clearSheetFilters(filters))}
       onSetQuery={(query) => apply({ ...filters, query })}

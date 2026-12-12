@@ -5,6 +5,7 @@
 // hosts; never imported directly by users.
 
 import { useTranslations } from 'next-intl'
+import { Card } from '@/components/ui/card'
 
 const SkeletonRow = () => (
   <div className="grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3">
@@ -35,27 +36,53 @@ const SkeletonDayGroup = ({ rows, withTopBorder }: { rows: number; withTopBorder
   </section>
 )
 
-export const MovementListSkeleton = () => (
-  <div className="flex flex-col" aria-busy="true" aria-label="Cargando movimientos">
-    <SkeletonDayGroup rows={3} />
-    <SkeletonDayGroup rows={4} withTopBorder />
-  </div>
-)
-
-// Rows only, for the next page of an infinite list: rendered INSIDE the card
-// that already holds the loaded rows, right after the last one, so loading
-// reads as the same list growing — not as a second list. No day header: the
-// next page may well continue the day already on screen. A few rows suffice:
-// the page is asked before the end of the list is reached.
-export const MovementListSkeletonRows = ({ rows = 5 }: { rows?: number }) => {
-  const t = useTranslations('transactions')
-  return (
-    <div className="flex flex-col" aria-busy="true" aria-label={t('route.feed_loading')}>
+// Actividad's shape (`MovementList dayCards`): the day label above, outside a
+// card that holds that day's rows. The label line is 16px tall, the `leading-4` of
+// the real label, so nothing moves when the data lands.
+const SkeletonDayCard = ({ rows }: { rows: number }) => (
+  <section>
+    <div className="px-1 pb-2">
+      <div className="flex h-4 items-center">
+        <div className="h-3 w-24 rounded bg-muted animate-pulse" />
+      </div>
+    </div>
+    <Card className="flex flex-col overflow-hidden">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="border-t border-border-soft">
+        <div key={i} className={i === 0 ? '' : 'border-t border-border-soft'}>
           <SkeletonRow />
         </div>
       ))}
+    </Card>
+  </section>
+)
+
+/**
+ * `dayCards` mirrors `MovementList`'s option of the same name (Actividad): each
+ * day is a label plus its own card. Without it, the day groups share the host's
+ * single surface (account detail, card statement).
+ */
+export const MovementListSkeleton = ({ dayCards = false }: { dayCards?: boolean } = {}) =>
+  dayCards ? (
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Cargando movimientos">
+      <SkeletonDayCard rows={3} />
+      <SkeletonDayCard rows={4} />
+    </div>
+  ) : (
+    <div className="flex flex-col" aria-busy="true" aria-label="Cargando movimientos">
+      <SkeletonDayGroup rows={3} />
+      <SkeletonDayGroup rows={4} withTopBorder />
+    </div>
+  )
+
+// The next page of Actividad's infinite list, after the last card: one more day
+// card, date placeholder included, the same shape as the initial skeleton. The
+// next page may continue the day already on screen, but the skeleton does not
+// know that, and a card that appears without its date reads as a broken list.
+export const MovementListSkeletonNextPage = () => {
+  const t = useTranslations('transactions')
+  return (
+    <div aria-busy="true" aria-label={t('route.feed_loading')}>
+      <SkeletonDayCard rows={3} />
     </div>
   )
 }

@@ -28,8 +28,9 @@ revisar»). **Mientras se lee, el botón NO SHALL mostrarse ni reservar lugar.**
 encabezado se alinean a la derecha, que el botón aparezca o no SHALL dejar quieto el resto de la
 pantalla: la barra de filtros y el listado empiezan siempre a la misma altura. La razón es que el
 aviso en línea dejaba un hueco mientras cargaba y, si no había nada, desaparecía y el listado saltaba
-hacia arriba justo cuando la persona empezaba a leer. Conteo, tono, destino y la regla de lectura
-fallida son los de este requirement, con la forma de botón.
+hacia arriba justo cuando la persona empezaba a leer. Conteo, tono y destino son los de este
+requirement, con la forma de botón. La regla de lectura fallida tiene una excepción en Actividad,
+descrita en el párrafo siguiente.
 
 El conteo del aviso SHALL incluir **toda** ocurrencia sin resolver que la pantalla lista, también las
 de fecha futura —por ejemplo, la que deja desvincular—: están en la lista y se pueden resolver. El
@@ -39,9 +40,15 @@ no hay ninguna ocurrencia sin resolver, el aviso NO SHALL renderizarse ni ocupar
 
 **Una lectura fallida no es una lista vacía.** Si las ocurrencias sin resolver no se pudieron leer, el
 lugar del aviso SHALL mostrar que no se pudieron leer y SHALL ofrecer reintentar. NO SHALL ocultarse
-como si no hubiera nada por revisar. En Actividad, el botón SHALL aparecer en **tono de error** y
-llevar a la pantalla «Vencimientos por revisar», que informa la falla y ofrece reintentar: un botón
-del encabezado no tiene lugar para explicarla.
+como si no hubiera nada por revisar. Esto vale para el inicio, el hub y la pantalla «Vencimientos
+por revisar».
+
+**La excepción es el botón de Actividad.** Cuando la lectura falla, el botón NO SHALL mostrarse, igual
+que cuando no hay nada por revisar, y Actividad NO SHALL mostrar ningún otro aviso de la falla. Un
+botón del encabezado no tiene lugar para explicar la falla ni para ofrecer reintentar, y Actividad
+existe para ver movimientos. La falla no queda escondida: el inicio, que es donde empieza la sesión, y
+la pantalla de revisión siguen informándola. Si una lectura anterior ya había traído ocurrencias y
+solo falla la actualización, el botón SHALL seguir mostrando lo que ya se había leído.
 
 **La pantalla.** La pantalla SHALL listar todas las ocurrencias sin resolver, sin plegar nada. Cada
 fila SHALL ofrecer las acciones que el requirement «Qué se puede hacer sobre un vencimiento depende de
@@ -141,11 +148,12 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 - **AND** cuando la lectura termina sin nada por revisar, la barra de filtros y el listado siguen exactamente donde estaban
 - **AND** cuando termina con ocurrencias, el botón aparece en el encabezado sin desplazar la barra ni el listado
 
-#### Scenario: En Actividad, una lectura fallida se ve como botón de error
+#### Scenario: En Actividad, una lectura fallida no muestra el botón
 
-- **WHEN** la lectura de las ocurrencias sin resolver falla al abrir Actividad
-- **THEN** el encabezado muestra el botón de vencimientos en tono de error
-- **AND** tocarlo abre «Vencimientos por revisar», que informa la falla y ofrece reintentar
+- **WHEN** la lectura de las ocurrencias sin resolver falla al abrir Actividad y no hay datos anteriores
+- **THEN** el encabezado no muestra el botón de vencimientos, igual que cuando no hay nada por revisar
+- **AND** Actividad no muestra ningún aviso de la falla
+- **AND** al abrir el inicio, el lugar del aviso informa que no se pudieron leer y ofrece reintentar
 
 #### Scenario: La pantalla lista todo sin plegar
 

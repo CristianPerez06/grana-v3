@@ -3,6 +3,7 @@ import type { BalanceCurrency, MovementPerspective } from '@grana/money-logic'
 import type { FinancialMovement } from '@grana/transactions'
 import { useLocale, useT } from '../../lib/locale-context'
 import type { Locale } from '../../lib/locale'
+import { Card } from '../ui/Card'
 import { MovementRow } from './MovementRow'
 
 /** Date arithmetic on an ISO day string (`todayISO` is injected, no tz "today"). */
@@ -56,6 +57,12 @@ type Props = {
   paidIds?: Set<string>
   /** Group rows under date headers (Hoy / Ayer / weekday). On by default. */
   groupByDate?: boolean
+  /**
+   * Each day on its own `Card`, with its label above it (Actividad). Off by
+   * default: the account detail and the card statement already sit inside a
+   * card of their own and would nest one. Only applies with `groupByDate`.
+   */
+  dayCards?: boolean
   /** Empty-state copy. Absent ⇒ nothing rendered when there are no movements. */
   emptyState?: MovementEmptyState
   /** Show the owning account in each row's subtitle — the global feed spans accounts. */
@@ -85,6 +92,7 @@ export function MovementList({
   installmentChips,
   paidIds,
   groupByDate = true,
+  dayCards = false,
   emptyState,
   showAccount = false,
   showFeedBadges = false,
@@ -155,6 +163,25 @@ export function MovementList({
     const existing = grouped.get(movement.date) ?? []
     existing.push(movement)
     grouped.set(movement.date, existing)
+  }
+
+  // Grouping runs over every loaded page at once, so a page that continues a day
+  // already on screen joins that day's card instead of opening a second one.
+  if (dayCards) {
+    return (
+      <View className="flex-col gap-4">
+        {Array.from(grouped.entries()).map(([date, dayMovements]) => (
+          <View key={date}>
+            <Text className="px-1 pb-2 text-[12px] leading-4 font-extrabold text-text-muted">
+              {formatGroupDate(date)}
+            </Text>
+            {/* `rounded-2xl`: the radius the list surface had before it split
+                into days. */}
+            <Card className="overflow-hidden rounded-2xl">{dayMovements.map(renderRow)}</Card>
+          </View>
+        ))}
+      </View>
+    )
   }
 
   return (

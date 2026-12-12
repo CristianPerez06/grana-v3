@@ -49,7 +49,7 @@ export function Drawer({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="grana-scrim fixed inset-0 z-40 bg-[rgba(11,26,43,0.30)] backdrop-blur-[2px]" />
+        <Dialog.Overlay className="grana-scrim fixed inset-0 z-40 bg-scrim backdrop-blur-[2px]" />
         <Dialog.Content
           ref={setPanel}
           aria-label={ariaLabel}

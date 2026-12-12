@@ -15,7 +15,7 @@ Antes de tocar el design system, el PO prefiere ordenar qué se muestra en cada 
    - Celular (web y nativa): en el header azul, como ícono con la cantidad.
    - Mientras carga o si no hay nada, no se muestra y no reserva lugar. Como los botones del header están alineados a la derecha, nada se mueve.
    - Cuándo aparece y de qué color siguen la spec `transactions`: cuenta también los vencimientos futuros, va destacado (dorado) si alguno ya llegó y neutro si todos son futuros.
-   - Si la lectura falla, el botón aparece en tono de error y lleva a «Vencimientos por revisar», que ya ofrece reintentar.
+   - Si la lectura falla, el botón no aparece, igual que sin nada. El inicio y «Vencimientos por revisar» siguen informando la falla. El estado «error» de `components/review-button.html` quedó descartado.
 
 ## Archivos
 

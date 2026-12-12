@@ -52,7 +52,8 @@ export const MonthSheet = ({ open, years, selected, onSelect, onDismiss }: Month
         <Pressable
           onPress={onDismiss}
           accessibilityLabel={t('common.close')}
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(11,26,43,0.30)' }]}
+          className="bg-scrim"
+          style={StyleSheet.absoluteFill}
         />
 
         <View className="overflow-hidden rounded-t-2xl bg-page">

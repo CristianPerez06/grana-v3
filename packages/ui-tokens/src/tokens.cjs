@@ -137,6 +137,9 @@ module.exports = {
       "DEFAULT": "#EAD9A8",
       "dark": "rgba(196, 154, 60, 0.34)"
     },
+    "scrim": {
+      "DEFAULT": "rgba(11, 26, 43, 0.62)"
+    },
     "savings-unassigned-bg": {
       "DEFAULT": "#F8EFDA",
       "dark": "rgba(196, 154, 60, 0.12)"

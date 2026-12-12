@@ -32,8 +32,8 @@ Estado actual relevante:
 
 **1. Un componente nuevo, `ReviewPendingButton`, al lado de `ReviewPendingAlert`, en web y nativa.**
 - Consume exactamente el mismo estado: `useQuery` con `QUERY_KEYS.recurrencesPendingInstances`, más `reviewFeedState` y `reviewAlertTone`. Así comparte el caché con el aviso y con la pantalla de revisión, y resolver allá actualiza el botón al volver.
-- Devuelve `null` en `loading` y en `empty`.
-- En `unreadable` se dibuja en tono de error y navega a `reviewScreenHref('transactions')`, igual que en los otros estados.
+- Devuelve `null` en `loading`, en `empty` y en `unreadable`. Decisión del PO (2026-12-12): en Actividad, una lectura fallida se trata igual que no tener nada. El inicio, el hub y la pantalla de revisión siguen informando la falla con `RecurrenceFailureNotice`. Se descartó avisarla con un toast: la app no usa toasts, y crear uno en las dos plataformas solo para esto no se justifica.
+- Con `list` y `refreshFailed` (había datos y falló la actualización) se muestran los datos que ya se habían leído.
 - Se descartó agregar una variante `as="button"` a `ReviewPendingAlert`: los dos difieren en todo lo visual y en el estado de carga (uno reserva alto, el otro no), así que una variante solo agregaría ramas.
 
 **2. Forma por ancho, resuelta dentro del botón.**
@@ -41,14 +41,12 @@ Estado actual relevante:
 - Nativa: siempre ícono e insignia, con `hitSlop` para llegar a 44px.
 - Tonos:
   - destacado: `warning`, `warning-bg`, `warning-border`;
-  - neutro: `slate`;
-  - error: `error`, `error-soft`.
+  - neutro: `slate`.
 
 **3. Textos.**
 - Nombre accesible: reusa `recurrences.pending.alert` («N vencimientos por revisar»).
-- Rótulo corto de escritorio: key nueva `recurrences.pending.button_short` («{count} por revisar», con plural ICU).
-- Estado de error: reusa `recurrences.materialization.read_failed_title` como nombre accesible, y una key nueva `recurrences.pending.button_error` («Vencimientos») como rótulo visible en escritorio.
-- Las keys nuevas van en `es.json` y `en.json`.
+- Rótulo corto de escritorio: reusa `recurrences.pending.count` («{count} por revisar»), que ya existía con ese texto exacto para la pantalla de revisión. Se descartó la key nueva `button_short` que preveía el plan: «por revisar» no varía con el número, así que no necesita plural.
+- No hay keys nuevas.
 
 **4. Encabezado.**
 - Web: `TransactionsHeader` pasa `actions` con `ReviewPendingButton` + `RegisterMovementButton` en un contenedor `flex items-center gap-2`, y deja de pasar `descriptionExtras`.
@@ -57,7 +55,7 @@ Estado actual relevante:
 
 **5. Card por día como opción de `MovementList`: `dayCards`, por defecto `false`, en web y nativa.**
 - Con `dayCards`, cada grupo se envuelve en el primitivo `Card` con su rótulo encima, y los grupos se separan con `gap`.
-- `MovementListContainer` (web) deja de envolver la lista en su tarjeta cuando pasa `dayCards`, y el esqueleto de la página siguiente va después de la última card.
+- `MovementListContainer` (web) deja de envolver la lista en su tarjeta cuando pasa `dayCards`, y el esqueleto de la página siguiente va después de la última card, con su barra de fecha arriba como un día del esqueleto inicial.
 - La agrupación sigue sobre el arreglo concatenado, así que una página nueva que continúa un día ya visible se suma a su card sin trabajo extra.
 - Se descartó hacerlo el comportamiento por defecto: el detalle de cuenta y el resumen de tarjeta ya viven dentro de una tarjeta, y anidarían cards.
 

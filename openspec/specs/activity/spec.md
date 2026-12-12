@@ -338,22 +338,41 @@ El listado de movimientos NO SHALL mostrar totales por día en los encabezados d
 
 ### Requirement: El encabezado de Actividad es minimalista y pelado
 
-El sistema SHALL renderizar el encabezado de `/activity` como un `PageHeader` clásico **completamente pelado**: SOLO un título corto "Actividad" (h1, 24px font-semibold). Sin subtítulo, sin actions slot, sin display de mes, sin links contextuales.
+El sistema SHALL renderizar el encabezado de `/activity` como un `PageHeader` clásico con un título corto "Actividad" (h1, 24px font-semibold) y, en su slot de acciones, **solo** dos botones, en este orden de izquierda a derecha:
+
+1. El **botón de vencimientos por revisar**, únicamente cuando corresponde según «Los vencimientos por revisar viven en una pantalla propia, anunciada por un aviso» (spec `recurring-occurrences`). Mientras esa lectura no terminó, o cuando no hay nada por revisar, NO SHALL mostrarse ni reservar lugar.
+2. **«Registrar movimiento»**, solo en web a ancho de escritorio (`md` y hacia arriba). A ancho de teléfono, y en la app nativa, el alta pasa por el FAB definido más abajo en esta spec.
+
+Las acciones SHALL alinearse a la derecha, de modo que la aparición o ausencia del botón de vencimientos no desplace el título, la barra de filtros ni el listado.
 
 El encabezado **NO SHALL** llevar:
-- Display tipográfico grande del mes activo.
-- Botones de navegación `‹ ›` para el mes.
-- Subtítulo informativo con conteo y monedas.
-- Botones primary CTA "Recurrencias" o "Registrar movimiento" a la derecha.
-- Link contextual a Recurrencias en el slot de actions o el subtítulo.
+- Subtítulo informativo, conteos o monedas.
+- Display tipográfico grande del mes activo ni botones `‹ ›` para el mes.
+- Link contextual a Recurrencias, ni en el subtítulo ni en el slot de acciones: el acceso vive en la barra de filtros.
+- Ningún otro botón además de los dos de arriba.
 
-Razón: las acciones del listado (buscar, ver recurrencias, filtrar) viven en una **micro-toolbar pegada al listado** especificada en el próximo requirement, donde tienen contexto inmediato con la lista sobre la que operan. La pantalla no tiene selector de mes: el período se elige con las fechas Desde/Hasta del panel de filtros (ver «El módulo global de movimientos permite búsqueda y filtros sobre todo el historial»). El acceso para registrar **en mobile-web** pasa por el FAB definido más abajo en esta spec. **En desktop-web** el FAB NO se renderiza y el encabezado pelado tampoco ofrece CTA: el acceso primario para registrar desde desktop-web se cumple desde el header del dashboard (botón "Nuevo movimiento", spec de `dashboard`) o desde el `RegisterMovementButton` que vive en el `TransactionsHeader` propio de la pantalla; restaurar un CTA en este encabezado pelado para desktop-web es follow-up explícito fuera de alcance de esta spec.
+Razón: las acciones del listado (buscar, ver recurrencias, filtrar) viven en una **micro-toolbar pegada al listado** especificada en el próximo requirement, donde tienen contexto inmediato con la lista sobre la que operan. El encabezado se reserva para lo que es de toda la pantalla: registrar y lo que espera una acción de la persona. La pantalla no tiene selector de mes: el período se elige con las fechas Desde/Hasta del panel de filtros (ver «El módulo global de movimientos permite búsqueda y filtros sobre todo el historial»).
+
+#### Scenario: En desktop-web el encabezado pelado no ofrece acceso para registrar (gap conocido)
+
+El gap quedó cerrado: el encabezado de escritorio ofrece «Registrar movimiento».
+
+- **WHEN** el usuario abre `/activity` en escritorio sin vencimientos por revisar
+- **THEN** el encabezado muestra "Actividad" como h1 (~24px font-semibold) y, a la derecha, el botón «Registrar movimiento»
+- **AND** no aparece ningún subtítulo ni link a Recurrencias
+
+#### Scenario: Con vencimientos, el botón aparece a la izquierda de «Registrar movimiento»
+
+- **WHEN** el usuario abre `/activity` en escritorio y tiene vencimientos por revisar
+- **THEN** el botón de vencimientos aparece a la izquierda de «Registrar movimiento»
+- **AND** «Registrar movimiento» queda en el mismo lugar que cuando no hay vencimientos
 
 #### Scenario: El encabezado muestra solo el título
 
-- **WHEN** el usuario abre `/activity`
-- **THEN** el encabezado muestra "Actividad" como h1 (~24px font-semibold)
-- **AND** NO aparece debajo ningún subtítulo, link, ni botón
+- **WHEN** el usuario abre Actividad en la app nativa o en la web a ancho de teléfono, sin vencimientos por revisar
+- **THEN** el header muestra solo el título "Actividad"
+- **AND** con vencimientos por revisar, suma únicamente el botón de vencimientos
+- **AND** el alta se ofrece desde el FAB, no desde el header
 
 #### Scenario: El encabezado no lleva navegación por mes
 
@@ -361,21 +380,13 @@ Razón: las acciones del listado (buscar, ver recurrencias, filtrar) viven en un
 - **THEN** no aparece ningún display grande del mes ni botones `‹ ›` para navegar mes
 - **AND** el período se elige con las fechas Desde/Hasta del panel de filtros
 
-#### Scenario: En desktop-web el encabezado pelado no ofrece acceso para registrar (gap conocido)
-
-- **WHEN** un usuario web en viewport `≥sm` abre `/activity`
-- **THEN** el encabezado pelado NO contiene CTA de registrar
-- **AND** el FAB tampoco se renderiza en ese viewport
-- **AND** el acceso para registrar en ese viewport se cumple desde el header del dashboard o desde el `RegisterMovementButton` propio de la pantalla
-- **AND** restaurar un CTA en este encabezado pelado para desktop-web es follow-up explícito fuera de alcance
-
 ### Requirement: Las acciones del listado viven en una micro-toolbar de íconos circulares
 
-El sistema SHALL renderizar las acciones de operación del listado (buscar, ver recurrencias, mostrar u ocultar compartidos, abrir filtros) como una **micro-toolbar de íconos circulares** alineada a la derecha, ubicada arriba del listado y debajo de los avisos. La barra SHALL ser la misma en web y en la app nativa. Inspirada en el patrón v2 (`MovimientosTopBar`), pero desacoplada del bloque del header. En el **detalle de una cuenta** la misma toolbar SHALL ocupar la fila del título «Movimientos» y NO SHALL incluir el ícono de Recurrencias —lleva al listado general de recurrencias, que no tiene que ver con la cuenta en pantalla— ni el de compartidos, así que ahí muestra dos íconos: Search y Filtros. La app nativa SHALL usar el mismo botón de ícono (`ToolbarIconButton`) en la tab Actividad y en el detalle de cuenta.
+El sistema SHALL renderizar las acciones de operación del listado (buscar, ver recurrencias, mostrar u ocultar compartidos, abrir filtros) como una **micro-toolbar** ubicada arriba del listado y debajo de los avisos. En **Actividad**, la búsqueda SHALL ser un **campo siempre visible** que ocupa el ancho que dejan libre los tres botones de ícono, alineados a la derecha; en el **detalle de una cuenta**, donde el lado izquierdo de la fila lo ocupa el título, la búsqueda SHALL seguir siendo un botón de ícono que se despliega. La barra SHALL ser la misma en web y en la app nativa. Inspirada en el patrón v2 (`MovimientosTopBar`), pero desacoplada del bloque del header. En el **detalle de una cuenta** la misma toolbar SHALL ocupar la fila del título «Movimientos» y NO SHALL incluir el ícono de Recurrencias —lleva al listado general de recurrencias, que no tiene que ver con la cuenta en pantalla— ni el de compartidos, así que ahí muestra dos íconos: Search y Filtros. La app nativa SHALL usar el mismo botón de ícono (`ToolbarIconButton`) en la tab Actividad y en el detalle de cuenta.
 
-Cada botón SHALL ser un cuadrado redondeado de 36×36px con border sutil (`border-border`, `bg-card`), texto/ícono `text-text-muted` con hover `text-text`. Sin label visible — solo el ícono Lucide y un `aria-label` para accesibilidad. Los cuatro botones, en orden de izquierda a derecha:
+Cada botón SHALL ser un cuadrado redondeado de 36×36px con border sutil (`border-border`, `bg-card`), texto/ícono `text-text-muted` con hover `text-text`. Sin label visible — solo el ícono Lucide y un `aria-label` para accesibilidad. El campo de búsqueda de Actividad SHALL usar el mismo borde, fondo y radio que los botones. Los accesos, en orden de izquierda a derecha:
 
-1. **Search** (ícono `Search`): click activa el modo de búsqueda — el botón se transforma en un **input expansible** que ocupa todo el ancho, con un botón "Cancelar" al lado. El input dispara la búsqueda con debounce de 300ms, idéntico al patrón v2. Pulsar Cancelar (o limpiar el texto) vuelve al estado de cuatro íconos.
+1. **Búsqueda.** En Actividad: un campo con el ícono `Search` y el placeholder del catálogo, siempre a la vista, con un control para limpiar el texto cuando hay algo escrito. En el detalle de cuenta: el ícono `Search`, que al tocarlo se transforma en un **input expansible** que ocupa todo el ancho, con un botón "Cancelar" al lado; pulsar Cancelar (o limpiar el texto) vuelve a los íconos. En los dos casos el input dispara la búsqueda con debounce de 300ms, idéntico al patrón v2.
 2. **Recurrencias** (ícono `Repeat`): link directo a `/activity/recurring`.
 3. **Mostrar/ocultar compartidos** (ícono `Users`): alterna la preferencia normada en «El listado global permite mostrar u ocultar los movimientos compartidos»; se ve activo cuando los compartidos están ocultos.
 4. **Filtros** (ícono `SlidersHorizontal`): abre el panel de filtros como **sheet desde la derecha** (overlay + panel ~440px). Cuando hay filtros de contenido activos, SHALL mostrar un badge navy circular con el conteo, posicionado absoluto en la esquina superior derecha del ícono.
@@ -389,22 +400,30 @@ El panel de filtros SHALL trabajar sobre un **borrador**, igual en web y en nati
 
 #### Scenario: La toolbar muestra cuatro íconos circulares cuando no hay búsqueda activa
 
-- **WHEN** el usuario abre `/activity` sin término de búsqueda en la URL
-- **THEN** la toolbar muestra cuatro íconos: Search, Repeat (Recurrencias), Users (Mostrar/ocultar compartidos), SlidersHorizontal (Filtros)
-- **AND** cada uno es un cuadrado redondeado de 36px con border sutil y solo ícono
+En Actividad, el primero de los cuatro accesos es el campo de búsqueda, no un ícono.
+
+- **WHEN** el usuario abre Actividad, en web o en la app nativa
+- **THEN** la barra muestra un campo de búsqueda y, a su derecha, tres íconos: Repeat (Recurrencias), Users (Mostrar/ocultar compartidos) y SlidersHorizontal (Filtros)
+- **AND** cada ícono es un cuadrado redondeado de 36px con border sutil y solo ícono
+- **AND** no hay que tocar nada para empezar a escribir una búsqueda
+
+#### Scenario: Escribir en el campo filtra con debounce
+
+- **WHEN** el usuario escribe «coto» en el campo de búsqueda de Actividad
+- **THEN** la búsqueda se aplica 300ms después de la última tecla
+- **AND** aparece un control para limpiar el texto, que al tocarlo vacía el campo y quita la búsqueda
 
 #### Scenario: El ícono Search expande a un input full-width
 
-- **WHEN** el usuario hace click en el ícono Search
-- **THEN** la toolbar se transforma: el input de búsqueda toma el ancho completo y un botón "Cancelar" aparece al lado
+- **WHEN** el usuario toca el ícono Search en el detalle de una cuenta
+- **THEN** la fila se transforma: el input de búsqueda toma el ancho completo y un botón "Cancelar" aparece al lado
 - **AND** el input recibe el foco automáticamente
-- **AND** la búsqueda se aplica con debounce de 300ms a la URL
 
 #### Scenario: Cancelar la búsqueda vuelve al estado de cuatro íconos
 
-- **WHEN** el usuario presiona "Cancelar" en el modo búsqueda
-- **THEN** la toolbar vuelve a mostrar los cuatro íconos
-- **AND** el término de búsqueda se borra de la URL si había alguno
+- **WHEN** el usuario presiona "Cancelar" en el modo búsqueda del detalle de una cuenta
+- **THEN** la fila vuelve a mostrar sus íconos (Search y Filtros)
+- **AND** el término de búsqueda se borra
 
 #### Scenario: El ícono Recurrencias linkea a la página de gestión
 
@@ -1125,11 +1144,11 @@ Un día deshabilitado SHALL verse y NO SHALL poder elegirse: el calendario no SH
 
 La pestaña primaria **Actividad** de la app mobile SHALL renderizar el feed global de movimientos del usuario —todo el historial cuando no hay filtros; acotado por las fechas Desde/Hasta y **por filtros** cuando los hay—, como thin consumer del read compartido `getGlobalMovementsPage` de `@grana/transactions`.
 
-La pantalla SHALL mostrar, desde el primer frame, el chrome siempre visible: el `PageHeader` nativo (navy) con el título de la sección, sin acciones. NO SHALL haber selector de mes ni período por defecto: al entrar sin parámetros, las fechas **Desde/Hasta** de la hoja de filtros están vacías y el feed muestra todo el historial, del más nuevo al más viejo; si la dirección trae un mes, ese mes completa Desde/Hasta. Cambiar las fechas SHALL recargar el feed y volverlo a su primera página.
+La pantalla SHALL mostrar, desde el primer frame, el chrome siempre visible: el `PageHeader` nativo (navy) con el título de la sección y, como única acción, el botón de vencimientos por revisar cuando corresponde (ver «Los vencimientos por revisar viven en una pantalla propia, anunciada por un aviso» en la spec `recurring-occurrences`). NO SHALL haber selector de mes ni período por defecto: al entrar sin parámetros, las fechas **Desde/Hasta** de la hoja de filtros están vacías y el feed muestra todo el historial, del más nuevo al más viejo; si la dirección trae un mes, ese mes completa Desde/Hasta. Cambiar las fechas SHALL recargar el feed y volverlo a su primera página.
 
-La lista SHALL reusar los primitivos nativos `MovementList` / `MovementRow` (`apps/mobile/components/movements/`), renderizando las filas del feed agrupadas por fecha. Las fechas del feed SHALL ser **independientes** del mes del dashboard (cambiar uno no mueve el otro).
+La lista SHALL reusar los primitivos nativos `MovementList` / `MovementRow` (`apps/mobile/components/movements/`), renderizando las filas del feed agrupadas por fecha, con una card por día (ver «El listado de Actividad muestra una card por día»). Las fechas del feed SHALL ser **independientes** del mes del dashboard (cambiar uno no mueve el otro).
 
-**Barra de filtros.** La pantalla SHALL ofrecer, debajo de los avisos (sugerencia de recurrencia, vencimientos por revisar, reintegros a confirmar), la misma barra que la web: **búsqueda de texto libre** (input inline que se despliega desde un botón de ícono), **Recurrencias**, **Mostrar/ocultar compartidos** y la **hoja de filtros** (`MovementFiltersSheet`) con fechas Desde/Hasta, tipo, cuenta, categoría, subcategoría, moneda y rango de monto; debajo, los **chips de filtro activos removibles**. Los accesos SHALL ser botones de ícono de 36px alineados a la derecha (`ToolbarIconButton`), los mismos que la web dibuja sobre su listado. El botón que abre la hoja SHALL mostrar el conteo de filtros activos; ese conteo **incluye las fechas** y **excluye la búsqueda**, que tiene su propio control. El **filtro de cuenta** SHALL ofrecerse sólo cuando hay dos o más cuentas que desambiguar.
+**Barra de filtros.** La pantalla SHALL ofrecer, debajo de los avisos (sugerencia de recurrencia, reintegros a confirmar), la misma barra que la web: **búsqueda de texto libre** (campo siempre visible, que ocupa el ancho que dejan los botones), **Recurrencias**, **Mostrar/ocultar compartidos** y la **hoja de filtros** (`MovementFiltersSheet`) con fechas Desde/Hasta, tipo, cuenta, categoría, subcategoría, moneda y rango de monto; debajo, los **chips de filtro activos removibles**. Los otros tres accesos SHALL ser botones de ícono de 36px alineados a la derecha (`ToolbarIconButton`), los mismos que la web dibuja sobre su listado. El botón que abre la hoja SHALL mostrar el conteo de filtros activos; ese conteo **incluye las fechas** y **excluye la búsqueda**, que tiene su propio control. El **filtro de cuenta** SHALL ofrecerse sólo cuando hay dos o más cuentas que desambiguar.
 
 **Los filtros SHALL resolverse en la base, no en memoria.** El estado de filtros SHALL proyectarse al contrato `MovementFilters` y viajar a la RPC `get_movements_page`; la pantalla NO SHALL filtrar las filas ya recibidas. La razón es de corrección, no de performance: el feed pagina, de modo que un filtro aplicado sobre las páginas cargadas devolvería las coincidencias **de esas páginas** en vez de las de todo el conjunto, y `hasMore` dejaría de describir el conjunto que el usuario está viendo. Esta es la diferencia de diseño con el toolbar del detalle de cuenta, que sí filtra en memoria porque tiene el historial completo de la cuenta cargado (ver la spec de `accounts`); las dos superficies comparten la hoja de filtros, no la forma de aplicarlos.
 
@@ -1148,7 +1167,7 @@ Cuando la lista queda vacía, la pantalla SHALL mostrar un empty-state con **dos
 
 NO SHALL existir una variante de "mes vacío". Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`, sin agregar keys nuevas.
 
-Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/activity/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El `QuickAddFab` está **habilitado** (alta de movimiento, ver su requirement). El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. Los **bloques de pendientes** (recurrencias y reintegros) SÍ se renderizan sobre la lista, cada uno especificado en su propio requirement.
+Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/activity/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El `QuickAddFab` está **habilitado** (alta de movimiento, ver su requirement). El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. El **bloque de reintegros a confirmar** SÍ se renderiza sobre la lista; los **vencimientos por revisar** se anuncian con el botón del header, no sobre la lista. Cada uno está especificado en su propio requirement.
 
 El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS path que web (sin cambios de datos, API ni RLS).
 
@@ -1241,3 +1260,43 @@ El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS pat
 - **WHEN** el usuario toca una fila del feed de Actividad
 - **THEN** navega al detalle `/activity/[txId]` de ese movimiento, pasando el contexto de origen (`?from=…`) para resolver el back
 - **AND** el feed no renderiza breakdown por categoría
+
+---
+
+### Requirement: El listado de Actividad muestra una card por día
+
+En Actividad, web y app nativa, el listado SHALL presentar **cada día como su propia card**: el rótulo del día («Hoy», «Ayer», «Viernes, 13 de noviembre») va **arriba y afuera** de la card, y adentro van las filas de ese día. Las cards de días consecutivos SHALL separarse por un espacio vertical. La card SHALL componer el primitivo `Card` de cada plataforma, con su borde, fondo y radio actuales; el rótulo del día SHALL conservar el estilo actual. Las filas NO SHALL cambiar.
+
+Con el scroll infinito, las filas de una página nueva que pertenecen a un día ya mostrado SHALL sumarse a la card de ese día, no abrir una card nueva para el mismo día. El esqueleto de la página siguiente SHALL mostrarse después de la última card, con la misma forma que un día del esqueleto inicial: la barra en el lugar del rótulo y, debajo, una card con filas grises.
+
+Esta presentación es **de Actividad**. El detalle de una cuenta y el resumen de una tarjeta, que ya muestran su lista dentro de una tarjeta propia, SHALL seguir con una sola superficie y los días separados por su rótulo, sin cards anidadas.
+
+Los estados vacíos (sin movimientos, sin resultados) NO cambian. El esqueleto de la carga inicial SHALL tener la misma forma que el listado cargado: por cada día, el lugar del rótulo arriba y afuera, y debajo una card con las filas. Así, al terminar la carga, no aparece de golpe una fecha que el esqueleto no tenía.
+
+#### Scenario: Tres días, tres cards
+
+- **WHEN** el usuario abre Actividad y tiene movimientos de hoy, de ayer y del lunes 9
+- **THEN** ve tres cards, cada una con el rótulo de su día arriba: «Hoy», «Ayer» y «Lunes, 9 de diciembre»
+- **AND** cada card contiene solo las filas de su día
+
+#### Scenario: Una página nueva continúa el día que quedó abierto
+
+- **WHEN** la última card visible es la del 2 de diciembre y la página siguiente trae más movimientos del 2 de diciembre
+- **THEN** esas filas se agregan a la card del 2 de diciembre
+- **AND** no aparece una segunda card con el mismo rótulo
+
+#### Scenario: El esqueleto ya muestra el lugar de la fecha
+
+- **WHEN** el usuario abre Actividad y el listado todavía está cargando, en web o en la app nativa
+- **THEN** cada bloque del esqueleto muestra arriba una barra en el lugar del rótulo del día y, debajo, una card con filas grises
+- **AND** al terminar la carga, la fecha ocupa el lugar de esa barra y las filas el de las grises
+
+#### Scenario: El esqueleto de la página siguiente también muestra el lugar de la fecha
+
+- **WHEN** el usuario baja hasta el final de lo cargado y la página siguiente todavía está cargando, en web o en la app nativa
+- **THEN** después de la última card aparece una barra en el lugar del rótulo del día y, debajo, una card con filas grises
+
+#### Scenario: El detalle de cuenta no anida cards
+
+- **WHEN** el usuario abre el detalle de una cuenta con movimientos de varios días
+- **THEN** la lista sigue en una sola superficie, con los días separados por su rótulo
