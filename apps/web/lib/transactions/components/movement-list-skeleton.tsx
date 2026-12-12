@@ -4,6 +4,8 @@
 // Used as the Suspense fallback in `/activity` page.tsx and other ledger
 // hosts; never imported directly by users.
 
+import { useTranslations } from 'next-intl'
+
 const SkeletonRow = () => (
   <div className="grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3">
     <div className="flex min-w-0 items-center gap-2.5">
@@ -45,12 +47,15 @@ export const MovementListSkeleton = () => (
 // reads as the same list growing — not as a second list. No day header: the
 // next page may well continue the day already on screen. A few rows suffice:
 // the page is asked before the end of the list is reached.
-export const MovementListSkeletonRows = ({ rows = 5 }: { rows?: number }) => (
-  <div className="flex flex-col" aria-busy="true" aria-label="Cargando más movimientos">
-    {Array.from({ length: rows }).map((_, i) => (
-      <div key={i} className="border-t border-border-soft">
-        <SkeletonRow />
-      </div>
-    ))}
-  </div>
-)
+export const MovementListSkeletonRows = ({ rows = 5 }: { rows?: number }) => {
+  const t = useTranslations('transactions')
+  return (
+    <div className="flex flex-col" aria-busy="true" aria-label={t('route.feed_loading')}>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="border-t border-border-soft">
+          <SkeletonRow />
+        </div>
+      ))}
+    </div>
+  )
+}
