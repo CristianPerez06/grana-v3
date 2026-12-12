@@ -37,7 +37,7 @@ export function revalidateAfterMovementMutation(): void {
  * NOT create a movement on its own (e.g. skip an instance).
  *
  * Affected routes:
- *   /activity             — pending block + top suggestion
+ *   /activity             — «Por revisar» (vencimientos + top suggestion)
  *   /activity/recurring   — rule list (and per-rule detail)
  *   /dashboard                — top suggestion is also surfaced here in some shells
  */
@@ -51,7 +51,7 @@ export function revalidateAfterRecurrenceMutation(): void {
  * cancel pending).
  *
  * Affected routes:
- *   /activity — pending block + list (the reimbursement row state changes)
+ *   /activity — «Por revisar» + list (the reimbursement row state changes)
  *   /accounts     — balance + per-account movement view
  *   /cards        — card period movements (when the reimbursement targets a card)
  *   /dashboard    — hero + breakdowns when the refund lands in the displayed month
@@ -68,9 +68,9 @@ export function revalidateAfterReimbursementMutation(): void {
  * suggestion as a new rule / dismiss).
  *
  * Affected routes:
- *   /activity             — top suggestion banner
+ *   /activity             — the suggestion section of «Por revisar»
  *   /activity/recurring   — accepting a suggestion creates a new rule
- *   /dashboard                — top suggestion appears on the dashboard too
+ *   /dashboard                — its «Por revisar» button reads the suggestion
  */
 export function revalidateAfterSuggestionMutation(): void {
   revalidatePath('/activity', 'layout')

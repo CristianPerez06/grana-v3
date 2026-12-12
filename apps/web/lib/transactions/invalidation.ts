@@ -95,7 +95,8 @@ export function invalidateAfterRecurrenceInstanceMutation(
 export function invalidateAfterReimbursementMutation(qc: QueryClient): void {
   // Confirming a reimbursement marks the existing expense as received (state
   // flips on the row); cancelling just removes it from the pending list.
-  // Both change the list rendering, the pending block, and breakdowns when
+  // Both change the list rendering, «Por revisar» and its header button, and
+  // breakdowns when
   // the affected month is currently visible. Account balances also change.
   qc.invalidateQueries({ queryKey: ['transactions', 'pending-reimbursements'] })
   qc.invalidateQueries({ queryKey: ['transactions', 'page'] })

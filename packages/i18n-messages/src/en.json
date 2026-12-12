@@ -1769,9 +1769,6 @@
       "fx_rate_not_allowed": "An FX rate is not applicable to this transaction."
     },
     "pending": {
-      "title": "Occurrences to review",
-      "count": "{count} to review",
-      "close_notice": "Close notice",
       "edit_aria": "Edit before confirming",
       "cancel_edit_aria": "Cancel editing",
       "amount_changes_rule": "For this occurrence only: the rule keeps its amount.",
@@ -1787,7 +1784,6 @@
       "confirmed_success": "Transaction confirmed.",
       "skipped_success": "Transaction skipped.",
       "subtitle": "We do not know yet whether you paid them",
-      "all_clear": "You have no occurrences to review.",
       "overdue": "{count, plural, one {Overdue by # day} other {Overdue by # days}}",
       "due_today": "Due today",
       "due_in": "{count, plural, one {Due in # day} other {Due in # days}}",
@@ -1796,10 +1792,36 @@
         "income": "On registering: an income of {amount} on {date} into {account}",
         "transfer": "On registering: a transfer of {amount} on {date}, from {account} to {destination}"
       },
-      "rebuilding": "We are still recovering earlier due dates; this list may grow.",
-      "alert": "{count, plural, one {# occurrence to review} other {# occurrences to review}}",
+      "rebuilding": "We are still recovering earlier due dates; this list may grow."
+    },
+    "review_inbox": {
+      "title": "To review",
+      "subtitle": "What is waiting for your answer",
+      "count": "{count} to review",
+      "failed": "Couldn't read",
+      "aria": {
+        "both": "{total} to review: {instances, plural, one {# occurrence} other {# occurrences}} and {reimbursements, plural, one {# reimbursement} other {# reimbursements}}",
+        "instances": "{total} to review: {instances, plural, one {# occurrence} other {# occurrences}}",
+        "reimbursements": "{total} to review: {reimbursements, plural, one {# reimbursement} other {# reimbursements}}",
+        "suggestion": "1 suggestion to review",
+        "failed": "Couldn't read what you have to review"
+      },
+      "sections": {
+        "instances": "Occurrences",
+        "reimbursements": "Reimbursements to confirm",
+        "suggestions": "Suggestions"
+      },
+      "suggestions_more": "and {count} more",
       "all_clear_title": "All caught up",
-      "back": "Back"
+      "all_clear": "You have no occurrences or reimbursements waiting for an answer.",
+      "back": "Back",
+      "close_notice": "Dismiss notice",
+      "reimbursements_failed_title": "We couldn't read your reimbursements to confirm",
+      "reimbursements_failed_body": "We don't know whether any are waiting. Try again.",
+      "retry": "Retry",
+      "suggestion_created": "We created the recurrence.",
+      "suggestion_dismissed": "We dismissed the suggestion.",
+      "view_rule": "View the rule"
     },
     "suggestion": {
       "title": "Looks like this is recurring",

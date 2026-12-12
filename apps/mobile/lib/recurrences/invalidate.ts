@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 
 // Cache invalidation for recurrence mutations — the mobile twin of web's
 // `revalidateAfterRecurrenceMutation`. Lifecycle changes (pause/resume/delete,
-// skip, accept/dismiss) shift the hub and the feed's pending block, both keyed
+// skip, accept/dismiss) shift the hub and «Por revisar» with its button, keyed
 // under `['recurrences']`. TanStack matches by prefix.
 export function invalidateAfterRecurrenceMutation(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: ['recurrences'] })

@@ -18,9 +18,9 @@ import { QUERY_KEYS } from '@/lib/transactions/query-keys'
  * open: `accounts`, `categories`, `household`. While any of the three is
  * pending the button is disabled; once they all resolve the button enables.
  *
- * Its actions are the review button (only when there is something to review —
- * it reserves no space, so its arrival moves nothing) and, from `md` up, the
- * CTA. Right-aligned, so «Registrar movimiento» keeps its place either way. The
+ * Its actions are the «Por revisar» button (only when there is something to
+ * review or a read failed — it reserves no space, so its arrival moves nothing)
+ * and, from `md` up, the CTA. Right-aligned, so «Registrar movimiento» keeps its place either way. The
  * recurrences hub is reached from the filters bar, not from here.
  *
  * The actual MovementDrawerProvider is mounted by `<MovementDrawerLoader>`
@@ -50,7 +50,7 @@ export function TransactionsHeader() {
       title={t('title')}
       actions={
         <div className="flex items-center gap-2">
-          <ReviewPendingButton />
+          <ReviewPendingButton origin="transactions" />
           <RegisterMovementButton disabled={!drawerReady} />
         </div>
       }

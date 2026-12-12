@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Por revisar — estados del botón y del aviso</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  table { border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 18px; overflow: hidden; margin: 0 auto; max-width: 1180px; width: 100%; }
+  th, td { padding: 14px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); background: var(--page); }
+  td.case { font-weight: 700; width: 260px; }
+  td.case small { display: block; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+  .navy { background: var(--navy); padding: 14px; border-radius: 12px; display: inline-flex; }
+  .empty { color: var(--text-soft); font-style: italic; }
+  .alert { max-width: 340px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+</svg>
+
+<div class="canvas">
+  <header>
+    <h1>Estados del botón y del aviso</h1>
+    <p class="lede">Qué cuenta y de qué color se ve, según lo que haya pendiente. Regla: <b>el número suma vencimientos + reintegros</b>; <b>dorado solo si algún vencimiento ya llegó a su fecha</b>; las sugerencias nunca suman. Es el mismo botón en las tres pantallas. Mientras se lee, no aparece.</p>
+  </header>
+
+  <table>
+    <tr><th>Qué hay pendiente</th><th>Escritorio</th><th>Celular (header azul)</th><th>Nombre accesible</th></tr>
+    <tr><td class="case">2 vencimientos (1 ya llegó) + 1 reintegro</td>
+      <td><span class="rv due"><svg><use href="#i-clock"/></svg>3 por revisar</span></td>
+      <td><span class="navy"><span class="rv-n due"><svg><use href="#i-clock"/></svg><span class="count">3</span></span></span></td>
+      <td>«3 por revisar: 2 vencimientos y 1 reintegro»</td></tr>
+    <tr><td class="case">1 vencimiento futuro + 1 reintegro<small>nada llegó todavía</small></td>
+      <td><span class="rv"><svg><use href="#i-clock"/></svg>2 por revisar</span></td>
+      <td><span class="navy"><span class="rv-n"><svg><use href="#i-clock"/></svg><span class="count">2</span></span></span></td>
+      <td>«2 por revisar: 1 vencimiento y 1 reintegro»</td></tr>
+    <tr><td class="case">Solo reintegros (2)</td>
+      <td><span class="rv"><svg><use href="#i-clock"/></svg>2 por revisar</span></td>
+      <td><span class="navy"><span class="rv-n"><svg><use href="#i-clock"/></svg><span class="count">2</span></span></span></td>
+      <td>«2 por revisar: 2 reintegros»</td></tr>
+    <tr><td class="case">Solo una sugerencia</td>
+      <td><span class="rv icon"><svg><use href="#i-clock"/></svg></span></td>
+      <td><span class="navy"><span class="rv-n quiet"><svg><use href="#i-clock"/></svg></span></span></td>
+      <td>«1 sugerencia para revisar»</td></tr>
+    <tr><td class="case">La lectura falló<small>sin datos anteriores</small></td>
+      <td><span class="rv err"><svg><use href="#i-clock"/></svg>No se pudo leer</span></td>
+      <td><span class="navy"><span class="rv-n err"><svg><use href="#i-clock"/></svg><span class="count">!</span></span></span></td>
+      <td>«No se pudo leer lo pendiente». Al tocarlo, la pantalla lo explica y ofrece reintentar.</td></tr>
+    <tr><td class="case">Nada pendiente, o todavía cargando</td>
+      <td class="empty">no aparece ni reserva lugar</td><td class="empty">no aparece ni reserva lugar</td><td class="empty">—</td></tr>
+  </table>
+  <p class="lede" style="max-width:1180px;margin:18px auto 0">Es el mismo botón en Actividad, Inicio y el hub de recurrencias. En escritorio va a la izquierda de la acción principal de cada pantalla («Registrar movimiento», «Nueva recurrencia»).</p>
+</div>
+</body>
+</html>

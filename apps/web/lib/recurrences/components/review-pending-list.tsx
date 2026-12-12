@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, ChevronDown, Link2, Pencil, Repeat, Users, X } from 'lucide-react'
@@ -44,8 +43,12 @@ type Props = {
   accounts?: MovementFormAccount[]
   /** Current available balance per account+currency, for the soft warning. */
   availableByAccount?: Record<string, Record<'ARS' | 'USD', number>>
-  /** Where «Volver» leads once the list is empty — the surface the user came from. */
-  backHref: string
+  /**
+   * Called with the success copy after a row is resolved. The «Por revisar»
+   * screen owns the notice: one for all its sections, and a notice in the row
+   * would unmount with it.
+   */
+  onResolved: (message: string) => void
 }
 
 
@@ -58,19 +61,19 @@ const WILL_CREATE_KEY = {
 } as const
 
 /**
- * The rows of «Vencimientos por revisar», on their own screen.
+ * The rows of the «Vencimientos» section of «Por revisar».
  *
  * This used to be a collapsible block mounted on the dashboard, Movimientos and
- * the hub. With many occurrences it took half of each of those screens, so they
- * now show a one-line alert (`ReviewPendingAlert`) and the rows live here, with
- * nothing to fold. The per-rule «trabada» lines went with it: the list already
- * shows every occurrence with its own urgency.
+ * the hub. With many occurrences it took half of each of those screens, so the
+ * rows live on their own screen, with nothing to fold, announced by the header's
+ * «Por revisar» button. The per-rule «trabada» lines went with it: the list
+ * already shows every occurrence with its own urgency.
  */
 export const PendingRecurrencesList = ({
   pending,
   accounts,
   availableByAccount,
-  backHref,
+  onResolved,
 }: Props) => {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -100,7 +103,6 @@ export const PendingRecurrencesList = ({
   }
   const [activeId, setActiveId] = useState<string | null>(null)
   const [errorByInstance, setErrorByInstance] = useState<Record<string, string>>({})
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   // Whether the materialization still owes occurrences. Said ONCE for the
   // screen: `remaining` is one number for the whole run and the generator only
   // looks at active rules, so it identifies no rule.
@@ -217,7 +219,7 @@ export const PendingRecurrencesList = ({
       }
       setActiveId(null)
       setEditingId(null)
-      setSuccessMessage(t('pending.confirmed_success'))
+      onResolved(t('pending.confirmed_success'))
       invalidateAfterRecurrenceInstanceMutation(queryClient, { confirmed: true })
       router.refresh()
     })
@@ -237,7 +239,7 @@ export const PendingRecurrencesList = ({
         return
       }
       setActiveId(null)
-      setSuccessMessage(t('pending.skipped_success'))
+      onResolved(t('pending.skipped_success'))
       invalidateAfterRecurrenceInstanceMutation(queryClient, { confirmed: false })
       router.refresh()
     })
@@ -249,7 +251,7 @@ export const PendingRecurrencesList = ({
   const handleLinked = (instance: PendingRecurrenceInstance) => {
     setErrorByInstance((prev) => ({ ...prev, [instance.id]: '' }))
     setEditingId(null)
-    setSuccessMessage(t('link.linked_success'))
+    onResolved(t('link.linked_success'))
     invalidateAfterRecurrenceInstanceMutation(queryClient, { confirmed: true })
     router.refresh()
   }
@@ -284,52 +286,13 @@ export const PendingRecurrencesList = ({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {successMessage && (
-        <div className="flex items-center justify-between gap-2 rounded-[12px] border border-emerald/30 bg-[var(--emerald-soft)] px-3 py-2 text-sm font-medium text-emerald-deep">
-          <span className="flex items-center gap-2">
-            <Check className="size-4" aria-hidden />
-            {successMessage}
-          </span>
-          <button
-            type="button"
-            onClick={() => setSuccessMessage(null)}
-            className="text-emerald-deep/70 hover:text-emerald-deep"
-            aria-label={t('pending.close_notice')}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
-      {/* ONCE, for the whole screen, and attributed to no rule. */}
+    <div className="flex flex-col gap-3">
+      {/* ONCE, for the whole section, and attributed to no rule. */}
       {stillRebuilding && pending.length > 0 && (
         <p className="text-[12px] font-medium text-text-muted">{t('pending.rebuilding')}</p>
       )}
 
       <Card className="overflow-hidden">
-      {pending.length === 0 ? (
-        // NOT an empty screen and NOT a redirect: resolving the last one leaves
-        // the success notice above and says the user is caught up, with the way
-        // back in reach.
-        <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center">
-          <span className="flex size-[52px] items-center justify-center rounded-full bg-[var(--emerald-soft)] text-emerald-deep">
-            <Check className="size-[26px]" aria-hidden />
-          </span>
-          <h2 className="text-[17px] font-extrabold text-text">{t('pending.all_clear_title')}</h2>
-          <p className="text-sm text-text-muted">{t('pending.all_clear')}</p>
-          <Button asChild variant="secondary" size="sm" className="mt-1.5">
-            <Link href={backHref}>{t('pending.back')}</Link>
-          </Button>
-        </div>
-      ) : (
-      <>
-      <div className="flex items-center justify-between border-b px-4 py-3.5 sm:px-6" style={{ borderColor: 'var(--border-soft)' }}>
-        <h2 className="text-[15px] font-extrabold text-text">{t('pending.title')}</h2>
-        <span className="shrink-0 rounded-full bg-warning-bg px-2.5 py-1 text-[12px] font-bold text-warning-deep">
-          {t('pending.count', { count: pending.length })}
-        </span>
-      </div>
       <ul className="flex flex-col">
         {pending.map((instance) => {
           const amount = Number(instance.amount)
@@ -735,8 +698,6 @@ export const PendingRecurrencesList = ({
           )
         })}
       </ul>
-      </>
-      )}
       </Card>
     </div>
   )

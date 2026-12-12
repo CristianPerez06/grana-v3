@@ -7,6 +7,7 @@ import { colors } from '../../lib/colors'
 import { useLocale, useT } from '../../lib/locale-context'
 import { useProfileFirstName } from '../../lib/dashboard/queries'
 import { useHeaderEdges } from '../../lib/top-inset'
+import { ReviewPendingButton } from '../recurrences/ReviewPendingButton'
 import { useDashboardMonth } from './DashboardMonthContext'
 import { FittingText } from './FittingText'
 import { MonthSheet } from './MonthSheet'
@@ -43,7 +44,16 @@ export const DashboardHeader = ({ todayISO }: Props) => {
             date's row and took ~190px of a ~310px line, which is why the date
             truncated. The selector is now the date line itself; the eye toggle
             moved to the balance card, where the amounts it masks begin. */}
-        <Text className="text-2xl font-semibold text-white">{greeting}</Text>
+        {/* «Por revisar» sits right of the greeting, on the navy band, as on
+            web below `md`. It never waits for the profile query: what is
+            pending does not depend on the person's name. The greeting gives way
+            to it, one line, truncated. */}
+        <View className="flex-row items-center gap-3">
+          <Text numberOfLines={1} className="min-w-0 flex-1 text-2xl font-semibold text-white">
+            {greeting}
+          </Text>
+          <ReviewPendingButton origin="dashboard" />
+        </View>
 
         <View className="mt-1 flex-row items-center gap-2">
           {/* THE LENS — not a label beside a control, the control itself. The

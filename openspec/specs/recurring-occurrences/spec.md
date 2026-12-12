@@ -961,189 +961,233 @@ ofrecer, no afirma que ya lo ofrezcan.
 - **WHEN** una regla mensual activa tiene su próximo vencimiento a treinta y cinco días de hoy
 - **THEN** el hub web y el hub nativo ofrecen registrarlo y vincularlo sobre esa misma fecha
 
-### Requirement: Los vencimientos por revisar viven en una pantalla propia, anunciada por un aviso
+### Requirement: Lo que espera una respuesta vive en la pantalla «Por revisar», anunciada por un botón
 
-El sistema SHALL mostrar las ocurrencias recurrentes sin resolver separadas del historial de
-movimientos, sin mezclarlas con las transacciones reales, en una **pantalla propia**: «Vencimientos
-por revisar». Las filas y sus acciones SHALL vivir **sólo** en esa pantalla.
+El sistema SHALL reunir en una **pantalla propia, «Por revisar»** (`/activity/review`), todo lo que
+espera una respuesta de la persona. La pantalla tiene tres secciones, siempre en este orden:
 
-**El aviso.** El inicio de la aplicación, Actividad y el hub de recurrencias SHALL mostrar, en lugar
-de las filas, un **aviso**. En el inicio y en el hub, el aviso SHALL ser **de una sola línea** que dice cuántas ocurrencias hay por revisar («N
-vencimientos por revisar») y que, al tocarlo, lleva a la pantalla propia. El aviso SHALL estar en el
-inicio porque ahí empieza la sesión: cuando los vencimientos vivían sólo en Actividad y en el hub, un
-usuario podía tenerlos sin revisar y no enterarse nunca. El aviso NO SHALL desplegar filas, NO SHALL
-ofrecer acciones sobre los vencimientos y NO SHALL nombrar reglas: todo eso está en la pantalla a la
-que lleva. Antes era un bloque con las filas adentro, y con muchas ocurrencias empujaba el resto de la
-pantalla fuera de la vista en cada visita.
+1. **Vencimientos**: las ocurrencias recurrentes sin resolver. Son lo que en el resto de las specs
+   se llama «Vencimientos por revisar»; ese nombre designa ahora esta sección.
+2. **Reintegros a confirmar**: los reintegros pendientes (ver la spec `reimbursements`).
+3. **Sugerencias**: la sugerencia de recurrencia (ver la spec `recurring-rules`).
 
-**En Actividad, el aviso es un botón del encabezado.** En Actividad, el aviso SHALL presentarse como
-un **botón en el encabezado de la pantalla**, no como una línea sobre el listado:
+Las filas de vencimientos y sus acciones SHALL vivir **sólo** en esta pantalla, sin mezclarse con
+las transacciones reales del historial. Una sección sin nada que mostrar NO SHALL renderizarse, ni
+siquiera su título. Nada se pliega: cada sección muestra todas sus filas.
 
-- en escritorio, a la izquierda de «Registrar movimiento», con el ícono de reloj y un rótulo corto con
-  la cantidad («2 por revisar»);
-- en el celular —la web a ancho de teléfono y la app nativa—, en el header azul, como ícono de reloj
+**El botón.** Actividad, el inicio de la aplicación y el hub de recurrencias SHALL mostrar el
+**mismo botón «Por revisar»** en su encabezado, y tocarlo SHALL abrir la pantalla. El botón es el
+único anuncio: ninguna de esas tres pantallas SHALL mostrar un aviso, un bloque o una línea sobre su
+contenido para anunciar lo pendiente. Antes el inicio y el hub tenían un aviso de una línea, y
+Actividad, bloques que aparecían tarde y empujaban la lista. Un solo botón, igual en las tres, hace
+que la respuesta a «¿tengo algo pendiente?» se lea igual en cualquier lado.
+
+- En escritorio, el botón SHALL ir a la izquierda de la acción principal del encabezado
+  («Registrar movimiento», «Nuevo movimiento», «Nueva recurrencia»), con el ícono de reloj y un
+  rótulo corto con la cantidad («3 por revisar»).
+- En el celular —la web a ancho de teléfono y la app nativa—, en el header azul, como ícono de reloj
   con la cantidad en una insignia.
 
-El botón SHALL tener como nombre accesible el texto completo del aviso («2 vencimientos por
-revisar»). **Mientras se lee, el botón NO SHALL mostrarse ni reservar lugar.** Como los botones del
-encabezado se alinean a la derecha, que el botón aparezca o no SHALL dejar quieto el resto de la
-pantalla: la barra de filtros y el listado empiezan siempre a la misma altura. La razón es que el
-aviso en línea dejaba un hueco mientras cargaba y, si no había nada, desaparecía y el listado saltaba
-hacia arriba justo cuando la persona empezaba a leer. Conteo, tono y destino son los de este
-requirement, con la forma de botón. La regla de lectura fallida tiene una excepción en Actividad,
-descrita en el párrafo siguiente.
+**El número** SHALL sumar las ocurrencias sin resolver —también las de fecha futura, como la que
+deja desvincular, porque están en la lista y se pueden resolver— **más** los reintegros pendientes.
+Las sugerencias NO SHALL sumar: son ideas de la app, y si encendieran el botón, el botón dejaría de
+significar «tenés plata esperando una respuesta».
 
-El conteo del aviso SHALL incluir **toda** ocurrencia sin resolver que la pantalla lista, también las
-de fecha futura —por ejemplo, la que deja desvincular—: están en la lista y se pueden resolver. El
-aviso SHALL presentarse **destacado** cuando al menos una de esas ocurrencias tiene fecha de hoy o
-anterior, y **neutro** cuando todas tienen fecha futura: lo que todavía no llegó no es atraso. Cuando
-no hay ninguna ocurrencia sin resolver, el aviso NO SHALL renderizarse ni ocupar lugar.
+El botón SHALL tener como nombre accesible el total y su desglose («3 por revisar: 2 vencimientos y
+1 reintegro»), omitiendo la parte que vale cero.
 
-**Una lectura fallida no es una lista vacía.** Si las ocurrencias sin resolver no se pudieron leer, el
-lugar del aviso SHALL mostrar que no se pudieron leer y SHALL ofrecer reintentar. NO SHALL ocultarse
-como si no hubiera nada por revisar. Esto vale para el inicio, el hub y la pantalla «Vencimientos
-por revisar».
+**El tono.** El botón SHALL presentarse **destacado** cuando al menos una ocurrencia sin resolver
+tiene fecha de hoy o anterior, y **neutro** en cualquier otro caso. Los reintegros NO SHALL
+destacarlo: un reintegro pendiente no tiene una fecha en la que debería haber llegado —sólo se
+conoce la del consumo—, así que no hay forma honesta de decir que está atrasado. Lo que todavía no
+llegó no es atraso.
 
-**La excepción es el botón de Actividad.** Cuando la lectura falla, el botón NO SHALL mostrarse, igual
-que cuando no hay nada por revisar, y Actividad NO SHALL mostrar ningún otro aviso de la falla. Un
-botón del encabezado no tiene lugar para explicar la falla ni para ofrecer reintentar, y Actividad
-existe para ver movimientos. La falla no queda escondida: el inicio, que es donde empieza la sesión, y
-la pantalla de revisión siguen informándola. Si una lectura anterior ya había traído ocurrencias y
-solo falla la actualización, el botón SHALL seguir mostrando lo que ya se había leído.
+**Sólo sugerencias.** Cuando no hay ocurrencias sin resolver ni reintegros pendientes pero sí una
+sugerencia, el botón SHALL mostrarse **como ícono solo**, sin cantidad, sin rótulo y sin tono, con el
+nombre accesible «1 sugerencia para revisar». Hay algo para mirar, pero nada urgente.
 
-**La pantalla.** La pantalla SHALL listar todas las ocurrencias sin resolver, sin plegar nada. Cada
-fila SHALL ofrecer las acciones que el requirement «Qué se puede hacer sobre un vencimiento depende de
-su estado, no de la pantalla» fija para un vencimiento existente y sin resolver: **Confirmar** —que es
-registrarlo: abre el formulario con importe, cuenta y fecha—, **«Ya lo tengo cargado»** —vincularlo a
-un movimiento ya cargado, con la misma lista de candidatos y la misma pregunta de conversión a
-compartido que el resto de la aplicación— y **Omitir**. La pantalla NO SHALL ofrecer además «Ya lo
-pagué»: sería la misma acción que Confirmar con otro nombre. Vincular desde la pantalla NO SHALL crear
-ningún movimiento ni mover ningún saldo, y SHALL sacar la fila de la lista.
+**Mientras se lee**, o cuando no hay nada pendiente ni sugerido, el botón NO SHALL mostrarse ni
+reservar lugar. Como las acciones del encabezado se alinean a la derecha, que el botón aparezca o
+no SHALL dejar quieto el resto de la pantalla.
+
+**Una lectura fallida no es una lista vacía.** Si las ocurrencias sin resolver o los reintegros
+pendientes no se pudieron leer y no hay una lectura anterior de los dos a la cual volver, el botón
+SHALL mostrarse en su **estado de falla**: en escritorio, el rótulo «No se pudo leer»; en el
+celular, la insignia «!». Esto vale en las tres pantallas. El botón NO SHALL ocultarse como si no
+hubiera nada por revisar, y NO SHALL mostrar un número que sólo cuente la parte que sí se leyó:
+sería un total que parece completo y no lo es. Si una lectura anterior ya había traído datos y sólo
+falla la actualización, el botón SHALL seguir mostrando lo que ya se había leído. La falla de la
+lectura de sugerencias NO SHALL afectar al botón: la sección de sugerencias simplemente no se
+muestra.
+
+Esto reemplaza la excepción anterior de Actividad, cuyo botón se ocultaba ante la falla porque el
+aviso del inicio la informaba. Ese aviso ya no existe, y ocultar el botón en las tres pantallas
+dejaría la falla escondida.
+
+**La pantalla ante una falla.** Si una sección no se pudo leer, la pantalla SHALL decirlo en el
+lugar de esa sección y SHALL ofrecer reintentar, mostrando igual las secciones que sí se leyeron.
+La sección de sugerencias es la excepción: si falla, no se muestra.
+
+**La sección Vencimientos.** Cada fila SHALL ofrecer las acciones que el requirement «Qué se puede
+hacer sobre un vencimiento depende de su estado, no de la pantalla» fija para un vencimiento
+existente y sin resolver: **Confirmar** —que es registrarlo: abre el formulario con importe, cuenta
+y fecha—, **«Ya lo tengo cargado»** —vincularlo a un movimiento ya cargado, con la misma lista de
+candidatos y la misma pregunta de conversión a compartido que el resto de la aplicación— y
+**Omitir**. La pantalla NO SHALL ofrecer además «Ya lo pagué»: sería la misma acción que Confirmar
+con otro nombre. Vincular desde la pantalla NO SHALL crear ningún movimiento ni mover ningún saldo,
+y SHALL sacar la fila de la lista.
 
 Cada fila SHALL indicar a qué vencimiento corresponde y su urgencia —vencido hace cuántos días, vence
 hoy o vence en cuántos días—, y SHALL explicitar qué va a ocurrir al resolverla —qué movimiento se
 crea, con qué fecha y en qué cuenta— antes de que el usuario confirme.
 
-La pantalla NO SHALL nombrar reglas «trabadas» ni agregar una línea por regla con ocurrencias
+La sección NO SHALL nombrar reglas «trabadas» ni agregar una línea por regla con ocurrencias
 acumuladas. Con muchas reglas atrasadas esas líneas se volvían un listado largo que repetía lo que la
-lista ya muestra: cada ocurrencia, con su urgencia. El atraso queda a la vista por el aviso destacado
+lista ya muestra: cada ocurrencia, con su urgencia. El atraso queda a la vista por el botón destacado
 y por la urgencia de cada fila.
 
 Cuando la materialización de vencimientos vencidos todavía tiene ocurrencias por crear, la pantalla
-SHALL decirlo **una sola vez, para toda la pantalla**, y NO SHALL atribuirlo a ninguna regla. La
-materialización corre por lotes acotados y continúa en corridas siguientes, así que la lista puede no
-estar completa todavía. Lo que falta reconstruir es un único número de la corrida completa y no
-identifica reglas.
+SHALL decirlo **una sola vez**, y NO SHALL atribuirlo a ninguna regla. La materialización corre por
+lotes acotados y continúa en corridas siguientes, así que la lista puede no estar completa todavía.
+Lo que falta reconstruir es un único número de la corrida completa y no identifica reglas.
 
-Después de que el usuario resuelve una ocurrencia, la pantalla SHALL mostrar un **aviso de éxito
-persistente y descartable**, sin temporizador. Cuando el usuario resuelve la última, la pantalla NO
-SHALL vaciarse sin explicación ni llevarlo a otra pantalla por su cuenta: SHALL mostrar que está todo
-al día y SHALL ofrecer volver.
-
-**Volver** SHALL llevar a la pantalla desde la que el usuario tocó el aviso —inicio, Actividad o el
-hub—. Si llegó a la pantalla sin pasar por un aviso, SHALL llevar al hub de recurrencias.
-
-El lenguaje del aviso y de la pantalla SHALL expresar que hay **vencimientos por revisar** y NO SHALL
-afirmar deuda ni pago: una ocurrencia sin resolver puede corresponder a un pago que el usuario ya hizo
-y todavía no registró, o a uno que no hizo. El sistema NO SHALL rotular el conjunto como dinero
+El lenguaje de la sección SHALL expresar que hay **vencimientos por revisar** y NO SHALL afirmar
+deuda ni pago: una ocurrencia sin resolver puede corresponder a un pago que el usuario ya hizo y
+todavía no registró, o a uno que no hizo. El sistema NO SHALL rotular el conjunto como dinero
 adeudado, ni llamarlo "pagos" —lo que afirmaría que hubo pago, que es justamente lo que no sabe—.
+
+**Después de actuar.** Después de que el usuario resuelve una fila de cualquier sección, la pantalla
+SHALL mostrar un **aviso de éxito persistente y descartable**, sin temporizador, en la pantalla y no
+en la fila. Cuando ya no quedan vencimientos ni reintegros, la pantalla NO SHALL vaciarse sin
+explicación ni llevarlo a otra pantalla por su cuenta: SHALL mostrar que está todo al día y SHALL
+ofrecer volver. Si queda una sugerencia, SHALL seguir visible debajo.
+
+**Volver** SHALL llevar a la pantalla desde la que el usuario tocó el botón —inicio, Actividad o el
+hub—. Si llegó a la pantalla sin pasar por el botón, SHALL llevar a Actividad, de la que la pantalla
+cuelga. La dirección anterior de la pantalla, `/activity/recurring/review`, SHALL redirigir a la
+nueva conservando de dónde venía el usuario.
 
 Estas reglas SHALL aplicar por igual en web y en la app nativa.
 
-#### Scenario: El aviso está en el inicio
+#### Scenario: El botón está en las tres pantallas
 
-- **WHEN** el usuario abre la aplicación y tiene ocurrencias recurrentes sin resolver
-- **THEN** el inicio muestra el aviso con cuántas hay por revisar, sin navegar a Actividad ni al hub
-- **AND** tocar el aviso abre la pantalla «Vencimientos por revisar»
+- **WHEN** el usuario tiene dos ocurrencias sin resolver y un reintegro pendiente
+- **THEN** el encabezado de Actividad, el del inicio y el del hub de recurrencias muestran el mismo botón con la cantidad 3
+- **AND** tocarlo en cualquiera de las tres abre la pantalla «Por revisar»
 
-#### Scenario: El aviso ocupa una línea aunque haya muchas ocurrencias
+#### Scenario: Ninguna pantalla anuncia lo pendiente sobre su contenido
 
-- **WHEN** el usuario tiene treinta ocurrencias sin resolver de seis reglas distintas y abre el inicio
-- **THEN** ve un único aviso de una línea que dice «30 vencimientos por revisar»
-- **AND** el aviso no muestra filas, ni nombres de reglas, ni acciones
+- **WHEN** el usuario tiene ocurrencias sin resolver, reintegros pendientes y una sugerencia, y abre el inicio, Actividad o el hub
+- **THEN** ninguna muestra un aviso, un bloque o un banner sobre su contenido
+- **AND** el único anuncio es el botón del encabezado
 
-#### Scenario: Con algo vencido el aviso se destaca
+#### Scenario: En escritorio el botón lleva rótulo, en el celular insignia
+
+- **WHEN** el usuario tiene tres cosas por revisar y abre el inicio en escritorio
+- **THEN** el botón, a la izquierda de «Nuevo movimiento», muestra el reloj y «3 por revisar»
+- **AND** en la app nativa o en la web a ancho de teléfono, el header azul muestra el reloj con la insignia «3»
+
+#### Scenario: El nombre accesible desglosa
+
+- **WHEN** el usuario tiene dos ocurrencias sin resolver y un reintegro pendiente
+- **THEN** el nombre accesible del botón es «3 por revisar: 2 vencimientos y 1 reintegro»
+- **AND** con sólo dos reintegros, es «2 por revisar: 2 reintegros»
+
+#### Scenario: Con un vencimiento que ya llegó, el botón se destaca
 
 - **WHEN** una de las ocurrencias sin resolver tiene fecha anterior a hoy
-- **THEN** el aviso se muestra destacado
+- **THEN** el botón se muestra destacado
 
-#### Scenario: Con todo a futuro el aviso es neutro
+#### Scenario: Un reintegro solo no destaca el botón
 
-- **WHEN** hoy es `2026-10-07` y la única ocurrencia sin resolver es una desvinculada del `2026-11-23`
-- **THEN** el aviso se muestra neutro y dice «1 vencimiento por revisar»
+- **WHEN** hoy es `2026-12-12`, no hay ocurrencias sin resolver y hay un reintegro pendiente de un consumo del `2026-11-02`
+- **THEN** el botón muestra la cantidad 1 en tono neutro
 
-#### Scenario: Sin nada por revisar no hay aviso
+#### Scenario: Con todo a futuro el botón es neutro
 
-- **WHEN** el usuario no tiene ocurrencias sin resolver
-- **THEN** ni el inicio, ni Actividad, ni el hub muestran el aviso ni un estado vacío en su lugar
-- **AND** el encabezado de Actividad no muestra el botón de vencimientos
+- **WHEN** hoy es `2026-10-07` y lo único pendiente es una ocurrencia desvinculada del `2026-11-23`
+- **THEN** el botón se muestra neutro y su nombre accesible es «1 por revisar: 1 vencimiento»
 
-#### Scenario: Una lectura fallida no se presenta como nada por revisar
+#### Scenario: Las sugerencias no suman
 
-- **WHEN** la lectura de las ocurrencias sin resolver falla y no hay datos anteriores
-- **THEN** en el lugar del aviso el sistema informa que no pudo leerlas y ofrece reintentar
+- **WHEN** el usuario tiene un vencimiento sin resolver y una sugerencia de recurrencia
+- **THEN** el botón muestra la cantidad 1
+- **AND** la pantalla muestra la sección Sugerencias debajo de Vencimientos
 
-#### Scenario: Pendiente recurrente visible sobre el historial
+#### Scenario: Con sólo una sugerencia, el botón es un ícono solo
 
-- **WHEN** existen instancias recurrentes pendientes
-- **THEN** `/activity` muestra el botón de vencimientos en su encabezado
-- **AND** el listado muestra el historial real de movimientos, sin ninguna fila de pendientes mezclada
+- **WHEN** el usuario no tiene ocurrencias sin resolver ni reintegros pendientes, y sí una sugerencia
+- **THEN** el botón aparece en las tres pantallas como el ícono de reloj, sin cantidad, sin rótulo y sin tono
+- **AND** su nombre accesible es «1 sugerencia para revisar»
+- **AND** tocarlo abre la pantalla, que muestra sólo la sección Sugerencias
 
-#### Scenario: En Actividad de escritorio el aviso es un botón junto a «Registrar movimiento»
+#### Scenario: Sin nada pendiente no hay botón
 
-- **WHEN** el usuario tiene dos ocurrencias sin resolver, una con fecha de ayer, y abre `/activity` en escritorio
-- **THEN** el encabezado muestra, a la izquierda de «Registrar movimiento», un botón destacado con el ícono de reloj que dice «2 por revisar»
-- **AND** sobre el listado no hay ninguna línea de aviso
-- **AND** tocar el botón abre «Vencimientos por revisar», y volver regresa a Actividad
+- **WHEN** el usuario no tiene ocurrencias sin resolver, reintegros pendientes ni sugerencias
+- **THEN** ni Actividad, ni el inicio, ni el hub muestran el botón ni un espacio en su lugar
 
-#### Scenario: En Actividad del celular el aviso es un ícono con la cantidad
+#### Scenario: Mientras se lee, nada se mueve
 
-- **WHEN** el usuario tiene una ocurrencia sin resolver con fecha futura y abre Actividad en la app nativa o en la web a ancho de teléfono
-- **THEN** el header azul muestra un botón neutro con el ícono de reloj y la insignia «1»
-- **AND** su nombre accesible es «1 vencimiento por revisar»
-
-#### Scenario: Mientras se leen los vencimientos, Actividad no se mueve
-
-- **WHEN** el usuario abre Actividad y la lectura de los vencimientos todavía no terminó
+- **WHEN** el usuario abre Actividad y la lectura de lo pendiente todavía no terminó
 - **THEN** el encabezado no muestra el botón ni un espacio reservado para él
-- **AND** cuando la lectura termina sin nada por revisar, la barra de filtros y el listado siguen exactamente donde estaban
-- **AND** cuando termina con ocurrencias, el botón aparece en el encabezado sin desplazar la barra ni el listado
+- **AND** cuando la lectura termina, con o sin nada pendiente, la barra de filtros y el listado siguen exactamente donde estaban
 
-#### Scenario: En Actividad, una lectura fallida no muestra el botón
+#### Scenario: Una lectura fallida muestra el botón en estado de falla
 
-- **WHEN** la lectura de las ocurrencias sin resolver falla al abrir Actividad y no hay datos anteriores
-- **THEN** el encabezado no muestra el botón de vencimientos, igual que cuando no hay nada por revisar
-- **AND** Actividad no muestra ningún aviso de la falla
-- **AND** al abrir el inicio, el lugar del aviso informa que no se pudieron leer y ofrece reintentar
+- **WHEN** la lectura de los reintegros pendientes falla, no hay datos anteriores, y la de vencimientos trajo dos
+- **THEN** el botón se muestra en su estado de falla en Actividad, el inicio y el hub, sin la cantidad 2
+- **AND** al tocarlo, la pantalla muestra la sección Vencimientos con sus dos filas y, en el lugar de Reintegros a confirmar, que no se pudieron leer y la opción de reintentar
 
-#### Scenario: La pantalla lista todo sin plegar
+#### Scenario: Una actualización fallida conserva lo que ya se leyó
 
-- **WHEN** el usuario toca el aviso con siete ocurrencias sin resolver
-- **THEN** la pantalla «Vencimientos por revisar» muestra las siete filas, cada una con su urgencia y lo
-  que va a crear al resolverla
+- **WHEN** el botón mostraba 3 y una actualización posterior de los vencimientos falla
+- **THEN** el botón sigue mostrando 3
+
+#### Scenario: La falla de las sugerencias no se nota en el botón
+
+- **WHEN** la lectura de sugerencias falla y hay un vencimiento sin resolver
+- **THEN** el botón muestra la cantidad 1 en su tono normal
+- **AND** la pantalla no muestra la sección Sugerencias
+
+#### Scenario: Las secciones van en orden fijo y una vacía no se muestra
+
+- **WHEN** el usuario tiene un reintegro pendiente y una sugerencia, y ninguna ocurrencia sin resolver
+- **THEN** la pantalla muestra «Reintegros a confirmar» y debajo «Sugerencias»
+- **AND** no muestra el título «Vencimientos» ni un estado vacío en su lugar
+
+#### Scenario: La sección Vencimientos lista todo sin plegar
+
+- **WHEN** el usuario abre la pantalla con siete ocurrencias sin resolver
+- **THEN** la sección Vencimientos muestra las siete filas, cada una con su urgencia y lo que va a crear al resolverla
 - **AND** no hay nada que desplegar para verlas
 
 #### Scenario: Volver lleva a donde estaba
 
-- **WHEN** el usuario toca el aviso desde el inicio y después toca volver en la pantalla
+- **WHEN** el usuario toca el botón desde el inicio y después toca volver en la pantalla
 - **THEN** vuelve al inicio
 
-#### Scenario: Sin aviso de origen, volver lleva al hub
+#### Scenario: Sin botón de origen, volver lleva a Actividad
 
-- **WHEN** el usuario abre la dirección de la pantalla directamente y toca volver
-- **THEN** llega al hub de recurrencias
+- **WHEN** el usuario abre `/activity/review` directamente y toca volver
+- **THEN** llega a Actividad
 
-#### Scenario: Resolver el último deja la pantalla al día
+#### Scenario: La dirección anterior redirige
 
-- **WHEN** el usuario confirma la última ocurrencia sin resolver
+- **WHEN** el usuario abre `/activity/recurring/review?from=hub`
+- **THEN** llega a `/activity/review` y volver lo lleva al hub
+
+#### Scenario: Resolver lo último deja la pantalla al día
+
+- **WHEN** el usuario confirma la última ocurrencia sin resolver y no hay reintegros pendientes, pero sí una sugerencia
 - **THEN** la pantalla sigue abierta, con el aviso de éxito y la indicación de que está todo al día
 - **AND** ofrece volver
-- **AND** al volver, la pantalla de origen ya no muestra el aviso
+- **AND** la sugerencia sigue visible debajo
+- **AND** al volver, el encabezado de origen muestra el botón como ícono solo
 
 #### Scenario: Muchas ocurrencias de una regla no generan una línea propia
 
 - **WHEN** hoy es `2026-09-15` y una regla tiene veintisiete ocurrencias sin resolver, la más vieja del `2026-06-10`
-- **THEN** la pantalla muestra las veintisiete filas, cada una con su urgencia
+- **THEN** la sección Vencimientos muestra las veintisiete filas, cada una con su urgencia
 - **AND** no agrega una línea que nombre la regla como trabada
 
 #### Scenario: Con reconstrucción pendiente se dice una sola vez, y de nadie en particular
@@ -1162,21 +1206,21 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 #### Scenario: Un vencimiento desvinculado se vuelve a vincular desde la pantalla
 
 - **WHEN** el usuario desvincula el movimiento del vencimiento del `2026-11-23` y hoy es el `2026-10-07`
-- **THEN** ese vencimiento aparece en la pantalla de por revisar, con fecha futura, y cuenta en el aviso
+- **THEN** ese vencimiento aparece en la sección Vencimientos, con fecha futura, y cuenta en el botón
 - **AND** «Ya lo tengo cargado» en esa fila permite vincularle otro movimiento
 
 #### Scenario: La pantalla no ofrece «Ya lo pagué»
 
-- **WHEN** el usuario mira una fila de la pantalla de vencimientos por revisar
+- **WHEN** el usuario mira una fila de la sección Vencimientos
 - **THEN** ve Confirmar, «Ya lo tengo cargado» y Omitir
 - **AND** no ve «Ya lo pagué», porque Confirmar es esa misma acción
 
 #### Scenario: El lenguaje no afirma deuda
 
-- **WHEN** la pantalla lista tres ocurrencias sin resolver de una misma regla
-- **THEN** el aviso y la pantalla las presentan como vencimientos por revisar
-- **AND** no afirman que el usuario debe esa suma
-- **AND** no afirman que esos pagos ya ocurrieron
+- **WHEN** la sección Vencimientos lista tres ocurrencias sin resolver de una misma regla
+- **THEN** la pantalla las presenta como vencimientos por revisar
+- **AND** no afirma que el usuario debe esa suma
+- **AND** no afirma que esos pagos ya ocurrieron
 
 #### Scenario: Movimiento confirmado aparece en historial
 
@@ -1184,64 +1228,71 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 - **THEN** se crea una transaccion real
 - **AND** el movimiento aparece en el historial global segun su fecha contable
 
-### Requirement: La app nativa muestra el aviso de vencimientos por revisar, su pantalla y la sugerencia en el feed
+### Requirement: La app nativa muestra el botón y la pantalla «Por revisar»
 
-El inicio, el feed de Actividad y el hub de recurrencias nativos SHALL mostrar el **aviso de
-vencimientos por revisar** —en el feed de Actividad, como botón del header— que define el requirement «Los vencimientos por revisar viven en una
-pantalla propia, anunciada por un aviso», y tocarlo SHALL abrir la pantalla nativa «Vencimientos por
-revisar», en la misma ruta que en web (`/activity/recurring/review`). La pantalla es un thin
-consumer de `@grana/recurrences`.
+El inicio, el feed de Actividad y el hub de recurrencias nativos SHALL mostrar en su header el
+**botón «Por revisar»** que define el requirement «Lo que espera una respuesta vive en la pantalla
+«Por revisar», anunciada por un botón», y tocarlo SHALL abrir la pantalla nativa «Por revisar», en
+la misma ruta que en web (`/activity/review`). La ruta nativa anterior
+(`/activity/recurring/review`) SHALL redirigir a la nueva. La pantalla es un thin consumer de
+`@grana/recurrences` y de `@grana/transactions`.
 
-Por cada instancia pendiente, la pantalla SHALL ofrecer **Confirmar**, **«Ya lo tengo cargado»** y
-**Omitir**, con paridad con web. «Ya lo tengo cargado» SHALL abrir la misma hoja de candidatos que
-usan el hub y el detalle de la regla, con la misma pregunta de conversión a compartido, y al vincular
-SHALL invalidar lo mismo que vincular desde esas pantallas. Confirmar SHALL invocar
-`confirmRecurrenceInstance` (materializa el movimiento real vía los thin creates compartidos),
-invalidando el aviso, la pantalla y el hub. Omitir SHALL invocar `skipRecurrenceInstance`. En esta
-slice, confirmar SHALL usar el **snapshot** de la instancia (sin edición inline de monto, fecha o
-descripción). Las instancias **compartidas** SHALL mostrarse con su badge y, al confirmarse, crear el
-gasto compartido con su split (paridad con `shared-recurrences`). El **warning de saldo negativo** al
-confirmar queda **diferido** (nicety read-only que requiere el read de saldos por cuenta). Su ausencia
-no bloquea el confirmar.
+Por cada instancia pendiente de la sección Vencimientos, la pantalla SHALL ofrecer **Confirmar**,
+**«Ya lo tengo cargado»** y **Omitir**, con paridad con web. «Ya lo tengo cargado» SHALL abrir la
+misma hoja de candidatos que usan el hub y el detalle de la regla, con la misma pregunta de
+conversión a compartido, y al vincular SHALL invalidar lo mismo que vincular desde esas pantallas.
+Confirmar SHALL invocar `confirmRecurrenceInstance` (materializa el movimiento real vía los thin
+creates compartidos), invalidando el botón, la pantalla y el hub. Omitir SHALL invocar
+`skipRecurrenceInstance`. En esta slice, confirmar SHALL usar el **snapshot** de la instancia (sin
+edición inline de monto, fecha o descripción). Las instancias **compartidas** SHALL mostrarse con su
+badge y, al confirmarse, crear el gasto compartido con su split (paridad con `shared-recurrences`).
+El **warning de saldo negativo** al confirmar queda **diferido** (nicety read-only que requiere el
+read de saldos por cuenta). Su ausencia no bloquea el confirmar.
 
-**Presentación.** El aviso y la pantalla SHALL componer los primitivos del design system nativo y
-SHALL expresar sus colores con los tokens de `@grana/ui-tokens`. El destacado del aviso SHALL ser
-**dorado** (`warning`, `warning-bg`): algo que vence, distinto del slate informacional del bloque de
-reintegros. El aviso neutro SHALL usar slate. NO SHALL copiarse el hex literal que la implementación
-web escribe inline. El botón del header de Actividad SHALL tener un área táctil de al menos 44px aunque su ícono sea
-más chico. El aviso SHALL tener un área táctil de al menos 44px: toda la fila es
-tocable.
+La sección **Reintegros a confirmar** SHALL comportarse como dice «La app nativa muestra los
+reintegros pendientes accionables en «Por revisar»» (spec `reimbursements`). La sección
+**Sugerencias** SHALL mostrar la sugerencia que `getTopRecurrenceSuggestion` detecta, con **Crear
+recurrencia** (crea la regla vía `acceptRecurrenceSuggestion`) y **Descartar**
+(`dismissRecurrenceSuggestion`, idempotente por fingerprint), y SHALL ofrecer ir a la regla recién
+creada. El feed de Actividad NO SHALL mostrar el banner de sugerencia.
 
-**Feedback después de actuar.** Confirmar u omitir con éxito SHALL dejar en la pantalla un **aviso de
-éxito persistente y descartable** (`…pending.confirmed_success` / `…pending.skipped_success`, con
-acción de cierre etiquetada `…pending.close_notice`). El aviso NO SHALL autodescartarse por
-temporizador: es lo único que explica por qué la lista se vació, así que no puede irse antes de que el
-usuario lo mire. El aviso SHALL vivir en la **pantalla** y no en la fila, porque un aviso montado en la
-fila se desmontaría con ella justo cuando la lista se vacía. Con la lista vacía, la pantalla SHALL
-mostrar que está todo al día y ofrecer volver.
+**Presentación.** El botón y la pantalla SHALL componer los primitivos del design system nativo y
+SHALL expresar sus colores con los tokens de `@grana/ui-tokens`. El botón destacado SHALL ser
+**dorado** (`warning`, `warning-bg`); el neutro SHALL usar slate; el estado de falla SHALL usar
+`error`. Los títulos de sección SHALL distinguirse con el mismo criterio: dorado para Vencimientos,
+slate para Reintegros a confirmar y neutro para Sugerencias. NO SHALL copiarse el hex literal que
+la implementación web escribe inline. El botón SHALL tener un área táctil de al menos 44px aunque su
+ícono sea más chico.
 
-Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages` (`recurrences.pending.*`).
+**Feedback después de actuar.** Confirmar, omitir, vincular, confirmar o cancelar un reintegro, y
+crear o descartar una sugerencia SHALL dejar en la pantalla un **aviso de éxito persistente y
+descartable**, con la copy de esa acción y una acción de cierre. El aviso NO SHALL autodescartarse
+por temporizador: es lo único que explica por qué una fila desapareció, así que no puede irse antes
+de que el usuario lo mire. El aviso SHALL vivir en la **pantalla** y no en la fila, porque un aviso
+montado en la fila se desmontaría con ella. Sin vencimientos ni reintegros, la pantalla SHALL mostrar
+que está todo al día y ofrecer volver.
 
-El feed SHALL mostrar además un **banner de sugerencia de recurrencia** cuando `getTopRecurrenceSuggestion` detecta un patrón repetido, con **Aceptar** (crea la regla vía `acceptRecurrenceSuggestion`) y **Descartar** (`dismissRecurrenceSuggestion`, idempotente por fingerprint). El banner SHALL ofrecer un deep-link a la regla.
+Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`.
 
 La afordancia de navegación al **hub de recurrencias** SHALL vivir en la barra de filtros de la
-pantalla de Actividad (el ícono Recurrencias), y NO SHALL duplicarse en el botón de vencimientos ni en
-el banner: el botón lleva a los vencimientos por revisar, no al hub.
+pantalla de Actividad (el ícono Recurrencias), y NO SHALL duplicarse en el botón «Por revisar»: el
+botón lleva a la pantalla «Por revisar», no al hub.
 
-#### Scenario: Tocar el aviso abre la pantalla nativa
+#### Scenario: Tocar el botón abre la pantalla nativa
 
-- **WHEN** el usuario tiene ocurrencias sin resolver y toca el aviso en el inicio o en el hub, o el botón de vencimientos del header de Actividad
-- **THEN** se abre la pantalla nativa «Vencimientos por revisar» con todas las filas
+- **WHEN** el usuario tiene algo por revisar y toca el botón en el header del inicio, de Actividad o del hub
+- **THEN** se abre la pantalla nativa «Por revisar» con sus secciones
 
-#### Scenario: El hub nativo muestra el aviso
+#### Scenario: El hub nativo muestra el botón
 
 - **WHEN** el usuario abre el hub de recurrencias en la app nativa y tiene ocurrencias sin resolver
-- **THEN** el hub muestra el aviso arriba de su contenido, igual que en web
+- **THEN** el header del hub muestra el botón «Por revisar», igual que en web
+- **AND** el hub no muestra ningún aviso arriba de su contenido
 
 #### Scenario: Confirmar una instancia pendiente desde la pantalla
 
 - **WHEN** el usuario toca Confirmar en una instancia recurrente pendiente
-- **THEN** se crea el movimiento real (vía `confirmRecurrenceInstance`), la instancia queda confirmada, y el aviso, la pantalla y el hub se invalidan
+- **THEN** se crea el movimiento real (vía `confirmRecurrenceInstance`), la instancia queda confirmada, y el botón, la pantalla y el hub se invalidan
 - **AND** confirmar usa el snapshot de la instancia (sin edición inline en esta slice)
 
 #### Scenario: Omitir una instancia pendiente
@@ -1249,43 +1300,42 @@ el banner: el botón lleva a los vencimientos por revisar, no al hub.
 - **WHEN** el usuario toca Omitir en una instancia pendiente
 - **THEN** la instancia queda `skipped` (sin crear movimiento) y la regla avanza su cursor para no re-proponer esa fecha
 
-#### Scenario: El aviso usa los tokens del design system
+#### Scenario: El botón usa los tokens del design system
 
-- **WHEN** el aviso se muestra destacado
+- **WHEN** el botón se muestra destacado
 - **THEN** su acento dorado sale de los tokens (`warning`, `warning-bg`), no de un hex literal
 
 #### Scenario: Actuar deja un aviso de éxito descartable
 
 - **WHEN** el usuario confirma u omite una instancia con éxito y todavía quedan otras pendientes
-- **THEN** la pantalla muestra un aviso con la copy de la acción (`confirmed_success` u `skipped_success`) y un control de cierre
+- **THEN** la pantalla muestra un aviso con la copy de la acción y un control de cierre
 - **AND** el aviso sigue visible hasta que el usuario lo cierra o vuelve a actuar, sin autodescartarse por temporizador
 
-#### Scenario: Vaciar la lista actuando muestra "todo al día"
+#### Scenario: Vaciar la pantalla actuando muestra "todo al día"
 
-- **WHEN** el usuario confirma (u omite) la última instancia pendiente
+- **WHEN** el usuario confirma (u omite) la última instancia pendiente y no hay reintegros pendientes
 - **THEN** la pantalla sigue abierta, con su aviso de éxito y la indicación de que está todo al día
 - **AND** ofrece volver a la pantalla de origen
 
-#### Scenario: Sin instancias pendientes no hay aviso
+#### Scenario: Sin nada pendiente no hay botón ni aviso
 
-- **WHEN** el usuario abre la pestaña Actividad sin instancias recurrentes pendientes
-- **THEN** el header no muestra el botón de vencimientos y el feed no muestra ningún aviso (nada ocupa espacio ni muestra un empty-state)
+- **WHEN** el usuario abre la pestaña Actividad sin instancias pendientes, reintegros pendientes ni sugerencias
+- **THEN** el header no muestra el botón y el feed no muestra ningún aviso (nada ocupa espacio ni muestra un empty-state)
 
-#### Scenario: Aceptar o descartar una sugerencia
+#### Scenario: Crear o descartar una sugerencia
 
-- **WHEN** el feed muestra un banner de sugerencia de recurrencia
-- **THEN** Aceptar crea la regla (`acceptRecurrenceSuggestion`) y ofrece ir a ella; Descartar la oculta de forma idempotente (`dismissRecurrenceSuggestion`)
+- **WHEN** la pantalla muestra una sugerencia de recurrencia
+- **THEN** Crear recurrencia crea la regla (`acceptRecurrenceSuggestion`) y ofrece ir a ella; Descartar la oculta de forma idempotente (`dismissRecurrenceSuggestion`)
+- **AND** el feed de Actividad no muestra ningún banner de sugerencia
 
-#### Scenario: El acceso al hub vive en el header de la pantalla
-
-Ya no en el `PageHeader`: el acceso vive en la barra de filtros, debajo del header.
+#### Scenario: El acceso al hub vive en la barra de filtros
 
 - **WHEN** el usuario está en la pestaña Actividad
 - **THEN** la afordancia para ir al hub de recurrencias es el ícono Recurrencias de la barra de filtros
-- **AND** ni el botón de vencimientos ni el banner de sugerencia la duplican
+- **AND** el botón «Por revisar» no la duplica
 
 #### Scenario: Una instancia compartida se confirma como gasto compartido
 
 - **WHEN** el usuario confirma una instancia recurrente **compartida** (con hogar + split)
 - **THEN** se crea un gasto compartido con el split heredado de la regla
-- **AND** la instancia se muestra con su badge de compartida en la pantalla de por revisar
+- **AND** la instancia se muestra con su badge de compartida en la sección Vencimientos

@@ -62,16 +62,14 @@ type Props = {
  * Same name and same public shape as web's `CategorySpendingOverview`, idiomatic
  * RN inside. Two deliberate differences from the web card:
  *
- *   - **No month selector.** The Movimientos screen already owns one, and it
- *     governs the feed, the pending blocks and this card at once. Web puts it
- *     inside the card only because that route has no other. The card READS the
+ *   - **No month selector of its own.** The month is the dashboard's, chosen on
+ *     the header's date line, and the container hands it in. The card READS the
  *     month; it never writes it.
  *   - **No drill animation.** Web's `AnimatedDonut` crossfade is unreachable in
  *     its own live route (the container passes `subBreakdownsByCategory`
  *     undefined, so `drillIn` returns early). The real drill on both platforms is
- *     the FILTER: tapping a row writes the category filter, the screen re-reads,
- *     and the donut swaps data. No component-local drill state means the card can
- *     never disagree with the list under it.
+ *     Actividad: tapping a row opens it filtered by that month and category,
+ *     where the list adds up to the slice that was tapped.
  */
 export const CategorySpendingOverview = ({
   breakdown,

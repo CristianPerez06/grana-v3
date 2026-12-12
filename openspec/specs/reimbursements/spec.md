@@ -96,7 +96,14 @@ El `linked_transaction_id` SHALL apuntar a un gasto (`type='expense'`) del mismo
 
 En un reintegro pendiente (`received_at` sin setear), el campo `amount` representa el **monto estimado vigente** y NO SHALL impactar ningún cálculo (saldo, saldo corriente, total de resumen ni neto). Recién cuando `received_at` está seteado, `amount` representa el **monto real reconciliado** y entra en saldos, resumen de tarjeta o analytics.
 
-Los reintegros pendientes NO SHALL aparecer en el historial cronológico de movimientos: SHALL listarse en un bloque **"Reintegros a confirmar"** arriba del listado (en el módulo global y en el detalle de la cuenta de acreditación), separando la expectativa del hecho. Sólo los reintegros **recibidos** SHALL aparecer en el historial; los cancelados no aparecen en ninguno.
+Los reintegros pendientes NO SHALL aparecer en el historial cronológico de movimientos, separando la expectativa del hecho. SHALL listarse en dos lugares:
+
+- la sección **"Reintegros a confirmar"** de la pantalla «Por revisar», con todos los reintegros pendientes de la persona (ver «Lo que espera una respuesta vive en la pantalla «Por revisar», anunciada por un botón» en la spec `recurring-occurrences`), y
+- un bloque **"Reintegros a confirmar"** arriba del historial del **detalle de la cuenta de acreditación**, con los de esa cuenta.
+
+El listado global de Actividad NO SHALL mostrar un bloque de reintegros: allí aparecía tarde mientras cargaba y empujaba la lista hacia abajo. Los reintegros pendientes cuentan en el botón «Por revisar» del encabezado.
+
+Sólo los reintegros **recibidos** SHALL aparecer en el historial; los cancelados no aparecen en ninguno.
 
 El sistema SHALL conservar un `estimated_amount` **inmutable** con lo que el usuario esperaba, para auditar la diferencia entre lo esperado y lo recibido.
 
@@ -104,7 +111,13 @@ El sistema SHALL conservar un `estimated_amount` **inmutable** con lo que el usu
 
 - **WHEN** existe un reintegro pendiente "a cuenta" de $20.000
 - **THEN** el saldo de la cuenta no incluye los $20.000
-- **AND** el reintegro no aparece en el historial cronológico, sino en el bloque "Reintegros a confirmar"
+- **AND** el reintegro no aparece en el historial cronológico, sino en la sección "Reintegros a confirmar" de «Por revisar» y en el bloque del detalle de la cuenta de acreditación
+
+#### Scenario: Actividad no muestra el bloque de reintegros
+
+- **WHEN** el usuario tiene un reintegro pendiente y abre Actividad
+- **THEN** sobre el listado no hay ningún bloque de reintegros
+- **AND** el botón «Por revisar» del encabezado lo cuenta
 
 #### Scenario: El monto estimado se conserva al reconciliar
 
@@ -261,51 +274,34 @@ La edición del reintegro y la del gasto SHALL ser consistentes: si la aplicaci�
 - **WHEN** el usuario, en la misma edición, descomparte un gasto que tenía un reintegro pendiente compartido
 - **THEN** el reintegro deja de tener el split heredado, en consistencia con el gasto ya no compartido
 
-### Requirement: La app nativa muestra los reintegros pendientes accionables en el feed
+### Requirement: La app nativa muestra los reintegros pendientes accionables en «Por revisar»
 
-La pestaña **Actividad** de la app mobile SHALL renderizar un bloque
-**"Reintegros a confirmar"** arriba del listado, hermano nativo del bloque de
-pendientes recurrentes, como thin consumer del read compartido
-`getPendingReimbursements(supabase)` de `@grana/transactions` (sin scope de
-cuenta = global).
+La pantalla nativa **«Por revisar»** SHALL renderizar la sección **"Reintegros a confirmar"**, como
+thin consumer del read compartido `getPendingReimbursements(supabase)` de `@grana/transactions` (sin
+scope de cuenta = global). La pestaña **Actividad** NO SHALL renderizar el bloque de reintegros
+sobre el listado.
 
-El bloque SHALL renderizar **nada** cuando no hay reintegros pendientes **y el
-usuario no actuó sobre ninguno en esta sesión**. Entrar sin pendientes no ocupa
-espacio ni muestra un empty-state en el feed (mismo comportamiento que
-`PendingRecurrencesBlock`, que la card read-only de la cuenta y que el bloque
-web). **Quedar** sin pendientes por haber confirmado o cancelado es un caso
-distinto y SHALL resolverse como dice "Feedback después de actuar", más abajo.
+La sección SHALL renderizar **nada** —ni siquiera su título— cuando no hay reintegros pendientes.
+Que la pantalla quede sin nada pendiente después de actuar lo resuelve la pantalla, como dice el
+requirement de «Por revisar» en la spec `recurring-occurrences`.
 
-**Presentación.** El bloque SHALL componer el `Card` del design system nativo y
-SHALL exponer un header accionable con badge slate + ícono `Undo2`, título
-(`…pending.title`), subtítulo (`…pending.subtitle`), pill con el conteo de
-pendientes (`…pending.count`, oculta cuando la lista está vacía) y un chevron
-que indica el estado. El acento SHALL ser **slate** (informacional), distinto
-del dorado del bloque de recurrencias, y SHALL expresarse con los tokens de
-`@grana/ui-tokens` (`slate`, `slate-soft`) — NO SHALL copiarse el hex literal
-que la implementación web escribe inline. El halo de 4px de web SHALL traducirse
-a un anillo de layout alrededor de la card, porque las sombras de RN no tienen
-`spread`; ese anillo SHALL ser lo que carga el acento, sin pisar desde
-`className` el borde ni el radio propios del primitivo `Card`.
+**Presentación.** La sección SHALL tener un título con badge slate + ícono `Undo2`, el título
+(`…pending.title`), el subtítulo (`…pending.subtitle`) y el conteo de pendientes, sobre una card del
+design system nativo con las filas. El acento SHALL ser **slate** (informacional), distinto del
+dorado de Vencimientos, y SHALL expresarse con los tokens de `@grana/ui-tokens` (`slate`,
+`slate-soft`) — NO SHALL copiarse el hex literal que la implementación web escribe inline. La
+sección NO SHALL plegarse: dentro de «Por revisar» nada se pliega.
 
-El header SHALL colapsar y expandir el cuerpo del bloque. El estado inicial
-SHALL derivarse de la cantidad de pendientes —**abierto** con uno o ninguno,
-**colapsado** con dos o más, paridad con web— y, una vez que el usuario toca el
-header, su elección SHALL mandar. Como en nativo la lista llega por `useQuery` y
-no por prop, ese default SHALL derivarse del estado de los datos en cada render
-mientras no haya elección del usuario; NO SHALL sincronizarse con un efecto, que
-pisaría la elección del usuario en cada refetch.
-
-Cada fila del bloque SHALL permitir **confirmar** o **cancelar** el reintegro,
+Cada fila de la sección SHALL permitir **confirmar** o **cancelar** el reintegro,
 delegando en los mutators nativos `confirmReimbursement` / `cancelReimbursement`
 (`apps/mobile/lib/transactions/mutators.ts`), que son thin shells sobre las
 impls isomórficas de `@grana/transactions-mutations` (auth + delegación +
 localización del `formError`). La invalidación de cache SHALL correr en el
-handler de éxito del bloque vía `invalidateAfterReimbursementMutation`, nunca
-dentro del mutator.
+handler de éxito vía `invalidateAfterReimbursementMutation`, nunca
+dentro del mutator, y SHALL alcanzar al botón «Por revisar».
 
-Cada fila SHALL mostrar el **chip de ícono + tinte de la categoría** derivada
-(`categoryIcon` / `categoryColor` de `PendingReimbursementVM`), con el fondo
+Cada fila SHALL mostrar el **chip de ícono + tinte de la categoría**
+derivada (`categoryIcon` / `categoryColor` de `PendingReimbursementVM`), con el fondo
 teñido con el color de la categoría. Sin ícono derivado la fila NO SHALL dibujar
 un chip vacío.
 
@@ -330,44 +326,39 @@ pagado).
 setear `cancelled_at`. La fila SHALL mostrar estado de carga por fila y error
 inline localizado.
 
-**Feedback después de actuar.** Confirmar o cancelar con éxito SHALL dejar un
-**aviso de éxito persistente y descartable** dentro del bloque
+**Feedback después de actuar.** Confirmar o cancelar con éxito SHALL dejar el
+**aviso de éxito persistente y descartable** de la pantalla «Por revisar»
 (`…pending.confirmed_success` / `…pending.cancelled_success`, con acción de
 cierre etiquetada `…pending.close_notice`). El aviso NO SHALL autodescartarse
-por temporizador: es lo único que explica por qué la lista se vació, así que no
+por temporizador: es lo único que explica por qué la fila desapareció, así que no
 puede irse antes de que el usuario lo mire.
-
-Mientras ese aviso esté vivo el bloque SHALL seguir montado aunque la lista
-quede vacía, y en ese caso el cuerpo SHALL mostrar la fila "todo al día"
-(`…pending.all_clear`). Vaciar la lista actuando NO SHALL desmontar el bloque en
-silencio. El aviso SHALL ser la condición de montaje del caso vacío —un único
-estado, no dos que puedan desincronizarse—, de modo que cerrarlo con la lista ya
-vacía SHALL desmontar el bloque.
 
 Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`
 (`transactions.reimbursement.pending.*`, `reimbursement.confirm` / `.cancel`).
 
-#### Scenario: El feed muestra el bloque de reintegros pendientes
+#### Scenario: La pantalla muestra la sección de reintegros pendientes
 
-- **WHEN** el usuario abre la pestaña Actividad y tiene al menos un reintegro
+- **WHEN** el usuario abre «Por revisar» en la app nativa y tiene al menos un reintegro
   pendiente (`type='reimbursement'`, `received_at IS NULL`, `cancelled_at IS NULL`)
-- **THEN** ve el bloque "Reintegros a confirmar" arriba del listado, resuelto vía
-  `getPendingReimbursements(supabase)` de `@grana/transactions`
+- **THEN** ve la sección "Reintegros a confirmar", resuelta vía
+  `getPendingReimbursements(supabase)` de `@grana/transactions`, debajo de Vencimientos
 - **AND** cada fila muestra la descripción/categoría derivada y el monto esperado
 - **AND** cada fila con categoría derivada muestra el chip con su ícono y su tinte
 
-#### Scenario: El bloque se presenta como card con header colapsable
+#### Scenario: El feed de Actividad no muestra el bloque
 
-- **WHEN** el usuario ve el bloque en el feed
-- **THEN** el bloque es una card del design system con header de badge slate +
-  `Undo2`, título, subtítulo, pill de count y chevron
-- **AND** tocar el header colapsa o expande el cuerpo
-- **AND** con un solo pendiente el bloque abre expandido, y con dos o más abre
-  colapsado, hasta que el usuario elige lo contrario
+- **WHEN** el usuario abre la pestaña Actividad con reintegros pendientes
+- **THEN** no hay ningún bloque de reintegros sobre el listado
+- **AND** el botón «Por revisar» del header los cuenta
+
+#### Scenario: La sección no se pliega
+
+- **WHEN** el usuario tiene tres reintegros pendientes y abre «Por revisar»
+- **THEN** ve las tres filas, cada una con su monto y su fecha, sin nada que desplegar
 
 #### Scenario: La fila expone monto y fecha desde el primer paint
 
-- **WHEN** el usuario abre el bloque y mira una fila pendiente
+- **WHEN** el usuario mira una fila pendiente de la sección
 - **THEN** ve el input de monto (default = estimado) y el selector de fecha
   (default = fecha del gasto o hoy) ya visibles, sin haber tocado nada
 - **AND** puede corregir el monto antes de tocar "Confirmar"
@@ -377,7 +368,7 @@ Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`
 - **WHEN** el usuario toca "Confirmar" en una fila
 - **THEN** el press commitea: envía `{ id, amount, date }` al mutator, que setea
   `received_at`, sobrescribe `amount` y `date`, y NO altera `estimated_amount`
-- **AND** el bloque invalida cache vía `invalidateAfterReimbursementMutation`
+- **AND** la pantalla invalida cache vía `invalidateAfterReimbursementMutation`, y el botón «Por revisar» se actualiza
 - **AND** NO hace falta un segundo press: el primero no se gasta en revelar los
   controles
 
@@ -393,9 +384,9 @@ Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`
 #### Scenario: Cancelar un reintegro pendiente pide confirmación destructiva
 
 - **WHEN** el usuario toca "Cancelar" en una fila y confirma el diálogo destructivo
-- **THEN** el mutator setea `cancelled_at`, el reintegro desaparece del bloque y
-  el bloque invalida cache
-- **AND** el bloque muestra el aviso de cancelación
+- **THEN** el mutator setea `cancelled_at`, el reintegro desaparece de la sección y
+  la pantalla invalida cache
+- **AND** la pantalla muestra el aviso de cancelación
 - **AND** si el reintegro ya estaba recibido, la operación falla con un error
   localizado
 
@@ -403,21 +394,12 @@ Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`
 
 - **WHEN** el usuario confirma o cancela un reintegro con éxito y todavía quedan
   otros pendientes
-- **THEN** el bloque muestra un aviso con la copy de la acción y un control de
+- **THEN** la pantalla muestra un aviso con la copy de la acción y un control de
   cierre
 - **AND** el aviso sigue visible hasta que el usuario lo cierra o vuelve a actuar
 
-#### Scenario: Vaciar la lista actuando muestra "todo al día"
+#### Scenario: Sin reintegros pendientes la sección no se renderiza
 
-- **WHEN** el usuario confirma (o cancela) el último reintegro pendiente
-- **THEN** el bloque NO se desmonta: sigue en pantalla con su header y su aviso
-  de éxito
-- **AND** el cuerpo muestra la fila "todo al día" en vez de la lista
-- **AND** cerrar el aviso desmonta el bloque
-
-#### Scenario: Sin reintegros pendientes el bloque no se renderiza
-
-- **WHEN** el usuario abre la pestaña Actividad sin reintegros pendientes y sin
-  haber actuado sobre ninguno en esta sesión
-- **THEN** el bloque "Reintegros a confirmar" no se renderiza (no ocupa espacio ni
-  muestra un empty-state en el feed)
+- **WHEN** el usuario abre «Por revisar» sin reintegros pendientes
+- **THEN** la sección "Reintegros a confirmar" no se renderiza (ni su título ni un
+  empty-state)

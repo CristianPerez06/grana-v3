@@ -45,6 +45,8 @@ Por debajo del ancho máximo de contenido, el layout SHALL colapsar a **una sola
 
 El header del dashboard SHALL mostrar un saludo `Hola, {name}` usando el nombre del perfil (key `dashboard.welcome`), con fallback a `dashboard.welcome_anon` ("Hola") cuando el perfil no tiene nombre. El saludo NO SHALL llevar punto final: lo que cierra la frase es el nombre de la persona, y un punto detrás lo hacía leer como un dato pegado desde el perfil en vez de como el saludo que es. El header SHALL mostrar la fecha del día calculada desde la zona horaria financiera del usuario vía `getTodayAR()`; NO SHALL usar `new Date()` directo del navegador/servidor. El botón "Nuevo movimiento" vive en este header **solo en desktop-web** (viewport `≥sm`) — en mobile-web el acceso primario para registrar es el FAB definido en la spec de `transactions` y NO se renderiza en el header. En desktop el saludo es el título grande del header; en la app nativa el saludo se pinta dentro del header navy.
 
+El header SHALL llevar el **botón «Por revisar»** (spec `recurring-occurrences`) —en desktop-web a la izquierda de "Nuevo movimiento", en mobile a la derecha del saludo— sin depender de la query del perfil; el contenido NO SHALL anunciar lo pendiente.
+
 El header SHALL contener **exactamente dos piezas de contenido**: el saludo y la línea de la fecha, una por fila. NO SHALL alojar el `eye toggle` ni el navegador mensual, que viven en la card de saldo y en la propia línea de la fecha respectivamente (ver sus requirements). El header es identidad de página —quién sos y qué día es—; un control de alcance metido ahí competía por ancho con el nombre de la persona y prometía gobernar cosas que no gobierna.
 
 **La línea de la fecha ES el selector de mes**, no un rótulo pasivo al lado de uno. SHALL ser activable (tap/click, con rol y foco accesibles) y SHALL abrir la hoja de meses. SHALL llevar un indicador visual permanente de que es un control —un caret junto al texto— porque sin él nada distingue una fecha tocable de una fecha impresa. La línea SHALL estar habilitada desde el primer paint: NO SHALL depender de la query del nombre del perfil, que es la única razón por la que los controles del header se renderizaban disabled.
@@ -113,7 +115,7 @@ La fecha del header NO SHALL depender de esa query: SHALL calcularse en el serve
 #### Scenario: El header no aloja el selector ni el eye toggle
 
 - **WHEN** el usuario abre el dashboard en cualquier viewport
-- **THEN** el header contiene únicamente el saludo y la línea de la fecha (más "Nuevo movimiento" en desktop-web)
+- **THEN** el header contiene únicamente el saludo y la línea de la fecha (más sus acciones)
 - **AND** el `eye toggle` se renderiza dentro de la card de saldo
 - **AND** no existe un pill `‹ Mes Año ›` en el header
 

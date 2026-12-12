@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react-native'
 import { duplicateRuleIds, type RecurrenceSummary } from '@grana/recurrences'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
-import { ReviewPendingAlert } from '../../../../../components/recurrences/ReviewPendingAlert'
+import { ReviewPendingButton } from '../../../../../components/recurrences/ReviewPendingButton'
 import { Segmented } from '../../../../../components/ui/Segmented'
 import { SkeletonBlock } from '../../../../../components/ui/SkeletonBlock'
 import { RecurrenceRuleCard } from '../../../../../components/recurrences/RecurrenceRuleCard'
@@ -75,21 +75,23 @@ export default function RecurringHubScreen() {
         backLink={{ href: '/activity', label: t('recurrences.back_label') }}
         onBackPress={() => (router.canGoBack() ? router.back() : router.push('/activity'))}
         actions={
-          <Pressable
-            onPress={() => router.push('/activity/recurring/new')}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('recurrences.create.title')}
-            className="h-9 w-9 items-center justify-center rounded-lg"
-          >
-            <Plus size={20} color={colors.white} />
-          </Pressable>
+          // «Por revisar» left of the «+», as on web's hub: the one announcement
+          // of what is pending — no notice above the content.
+          <View className="flex-row items-center gap-2">
+            <ReviewPendingButton origin="hub" />
+            <Pressable
+              onPress={() => router.push('/activity/recurring/new')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t('recurrences.create.title')}
+              className="h-9 w-9 items-center justify-center rounded-lg"
+            >
+              <Plus size={20} color={colors.white} />
+            </Pressable>
+          </View>
         }
       />
       <ScrollView contentContainerClassName="gap-4 px-6 py-6 pb-16">
-        {/* Same alert as web's hub: the pending occurrences are resolved on
-            their own screen. The native hub used to show nothing about them. */}
-        <ReviewPendingAlert origin="hub" />
         <Segmented
           value={tab}
           options={options}
