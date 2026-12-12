@@ -39,3 +39,18 @@ export const MovementListSkeleton = () => (
     <SkeletonDayGroup rows={4} withTopBorder />
   </div>
 )
+
+// Rows only, for the next page of an infinite list: rendered INSIDE the card
+// that already holds the loaded rows, right after the last one, so loading
+// reads as the same list growing — not as a second list. No day header: the
+// next page may well continue the day already on screen. A few rows suffice:
+// the page is asked before the end of the list is reached.
+export const MovementListSkeletonRows = ({ rows = 5 }: { rows?: number }) => (
+  <div className="flex flex-col" aria-busy="true" aria-label="Cargando más movimientos">
+    {Array.from({ length: rows }).map((_, i) => (
+      <div key={i} className="border-t border-border-soft">
+        <SkeletonRow />
+      </div>
+    ))}
+  </div>
+)

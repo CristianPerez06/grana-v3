@@ -34,7 +34,10 @@ import {
 } from '@grana/transactions'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { MovementList } from '../../../../components/movements/MovementList'
-import { MovementListSkeleton } from '../../../../components/movements/MovementListSkeleton'
+import {
+  MovementListSkeleton,
+  MovementListSkeletonRows,
+} from '../../../../components/movements/MovementListSkeleton'
 import {
   ActiveFilterChips,
   type ActiveFilterChip,
@@ -455,16 +458,14 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
             ) : (
               <View className="overflow-hidden rounded-2xl border border-border bg-card">
                 {list}
+                {/* The next page loads inside the same card, after the last
+                    row. The drilled list is a whole month of one category: it
+                    does not paginate. */}
+                {!drilling && feedQuery.isFetchingNextPage && <MovementListSkeletonRows />}
               </View>
             )}
-            {/* The drilled list is a whole month of one category: it does not
-                paginate. A later page that fails keeps the rows on screen and
-                offers «Reintentar» instead of replacing them. */}
-            {!drilling && feedQuery.isFetchingNextPage && (
-              <View className="overflow-hidden rounded-2xl border border-border bg-card">
-                <MovementListSkeleton />
-              </View>
-            )}
+            {/* A later page that fails keeps the rows on screen and offers
+                «Reintentar» instead of replacing them. */}
             {!drilling && feedQuery.isFetchNextPageError && (
               <View className="items-center gap-3">
                 <Text className="text-center text-sm text-text-muted">

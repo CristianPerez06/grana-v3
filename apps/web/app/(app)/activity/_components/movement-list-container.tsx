@@ -4,7 +4,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { MovementList } from "@/lib/transactions/components/movement-list";
-import { MovementListSkeleton } from "@/lib/transactions/components/movement-list-skeleton";
+import {
+  MovementListSkeleton,
+  MovementListSkeletonRows,
+} from "@/lib/transactions/components/movement-list-skeleton";
 import { Button } from "@/components/ui/button";
 import { formatDateISO, getTodayAR } from "@/lib/date";
 import { createClient } from "@/lib/backend/client";
@@ -211,12 +214,8 @@ export function MovementListContainer() {
       ) : (
         <div className="overflow-hidden pt-2 rounded-2xl border border-border bg-card">
           {list}
-        </div>
-      )}
-
-      {loadingMore && (
-        <div className="overflow-hidden pt-2 rounded-2xl border border-border bg-card">
-          <MovementListSkeleton />
+          {/* The next page loads inside the same card, after the last row. */}
+          {loadingMore && <MovementListSkeletonRows />}
         </div>
       )}
 
