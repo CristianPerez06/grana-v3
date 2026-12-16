@@ -61,21 +61,21 @@ export function resolutionPreview(
   }
 }
 
-export type MaterializationOutcome =
-  | { kind: 'failed' }
-  | { kind: 'remaining'; count: number }
-  | { kind: 'quiet' }
+export type MaterializationOutcome = { kind: 'remaining'; count: number } | { kind: 'quiet' }
 
 /**
- * What the materialization notice has to say. `quiet` means render nothing —
- * everything else must be visible, because a swallowed failure leaves a screen
- * identical to a user with nothing to review, which is the opposite claim.
+ * What the materialization notice above every screen has to say. `quiet` means
+ * render nothing.
+ *
+ * A FAILURE IS QUIET (#258). It used to be a red notice with «Reintentar» pinned
+ * to the header, and it read as noise: the person could do nothing useful with
+ * it and the rest of the app worked. The header now only speaks when what it
+ * says came from a run that worked; a failed run is retried by the provider when
+ * the person comes back to the app. `remaining` survives a failed run on
+ * purpose: it is what the last run that DID work owed, and its «Mostrar los
+ * siguientes» is a retry in itself.
  */
-export function materializationOutcome(state: {
-  remaining: number
-  error: string | null
-}): MaterializationOutcome {
-  if (state.error != null) return { kind: 'failed' }
+export function materializationOutcome(state: { remaining: number }): MaterializationOutcome {
   if (state.remaining > 0) return { kind: 'remaining', count: state.remaining }
   return { kind: 'quiet' }
 }
@@ -191,10 +191,11 @@ export function reviewBackHref(from: string | null | undefined): string {
 type ListQuery<T> = { isPending: boolean; error: unknown; data: T[] | undefined }
 
 export type ReviewInboxState =
-  /** Still reading, or nothing pending nor suggested: render nothing, reserve no space. */
+  /**
+   * Render nothing, reserve no space: still reading, nothing pending nor
+   * suggested, or a money read failed with nothing cached to fall back on.
+   */
   | { kind: 'hidden' }
-  /** A money read failed with nothing cached to fall back on. Never a partial total. */
-  | { kind: 'failed' }
   /** Nothing pending, one suggestion: the bare icon, no count and no tone. */
   | { kind: 'suggestion-only' }
   | {
@@ -212,9 +213,12 @@ export type ReviewInboxState =
  *
  * Two of the three reads are about money — unresolved occurrences and pending
  * reimbursements — and they decide the number. If EITHER cannot be read and
- * nothing was cached, the answer is `failed` even when the other one arrived:
- * a total that only counts what was read looks complete and is not. A failed
- * refresh over cached rows keeps them (`reviewFeedState`), so the number stays.
+ * nothing was cached, the button is `hidden`, exactly as while reading, even
+ * when the other one arrived: a total that only counts what was read looks
+ * complete and is not. It used to show a red «!» instead; the header no longer
+ * carries error notices (#258), and the next read that works brings the number
+ * back. A failed refresh over cached rows keeps them (`reviewFeedState`), so the
+ * number stays.
  *
  * The suggestion never counts and never fails the button: it is an idea of the
  * app, not money waiting for an answer. Its only effect is the bare icon when
@@ -230,10 +234,8 @@ export function reviewInboxState(
 ): ReviewInboxState {
   const instances = reviewFeedState(reads.instances)
   const reimbursements = reviewFeedState(reads.reimbursements)
-  if (instances.kind === 'unreadable' || reimbursements.kind === 'unreadable') {
-    return { kind: 'failed' }
-  }
-  if (instances.kind === 'loading' || reimbursements.kind === 'loading') return { kind: 'hidden' }
+  const settled = (feed: ReviewFeedState) => feed.kind !== 'unreadable' && feed.kind !== 'loading'
+  if (!settled(instances) || !settled(reimbursements)) return { kind: 'hidden' }
 
   const instanceRows = reads.instances.data ?? []
   const reimbursementCount = reads.reimbursements.data?.length ?? 0
@@ -278,8 +280,6 @@ export function reviewInboxLabel(
   switch (state.kind) {
     case 'hidden':
       return null
-    case 'failed':
-      return { key: 'review_inbox.aria.failed' }
     case 'suggestion-only':
       return { key: 'review_inbox.aria.suggestion' }
     case 'count': {
@@ -300,7 +300,6 @@ export function reviewInboxLabel(
 
 /** Every key `reviewInboxLabel` can return, so a test can demand both catalogs have them. */
 export const REVIEW_INBOX_LABEL_KEYS: readonly string[] = [
-  'review_inbox.aria.failed',
   'review_inbox.aria.suggestion',
   'review_inbox.aria.both',
   'review_inbox.aria.instances',

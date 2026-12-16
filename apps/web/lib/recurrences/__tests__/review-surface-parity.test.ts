@@ -70,9 +70,8 @@ describe('the materialization notice belongs to the shell', () => {
   })
 
   it.each(ROUTE_SURFACES)('%s does not', (file) => {
-    // Rendering it per route is what made a failure invisible in Cuentas,
-    // Tarjetas or Ahorros — exactly where it had just happened, because
-    // generation now runs on every screen.
+    // Rendering it per route is what made a pending rebuild invisible in
+    // Cuentas, Tarjetas or Ahorros, because generation runs on every screen.
     expect(read(file)).not.toContain('MaterializationNotice')
   })
 })
@@ -165,7 +164,6 @@ describe('the «Por revisar» button is the same on both platforms', () => {
   it.each([WEB_BUTTON, NATIVE_BUTTON])('%s draws its tones from tokens, not a hex', (file) => {
     const source = read(file)
     expect(source).toMatch(/warning/)
-    expect(source).toMatch(/error/)
     expect(source).not.toMatch(/#[0-9A-F]{6}\b/i)
   })
 
@@ -178,6 +176,41 @@ describe('the «Por revisar» button is the same on both platforms', () => {
     expect(source).not.toMatch(
       /ReviewPendingAlert|RecurrenceSuggestionBanner|PendingReimbursementsBlock|PendingRecurrencesList/,
     )
+  })
+})
+
+describe('the header carries no error notices, and heals on return (#258)', () => {
+  const NOTICES = [
+    'apps/web/lib/recurrences/components/materialization-notice.tsx',
+    'apps/mobile/components/recurrences/MaterializationNotice.tsx',
+  ]
+
+  it.each(NOTICES)('%s never shows the generation failure', (file) => {
+    expect(read(file)).not.toContain('failed_title')
+  })
+
+  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s has no failed state and no «!»', (file) => {
+    const source = read(file)
+    expect(source).not.toContain("'failed'")
+    expect(source).not.toContain("'!'")
+    expect(source).not.toMatch(/bg-error/)
+  })
+
+  it.each([
+    'apps/web/lib/recurrences/materialization-context.tsx',
+    'apps/mobile/lib/recurrences/materialization-context.tsx',
+  ])('%s retries a failed run when the person comes back', (file) => {
+    const source = read(file)
+    expect(source).toContain('focusManager.subscribe')
+    expect(source).toMatch(/focused && failed\.current/)
+  })
+
+  it.each([
+    'apps/web/lib/recurrences/use-review-inbox.ts',
+    'apps/mobile/lib/recurrences/use-review-inbox.ts',
+  ])('%s reads a failed money read again on return', (file) => {
+    const source = read(file)
+    expect(source.match(/refetchOnWindowFocus: refetchIfFailed/g)).toHaveLength(2)
   })
 })
 
@@ -226,8 +259,9 @@ describe('the native materialization notice clears the status bar', () => {
   // Sitting on navy has a second consequence, found on the next QA round: the
   // failure notice was painted with a 6%-alpha red, which is another way of
   // writing "the surface behind me is light". On the navy band the card went
-  // dark and its title — `--text`, which IS the navy — vanished into it. Every
-  // surface in this notice has to carry its own color.
+  // dark and its title — `--text`, which IS the navy — vanished into it. The
+  // failure no longer goes on the band (#258), but every surface in this file
+  // still carries its own color.
   it('does not let the ground it sits on show through', () => {
     expect(read(NATIVE_NOTICE)).not.toMatch(/backgroundColor:[^,\n]*rgba\(/)
   })

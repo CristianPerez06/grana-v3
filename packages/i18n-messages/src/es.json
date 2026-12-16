@@ -1798,13 +1798,11 @@
       "title": "Por revisar",
       "subtitle": "Lo que espera una respuesta tuya",
       "count": "{count} por revisar",
-      "failed": "No se pudo leer",
       "aria": {
         "both": "{total} por revisar: {instances, plural, one {# vencimiento} other {# vencimientos}} y {reimbursements, plural, one {# reintegro} other {# reintegros}}",
         "instances": "{total} por revisar: {instances, plural, one {# vencimiento} other {# vencimientos}}",
         "reimbursements": "{total} por revisar: {reimbursements, plural, one {# reintegro} other {# reintegros}}",
-        "suggestion": "1 sugerencia para revisar",
-        "failed": "No se pudo leer lo que tenés por revisar"
+        "suggestion": "1 sugerencia para revisar"
       },
       "sections": {
         "instances": "Vencimientos",
@@ -1904,8 +1902,6 @@
       "form_loading": "Cargando el formulario…"
     },
     "materialization": {
-      "failed_title": "No pudimos actualizar tus vencimientos",
-      "failed_body": "Puede que falte alguno. Volvé a intentar.",
       "retry": "Reintentar",
       "remaining": "{count, plural, one {Encontramos # vencimiento anterior para revisar} other {Encontramos # vencimientos anteriores para revisar}}",
       "continue": "Mostrar los siguientes",

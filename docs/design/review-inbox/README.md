@@ -28,7 +28,7 @@ Tomadas en la exploración (2026-12-12), confirmadas por el PO:
 7. **El desglose** («2 vencimientos y 1 reintegro») va en el nombre accesible del botón y en las secciones de la pantalla.
 8. **Ruta:** `/activity/review`. La ruta vieja redirige a la nueva.
 9. **Solo sugerencias:** el botón aparece como ícono solo, sin número ni color. El triage ya admitía la opción «aparece pero no cuenta la sugerencia».
-10. **Lectura fallida:** el botón se muestra en rojo («No se pudo leer» en escritorio, «!» en el celular) y la pantalla explica y ofrece reintentar. Hoy el botón de Actividad se oculta y la falla se informa en Inicio. Como Inicio ya no tiene aviso, ocultarlo en todas partes dejaría la falla escondida.
+10. **Lectura fallida:** ~~el botón se muestra en rojo («No se pudo leer» en escritorio, «!» en el celular)~~. Reemplazado por `quiet-header-errors` (#258): ante una lectura fallida el botón no aparece, igual que mientras carga, y se vuelve a leer al volver a la app. La pantalla «Por revisar» sí explica qué no se pudo leer y ofrece reintentar.
 11. **Web y nativo iguales.**
 12. **El detalle de cuenta conserva su bloque «Reintegros a confirmar»**, en web y en nativo.
 13. **«Todo al día»** habla de vencimientos y reintegros. Si queda una sugerencia, sigue visible debajo.

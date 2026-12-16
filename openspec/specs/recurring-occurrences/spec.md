@@ -436,10 +436,17 @@ revisar pero no las materializa, lo que hace que dependan de haber abierto el hu
 La materialización SHALL ser idempotente y NO SHALL bloquear la lectura de la pantalla en la que
 ocurre.
 
-Un fallo de materialización NO SHALL descartarse en silencio. El sistema SHALL distinguir "no hay
-vencimientos por revisar" de "no pudimos actualizarlos", SHALL informar el fallo y SHALL ofrecer
-reintentar. Hoy el error se descarta y la pantalla queda idéntica a la de un usuario al día, que es
-la afirmación opuesta a la verdadera.
+Un fallo de materialización NO SHALL anunciarse en el encabezado ni arriba de las pantallas: ahí
+un aviso de error es ruido, porque la persona no puede hacer nada útil con él y el resto de la app
+funciona. El encabezado sólo muestra lo que salió de una corrida que funcionó. El sistema SHALL
+recordar el fallo y SHALL volver a intentar la materialización cuando la persona vuelve a la app
+(la pestaña vuelve a estar a la vista en web; la app vuelve al frente en la nativa). Una corrida
+que funcionó no se repite por volver a la app.
+
+Consecuencia aceptada: hasta que una corrida salga bien, el encabezado se ve igual que el de alguien
+sin vencimientos nuevos. Si la última corrida que funcionó dejó ocurrencias por crear, el aviso
+«Encontramos N vencimientos anteriores para revisar» SHALL seguir visible aunque la corrida siguiente
+falle, y su acción «Mostrar los siguientes» sirve de reintento.
 
 #### Scenario: Entrar al inicio alcanza para que aparezca lo vencido
 
@@ -447,11 +454,22 @@ la afirmación opuesta a la verdadera.
   recurrencias, y tiene una ocurrencia vencida
 - **THEN** la ocurrencia queda materializada y visible
 
-#### Scenario: Un fallo al actualizar no se muestra como "estás al día"
+#### Scenario: Un fallo al actualizar no muestra ningún aviso
 
-- **WHEN** la materialización de ocurrencias vencidas falla
-- **THEN** el sistema informa que no pudo actualizarlas y ofrece reintentar
-- **AND** no presenta la pantalla como si el usuario no tuviera nada por revisar
+- **WHEN** la materialización de ocurrencias vencidas falla al abrir la app, en web o en la app nativa
+- **THEN** ninguna pantalla muestra un aviso de error arriba de su contenido ni en el encabezado
+- **AND** cuando la persona vuelve a la app, el sistema vuelve a intentar la materialización
+
+#### Scenario: Una corrida que funcionó no se repite al volver
+
+- **WHEN** la materialización salió bien y la persona sale de la app y vuelve
+- **THEN** el sistema no vuelve a correrla por eso
+
+#### Scenario: Una continuación que falla conserva el aviso de lo que falta
+
+- **WHEN** la última corrida que funcionó dejó 120 vencimientos por crear y «Mostrar los siguientes» falla
+- **THEN** sigue visible «Encontramos 120 vencimientos anteriores para revisar», sin ningún aviso de error
+- **AND** tocar «Mostrar los siguientes» vuelve a intentarlo
 
 #### Scenario: El feed nativo materializa igual que el web
 
@@ -1010,19 +1028,21 @@ nombre accesible «1 sugerencia para revisar». Hay algo para mirar, pero nada u
 reservar lugar. Como las acciones del encabezado se alinean a la derecha, que el botón aparezca o
 no SHALL dejar quieto el resto de la pantalla.
 
-**Una lectura fallida no es una lista vacía.** Si las ocurrencias sin resolver o los reintegros
-pendientes no se pudieron leer y no hay una lectura anterior de los dos a la cual volver, el botón
-SHALL mostrarse en su **estado de falla**: en escritorio, el rótulo «No se pudo leer»; en el
-celular, la insignia «!». Esto vale en las tres pantallas. El botón NO SHALL ocultarse como si no
-hubiera nada por revisar, y NO SHALL mostrar un número que sólo cuente la parte que sí se leyó:
-sería un total que parece completo y no lo es. Si una lectura anterior ya había traído datos y sólo
-falla la actualización, el botón SHALL seguir mostrando lo que ya se había leído. La falla de la
-lectura de sugerencias NO SHALL afectar al botón: la sección de sugerencias simplemente no se
-muestra.
+**Una lectura fallida no se anuncia en el encabezado.** Si las ocurrencias sin resolver o los
+reintegros pendientes no se pudieron leer y no hay una lectura anterior de los dos a la cual volver,
+el botón NO SHALL mostrarse, igual que mientras se lee: el encabezado no muestra avisos de error.
+Esto vale en las tres pantallas y en las dos plataformas. El botón NO SHALL mostrar un número que
+sólo cuente la parte que sí se leyó —sería un total que parece completo y no lo es—, ni el ícono
+solo de una sugerencia. El sistema SHALL volver a leer lo que falló cuando la persona vuelve a la
+app, y el botón SHALL reaparecer con su número en cuanto una lectura sale bien. Si una lectura
+anterior ya había traído datos y sólo falla la actualización, el botón SHALL seguir mostrando lo que
+ya se había leído. La falla de la lectura de sugerencias NO SHALL afectar al botón: la sección de
+sugerencias simplemente no se muestra.
 
-Esto reemplaza la excepción anterior de Actividad, cuyo botón se ocultaba ante la falla porque el
-aviso del inicio la informaba. Ese aviso ya no existe, y ocultar el botón en las tres pantallas
-dejaría la falla escondida.
+Esto reemplaza el **estado de falla** que tenía el botón —el rótulo «No se pudo leer» en escritorio y
+la insignia roja «!» en el celular—, que se leía como ruido. Consecuencia aceptada: mientras una
+lectura falla, el encabezado se ve igual que el de alguien sin nada pendiente. La pantalla «Por
+revisar» sí sigue diciendo, en el lugar de cada sección, qué no se pudo leer.
 
 **La pantalla ante una falla.** Si una sección no se pudo leer, la pantalla SHALL decirlo en el
 lugar de esa sección y SHALL ofrecer reintentar, mostrando igual las secciones que sí se leyeron.
@@ -1132,11 +1152,17 @@ Estas reglas SHALL aplicar por igual en web y en la app nativa.
 - **THEN** el encabezado no muestra el botón ni un espacio reservado para él
 - **AND** cuando la lectura termina, con o sin nada pendiente, la barra de filtros y el listado siguen exactamente donde estaban
 
-#### Scenario: Una lectura fallida muestra el botón en estado de falla
+#### Scenario: Una lectura fallida oculta el botón
 
 - **WHEN** la lectura de los reintegros pendientes falla, no hay datos anteriores, y la de vencimientos trajo dos
-- **THEN** el botón se muestra en su estado de falla en Actividad, el inicio y el hub, sin la cantidad 2
-- **AND** al tocarlo, la pantalla muestra la sección Vencimientos con sus dos filas y, en el lugar de Reintegros a confirmar, que no se pudieron leer y la opción de reintentar
+- **THEN** ni Actividad, ni el inicio, ni el hub muestran el botón: ni la cantidad 2, ni un «!», ni un espacio en su lugar
+- **AND** si la persona abre `/activity/review` igual, la pantalla muestra la sección Vencimientos con sus dos filas y, en el lugar de Reintegros a confirmar, que no se pudieron leer y la opción de reintentar
+
+#### Scenario: Al recuperarse la lectura, el botón vuelve
+
+- **WHEN** la lectura de los reintegros había fallado y el botón no se mostraba
+- **AND** la persona vuelve a la app y la lectura sale bien, con un reintegro pendiente y dos vencimientos
+- **THEN** el botón vuelve a mostrarse con la cantidad 3
 
 #### Scenario: Una actualización fallida conserva lo que ya se leyó
 
@@ -1258,8 +1284,8 @@ creada. El feed de Actividad NO SHALL mostrar el banner de sugerencia.
 
 **Presentación.** El botón y la pantalla SHALL componer los primitivos del design system nativo y
 SHALL expresar sus colores con los tokens de `@grana/ui-tokens`. El botón destacado SHALL ser
-**dorado** (`warning`, `warning-bg`); el neutro SHALL usar slate; el estado de falla SHALL usar
-`error`. Los títulos de sección SHALL distinguirse con el mismo criterio: dorado para Vencimientos,
+**dorado** (`warning`, `warning-bg`); el neutro SHALL usar slate. El botón no tiene estado de
+falla: una lectura fallida lo oculta, como en web. Los títulos de sección SHALL distinguirse con el mismo criterio: dorado para Vencimientos,
 slate para Reintegros a confirmar y neutro para Sugerencias. NO SHALL copiarse el hex literal que
 la implementación web escribe inline. El botón SHALL tener un área táctil de al menos 44px aunque su
 ícono sea más chico.
@@ -1299,6 +1325,12 @@ botón lleva a la pantalla «Por revisar», no al hub.
 
 - **WHEN** el usuario toca Omitir en una instancia pendiente
 - **THEN** la instancia queda `skipped` (sin crear movimiento) y la regla avanza su cursor para no re-proponer esa fecha
+
+#### Scenario: Una lectura fallida no muestra «!» en la app nativa
+
+- **WHEN** la lectura de los vencimientos falla al abrir la app nativa y no hay datos anteriores
+- **THEN** el header no muestra el botón ni una insignia «!»
+- **AND** cuando la app vuelve al frente y la lectura sale bien, el botón aparece con su número
 
 #### Scenario: El botón usa los tokens del design system
 

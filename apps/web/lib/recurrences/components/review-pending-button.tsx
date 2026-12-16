@@ -23,23 +23,20 @@ const SHAPE =
 
 const NAVY_SURFACE = 'border-navy-border bg-navy-soft text-white hover:bg-navy-soft'
 
-type Look = 'due' | 'neutral' | 'quiet' | 'failed'
+type Look = 'due' | 'neutral' | 'quiet'
 
 const DESKTOP_TONE: Record<Look, string> = {
   due: 'md:border-warning-border md:bg-warning-bg md:text-warning-deep md:hover:bg-warning-soft',
   neutral: 'md:border-border md:bg-card md:text-slate md:hover:bg-page',
   quiet: 'md:size-10 md:px-0 md:border-border md:bg-card md:text-text-muted md:hover:bg-page',
-  failed: 'md:border-error md:bg-error-bg md:text-error-deep md:hover:bg-error-soft',
 }
 
 const BADGE_TONE: Record<Exclude<Look, 'quiet'>, string> = {
   due: 'bg-warning text-white',
   neutral: 'bg-white text-slate',
-  failed: 'bg-error text-white',
 }
 
 function lookOf(state: Exclude<ReviewInboxState, { kind: 'hidden' }>): Look {
-  if (state.kind === 'failed') return 'failed'
   if (state.kind === 'suggestion-only') return 'quiet'
   return state.tone === 'due' ? 'due' : 'neutral'
 }
@@ -57,8 +54,10 @@ type Props = {
  *
  * It reserves NO space while reading and renders nothing when nothing is pending
  * or suggested: the header's actions are right-aligned, so it appearing never
- * moves the rest of the screen. A failed money read is NOT hidden — with the old
- * one-line notices gone, hiding it would hide the failure.
+ * moves the rest of the screen. A failed money read with nothing cached renders
+ * nothing too, exactly as while reading: the header carries no error notices
+ * (#258), and the next read that works — TanStack refetches on window focus —
+ * brings the number back.
  */
 export function ReviewPendingButton({ origin }: Props) {
   const t = useTranslations('recurrences')
@@ -67,13 +66,8 @@ export function ReviewPendingButton({ origin }: Props) {
 
   const look = lookOf(state)
   const label = reviewInboxLabel(state)
-  const badge = state.kind === 'count' ? String(state.total) : state.kind === 'failed' ? '!' : null
-  const text =
-    state.kind === 'count'
-      ? t('review_inbox.count', { count: state.total })
-      : state.kind === 'failed'
-        ? t('review_inbox.failed')
-        : null
+  const badge = state.kind === 'count' ? String(state.total) : null
+  const text = state.kind === 'count' ? t('review_inbox.count', { count: state.total }) : null
 
   return (
     <Button asChild variant="ghost" className={cn(SHAPE, NAVY_SURFACE, DESKTOP_TONE[look])}>

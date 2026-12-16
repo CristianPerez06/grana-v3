@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { act } from 'react'
 
@@ -59,22 +59,51 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('materialization notice', () => {
-  it('a failed run is an alert with a retry, not a silent nothing', async () => {
-    // The defect: the old trigger swallowed the failure in an empty `catch`, so
-    // a user whose backlog could not be rebuilt saw a screen identical to a user
-    // with nothing to review — the opposite claim to the true one.
+  it('a failed run shows nothing in the header (#258)', async () => {
+    // The header only speaks when what it says came from a run that worked: an
+    // error pinned above every screen read as noise.
     generateAction.mockResolvedValue({ created: 0, remaining: 0, error: 'boom' })
+    const { container } = renderNotice()
+    await waitFor(() => expect(generateAction).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(container.textContent).toBe('')
+  })
+
+  it('a failed run is retried when the person comes back to the app', async () => {
+    generateAction.mockRejectedValue(new Error('network'))
     renderNotice()
+    await waitFor(() => expect(generateAction).toHaveBeenCalledTimes(1))
+    await act(async () => {})
 
-    const alert = await screen.findByRole('alert')
-    expect(alert.textContent).toContain('recurrences.materialization.failed_title')
-
-    generateAction.mockResolvedValue({ created: 3, remaining: 0, error: null })
+    generateAction.mockResolvedValue({ created: 0, remaining: 0, error: null })
     await act(async () => {
-      screen.getByRole('button', { name: 'recurrences.materialization.retry' }).click()
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
     })
-    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+    await waitFor(() => expect(generateAction).toHaveBeenCalledTimes(2))
+
+    // A run that worked has nothing to redo: coming back again does not run it.
+    await act(async () => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
     expect(generateAction).toHaveBeenCalledTimes(2)
+    focusManager.setFocused(undefined)
+  })
+
+  it('a failed continuation keeps «Mostrar los siguientes», which retries it', async () => {
+    generateAction.mockResolvedValue({ created: 50, remaining: 120, error: null })
+    renderNotice()
+    await screen.findByText('recurrences.materialization.remaining')
+
+    generateAction.mockRejectedValue(new Error('network'))
+    await act(async () => {
+      screen.getByRole('button', { name: 'recurrences.materialization.continue' }).click()
+    })
+    await waitFor(() => expect(generateAction).toHaveBeenCalledTimes(2))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByText('recurrences.materialization.remaining')).toBeTruthy()
   })
 
   it('an unfinished rebuild says how much is left and can be continued', async () => {

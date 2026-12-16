@@ -3,7 +3,6 @@ import { ActivityIndicator, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AlertTriangle } from 'lucide-react-native'
 import { materializationOutcome } from '@grana/recurrences'
-import type { MaterializationOutcome } from '@grana/recurrences'
 import { useT } from '../../lib/locale-context'
 import { useRecurrenceMaterialization } from '../../lib/recurrences/materialization-context'
 import { TopInsetTakenProvider } from '../../lib/top-inset'
@@ -11,12 +10,10 @@ import { colors } from '../../lib/colors'
 import { Button } from '../ui/Button'
 
 /**
- * A failure, with the one thing the user can do about it.
- *
- * Exported because the failure shape is not only the materialization's: failing
- * to READ what is pending has to look the same, and used to look like an empty
- * list instead. Web parity:
- * `apps/web/lib/recurrences/components/materialization-notice.tsx`.
+ * A failure, with the one thing the user can do about it. Used INSIDE the
+ * «Por revisar» screen, where a section that could not be read has to say so in
+ * its place. Never above the screens: that notice carries no errors (#258). Web
+ * parity: `apps/web/lib/recurrences/components/materialization-notice.tsx`.
  */
 export function RecurrenceFailureNotice({
   title,
@@ -31,7 +28,7 @@ export function RecurrenceFailureNotice({
 }) {
   const t = useT()
   return (
-    <View accessibilityRole="alert" style={noticeStyle(true)}>
+    <View accessibilityRole="alert" style={failureStyle}>
       <AlertTriangle size={16} color={colors.error} />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>{title}</Text>
@@ -57,39 +54,26 @@ export function RecurrenceFailureNotice({
 }
 
 /**
- * What the materialization did, when it is not "everything is up to date".
- *
- * Two states, and the point of both is that neither may look like an empty
- * screen. A failure used to be swallowed, leaving the user with a screen
- * identical to somebody with nothing to review — the opposite claim to the true
- * one. A run that still owes occurrences says so and offers to continue, because
+ * A rebuild that still owes occurrences, with the action to show the next ones:
  * a year of backlog takes several runs and nobody is going to reopen the app
  * eight times to see their own history.
  *
- * The three-way decision itself lives in `materializationOutcome`, shared with
+ * It says nothing about a FAILED run (#258): an error pinned above every screen
+ * read as noise, since the person could do nothing useful with it and the rest
+ * of the app worked. The provider retries a failed run when the person comes
+ * back to the app. The decision lives in `materializationOutcome`, shared with
  * web, so the two platforms cannot answer it differently.
  */
 function MaterializationNotice({
-  outcome,
+  count,
   running,
   run,
 }: {
-  outcome: Exclude<MaterializationOutcome, { kind: 'quiet' }>
+  count: number
   running: boolean
   run: () => void
 }) {
   const t = useT()
-
-  if (outcome.kind === 'failed') {
-    return (
-      <RecurrenceFailureNotice
-        title={t('recurrences.materialization.failed_title')}
-        body={t('recurrences.materialization.failed_body')}
-        onRetry={run}
-        retrying={running}
-      />
-    )
-  }
 
   // Stacked, not side by side: the sentence names what was found and the button
   // names what pressing it does, and neither survives being squeezed into half a
@@ -97,11 +81,11 @@ function MaterializationNotice({
   // sentence would run four lines deep. The action sits under its own sentence,
   // where it cannot be cut off.
   return (
-    <View style={noticeStyle(false)}>
+    <View style={pendingStyle}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {running ? <ActivityIndicator size="small" color={colors.textSoft} /> : null}
         <Text style={{ flex: 1, minWidth: 0, fontSize: 12, color: colors.textSoft }}>
-          {t('recurrences.materialization.remaining', { count: outcome.count })}
+          {t('recurrences.materialization.remaining', { count })}
         </Text>
       </View>
       {/* Right-aligned, sized to its label: full width the action reads like a
@@ -129,8 +113,8 @@ function MaterializationNotice({
  * comes with standing there.
  *
  * The notice belongs to the LAYOUT, not to a screen: generation runs on every
- * screen now, so its failure — and a rebuild that still owes occurrences — can
- * happen while the user is in Cuentas, Tarjetas or Ahorros. Rendering it only on
+ * screen now, so a rebuild that still owes occurrences can be found while the
+ * user is in Cuentas, Tarjetas or Ahorros. Rendering it only on
  * Inicio and Movimientos meant the error was invisible exactly where it had just
  * occurred.
  *
@@ -143,7 +127,9 @@ function MaterializationNotice({
  * second half each `PageHeader` clears it a SECOND time, which is the tall empty
  * navy band QA found.
  *
- * Renders nothing, and takes nothing, when there is nothing to say: the decision
+ * Renders nothing, and takes nothing, when there is nothing to say — a failed
+ * run included (#258), so the headers below clear the inset themselves and look
+ * exactly as with no notice: the decision
  * is made once, here, and the padding lives with the notice rather than in the
  * layout, where it would leave a permanent gap at the top of the app for a
  * notice that is not there.
@@ -158,31 +144,38 @@ export function MaterializationNoticeSlot({ children }: { children: ReactNode })
   return (
     <TopInsetTakenProvider value>
       <View className="bg-navy px-4 pb-3" style={{ paddingTop: insets.top + 8 }}>
-        <MaterializationNotice outcome={outcome} running={state.running} run={state.run} />
+        <MaterializationNotice count={outcome.count} running={state.running} run={state.run} />
       </View>
       {children}
     </TopInsetTakenProvider>
   )
 }
 
-const noticeStyle = (isFailure: boolean) =>
-  ({
-    // The failure keeps its icon + text + retry on one row; the pending notice
-    // stacks its own row over the action, so this only fixes the gap and skin.
-    flexDirection: isFailure ? 'row' : 'column',
-    alignItems: isFailure ? 'center' : 'stretch',
-    gap: isFailure ? 12 : 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: isFailure ? colors.error : colors.border,
-    // OPAQUE, both of them. The failure used to be a 6%-alpha red, which is the
-    // same thing as "the page behind me is light" — and since the notice moved
-    // onto the navy band, the page behind it is navy: the card went dark and its
-    // title, in `--text`, disappeared into it. The body survived only because
-    // `--text-soft` is a mid grey. This is that same red composited over the
-    // card once, so it looks identical on a white surface and stays readable on
-    // navy.
-    backgroundColor: isFailure ? '#FCF4F3' : colors.borderSoft,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  }) as const
+const baseStyle = {
+  gap: 12,
+  borderRadius: 12,
+  borderWidth: 1,
+  paddingHorizontal: 14,
+  paddingVertical: 12,
+} as const
+
+// The failure keeps its icon + text + retry on one row.
+const failureStyle = {
+  ...baseStyle,
+  flexDirection: 'row',
+  alignItems: 'center',
+  borderColor: colors.error,
+  // OPAQUE: this same red composited over the card once, so it reads the same on
+  // a white surface and on navy, where a 6%-alpha red once made the title vanish.
+  backgroundColor: '#FCF4F3',
+} as const
+
+// The pending notice stacks its own row over the action.
+const pendingStyle = {
+  ...baseStyle,
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: 10,
+  borderColor: colors.border,
+  backgroundColor: colors.borderSoft,
+} as const
