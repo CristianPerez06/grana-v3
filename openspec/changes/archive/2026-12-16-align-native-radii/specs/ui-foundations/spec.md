@@ -1,0 +1,70 @@
+## ADDED Requirements
+
+### Requirement: Los radios de `@grana/ui-tokens` miden lo mismo en las dos plataformas
+
+Los radios con nombre (`sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `full`) SHALL tener una sola fuente: los tokens `--radius-*` declarados en `packages/ui-tokens/src/theme.css`. La web los toma de ahí, y `apps/mobile` SHALL tomarlos de la misma fuente, igual que ya toma los colores: el codegen del package SHALL emitirlos junto a los colores, y la configuración de Tailwind de la app nativa SHALL leerlos de ese archivo generado, sin listas de radios mantenidas a mano.
+
+Así, una misma clase de radio (por ejemplo `rounded-xl`) SHALL medir lo mismo en la web y en la app nativa. Los valores por defecto de Tailwind para esos nombres NO SHALL regir en ninguna de las dos plataformas, porque miden distinto que los tokens y hacen que la app nativa se vea más cuadrada que la web con las mismas clases.
+
+#### Scenario: La misma clase de radio mide lo mismo en las dos plataformas
+
+- **WHEN** un componente usa `rounded-xl` en la web y su contraparte nativa usa `rounded-xl`
+- **THEN** las dos esquinas miden lo que define `--radius-xl` (16px)
+- **AND** la app nativa NO aplica el valor por defecto de Tailwind para ese nombre
+
+#### Scenario: Cambiar un radio en los tokens cambia las dos plataformas
+
+- **WHEN** un colaborador cambia un `--radius-*` en `theme.css` y corre el codegen de `@grana/ui-tokens`
+- **THEN** el nuevo valor llega a la web y a la app nativa
+- **AND** no hace falta editar a mano ninguna configuración de la app nativa
+
+## MODIFIED Requirements
+
+### Requirement: Las superficies tipo tarjeta componen el primitivo `Card`, no recrean su shell
+
+Cuando una superficie de UI necesita la apariencia de tarjeta (un contenedor con borde, fondo, radio y sombra), SHALL **componer el primitivo `Card`** (y sus sub-partes `CardHeader`/`CardContent`/`CardFooter` cuando aplique) en lugar de re-tipear las clases del shell (`rounded-* border bg-card shadow-sm …`) inline en una `section`/`div`. El shell canónico —radio, borde, fondo y sombra— SHALL vivir en una sola fuente: el primitivo `Card` en `apps/web/components/ui/card.tsx` (y su contraparte mobile en `apps/mobile/components/ui/Card.tsx`).
+
+El `Card` SHALL seguir el **modelo composable**: el shell NO lleva padding propio; el padding interno proviene de `CardHeader`/`CardContent`/`CardFooter`. Una superficie sin header SHALL reponer el padding superior vía `CardContent` con `pt-6`. Cada superficie SHALL conservar su layout propio (`min-h-*`, dirección flex, `overflow`) vía `className` sobre `Card` o sus hijos, sin re-declarar el shell.
+
+El `Card` web y el `Card` nativo SHALL usar `rounded-2xl` (token `--radius-2xl`, 18px) como radio canónico de tarjeta, de modo que la misma tarjeta tenga las mismas esquinas en la web y en la app nativa. Una superficie que compone `Card` NO SHALL pasarle otro radio por `className` para compensar una diferencia entre plataformas. El `Card` SHALL exponer variantes de superficie vía una prop `variant`: `default` (`border-border bg-card`) y `emerald` (`border-emerald/30 bg-emerald/5`) para superficies de énfasis/promoción. La prop `variant` PUEDE vivir como extensión web-local (intersection sobre `CardProps`) mientras mobile no la necesite; cuando mobile requiera la misma variante, `variant` SHALL promoverse al contrato `@grana/ui-contracts` e implementarse en ambas plataformas.
+
+Cuando una superficie tipo tarjeta es **clickeable** (toda la tarjeta navega o dispara una acción — p. ej. una card del wallet que es un `<Link>`, o la card "En curso" que es un `<button>`), SHALL componer `Card` con la prop **`asChild`** (`<Card asChild><Link …>…</Link></Card>` / `<Card asChild><button …>…</button></Card>`), de modo que el elemento interactivo BE el shell de tarjeta sin re-tipear `rounded-* border bg-card shadow-sm` inline. `asChild` (sobre Radix `Slot`) es extensión web-local sobre `CardProps`, igual que `variant`; se promueve al contrato cuando mobile lo requiera. Es el gemelo, para superficies, del `asChild` de `Button`.
+
+Las cinco superficies tipo tarjeta del dashboard web (Hero, "Lo que viene", "Balance del mes", la tarjeta de bienvenida y el teaser "En qué se fue") SHALL componer `Card`; ninguna SHALL retener el shell duplicado inline.
+
+#### Scenario: Una nueva superficie tipo tarjeta compone `Card`
+
+- **WHEN** un colaborador necesita una superficie con apariencia de tarjeta en web
+- **THEN** compone `<Card>` (con `CardHeader`/`CardContent`/`CardFooter` según corresponda)
+- **AND** NO re-tipea `rounded-* border bg-card shadow-sm` inline en una `section`/`div`
+- **AND** pasa su layout propio (`min-h-*`, flex, `overflow`) vía `className`
+
+#### Scenario: La tarjeta de énfasis usa la variante `emerald`
+
+- **WHEN** una superficie de tarjeta necesita el tratamiento de énfasis verde (p. ej. la tarjeta de bienvenida del dashboard)
+- **THEN** usa `<Card variant="emerald">`
+- **AND** NO re-tipea `border-emerald/30 bg-emerald/5` inline
+
+#### Scenario: Una superficie tipo tarjeta clickeable usa `asChild`
+
+- **WHEN** toda una superficie de tarjeta navega o dispara una acción (p. ej. una card del wallet `<Link>` o la card "En curso" `<button>`)
+- **THEN** compone `<Card asChild>` envolviendo el elemento interactivo
+- **AND** NO re-tipea `rounded-* border bg-card shadow-sm` inline en el `<Link>`/`<button>`
+
+#### Scenario: El teaser del dashboard se ve como tarjeta par
+
+- **WHEN** se renderiza el teaser "En qué se fue" en el dashboard web
+- **THEN** compone `<Card>` (variante `default`) y obtiene `bg-card` y `rounded-2xl` del primitivo
+- **AND** NO muestra el fondo gris de página (`--page`) por carecer de `bg-card`
+
+#### Scenario: Agregar `variant` web-local no rompe mobile
+
+- **WHEN** se agrega la prop `variant` al `Card` web como extensión web-local (intersection sobre `CardProps`)
+- **THEN** el contrato `@grana/ui-contracts` NO cambia
+- **AND** `pnpm --filter mobile typecheck` sigue verde sin que mobile implemente `variant`
+
+#### Scenario: La tarjeta nativa tiene las mismas esquinas que la web
+
+- **WHEN** se renderiza una misma tarjeta (por ejemplo, un día de Actividad) en la app nativa y en la web a ancho de teléfono
+- **THEN** las dos usan el radio canónico de 18px que define `--radius-2xl`
+- **AND** la pantalla nativa NO le pasa un radio propio a `Card` para igualarla

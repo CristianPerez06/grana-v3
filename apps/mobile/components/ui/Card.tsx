@@ -14,7 +14,7 @@ type TextCardProps<P> = P & Omit<TextProps, 'className' | 'children'>
 export function Card({ className, children, ...props }: ViewCardProps<CardProps>) {
   return (
     <View
-      className={`rounded-xl border border-border bg-card shadow-sm ${className ?? ''}`}
+      className={`rounded-2xl border border-border bg-card shadow-sm ${className ?? ''}`}
       {...props}
     >
       {children}

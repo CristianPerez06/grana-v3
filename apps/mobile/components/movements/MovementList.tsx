@@ -175,9 +175,7 @@ export function MovementList({
             <Text className="px-1 pb-2 text-[12px] leading-4 font-extrabold text-text-muted">
               {formatGroupDate(date)}
             </Text>
-            {/* `rounded-2xl`: the radius the list surface had before it split
-                into days. */}
-            <Card className="overflow-hidden rounded-2xl">{dayMovements.map(renderRow)}</Card>
+            <Card className="overflow-hidden">{dayMovements.map(renderRow)}</Card>
           </View>
         ))}
       </View>
