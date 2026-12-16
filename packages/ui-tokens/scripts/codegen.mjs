@@ -36,9 +36,9 @@ for (const [key, value] of Object.entries(light)) {
 }
 
 // Radii live in the `@theme inline` block, not in `:root`, so they are read
-// separately. They are emitted in px, converted with the web's root size (16px):
-// NativeWind converts `rem` with 14px (`inlineRem`), so passing `1.125rem`
-// through would make `rounded-2xl` 15.75px on native instead of the web's 18px.
+// separately. They are emitted in px, converted with the web's root size (16px),
+// so the native radii never depend on how NativeWind is configured to convert
+// `rem` (`inlineRem` in apps/mobile/metro.config.js).
 const WEB_ROOT_PX = 16
 const themeMatch = css.match(/@theme inline\s*\{([^}]+)\}/)
 const themeVars = themeMatch ? extractVarsFromBlock(themeMatch[1]) : {}

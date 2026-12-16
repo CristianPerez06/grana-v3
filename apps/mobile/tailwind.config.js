@@ -6,7 +6,7 @@ module.exports = {
     extend: {
       colors: require('@grana/ui-tokens/tokens').colors,
       // Same radii as web, in px (see the codegen in @grana/ui-tokens): Tailwind's
-      // defaults measure less and NativeWind's 14px rem shrinks them further.
+      // defaults for these names measure less than the tokens.
       borderRadius: require('@grana/ui-tokens/tokens').borderRadius,
       fontFamily: {
         sans: [
