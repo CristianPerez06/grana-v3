@@ -5,11 +5,12 @@ import {
   KeyboardAwareScrollView,
 } from '../../../../../components/layout/keyboard-aware-scroll-view'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import { Pencil, Plus } from 'lucide-react-native'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { AccountDetailHero } from '../../../../../components/accounts/AccountDetailHero'
 import { AccountDetailSkeleton } from '../../../../../components/accounts/AccountDetailSkeleton'
-import { PendingReimbursementsCard } from '../../../../../components/accounts/PendingReimbursementsCard'
+import { PendingReimbursementsBlock } from '../../../../../components/accounts/PendingReimbursementsBlock'
 import { MovementsSection } from '../../../../../components/accounts/MovementsSection'
 import { QuickAddFab } from '../../../../../components/transactions/QuickAddFab'
 import {
@@ -96,7 +97,14 @@ export default function AccountDetailScreen() {
           <>
             <AccountDetailHero account={account} />
 
-            <PendingReimbursementsCard items={reimbursements} />
+            {/* Only while the account has pending reintegros: resolving the last
+                one removes the block, notice included, as on web. */}
+            {reimbursements.length > 0 && (
+              <PendingReimbursementsBlock
+                items={reimbursements}
+                todayISO={formatDateISO(getTodayAR())}
+              />
+            )}
 
             {canAddCurrency && (
               <Pressable

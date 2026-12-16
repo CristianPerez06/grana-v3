@@ -163,22 +163,25 @@ function PendingRow({
   )
 }
 
-// The rows of the «Reintegros a confirmar» section of «Por revisar», separate
-// from the history. Confirm reconciles the real amount/date and moves the
-// reintegro into the ledger; cancel drops it. Unscoped read (all accounts); the
-// account detail uses its own scoped, read-only card.
+// The pending reintegro rows, separate from the history. Confirm reconciles the
+// real amount/date and moves the reintegro into the ledger; cancel drops it.
+// Two hosts: the «Reintegros a confirmar» section of «Por revisar» (unscoped
+// read, all accounts) and the account detail's foldable block (scoped read).
 //
-// No header and nothing folds: inside «Por revisar» every section shows what it
-// has. The read, its failure, the success notice and «todo al día» belong to the
-// screen (`ReviewInboxScreen`), which shows ONE notice for its three sections.
+// No header and nothing folds here: the host owns the read, its failure and the
+// success notice. «Por revisar» shows ONE notice for its three sections; the
+// account detail block shows its own. `bare` drops the card frame for a host
+// that already draws one, so the rows don't sit in a card inside a card.
 export function PendingReimbursementsList({
   items,
   todayISO,
   onResolved,
+  bare = false,
 }: {
   items: PendingReimbursementVM[]
   todayISO: string
   onResolved: (message: string) => void
+  bare?: boolean
 }) {
   const t = useT()
   const queryClient = useQueryClient()
@@ -194,13 +197,11 @@ export function PendingReimbursementsList({
     invalidateAfterReimbursementMutation(queryClient)
   }
 
-  return (
-    <Card className="overflow-hidden">
-      {items.map((item, index) => (
-        <View key={item.id} className={index > 0 ? 'border-t border-border-soft' : undefined}>
-          <PendingRow item={item} todayISO={todayISO} onDone={onDone} />
-        </View>
-      ))}
-    </Card>
-  )
+  const rows = items.map((item, index) => (
+    <View key={item.id} className={index > 0 ? 'border-t border-border-soft' : undefined}>
+      <PendingRow item={item} todayISO={todayISO} onDone={onDone} />
+    </View>
+  ))
+
+  return bare ? <View>{rows}</View> : <Card className="overflow-hidden">{rows}</Card>
 }
