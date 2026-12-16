@@ -110,6 +110,11 @@ type Props = {
   /** Create mode: pre-select this account (e.g. arriving from a card/account). */
   preselectAccountId?: string
   /**
+   * Create mode: a receipt photo already picked by the tab bar's Foto. The form
+   * reads it on mount, exactly as if «Escanear ticket» had been tapped.
+   */
+  initialScanFile?: File
+  /**
    * When provided, the form is hosted in a drawer: after a successful save it
    * refreshes the route and calls `onSuccess` (to close the drawer) instead of
    * navigating to `edit.returnHref`. Required in create mode (the drawer is
@@ -275,6 +280,7 @@ export const MovementForm = ({
   frequentClassifications,
   edit,
   preselectAccountId,
+  initialScanFile,
   onSuccess,
   variant = 'page',
   onClose,
@@ -532,6 +538,7 @@ export const MovementForm = ({
           accountCurrencies={(selectedAccount?.activeCurrencies ?? ['ARS']) as ('ARS' | 'USD')[]}
           onBusyChange={setScanning}
           onOutcome={onScanOutcome}
+          initialFile={initialScanFile}
         />
       )}
       {scanNotice && <Alert variant="warning">{t(`receipt_scan.${scanNotice}`)}</Alert>}

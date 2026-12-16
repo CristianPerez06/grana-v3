@@ -86,6 +86,12 @@ type Props = {
   edit?: MovementEditContext
   /** Preselect this account/card on a fresh create form (e.g. register-first-purchase). */
   preselectAccountId?: string
+  /**
+   * Launch the receipt scan's camera/gallery chooser as soon as this turns true
+   * (the tab bar's Foto). The screen flips it once its presentation finished:
+   * opening the picker while the modal still moves fails on iOS.
+   */
+  autoScan?: boolean
   onDone: () => void
 }
 
@@ -105,6 +111,7 @@ export function MovementForm({
   household,
   edit,
   preselectAccountId,
+  autoScan = false,
   onDone,
 }: Props) {
   const t = useT()
@@ -490,6 +497,7 @@ export function MovementForm({
           accountCurrencies={form.activeCurrencies}
           onBusyChange={setScanning}
           onOutcome={onScanOutcome}
+          autoStart={autoScan}
         />
       )}
       {scanNotice && (

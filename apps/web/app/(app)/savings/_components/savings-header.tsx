@@ -15,9 +15,10 @@ export const SavingsHeader = () => {
   return (
     <PageHeader
       title={tNav('savings')}
-      // Sección sin chrome por debajo de `md`: este enlace es la única salida
-      // visible. Href fijo y no `router.back()`, para que el destino sea el
-      // mismo llegando del menú, de un deep link o de la fila del dashboard.
+      // Raíz de una sección que se abre desde el menú: conserva el enlace a
+      // Inicio aunque la barra se vea. Href fijo y no `router.back()`, para que
+      // el destino sea el mismo llegando del menú, de un deep link o de la
+      // fila del dashboard.
       backLink={{ href: '/dashboard', label: tNav('dashboard') }}
     />
   )

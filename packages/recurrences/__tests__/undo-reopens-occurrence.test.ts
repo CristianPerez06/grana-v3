@@ -234,6 +234,11 @@ const positionsSpent = async (today = HOY) => {
 
 // ── #104: el defecto, tal como existía ───────────────────────────────────────
 
+// These two rebuild the database inside the test body (without 0075), so the
+// Postgres boot the hook normally absorbs lands on the test: it needs the same
+// rope as the hook, or it times out whenever the whole suite runs in parallel.
+const BUILDS_POSTGRES = 60_000
+
 describe('sin 0075', () => {
   it('borrar un pago registrado falla con el CHECK (23514)', async () => {
     await db.close()
@@ -242,7 +247,7 @@ describe('sin 0075', () => {
     const tx = await makeMovement()
     await resolveCreated(tx)
     expect(await sqlstateOf(() => deleteMovement(tx))).toBe('23514')
-  })
+  }, BUILDS_POSTGRES)
 
   it('borrar un movimiento vinculado falla igual', async () => {
     await db.close()
@@ -251,7 +256,7 @@ describe('sin 0075', () => {
     const tx = await makeMovement()
     await resolveLinked(tx)
     expect(await sqlstateOf(() => deleteMovement(tx))).toBe('23514')
-  })
+  }, BUILDS_POSTGRES)
 })
 
 // ── Borrar el movimiento devuelve el vencimiento a revisión ───────────────────

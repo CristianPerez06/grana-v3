@@ -852,52 +852,20 @@ semántica de cada sección (y que la deuda es "hoy") siguen definidos en
 - **THEN** Gasto del hogar muestra su skeleton en tarjeta mientras obtiene los datos del mes desde el cliente
 - **AND** al resolver muestran los datos del mes seleccionado sin haber navegado la ruta
 
-### Requirement: El tab Hogar renderiza el módulo Compartido en la app nativa (mobile)
+### Requirement: Las subpantallas de Compartido se pushean desde el tab Hogar (mobile)
 
-En `apps/mobile`, el tab **Hogar** SHALL renderizar el módulo Compartido real —no un placeholder ni un `return null`— con los mismos tres estados que la home de web, resueltos por la presencia y composición del hogar del usuario:
+En `apps/mobile`, las pantallas de setup, saldar (`settle`), configuración (`settings`) y cuenta corriente SHALL presentarse como rutas **pusheadas** desde el tab Hogar. Configuración y cuenta corriente SHALL mostrar el tab bar con Hogar marcado; saldar es una pantalla de carga y SHALL presentarse sin tab bar (ver capability `mobile-app-shell`). Cada subpantalla SHALL usar `PageHeader` con back-link visible desde el primer paint.
 
-1. **Sin hogar:** el formulario de setup inline (crear / unirse con código).
-2. **Esperando segundo miembro:** la tarjeta de invitación (generar código, copiar, compartir).
-3. **Hogar activo:** el dashboard del hogar (hero de gasto neto con navegador de mes, franja de deuda fija en "hoy"), con el alta de movimiento como **FAB** y el acceso a Configuración como ícono.
+#### Scenario: Configuración y cuenta corriente conservan el tab bar
 
-El comportamiento de dominio de cada estado SHALL cumplir las requirements ya definidas para la home de Compartido; esta requirement fija que el consumidor nativo existe y respeta el chrome mobile: `PageHeader` con chrome visible desde el primer paint (título/acciones presentes, deshabilitados hasta cargar; nunca ocultos tras un skeleton) y `SafeAreaView` con `edges={['top']}`.
-
-El hero nativo SHALL mostrar las mismas secciones y en el mismo orden que la web —neto protagonista, bimoneda, parte propia, **comparación con el mes anterior**, **quién puso la plata** y desglose por categoría— con las mismas reglas de cálculo: reparto **neto** atribuido a quien pagó, tramos que suman el titular, sin tramo para un neto negativo, y porcentajes sobre los netos positivos. El acceso al mes completo SHALL mostrarse deshabilitado con su rótulo visible de pendiente, igual que en web.
-
-#### Scenario: Sin hogar, el tab Hogar muestra el setup
-
-- **WHEN** un usuario sin hogar abre el tab Hogar
-- **THEN** ve el formulario de setup (crear / unirse con código)
-- **AND** no ve un placeholder ni una pantalla vacía
-
-#### Scenario: Esperando miembro, el tab Hogar muestra la invitación
-
-- **WHEN** un usuario con hogar de un solo miembro abre el tab Hogar
-- **THEN** ve la tarjeta de invitación con generar/copiar/compartir código
-
-#### Scenario: Hogar activo, el tab Hogar muestra el dashboard con FAB
-
-- **WHEN** un usuario con hogar de dos miembros abre el tab Hogar
-- **THEN** ve el hero de gasto neto con navegador de mes y la franja de deuda a hoy
-- **AND** el alta de movimiento se ofrece como FAB
-- **AND** el header muestra el acceso a Configuración
-
-#### Scenario: El hero nativo muestra las dos lecturas del mes
-
-- **WHEN** el usuario abre el tab Hogar con un hogar activo de dos personas y gasto compartido en el mes
-- **THEN** ve el neto del hogar como protagonista
-- **AND** ve la comparación con el mes anterior
-- **AND** ve "Quién puso la plata" con un tramo por miembro
-- **AND** ve el desglose por categoría
-
-### Requirement: Las subpantallas de Compartido se pushean chromeless desde el tab Hogar (mobile)
-
-En `apps/mobile`, las pantallas de setup, saldar (`settle`), configuración (`settings`) y cuenta corriente SHALL presentarse como rutas **pusheadas** desde el tab Hogar, en modo **chromeless** (el tab bar se oculta), consistente con el patrón ya usado por `/activity/new` y `/cards/[id]`. Los segmentos de ruta nuevos SHALL registrarse en la detección de chromeless del `TabBar`. Cada subpantalla SHALL usar `PageHeader` con back-link visible desde el primer paint.
+- **WHEN** un usuario navega desde el tab Hogar a la configuración del hogar o a la cuenta corriente
+- **THEN** la pantalla se presenta con el tab bar y Hogar marcado
+- **AND** el `PageHeader` muestra el back-link desde el primer paint
 
 #### Scenario: Una subpantalla oculta el tab bar
 
-- **WHEN** un usuario navega desde el tab Hogar a saldar, configuración o cuenta corriente
-- **THEN** la pantalla se presenta full-screen con el tab bar oculto
+- **WHEN** un usuario navega desde el tab Hogar a saldar una deuda
+- **THEN** la pantalla se presenta sin tab bar
 - **AND** el `PageHeader` muestra el back-link desde el primer paint
 
 ### Requirement: El flujo de saldar deuda existe en la app nativa (mobile)
@@ -989,7 +957,7 @@ La lista de **Actividad** SHALL presentar **todo** movimiento compartido —con 
 
 La home NO SHALL mostrar una **proyección** del saldo del hogar. La proyección existe y se lee en la pantalla de cuenta corriente, al pie de un extracto que explica cómo se llegó al saldo; en la home, sin ese contexto, pedía interpretar un gráfico cuyo significado todavía no está resuelto. Queda pendiente decidir qué debe decir antes de volver a mostrarla.
 
-La pantalla SHALL ofrecer el **alta de movimiento** (CTA primary en web; FAB en mobile) y el acceso a **Configuración del hogar** como ícono. Los integrantes NO se muestran en la home.
+La pantalla SHALL ofrecer el **alta de movimiento** (CTA primary en web de escritorio; el «+» de la barra inferior en el celular) y el acceso a **Configuración del hogar** como ícono. Los integrantes NO se muestran en la home.
 
 #### Scenario: El navegador mueve solo la actividad, no la deuda ni la proyección
 
@@ -1083,3 +1051,41 @@ La pantalla SHALL ofrecer el **alta de movimiento** (CTA primary en web; FAB en 
 
 - **WHEN** la lista de Actividad muestra un movimiento cuyo reparto deja la parte propia igual al total (`ownShare = amount`)
 - **THEN** la fila muestra el total como protagonista y OCULTA la línea "Tu parte" (sería redundante)
+
+### Requirement: El tab Hogar muestra el módulo Compartido en la app nativa (mobile)
+
+En `apps/mobile`, el tab **Hogar** SHALL renderizar el módulo Compartido real —no un placeholder ni un `return null`— con los mismos tres estados que la home de web, resueltos por la presencia y composición del hogar del usuario:
+
+1. **Sin hogar:** el formulario de setup inline (crear / unirse con código).
+2. **Esperando segundo miembro:** la tarjeta de invitación (generar código, copiar, compartir).
+3. **Hogar activo:** el dashboard del hogar (hero de gasto neto con navegador de mes, franja de deuda fija en "hoy"), con el alta de movimiento desde el **«+» de la barra inferior** y el acceso a Configuración como ícono.
+
+El comportamiento de dominio de cada estado SHALL cumplir las requirements ya definidas para la home de Compartido; esta requirement fija que el consumidor nativo existe y respeta el chrome mobile: `PageHeader` con chrome visible desde el primer paint (título/acciones presentes, deshabilitados hasta cargar; nunca ocultos tras un skeleton) y `SafeAreaView` con `edges={['top']}`.
+
+El hero nativo SHALL mostrar las mismas secciones y en el mismo orden que la web —neto protagonista, bimoneda, parte propia, **comparación con el mes anterior**, **quién puso la plata** y desglose por categoría— con las mismas reglas de cálculo: reparto **neto** atribuido a quien pagó, tramos que suman el titular, sin tramo para un neto negativo, y porcentajes sobre los netos positivos. El acceso al mes completo SHALL mostrarse deshabilitado con su rótulo visible de pendiente, igual que en web.
+
+#### Scenario: Sin hogar, el tab Hogar muestra el setup
+
+- **WHEN** un usuario sin hogar abre el tab Hogar
+- **THEN** ve el formulario de setup (crear / unirse con código)
+- **AND** no ve un placeholder ni una pantalla vacía
+
+#### Scenario: Esperando miembro, el tab Hogar muestra la invitación
+
+- **WHEN** un usuario con hogar de un solo miembro abre el tab Hogar
+- **THEN** ve la tarjeta de invitación con generar/copiar/compartir código
+
+#### Scenario: Hogar activo, el tab Hogar muestra el dashboard
+
+- **WHEN** un usuario con hogar de dos miembros abre el tab Hogar
+- **THEN** ve el hero de gasto neto con navegador de mes y la franja de deuda a hoy
+- **AND** el alta de movimiento se ofrece desde el «+» de la barra inferior, sin botón flotante
+- **AND** el header muestra el acceso a Configuración
+
+#### Scenario: El hero nativo muestra las dos lecturas del mes
+
+- **WHEN** el usuario abre el tab Hogar con un hogar activo de dos personas y gasto compartido en el mes
+- **THEN** ve el neto del hogar como protagonista
+- **AND** ve la comparación con el mes anterior
+- **AND** ve "Quién puso la plata" con un tramo por miembro
+- **AND** ve el desglose por categoría

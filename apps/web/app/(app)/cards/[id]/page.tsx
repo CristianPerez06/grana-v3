@@ -21,7 +21,6 @@ import { RegisterFirstPurchaseButton } from './_components/register-first-purcha
 import { CardDetailHeader } from '../_components/card-detail-header'
 import { CardDetailView } from '../_components/card-detail-view'
 import { resolveCardDetailState } from '@grana/cards'
-import { QuickAddFab } from '@/lib/transactions/components/quick-add-fab'
 import { CardDetailsSection } from '../_components/card-details-section'
 
 type Props = {
@@ -184,14 +183,10 @@ const CardDetailPage = async ({ params }: Props) => {
 
       {!cardDetail.is_active && <CardActions cardId={id} isActive={false} hasMovements={state.shared.cardHasHistory} />}
 
-      {/* Below md, registering a purchase is the floating «+» with this card
-          preselected (same pattern as the account detail); the bottom padding
-          keeps it off the last row. At md+ the header button does it and the
-          FAB does not render. */}
-      <div className={cardDetail.is_active ? 'pb-24 md:pb-0' : undefined}>
-        <CardDetailView vm={state.vm} todayISO={todayISO} showCents={showCents} sideExtras={sideExtras} />
-      </div>
-      {cardDetail.is_active && <QuickAddFab accountId={id} />}
+      {/* Below md, registering a purchase is the tab bar's «+» (no card
+          chosen, as on every screen). At md+ the header button does it, with
+          the card preselected. */}
+      <CardDetailView vm={state.vm} todayISO={todayISO} showCents={showCents} sideExtras={sideExtras} />
     </EditCardDrawerProvider>
   )
 }

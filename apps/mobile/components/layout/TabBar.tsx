@@ -1,32 +1,30 @@
 import { Pressable, Text, View } from 'react-native'
 import { useKeyboardState } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useSegments } from 'expo-router'
-import { Home, List, MoreHorizontal, Users } from 'lucide-react-native'
+import { useRouter, useSegments } from 'expo-router'
+import { Home, List, Menu, Users } from 'lucide-react-native'
+import { QUICK_ADD_METRICS } from '@grana/ui-contracts'
 import { colors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
+import { receiptScanConfig } from '../../lib/receipt-scan/client'
+import { isLoadScreen, isMenuSection } from '../../lib/tab-bar-visibility'
+import { QuickAddFan } from './QuickAddFan'
 
-// Exactly the sections reached from the tab bar's … button (the AppMenu): none
-// of them is a tab, so the whole section renders chromeless — the tab bar would
-// only show detached/unhighlighted. Hiding it is half the contract: every
-// section listed here declares a `backLink` to the dashboard on its root screen,
-// otherwise the screen is left with no visible way out (see spec
-// `mobile-app-shell`).
-const CHROMELESS_SECTIONS: readonly string[] = ['accounts', 'cards', 'settings']
+/**
+ * How far the «+» rises above the tab bar, over the screen's content. Every
+ * screen that shows the tab bar ends its scroll content with `TabBarSpacer`,
+ * so the «+» never covers the last row (design § 8).
+ */
+export const TAB_BAR_OVERHANG = QUICK_ADD_METRICS.overhang
 
-// Pushed screens that render chromeless even though they live inside a primary
-// tab's stack.
-const CHROMELESS_SCREENS: readonly (readonly [parent: string, screen: string])[] = [
-  // Create/edit screens are not listed: they live in `(forms)`, presented over
-  // the whole tab layer (`app/(app)/_layout.tsx`), so the tab bar is never
-  // under them.
-  // Hogar (Compartido) sub-screens pushed over the home tab — each reads as a
-  // dedicated full-screen flow. Setup is not here:
-  // it renders inline in the home tab's no-household state (mirrors web).
-  ['home', 'settle'],
-  ['home', 'settings'],
-  ['home', 'cuenta-corriente'],
-]
+/**
+ * The overhang as the last child of a screen's scroll content. A spacer rather
+ * than a style: NativeWind maps `contentContainerClassName` onto
+ * `contentContainerStyle`, and setting both makes them collide.
+ */
+export function TabBarSpacer() {
+  return <View style={{ height: TAB_BAR_OVERHANG }} />
+}
 
 type TabRoute = { key: string; name: string }
 type TabBarNavigation = {
@@ -69,23 +67,15 @@ export function TabBar({ state, navigation, onMenuPress, menuActive }: Props) {
   // does not re-render on every height frame while the keyboard animates.
   const keyboardVisible = useKeyboardState((s) => s.isVisible)
 
-  // Hide the tab bar on chromeless routes: whole non-tab sections (the ones
-  // reached from the … button) and specific pushed screens inside a tab (e.g.
-  // `/home/settle`), so each reads as a full-screen flow instead of a
-  // highlighted-tab sub-view. The two lists never overlap: sections match on
-  // `parts[0]`, screens on the [parent, screen] pair — so `['home', 'settings']`
-  // (the household's settings, pushed over the Hogar tab) is unrelated to the
-  // `settings` section.
-  // Group segments like `(app)` are dropped so the section/screen check is
-  // stable regardless of the route group.
-  const parts = segments.filter((s) => !s.startsWith('('))
-  const section = parts[0]
-  const screen = parts[parts.length - 1]
-  const parent = parts[parts.length - 2]
-  const chromeless =
-    (section !== undefined && CHROMELESS_SECTIONS.includes(section)) ||
-    CHROMELESS_SCREENS.some(([p, s]) => parent === p && screen === s)
-  if (chromeless) return null
+  const router = useRouter()
+
+  // The tab bar shows everywhere except on load screens inside a tab's stack
+  // (spec `mobile-app-shell`); inside a section reached from the menu it marks
+  // Menú. Both rules live in `lib/tab-bar-visibility.ts`.
+  if (isLoadScreen(segments)) return null
+  const markMenu = menuActive || isMenuSection(segments)
+  // Foto is off when the build carries no receipt-scan service config.
+  const scanEnabled = receiptScanConfig() !== null
 
   // The tab bar is rendered by the navigator OUTSIDE the screen container, so it
   // stays pinned to the bottom edge even with the keyboard open — sitting
@@ -96,22 +86,33 @@ export function TabBar({ state, navigation, onMenuPress, menuActive }: Props) {
 
   return (
     <View
-      className="flex-row items-center gap-1 rounded-t-xl border-t border-border-soft bg-card px-3 pt-[14px]"
+      className="flex-row items-end gap-1 rounded-t-xl border-t border-border-soft bg-card px-2 pt-[14px]"
       style={{ paddingBottom: Math.max(14, insets.bottom) }}
     >
       {state.routes.map((route, index) => {
         const slot = SLOT_CONFIG[route.name]
         if (!slot) return null
 
+        // The «+» is not a route: it takes the middle slot, right before Hogar.
+        const quickAdd =
+          route.name === 'home' ? (
+            <QuickAddFan
+              key="quick-add"
+              photoEnabled={scanEnabled}
+              onWrite={() => router.push('/activity/new')}
+              onPhoto={() => router.push({ pathname: '/activity/new', params: { scan: '1' } })}
+            />
+          ) : null
+
         if (slot.kind === 'menu') {
-          return <MenuButton key={route.key} onPress={onMenuPress} active={menuActive} />
+          return <MenuTab key={route.key} onPress={onMenuPress} active={markMenu} />
         }
 
         if (slot.kind === 'tab-disabled') {
           return <DisabledTab key={route.key} icon={slot.icon!} labelKey={slot.labelKey!} />
         }
 
-        const isFocused = state.index === index && !menuActive
+        const isFocused = state.index === index && !markMenu
         const color = isFocused ? colors.positive : colors.textSoft
         const Icon = slot.icon!
 
@@ -131,7 +132,7 @@ export function TabBar({ state, navigation, onMenuPress, menuActive }: Props) {
           }
         }
 
-        return (
+        const tab = (
           <Pressable
             key={route.key}
             onPress={handlePress}
@@ -145,33 +146,40 @@ export function TabBar({ state, navigation, onMenuPress, menuActive }: Props) {
             />
             <Icon size={22} strokeWidth={1.9} color={color} />
             <Text
-              className="text-[10px]"
+              className="text-[10px] leading-[14px]"
               style={{ color, fontWeight: isFocused ? '700' : '500' }}
             >
               {t(slot.labelKey!)}
             </Text>
           </Pressable>
         )
+        return quickAdd ? [quickAdd, tab] : tab
       })}
     </View>
   )
 }
 
-function MenuButton({ onPress, active }: { onPress: () => void; active: boolean }) {
+/** Menú looks like any other tab; it opens the `AppMenu` instead of navigating. */
+function MenuTab({ onPress, active }: { onPress: () => void; active: boolean }) {
   const t = useT()
+  const color = active ? colors.positive : colors.textSoft
   return (
-    <View className="flex-1 items-center justify-center py-1">
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={t('nav.open_menu')}
-        accessibilityState={active ? { selected: true } : {}}
-        className="h-[52px] w-[52px] items-center justify-center rounded-full"
-        style={{ backgroundColor: colors.positive }}
-      >
-        <MoreHorizontal size={26} strokeWidth={2} color={colors.white} />
-      </Pressable>
-    </View>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t('nav.open_menu')}
+      accessibilityState={active ? { selected: true } : {}}
+      className="flex-1 items-center gap-1 py-1"
+    >
+      <View
+        className="h-[3px] w-6 rounded-full"
+        style={{ backgroundColor: active ? colors.positive : 'transparent' }}
+      />
+      <Menu size={22} strokeWidth={1.9} color={color} />
+      <Text className="text-[10px] leading-[14px]" style={{ color, fontWeight: active ? '700' : '500' }}>
+        {t('nav.menu')}
+      </Text>
+    </Pressable>
   )
 }
 

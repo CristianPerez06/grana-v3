@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { moduleHasSavings } from '@grana/savings'
 import type { Purpose } from '@grana/savings'
@@ -14,6 +13,7 @@ import type { SavingsDrawerInitialView } from '../../../components/savings/Savin
 import { useSavingsDetail } from '../../../lib/savings/queries'
 import { useT } from '../../../lib/locale-context'
 import { colors } from '../../../lib/colors'
+import { TabBarSpacer } from '../../../components/layout/TabBar'
 
 type Currency = 'ARS' | 'USD'
 
@@ -61,7 +61,6 @@ const ALLOCATE_ARS = {
  */
 export default function SavingsScreen() {
   const t = useT()
-  const insets = useSafeAreaInsets()
   const queryClient = useQueryClient()
 
   const today = getTodayAR()
@@ -98,8 +97,7 @@ export default function SavingsScreen() {
       />
 
       <ScrollView
-        contentContainerClassName="px-4 pt-5 gap-3"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerClassName="px-4 pt-5 gap-3 pb-6"
         refreshControl={
           <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={colors.navy} />
         }
@@ -150,6 +148,7 @@ export default function SavingsScreen() {
             <SavingsLedger sums={rows} history={history} monthNet={monthNet} />
           </>
         )}
+        <TabBarSpacer />
       </ScrollView>
 
       {/* No se monta hasta el primer uso: quien solo viene a mirar cuánto tiene

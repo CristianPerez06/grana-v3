@@ -397,7 +397,16 @@
     "expand_sidebar": "Expand menu",
     "collapse_sidebar": "Collapse menu",
     "more_options": "More options",
-    "coming_soon": "Coming soon"
+    "coming_soon": "Coming soon",
+    "menu": "Menu",
+    "quick_add": {
+      "new": "New",
+      "write": "Write",
+      "dictate": "Dictate",
+      "photo": "Photo",
+      "open": "Record transaction",
+      "close": "Close"
+    }
   },
   "onboarding": {
     "welcome": {

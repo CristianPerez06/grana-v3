@@ -16,7 +16,6 @@ import {
 } from '../../../../lib/shared/queries'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { MonthNavigator } from '../../../../components/ui/MonthNavigator'
-import { QuickAddFab } from '../../../../components/transactions/QuickAddFab'
 import { SetupForm } from '../../../../components/shared/SetupForm'
 import { InviteCard } from '../../../../components/shared/InviteCard'
 import { SharedHero } from '../../../../components/shared/SharedHero'
@@ -29,6 +28,7 @@ import {
 import { CARD } from '../../../../components/shared/ui'
 import { useLocale, useT } from '../../../../lib/locale-context'
 import { colors } from '../../../../lib/colors'
+import { TabBarSpacer } from '../../../../components/layout/TabBar'
 
 const ymOf = (year: number, month: number) => `${year}-${String(month).padStart(2, '0')}`
 
@@ -63,13 +63,12 @@ export default function HomeScreen() {
     <View className="flex-1 bg-page">
       <PageHeader title={household?.name ?? t('shared.title')} actions={settingsAction} />
 
-      {/* Keyboard-aware scroller instead of FormScreen: this is a tab root, and
-          the FAB has to stay a sibling of the scroller (FormScreen puts every
-          child inside it). The no-household branch renders SetupForm inline. */}
+      {/* Keyboard-aware scroller instead of FormScreen: this is a tab root, not
+          a pushed form. The no-household branch renders SetupForm inline. */}
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="px-6 pt-6 pb-28"
+        contentContainerClassName="px-6 pt-6 pb-6"
       >
         {householdQuery.isPending ? (
           <HogarHomeSkeleton />
@@ -89,9 +88,8 @@ export default function HomeScreen() {
             members={household.members}
           />
         )}
+        <TabBarSpacer />
       </KeyboardAwareScrollView>
-
-      {isActive ? <QuickAddFab /> : null}
     </View>
   )
 }

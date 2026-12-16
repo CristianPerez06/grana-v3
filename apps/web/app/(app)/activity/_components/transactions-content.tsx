@@ -1,6 +1,5 @@
 'use client'
 
-import { QuickAddFab } from '@/lib/transactions/components/quick-add-fab'
 import { MovementFiltersContainer } from './movement-filters-container'
 import { MovementListContainer } from './movement-list-container'
 
@@ -19,14 +18,11 @@ import { MovementListContainer } from './movement-list-container'
  */
 export function TransactionsContent() {
   return (
-    <>
-      <section className="flex min-w-0 flex-col gap-4">
-        <section className="flex flex-col gap-3">
-          <MovementFiltersContainer />
-          <MovementListContainer />
-        </section>
+    <section className="flex min-w-0 flex-col gap-4">
+      <section className="flex flex-col gap-3">
+        <MovementFiltersContainer />
+        <MovementListContainer />
       </section>
-      <QuickAddFab />
-    </>
+    </section>
   )
 }

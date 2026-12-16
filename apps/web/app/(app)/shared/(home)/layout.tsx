@@ -3,7 +3,6 @@ import { Settings2 } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/ui/page-header'
 import { RegisterMovementButton } from '@/lib/transactions/components/register-movement-button'
-import { QuickAddFab } from '@/lib/transactions/components/quick-add-fab'
 import { getHousehold } from '@grana/shared'
 import { createClient } from '@/lib/backend/server'
 import { getTodayAR } from '@/lib/date'
@@ -50,7 +49,6 @@ const SharedHomeLayout = async ({ children }: { children: React.ReactNode }) => 
         >
           <SharedHomeHeader />
           {children}
-          <QuickAddFab />
         </SharedMonthProvider>
       ) : (
         children

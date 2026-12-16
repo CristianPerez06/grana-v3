@@ -1,5 +1,4 @@
 import { ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery } from '@tanstack/react-query'
 import { CardsHeader } from '../../../../components/cards/CardsHeader'
 import { CardsMonthHero } from '../../../../components/cards/CardsMonthHero'
@@ -10,20 +9,19 @@ import { WalletSkeleton } from '../../../../components/cards/WalletSkeleton'
 import { SectionFallback } from '../../../../components/dashboard/SectionFallback'
 import { getCardsMonthSummary, getCreditCards } from '../../../../lib/cards/queries'
 import { useT } from '../../../../lib/locale-context'
+import { TabBarSpacer } from '../../../../components/layout/TabBar'
 
 export default function TarjetasScreen() {
-  const insets = useSafeAreaInsets()
-
   return (
     <View className="flex-1 bg-page">
       <CardsHeader />
       <ScrollView
-        contentContainerClassName="gap-6 px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerClassName="gap-6 px-6 pt-6 pb-6"
       >
         <MonthHeroSection />
         <WalletSection />
         <ArchivedSection />
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )

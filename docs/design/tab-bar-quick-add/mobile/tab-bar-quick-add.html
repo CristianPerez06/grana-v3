@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barra con «+» — app nativa</title>
+<link rel="stylesheet" href="../shared.css">
+<script src="../shared.js"></script>
+</head>
+<body>
+<main class="stage">
+  <h1>Barra con «+» — app nativa</h1>
+  <p class="lede">
+    El botón verde flotante desaparece y el alta pasa al centro de la barra, elevado.
+    El menú deja de ser un círculo verde y pasa a ser una pestaña más (☰ Menú).
+    Probá tocar el «+» del primer teléfono: abre el abanico; tocar afuera o la «×» lo cierra.
+  </p>
+
+  <section class="section">
+    <h2>1 · Dashboard</h2>
+    <p class="note">
+      En reposo, el «+» es lo único verde de la barra (además de la pestaña activa).
+      Abierto, se oscurece toda la pantalla —barra incluida— y salen tres botones en
+      semicírculo. «Dictar» se ve apagado, sin ningún texto extra.
+    </p>
+    <div class="row">
+      <div class="spec">
+        <span class="caption">En reposo (interactivo)</span>
+        <div class="device native">
+          <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="screen" data-screen="dashboard"></div>
+          <nav data-tabbar="dashboard"></nav>
+        </div>
+        <p class="anno">Tocá el «+». <span class="last-action"></span></p>
+      </div>
+      <div class="spec">
+        <span class="caption">Abanico abierto</span>
+        <div class="device native" data-open="true" data-static="true">
+          <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="screen" data-screen="dashboard"></div>
+          <nav data-tabbar="dashboard"></nav>
+        </div>
+        <p class="anno">
+          Escribir arriba al centro (lo más usado, en línea recta con el pulgar);
+          Dictar a la izquierda, Foto a la derecha.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2 · Actividad</h2>
+    <p class="note">La barra es la misma en las tres pestañas; solo cambia cuál está marcada.</p>
+    <div class="row">
+      <div class="spec">
+        <span class="caption">Actividad, en reposo</span>
+        <div class="device native">
+          <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="screen">
+            <div class="hdr"><h3>Actividad</h3><div class="sub">Todo tu historial</div></div>
+            <div class="content">
+              <div class="card"><div class="k">Hoy</div><div class="skel w80"></div><div class="skel w60"></div><div class="skel w80"></div></div>
+              <div class="card"><div class="k">Ayer</div><div class="skel w60"></div><div class="skel w80"></div></div>
+              <div class="card"><div class="k">12 de diciembre</div><div class="skel w80"></div><div class="skel w40"></div></div>
+            </div>
+          </div>
+          <nav data-tabbar="activity"></nav>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3 · Detalle de una cuenta</h2>
+    <p class="note">
+      La barra ahora se ve en toda la app, también en Cuentas, Tarjetas, Ahorro y Ajustes.
+      Ahí se marca «Menú», que es de donde salieron. El «+» hace lo mismo en todas las
+      pantallas: abre el formulario sin ninguna cuenta elegida. Probá el «+».
+    </p>
+    <div class="row">
+      <div class="spec">
+        <span class="caption">Detalle de cuenta (interactivo)</span>
+        <div class="device native">
+          <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+          <div class="screen" data-screen="account"></div>
+          <nav data-tabbar="menu"></nav>
+        </div>
+        <p class="anno">Tocá el «+» y elegí Escribir o Foto. <span class="last-action"></span></p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

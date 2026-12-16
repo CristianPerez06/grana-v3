@@ -397,7 +397,16 @@
     "expand_sidebar": "Expandir menú",
     "collapse_sidebar": "Colapsar menú",
     "more_options": "Más opciones",
-    "coming_soon": "Próximamente"
+    "coming_soon": "Próximamente",
+    "menu": "Menú",
+    "quick_add": {
+      "new": "Nuevo",
+      "write": "Escribir",
+      "dictate": "Dictar",
+      "photo": "Foto",
+      "open": "Registrar movimiento",
+      "close": "Cerrar"
+    }
   },
   "onboarding": {
     "welcome": {

@@ -189,7 +189,7 @@ export function MovementListAccountContainer({ accountId }: Props) {
         emptyState={{
           variant,
           query: filters.query,
-          onAdd: drawer ? () => drawer.openCreate(accountId) : undefined,
+          onAdd: drawer ? () => drawer.openCreate({ accountId }) : undefined,
           // Shared clearing; the ARS | USD lens is not a filter and stays.
           onClear: variant === 'none' ? undefined : () => apply(clearEmptyState(filters, surface)),
           // Welcome / month-empty differentiation requires a separate "has any

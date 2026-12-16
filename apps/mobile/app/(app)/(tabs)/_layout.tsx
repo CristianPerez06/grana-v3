@@ -4,8 +4,9 @@ import { Tabs } from 'expo-router'
 import { AppMenu } from '../../../components/layout/AppMenu'
 import { TabBar } from '../../../components/layout/TabBar'
 
-// The tab layer of the authenticated app: the four fixed slots and the sections
-// the menu reaches (`href: null`). Create/edit screens are NOT here — they live
+// The tab layer of the authenticated app: the fixed slots (the «+» in the middle
+// is drawn by `TabBar`, not a route) and the sections the menu reaches
+// (`href: null`). Create/edit screens are NOT here — they live
 // in `(forms)`, presented over this whole layer by the parent stack, so the tab
 // bar never has to be hidden under them.
 export default function TabsLayout() {

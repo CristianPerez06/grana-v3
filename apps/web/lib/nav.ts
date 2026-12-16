@@ -9,31 +9,35 @@ export const isActive = (pathname: string, href: string) => {
 }
 
 /**
- * Whole sections that render without a tab bar — exactly the ones reached from
- * the menu. None of them is a tab, so the bar would only show up detached, with
- * no slot highlighted.
- *
- * Hiding it is half the contract. The other half: every section listed here
- * MUST declare a `backLink` on its root route's `PageHeader`, or the screen is
- * left with no visible way out. Mirrors `CHROMELESS_SECTIONS` in
- * `apps/mobile/components/layout/TabBar.tsx`.
+ * The sections reached from the menu sheet (`AppMenu`) rather than from a tab.
+ * On them the tab bar marks «Menú». A new entry in the menu sheet goes here
+ * too. Mirrors `MENU_SECTIONS` in `apps/mobile/lib/tab-bar-visibility.ts`.
  */
-const CHROMELESS_SECTIONS: readonly string[] = ['/accounts', '/cards', '/savings', '/settings']
+export const MENU_SECTIONS = ['/accounts', '/savings', '/cards', '/settings'] as const
 
 /**
- * Routes that live inside a tab's section but read as a dedicated full-screen
- * flow rather than a sub-view of the tab. Mirrors `CHROMELESS_SCREENS` in the
- * native tab bar — the `/shared` entries are its `home/*` ones, since mobile's
- * `home` section is web's `shared`.
+ * Load screens outside the `…/new` and `…/edit` shape: full-screen routes whose
+ * purpose is to fill a form and confirm it. Mirrors `LOAD_SCREENS` in
+ * `apps/mobile/lib/tab-bar-visibility.ts` — `/shared/settle` is its `home/settle`, since mobile's `home`
+ * section is web's `shared`.
+ *
+ * A new load screen MUST be added here (spec `web-app-shell`, «La tab bar se ve
+ * en toda la app, salvo en las pantallas de carga»). Any other new route shows
+ * the bar without doing anything.
  */
-const CHROMELESS_SCREENS: readonly string[] = [
-  '/activity/new',
-  '/shared/settle',
-  '/shared/settings',
-  '/shared/cuenta-corriente',
+const LOAD_SCREEN_PATTERNS: readonly RegExp[] = [
+  /\/(new|edit)$/,
+  /^\/cards\/[^/]+\/periods\/[^/]+\/pay$/,
+  /^\/settings\/password$/,
+  /^\/shared\/settle$/,
 ]
 
-/** True where the tab bar must not render. */
-export const isChromeless = (pathname: string) =>
-  CHROMELESS_SECTIONS.some((section) => isActive(pathname, section)) ||
-  CHROMELESS_SCREENS.some((screen) => isActive(pathname, screen))
+/** True on a load screen, where the tab bar must not render. */
+export const isLoadScreen = (pathname: string) => {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  return LOAD_SCREEN_PATTERNS.some((pattern) => pattern.test(path))
+}
+
+/** True inside a section reached from the menu: the tab bar marks «Menú». */
+export const isMenuSection = (pathname: string) =>
+  MENU_SECTIONS.some((section) => isActive(pathname, section))

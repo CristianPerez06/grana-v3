@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Text } from 'react-native'
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { getAccounts } from '@grana/accounts'
 import { getTodayAR } from '@grana/money-logic'
@@ -25,8 +25,30 @@ export default function NewMovementScreen() {
   const t = useT()
   const router = useRouter()
   const { backLink, close } = useFormExit('/(app)/activity')
-  // Deep-link preselection (e.g. register-first-purchase from a card detail).
-  const { presetAccount } = useLocalSearchParams<{ presetAccount?: string }>()
+  // Deep-link preselection (e.g. register-first-purchase from a card detail;
+  // the tab bar's «+» never passes one). `scan=1` is the «+»'s Foto:
+  // the form opens on Gasto (a fresh create always does) and offers the receipt
+  // scan's camera/gallery chooser on its own.
+  const { presetAccount, scan } = useLocalSearchParams<{ presetAccount?: string; scan?: string }>()
+
+  // The chooser waits for this modal to finish presenting: launching the picker
+  // while a modal still moves fails on iOS (see `ReceiptScanButton`). The
+  // fallback covers a presentation that never reports its end.
+  const navigation = useNavigation()
+  const [presented, setPresented] = useState(false)
+  useEffect(() => {
+    if (scan !== '1') return
+    const fallback = setTimeout(() => setPresented(true), 1000)
+    const unsubscribe = navigation.addListener('transitionEnd' as never, (event: { data?: { closing?: boolean } }) => {
+      if (event.data?.closing) return
+      clearTimeout(fallback)
+      setPresented(true)
+    })
+    return () => {
+      clearTimeout(fallback)
+      unsubscribe()
+    }
+  }, [navigation, scan])
 
   // Form-scoped key OUTSIDE the ['accounts'] prefix: the accounts screens cache
   // cash/bank-only under `accountKeys.list` (different shape), and the
@@ -103,6 +125,7 @@ export default function NewMovementScreen() {
           frequentClassifications={frequentQ.data ?? undefined}
           household={householdQ.data}
           preselectAccountId={presetAccount}
+          autoScan={scan === '1' && presented}
           onDone={() => router.back()}
         />
       )}

@@ -20,7 +20,7 @@ export function RegisterFirstPurchaseButton({ cardId }: Props) {
     <Button
       size="lg"
       disabled={!drawer}
-      onClick={() => drawer?.openCreate(cardId)}
+      onClick={() => drawer?.openCreate({ accountId: cardId })}
     >
       {t('actions.register_first_purchase')}
     </Button>

@@ -80,7 +80,7 @@ Al elegir una card, el sistema SHALL mostrar un **paso de confirmación cálido 
 
 NO hay escape: el usuario SHALL elegir A o B (decisión de producto — el cierre del onboarding empuja a dar el primer paso). La elección SHALL ser puramente de ruteo: NO SHALL persistir un "modo de usuario" ni reconfigurar la UI del resto de la app (eso queda fuera de alcance).
 
-**Mobile**: El CTA principal SHALL ser "Ir al dashboard" porque el flujo nativo de alta de movimiento no existe aún (`QuickAddFab` está deshabilitado) y la bifurcación depende del drawer web. Cuando el flujo móvil exista, se evaluará portar la bifurcación.
+**Mobile**: El CTA principal SHALL ser "Ir al dashboard": el cierre nativo no ofrece la bifurcación, que depende del drawer de alta de la web. Desde el dashboard, la persona registra su primer movimiento con el «+» de la barra inferior (spec `movement-form`). Portar la bifurcación a la app queda para evaluar aparte.
 
 Copy de referencia (canon español):
 - Éxito: "Listo. Tu Grana ya tiene punto de partida."

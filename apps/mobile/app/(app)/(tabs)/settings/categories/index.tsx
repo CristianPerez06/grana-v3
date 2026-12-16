@@ -7,6 +7,7 @@ import { CategoryListSkeleton } from '../../../../../components/categories/Categ
 import { getAllCategories, type CategoryWithSubcategories } from '../../../../../lib/categories'
 import { db } from '../../../../../lib/backend'
 import { useT } from '../../../../../lib/locale-context'
+import { TabBarSpacer } from '../../../../../components/layout/TabBar'
 
 export default function CategoriesScreen() {
   const t = useT()
@@ -64,6 +65,7 @@ export default function CategoriesScreen() {
         ) : (
           <CategoryList categories={categories} onChanged={fetchCategories} />
         )}
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )

@@ -12,7 +12,6 @@ import { AccountDetailHero } from '../../../../../components/accounts/AccountDet
 import { AccountDetailSkeleton } from '../../../../../components/accounts/AccountDetailSkeleton'
 import { PendingReimbursementsBlock } from '../../../../../components/accounts/PendingReimbursementsBlock'
 import { MovementsSection } from '../../../../../components/accounts/MovementsSection'
-import { QuickAddFab } from '../../../../../components/transactions/QuickAddFab'
 import {
   useAccountDetail,
   useAccountMovements,
@@ -20,6 +19,7 @@ import {
 } from '../../../../../lib/accounts/queries'
 import { useT } from '../../../../../lib/locale-context'
 import { colors } from '../../../../../lib/colors'
+import { TabBarSpacer } from '../../../../../components/layout/TabBar'
 
 export default function AccountDetailScreen() {
   const t = useT()
@@ -78,7 +78,7 @@ export default function AccountDetailScreen() {
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-5 px-6 pt-6 pb-32"
+        contentContainerClassName="gap-5 px-6 pt-6 pb-6"
         refreshControl={
           <RefreshControl
             refreshing={accountQ.isRefetching || movementsQ.isRefetching}
@@ -127,11 +127,8 @@ export default function AccountDetailScreen() {
             />
           </>
         )}
+        <TabBarSpacer />
       </KeyboardAwareScrollView>
-
-      {/* Floating «+», the account preselected — same button as Inicio and
-          Movimientos. The scroll's bottom padding keeps the last row clear. */}
-      {account && <QuickAddFab presetAccount={account.id} />}
     </View>
   )
 }

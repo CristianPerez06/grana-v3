@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { Button } from '../../../../components/ui/Button'
@@ -15,11 +14,11 @@ import {
 } from '../../../../lib/accounts/queries'
 import { useT } from '../../../../lib/locale-context'
 import { colors } from '../../../../lib/colors'
+import { TabBarSpacer } from '../../../../components/layout/TabBar'
 
 export default function AccountsScreen() {
   const t = useT()
   const router = useRouter()
-  const insets = useSafeAreaInsets()
   const listQ = useAccountsList()
   const archivedQ = useArchivedAccounts()
   // The "Crear" action depends on institutions being loaded (the create form
@@ -62,8 +61,7 @@ export default function AccountsScreen() {
       />
 
       <ScrollView
-        contentContainerClassName="px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerClassName="px-6 pt-6 pb-6"
         refreshControl={
           <RefreshControl
             refreshing={listQ.isRefetching || archivedQ.isRefetching}
@@ -99,6 +97,7 @@ export default function AccountsScreen() {
             />
           </View>
         )}
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )
