@@ -2,6 +2,7 @@ import type { GranaDbClient } from '@grana/backend'
 import {
   computeHouseholdBalances,
   deriveCurrentAccount,
+  deriveMonthlyAccounts,
   formatDateISO,
   gateSplit,
   getTodayAR,
@@ -12,6 +13,7 @@ import {
   type CurrentAccount,
   type DebtSettlement,
   type LedgerSettlement,
+  type MonthlyAccount,
   type OutlookMonth,
   type ProjectableSplit,
 } from '@grana/money-logic'
@@ -310,7 +312,7 @@ async function collectDebtInputs(
   const settlements = await fetchAllRows<SettlementRow>((from, to) =>
     supabase
       .from('settlement')
-      .select('id, payer_id, receiver_id, amount, currency_code, status, created_at, resolved_at')
+      .select('id, payer_id, receiver_id, amount, currency_code, status, created_at, resolved_at, reverses_settlement_id')
       .eq('household_id', householdId)
       .order('id', { ascending: true })
       .range(from, to),
@@ -329,6 +331,8 @@ type SettlementRow = {
   status: string
   created_at: string
   resolved_at: string | null
+  /** On a contraasiento: the settlement it reverses. */
+  reverses_settlement_id?: string | null
 }
 
 /** Projection for the debt math: amount + direction, always counting. */
@@ -373,6 +377,7 @@ function toLedgerSettlements(rows: SettlementRow[]): LedgerSettlement[] {
         receiverId: s.receiver_id,
         amount: s.amount,
         status,
+        reversesId: s.reverses_settlement_id ?? null,
       },
     ]
   })
@@ -497,20 +502,55 @@ export async function getHouseholdOutlook(
 
 // ── getCurrentAccount (cuenta corriente) ──────────────────────────────────────
 
+/** What next month brings into the debt, when it moves it: the line under the
+ *  balance ("En enero entra … : Ana te pasaría a deber $X"). */
+export type CurrentAccountNextChange = {
+  /** 'YYYY-MM'. */
+  month: string
+  /** Labels of what lands that month, largest effect first. */
+  labels: string[]
+  /** The balance at the end of that month (positive = B owes A). */
+  cumulativeForA: number
+}
+
 export type CurrentAccountData = {
   byCurrency: Record<BalanceCurrency, CurrentAccount>
-  /** "Lo que se viene" — same projection as the home, per currency. */
-  outlook: Record<BalanceCurrency, OutlookMonth[]> | null
+  /** Per currency: the current month first, then earlier months with movements. */
+  months: Record<BalanceCurrency, MonthlyAccount[]>
+  /** Per currency: next month's change to the balance, or null when it moves nothing. */
+  nextChange: Record<BalanceCurrency, CurrentAccountNextChange | null>
+  /** The currency the screen opens on. */
+  initialCurrency: BalanceCurrency
   /** Current user (member A — the perspective of the ledger). */
   memberAId: string
   partnerName: string
   nameById: Record<string, string>
 }
 
+/** Below this, a balance or a monthly change is zero (same tolerance as the debt). */
+const ZERO = 0.01
+
 /**
- * The household current account (cuenta corriente) at today, per currency: the
- * derived ledger (extracto + ecuación + saldo) plus the forward projection. The
- * ledger derivation is pure (`deriveCurrentAccount`); here we only gather inputs.
+ * The currency the screen opens on: pesos, unless pesos are settled and dollars
+ * are not. See spec `shared` "El usuario ve el saldo del hogar explicado en una
+ * cuenta corta".
+ */
+export function pickInitialCurrency(byCurrency: Record<BalanceCurrency, CurrentAccount>): BalanceCurrency {
+  return byCurrency.ARS.debt.kind === 'settled' && byCurrency.USD.debt.kind !== 'settled' ? 'USD' : 'ARS'
+}
+
+/** Next month's change, from the projection's first month, when it moves the balance. */
+export function nextChangeFrom(outlook: OutlookMonth[] | undefined): CurrentAccountNextChange | null {
+  const next = outlook?.[0]
+  if (!next || Math.abs(next.deltaForA) < ZERO || next.items.length === 0) return null
+  return { month: next.month, labels: next.items.map((i) => i.label), cumulativeForA: next.cumulativeForA }
+}
+
+/**
+ * The household's debt explained, at today, per currency: the derived ledger,
+ * its per-month account (current month first) and next month's change. The
+ * derivations are pure (`deriveCurrentAccount`, `deriveMonthlyAccounts`); here we
+ * only gather inputs.
  */
 export async function getCurrentAccount(supabase: GranaDbClient): Promise<CurrentAccountData | null> {
   const household = await getHousehold(supabase)
@@ -531,13 +571,25 @@ export async function getCurrentAccount(supabase: GranaDbClient): Promise<Curren
   const ledgerSettlements = toLedgerSettlements(settlements)
 
   const byCurrency = {} as Record<BalanceCurrency, CurrentAccount>
+  const months = {} as Record<BalanceCurrency, MonthlyAccount[]>
   for (const currency of CURRENCIES) {
     byCurrency[currency] = deriveCurrentAccount(projectable, ledgerSettlements, currency, today, a, b)
+    months[currency] = deriveMonthlyAccounts(byCurrency[currency].entries, a, today.slice(0, 7))
   }
 
-  const outlook = await getHouseholdOutlook(supabase)
+  const outlook = await getHouseholdOutlook(supabase, 1)
+  const nextChange = {} as Record<BalanceCurrency, CurrentAccountNextChange | null>
+  for (const currency of CURRENCIES) nextChange[currency] = nextChangeFrom(outlook?.[currency])
 
-  return { byCurrency, outlook, memberAId: a, partnerName, nameById }
+  return {
+    byCurrency,
+    months,
+    nextChange,
+    initialCurrency: pickInitialCurrency(byCurrency),
+    memberAId: a,
+    partnerName,
+    nameById,
+  }
 }
 
 // ── getPendingSettlements ─────────────────────────────────────────────────────

@@ -1,269 +1,204 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { BalanceCurrency, LedgerEntry } from '@grana/money-logic'
+import { useRouter } from 'expo-router'
+import { useQuery } from '@tanstack/react-query'
+import { CalendarDays, ChevronRight, Clock } from 'lucide-react-native'
+import type { BalanceCurrency } from '@grana/money-logic'
+import { directionOf, monthNameOf, type BalanceDirection } from '@grana/shared'
 import type { CurrentAccountData } from '../../../../lib/shared/queries'
 import { getCurrentAccount } from '../../../../lib/shared/queries'
-import { deleteSettlement } from '../../../../lib/shared/mutators'
 import { PageHeader } from '../../../../components/ui/PageHeader'
-import { Segmented } from '../../../../components/ui/Segmented'
+import { Button } from '../../../../components/ui/Button'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
-import { Card } from '../../../../components/ui/Card'
 import { ListCardSkeleton } from '../../../../components/shared/HogarSkeleton'
-import { useT, type TFn } from '../../../../lib/locale-context'
+import {
+  CurrencyToggle,
+  Face,
+  MonthRows,
+  currentAccountQueryKey,
+  peopleOf,
+  type People,
+} from '../../../../components/shared/CurrentAccountParts'
+import { useLocale, useT } from '../../../../lib/locale-context'
 import { fmtMoney } from '../../../../components/shared/money'
 
-const signed = (n: number, currency: BalanceCurrency) =>
-  `${n >= 0 ? '+' : '−'}${fmtMoney(Math.abs(n), currency)}`
+// Hex twins of the tokens for the lucide icons (they take a colour prop).
+const WARNING_DEEP = '#B45309'
+const SLATE = '#3A6B8A'
 
-function changeLabel(e: LedgerEntry, partnerName: string, t: TFn): string {
-  switch (e.change) {
-    case 'adds_other_share':
-      return t('shared.cuenta_corriente.change_adds_other', { name: partnerName })
-    case 'adds_your_share':
-      return t('shared.cuenta_corriente.change_adds_your')
-    case 'reduces_debt':
-      return t('shared.cuenta_corriente.change_reduces_debt')
-    case 'restores_amount':
-      return t('shared.cuenta_corriente.change_restores')
-    case 'reduces_balance':
-      return e.amountForA >= 0
-        ? t('shared.cuenta_corriente.change_settles_your_debt')
-        : t('shared.cuenta_corriente.change_settles_their_debt', { name: partnerName })
-  }
-}
 
-function stateLabel(state: LedgerEntry['state'], t: TFn): string | null {
-  switch (state) {
-    case 'completed':
-      return t('shared.cuenta_corriente.state_completed')
-    case 'pending':
-      return t('shared.cuenta_corriente.state_pending')
-    case 'reversed':
-      return t('shared.cuenta_corriente.state_reversed')
-    case 'contra':
-      return t('shared.cuenta_corriente.state_contra')
-    default:
-      return null
-  }
-}
-
+/**
+ * «Las cuentas entre ustedes»: the balance of today with the two faces and the
+ * arrow, then «¿De dónde sale?» — the month's account that adds up to it — and
+ * the way into «Meses anteriores». Twin of the web at a phone viewport.
+ * See spec `shared` "El usuario ve el saldo del hogar explicado en una cuenta corta".
+ */
 export default function CuentaCorrienteScreen() {
   const t = useT()
-  const query = useQuery({ queryKey: ['shared', 'current-account'], queryFn: getCurrentAccount })
-  const backLink = { href: '/home', label: t('common.back') }
+  const query = useQuery({ queryKey: currentAccountQueryKey, queryFn: getCurrentAccount })
+  const [picked, setPicked] = useState<BalanceCurrency | null>(null)
+  const currency = picked ?? query.data?.initialCurrency ?? 'ARS'
 
   return (
     <View className="flex-1 bg-page">
       <PageHeader
         title={t('shared.cuenta_corriente.title')}
-        description={t('shared.cuenta_corriente.subtitle')}
-        backLink={backLink}
+        backLink={{ href: '/home', label: t('common.back') }}
+        actions={query.data ? <CurrencyToggle value={currency} onChange={setPicked} /> : undefined}
       />
-      <ScrollView contentContainerClassName="px-6 pt-6 pb-16">
+      <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
         {query.isPending ? (
-          <View className="flex-col gap-4">
-            <View className="rounded-2xl bg-navy p-5">
-              <SkeletonBlock className="h-4 w-24 rounded" />
-              <View className="mt-2">
-                <SkeletonBlock className="h-7 w-56 rounded" />
-              </View>
+          <View className="flex-col gap-3">
+            <View className="items-center gap-3 rounded-[18px] border border-border bg-card p-5">
+              <SkeletonBlock className="h-4 w-40 rounded" />
+              <SkeletonBlock className="h-8 w-44 rounded" />
             </View>
             <ListCardSkeleton rows={5} />
           </View>
         ) : query.data ? (
-          <Ledger data={query.data} t={t} />
+          <Account data={query.data} currency={currency} />
         ) : (
-          <Card className="p-5">
+          <View className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             <Text className="text-sm text-text-muted">{t('shared.dashboard.settled')}</Text>
-          </Card>
+          </View>
         )}
       </ScrollView>
     </View>
   )
 }
 
-function Ledger({ data, t }: { data: CurrentAccountData; t: TFn }) {
-  const queryClient = useQueryClient()
-  const [currency, setCurrency] = useState<BalanceCurrency>('ARS')
-  const [eqOpen, setEqOpen] = useState(false)
-  const [onlySettlements, setOnlySettlements] = useState(false)
-  const [person, setPerson] = useState<'all' | 'you' | 'other'>('all')
-  const [confirmRevertId, setConfirmRevertId] = useState<string | null>(null)
-  const [reverting, setReverting] = useState(false)
-
-  const acc = data.byCurrency[currency]
-
-  const balanceText = () => {
-    if (acc.debt.kind === 'settled') return t('shared.cuenta_corriente.settled')
-    const youOwe = acc.debt.from === data.memberAId
-    const label = youOwe
-      ? t('shared.cuenta_corriente.in_favor_of', { name: data.partnerName })
-      : t('shared.cuenta_corriente.owed_to_you', { name: data.partnerName })
-    return `${label} · ${fmtMoney(acc.debt.amount, currency)}`
-  }
-
-  const entries = acc.entries.filter((e) => {
-    if (onlySettlements && e.kind !== 'settlement') return false
-    if (person === 'you' && e.payerId !== data.memberAId) return false
-    if (person === 'other' && (e.payerId === data.memberAId || e.payerId == null)) return false
-    return true
-  })
-
-  const revert = async (id: string) => {
-    setReverting(true)
-    try {
-      await deleteSettlement(queryClient, id)
-      setConfirmRevertId(null)
-    } finally {
-      setReverting(false)
-    }
-  }
-
-  const eq = acc.equation
-
+function Person({ you, people }: { you: boolean; people: People }) {
   return (
-    <View className="flex-col gap-4">
-      <Segmented
-        ariaLabel="currency"
-        value={currency}
-        onValueChange={(v) => setCurrency(v as BalanceCurrency)}
-        options={[
-          { value: 'ARS', label: 'ARS' },
-          { value: 'USD', label: 'USD' },
-        ]}
-      />
-
-      {/* Balance summary */}
-      <View className="flex-col gap-1 rounded-2xl bg-navy p-5">
-        <Text className="text-sm text-navy-muted">{t('shared.cuenta_corriente.current_balance')}</Text>
-        <Text className="text-2xl font-semibold text-white">{balanceText()}</Text>
-      </View>
-
-      {/* Equation */}
-      <Card className="flex-col gap-2 p-5">
-        <Pressable
-          className="flex-row items-center justify-between"
-          onPress={() => setEqOpen((v) => !v)}
-        >
-          <Text className="text-sm font-semibold text-text">
-            {t('shared.cuenta_corriente.equation_title')}
-          </Text>
-          <Text className="text-xs text-text-soft">
-            {eqOpen
-              ? t('shared.cuenta_corriente.equation_hide')
-              : t('shared.cuenta_corriente.equation_show')}
-          </Text>
-        </Pressable>
-        {eqOpen && (
-          <View className="flex-col gap-1 pt-1">
-            <EqRow label={t('shared.cuenta_corriente.eq_other_shares', { name: data.partnerName })} value={signed(eq.otherSharesYouPaid, currency)} />
-            <EqRow label={t('shared.cuenta_corriente.eq_your_shares', { name: data.partnerName })} value={signed(-eq.yourSharesTheyPaid, currency)} />
-            <EqRow label={t('shared.cuenta_corriente.eq_reimb_settle')} value={signed(eq.reimbursementsAndSettlements, currency)} />
-            <View className="mt-1 border-t border-border-soft pt-1">
-              <EqRow label={t('shared.cuenta_corriente.current_balance')} value={signed(eq.balanceForA, currency)} bold />
-            </View>
-          </View>
-        )}
-      </Card>
-
-      {/* Filters */}
-      <View className="flex-col gap-2">
-        <Segmented
-          ariaLabel="person"
-          value={person}
-          onValueChange={(v) => setPerson(v as 'all' | 'you' | 'other')}
-          options={[
-            { value: 'all', label: t('shared.cuenta_corriente.filter_all') },
-            { value: 'you', label: t('shared.dashboard.vos') },
-            { value: 'other', label: data.partnerName },
-          ]}
-        />
-        <Pressable
-          onPress={() => setOnlySettlements((v) => !v)}
-          className={`self-start rounded-full border px-3 py-1 ${onlySettlements ? 'border-navy bg-navy' : 'border-border-soft bg-card'}`}
-        >
-          <Text className={`text-xs ${onlySettlements ? 'text-white' : 'text-text-muted'}`}>
-            {t('shared.cuenta_corriente.filter_settlements')}
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* Entries */}
-      <Card className="flex-col gap-3 p-5">
-        {entries.length === 0 ? (
-          <Text className="text-sm text-text-muted">{t('shared.cuenta_corriente.empty')}</Text>
-        ) : (
-          entries.map((e) => {
-            const chip = stateLabel(e.state, t)
-            const canRevert = e.kind === 'settlement' && (e.state === 'completed' || e.state === 'pending')
-            // EL NOMBRE DEPENDE DEL ESTADO, gemelo de web: una completada se
-            // REVIERTE (deja su contraasiento), una pendiente se CANCELA —nunca
-            // llegó a mover plata—. Llamarlas igual rompe el único consejo que
-            // el sistema da cuando una liquidación traba algo: los mensajes
-            // dicen «cancelala» y no había ningún botón con ese nombre.
-            const undoKey = e.state === 'pending' ? 'cancel' : 'revert'
-            return (
-              <View key={e.id} className="flex-col gap-1 border-b border-border-soft pb-3">
-                <View className="flex-row items-start justify-between gap-3">
-                  <View className="flex-1 flex-col">
-                    <Text className="text-sm font-medium text-text">{e.label}</Text>
-                    <Text className="text-xs text-text-muted">
-                      {changeLabel(e, data.partnerName, t)}
-                      {chip ? ` · ${chip}` : ''}
-                    </Text>
-                  </View>
-                  <View className="items-end">
-                    <Text className="text-sm font-semibold text-text">
-                      {signed(e.amountForA, currency)}
-                    </Text>
-                    <Text className="text-xs text-text-soft">
-                      {t('shared.cuenta_corriente.col_balance')}: {signed(e.runningForA, currency)}
-                    </Text>
-                  </View>
-                </View>
-                {canRevert &&
-                  (confirmRevertId === e.id ? (
-                    <View className="flex-row items-center gap-3 pt-1">
-                      <Text className="text-xs text-text-muted">
-                        {t(`shared.cuenta_corriente.${undoKey}_confirm`)}
-                      </Text>
-                      <Pressable onPress={() => revert(e.id)} disabled={reverting}>
-                        <Text className="text-xs font-semibold text-negative">
-                          {t(`shared.cuenta_corriente.${undoKey}_yes`)}
-                        </Text>
-                      </Pressable>
-                      <Pressable onPress={() => setConfirmRevertId(null)}>
-                        <Text className="text-xs text-text-soft">
-                          {t('shared.cuenta_corriente.revert_no')}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  ) : (
-                    <Pressable className="pt-1" onPress={() => setConfirmRevertId(e.id)}>
-                      <Text className="text-xs text-text-soft">
-                        {t(`shared.cuenta_corriente.${undoKey}`)}
-                      </Text>
-                    </Pressable>
-                  ))}
-              </View>
-            )
-          })
-        )}
-      </Card>
-
-      <Text className="px-1 text-xs text-text-soft">{t('shared.cuenta_corriente.usd_note')}</Text>
+    <View className="items-center gap-1" style={{ width: 60 }}>
+      <Face you={you} letter={you ? people.youInitial : people.partnerInitial} size={44} />
+      <Text className="text-[12px] font-semibold text-text-muted">{you ? people.youName : people.partnerName}</Text>
     </View>
   )
 }
 
-function EqRow({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+/** Two faces joined by an arrow from who owes to who is owed. */
+function Flow({ dir, people }: { dir: BalanceDirection; people: People }) {
+  const leftIsYou = dir !== 'owed'
+  const line = dir === 'owed' ? 'bg-emerald' : 'bg-terracotta'
+  const tip = dir === 'owed' ? 'border-l-emerald' : 'border-l-terracotta'
   return (
-    <View className="flex-row items-center justify-between">
-      <Text className={`text-sm ${bold ? 'font-semibold text-text' : 'text-text-muted'}`}>
-        {label}
-      </Text>
-      <Text className={`text-sm ${bold ? 'font-semibold text-text' : 'text-text'}`}>{value}</Text>
+    <View className="w-full flex-row items-center gap-2">
+      <Person you={leftIsYou} people={people} />
+      <View className="flex-1 flex-row items-center pb-5">
+        {dir === 'settled' ? (
+          <>
+            <View className="h-[3px] flex-1 bg-border" />
+            <View className="mx-1.5 h-7 w-7 items-center justify-center rounded-full bg-border-soft">
+              <Text className="text-[17px] font-extrabold text-text-muted">=</Text>
+            </View>
+            <View className="h-[3px] flex-1 bg-border" />
+          </>
+        ) : (
+          <>
+            <View className={`h-[3px] flex-1 rounded-sm ${line}`} />
+            {/* The arrow's tip: a CSS-border triangle (no SVG needed). */}
+            <View
+              className={`h-0 w-0 border-y-[6px] border-l-[10px] border-y-transparent ${tip}`}
+            />
+          </>
+        )}
+      </View>
+      <Person you={!leftIsYou} people={people} />
     </View>
+  )
+}
+
+function Note({ icon, text }: { icon: React.ReactNode; text: string }) {
+  return (
+    <View className="flex-row items-center gap-2 rounded-[10px] bg-warning-bg px-2.5 py-2">
+      {icon}
+      <Text className="flex-1 text-[12.5px] font-semibold text-warning-deep">{text}</Text>
+    </View>
+  )
+}
+
+function Account({ data, currency }: { data: CurrentAccountData; currency: BalanceCurrency }) {
+  const t = useT()
+  const locale = useLocale()
+  const router = useRouter()
+  const k = (key: string, params?: Record<string, string | number>) => t(`shared.cuenta_corriente.${key}`, params)
+  const people = peopleOf(data, k('you'))
+  const name = people.partnerName
+  const months = data.months[currency]
+  const current = months[0]
+  const forA = current?.closingForA ?? 0
+  const dir = directionOf(forA)
+  const amount = fmtMoney(Math.abs(forA), currency)
+  const sentence = dir === 'owed' ? k('hoy_owed', { name }) : dir === 'owe' ? k('hoy_owe', { name }) : k('hoy_settled')
+
+  const pending = months.flatMap((m) => m.payments).find((p) => p.state === 'pending')
+  const pendingNote = pending
+    ? pending.payerId === people.youId
+      ? k('pending_note_yours', { amount: fmtMoney(Math.abs(pending.amountForA), currency), name })
+      : k('pending_note_theirs', { amount: fmtMoney(Math.abs(pending.amountForA), currency), name })
+    : null
+
+  const next = data.nextChange[currency]
+  let nextNote: string | null = null
+  if (next) {
+    const nd = directionOf(next.cumulativeForA)
+    const nextAmount = fmtMoney(Math.abs(next.cumulativeForA), currency)
+    const outcome =
+      nd === 'owed'
+        ? k('next_owed', { name, amount: nextAmount })
+        : nd === 'owe'
+          ? k('next_owe', { name, amount: nextAmount })
+          : k('next_settled')
+    const month = monthNameOf(next.month, locale)
+    nextNote =
+      next.labels.length === 1
+        ? k('next_one', { month, label: next.labels[0], outcome })
+        : k('next_many', { month, count: next.labels.length, outcome })
+  }
+
+  return (
+    <>
+      <View className="flex-col gap-3 rounded-[18px] border border-border bg-card px-5 py-4 shadow-sm">
+        <View className="items-center gap-0.5">
+          {dir === 'settled' ? (
+            <Text className="text-[20px] font-extrabold text-text">{sentence}</Text>
+          ) : (
+            <>
+              <Text className="text-[15px] font-bold text-text">{sentence}</Text>
+              <Text className="text-[32px] font-extrabold text-text">{amount}</Text>
+            </>
+          )}
+        </View>
+        <Flow dir={dir} people={people} />
+        {pendingNote && <Note icon={<Clock size={14} color={WARNING_DEEP} />} text={pendingNote} />}
+        {dir === 'owe' && (
+          <Button variant="primary" onPress={() => router.push('/home/settle')}>
+            {k('pay_to', { name })}
+          </Button>
+        )}
+      </View>
+      {nextNote && <Note icon={<CalendarDays size={14} color={WARNING_DEEP} />} text={nextNote} />}
+
+      {current && (
+        <View className="flex-col gap-2 rounded-[18px] border border-border bg-card p-4 shadow-sm">
+          <View className="flex-row items-center justify-between gap-3 px-0.5 pb-1">
+            <Text className="text-[17px] font-extrabold text-text">{k('where_title')}</Text>
+            {months.length > 1 && (
+              <Pressable
+                hitSlop={12}
+                onPress={() =>
+                  router.push({ pathname: '/home/cuenta-corriente-meses', params: { currency } })
+                }
+                className="flex-row items-center gap-0.5"
+              >
+                <Text className="text-[13px] font-bold text-slate">{k('previous_months')}</Text>
+                <ChevronRight size={14} color={SLATE} />
+              </Pressable>
+            )}
+          </View>
+          <MonthRows month={current} currency={currency} people={people} isCurrent />
+        </View>
+      )}
+    </>
   )
 }

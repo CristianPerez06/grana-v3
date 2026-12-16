@@ -388,6 +388,8 @@ export type LedgerSettlement = {
   amount: number | string
   /** `reversed` = original anulada por contraasiento; `contra` = el contraasiento. */
   status: 'completed' | 'pending' | 'reversed' | 'contra'
+  /** On a `contra`: the id of the settlement it reverses. */
+  reversesId?: string | null
 }
 
 /** Semantic of "qué cambia" — the UI maps it to natural-language copy. */
@@ -413,6 +415,8 @@ export type LedgerEntry = {
   /** Running balance for A after this entry (positive = B owes A). */
   runningForA: number
   change: LedgerChange
+  /** On a settlement `contra`: the id of the settlement it reverses. */
+  reversesId?: string | null
 }
 
 export type CurrentAccountEquation = {
@@ -440,9 +444,10 @@ export type CurrentAccount = {
  * one entry (grouped by transaction) signed by its effect on member A; each
  * settlement is one entry. The running balance is the cumulative effect on A and
  * its final value EQUALS `householdDebtAt` for A (same inputs, same gating). The
- * equation aggregates the entries into the four boxes shown in the UI. Pure;
- * `Money` accumulation so there is no centavo drift. See spec `shared`
- * "El usuario puede ver la cuenta corriente del hogar".
+ * equation aggregates the entries by kind (a reconciliation check; the screen
+ * groups them per month with `deriveMonthlyAccounts`). Pure; `Money`
+ * accumulation so there is no centavo drift. See spec `shared`
+ * "La cuenta del mes explica el saldo de hoy".
  */
 export function deriveCurrentAccount(
   splits: ProjectableSplit[],
@@ -509,6 +514,7 @@ export function deriveCurrentAccount(
       amt: forA,
       amountForA: Money.toNumber(forA),
       change: t.status === 'contra' ? 'restores_amount' : 'reduces_balance',
+      reversesId: t.reversesId ?? null,
     })
   }
 
@@ -552,4 +558,166 @@ export function deriveCurrentAccount(
     },
     debt,
   }
+}
+
+// ─── Cuenta del mes (the screen's grouping of the ledger) ────────────────────
+
+/** A group of shared movements of one month: the summed effect on A and how many. */
+export type MonthlyGroup = { amountForA: number; count: number }
+
+/** A settlement row of a month's account. */
+export type MonthlyPayment = {
+  id: string
+  /** Its own date (a timestamp for settlements). */
+  date: string
+  payerId: string | null
+  /** Effect on A (positive = in A's favour). */
+  amountForA: number
+  state: 'completed' | 'pending' | 'reversed' | 'contra'
+  /** The reversal, when it landed in the SAME month: shown in one box with the
+   *  original struck through. The pair adds up to zero. */
+  reversal: { id: string; date: string; amountForA: number } | null
+  /** On a `reversed` original whose reversal landed in a LATER month: its date. */
+  reversedOn: string | null
+  /** On a `contra` whose original landed in an EARLIER month: the original's date. */
+  reversesDate: string | null
+}
+
+/** One month of the account between the two members, for one currency. */
+export type MonthlyAccount = {
+  /** 'YYYY-MM'. */
+  month: string
+  /** The balance the month opened with (positive = B owes A) — the previous close. */
+  openingForA: number
+  /** Expenses A paid: the other member's shares. */
+  youPaid: MonthlyGroup
+  /** Expenses the other member paid: A's shares. */
+  theyPaid: MonthlyGroup
+  /** Received reimbursements on shared expenses. */
+  reimbursements: MonthlyGroup
+  /** Settlements, oldest first. A reversal paired in the same month is not listed
+   *  on its own: it rides on its original's `reversal`. */
+  payments: MonthlyPayment[]
+  /** `openingForA` + every row of the month (positive = B owes A). */
+  closingForA: number
+}
+
+const monthOf = (date: string): string => date.slice(0, 7)
+
+/**
+ * Group a currency's ledger into the per-month account the screen shows: the
+ * current month first (always present, possibly empty), then every earlier month
+ * that had movements, newest first. A movement lands in the month of its ledger
+ * date — the impact date for expenses/reimbursements, the settlement's own date
+ * for payments — the same rule `householdDebtRollforward` uses for its opening,
+ * so the current month's `openingForA` IS that opening. Each month opens with the
+ * previous one's close, so `opening + rows = closing` holds by construction and
+ * the current month's close is the ledger's final running balance. Months with
+ * no movement are not listed (their close is the previous one). Pure.
+ * See spec `shared` "La cuenta del mes explica el saldo de hoy".
+ */
+export function deriveMonthlyAccounts(
+  entries: LedgerEntry[],
+  memberA: string,
+  currentMonth: string,
+): MonthlyAccount[] {
+  const asc = [...entries].sort((a, b) =>
+    a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  )
+  // A movement dated past the current month cannot count today; clamp defensively.
+  const keyOf = (e: LedgerEntry) => {
+    const m = monthOf(e.date)
+    return m > currentMonth ? currentMonth : m
+  }
+
+  const contraByOriginal = new Map<string, LedgerEntry>()
+  const originalById = new Map<string, LedgerEntry>()
+  for (const e of asc) {
+    if (e.kind !== 'settlement') continue
+    if (e.state === 'contra' && e.reversesId) contraByOriginal.set(e.reversesId, e)
+    else originalById.set(e.id, e)
+  }
+
+  type Acc = {
+    month: string
+    amt: MoneyType
+    youPaid: { amt: MoneyType; count: number }
+    theyPaid: { amt: MoneyType; count: number }
+    reimb: { amt: MoneyType; count: number }
+    payments: MonthlyPayment[]
+  }
+  const zero = () => ({ amt: Money.from(0), count: 0 })
+  const byMonth = new Map<string, Acc>()
+  const accOf = (month: string): Acc => {
+    let a = byMonth.get(month)
+    if (!a) {
+      a = { month, amt: Money.from(0), youPaid: zero(), theyPaid: zero(), reimb: zero(), payments: [] }
+      byMonth.set(month, a)
+    }
+    return a
+  }
+  accOf(currentMonth)
+
+  for (const e of asc) {
+    const acc = accOf(keyOf(e))
+    const amt = Money.from(e.amountForA)
+    acc.amt = Money.add(acc.amt, amt)
+    if (e.kind === 'expense') {
+      const g = e.payerId === memberA ? acc.youPaid : acc.theyPaid
+      g.amt = Money.add(g.amt, amt)
+      g.count += 1
+      continue
+    }
+    if (e.kind === 'reimbursement') {
+      acc.reimb.amt = Money.add(acc.reimb.amt, amt)
+      acc.reimb.count += 1
+      continue
+    }
+    // Settlement.
+    if (e.state === 'contra' && e.reversesId) {
+      const original = originalById.get(e.reversesId)
+      if (original && keyOf(original) === keyOf(e)) continue // rides on its original
+      acc.payments.push({
+        id: e.id,
+        date: e.date,
+        payerId: e.payerId,
+        amountForA: e.amountForA,
+        state: 'contra',
+        reversal: null,
+        reversedOn: null,
+        reversesDate: original?.date ?? null,
+      })
+      continue
+    }
+    const contra = contraByOriginal.get(e.id)
+    const sameMonth = contra ? keyOf(contra) === keyOf(e) : false
+    acc.payments.push({
+      id: e.id,
+      date: e.date,
+      payerId: e.payerId,
+      amountForA: e.amountForA,
+      state: e.state ?? 'completed',
+      reversal: contra && sameMonth ? { id: contra.id, date: contra.date, amountForA: contra.amountForA } : null,
+      reversedOn: contra && !sameMonth ? contra.date : null,
+      reversesDate: null,
+    })
+  }
+
+  const months = [...byMonth.values()].sort((a, b) => (a.month < b.month ? -1 : 1))
+  let running = Money.from(0)
+  const out: MonthlyAccount[] = []
+  for (const m of months) {
+    const opening = running
+    running = Money.add(running, m.amt)
+    out.push({
+      month: m.month,
+      openingForA: Money.toNumber(opening),
+      youPaid: { amountForA: Money.toNumber(m.youPaid.amt), count: m.youPaid.count },
+      theyPaid: { amountForA: Money.toNumber(m.theyPaid.amt), count: m.theyPaid.count },
+      reimbursements: { amountForA: Money.toNumber(m.reimb.amt), count: m.reimb.count },
+      payments: m.payments,
+      closingForA: Money.toNumber(running),
+    })
+  }
+  return out.reverse()
 }

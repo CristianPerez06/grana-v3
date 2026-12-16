@@ -1,0 +1,70 @@
+'use client'
+
+import { useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { ChevronDown } from 'lucide-react'
+import type { BalanceCurrency } from '@grana/money-logic'
+import { monthTitleOf, type CurrentAccountData } from '@grana/shared'
+import { Card } from '@/components/ui/card'
+import { PageHeader } from '@/components/ui/page-header'
+import { cn } from '@/lib/utils'
+import { CloseSummary, CurrencyToggle, MonthRows } from './account-parts'
+import { peopleOf } from './current-account-view'
+
+/**
+ * «Meses anteriores» on the phone: every closed month with the same account as
+ * «¿De dónde sale?», one open at a time, the others folded down to their close.
+ * Each opens with the previous one's close. On desktop the same months live in
+ * the strip under the account; this route still works there for a deep link.
+ */
+export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccountData; initialCurrency: BalanceCurrency }) {
+  const t = useTranslations('shared.cuenta_corriente')
+  const locale = useLocale()
+  const [currency, setCurrency] = useState<BalanceCurrency>(initialCurrency)
+  const [open, setOpen] = useState(0)
+  const people = peopleOf(data, t('you'))
+  const months = data.months[currency].slice(1)
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <PageHeader
+        title={t('previous_months')}
+        backLink={{ href: '/shared/cuenta-corriente', label: t('title') }}
+        actions={
+          <CurrencyToggle
+            value={currency}
+            onChange={(c) => {
+              setCurrency(c)
+              setOpen(0)
+            }}
+          />
+        }
+      />
+      {months.length === 0 ? (
+        <Card className="p-5 text-sm text-text-muted">{t('previous_months_empty')}</Card>
+      ) : (
+        months.map((m, i) => (
+          <Card key={m.month} className="flex flex-col gap-2 rounded-[18px] p-4">
+            <button
+              type="button"
+              aria-expanded={i === open}
+              onClick={() => setOpen(i)}
+              className="flex items-center justify-between gap-3 text-left"
+            >
+              <span className="text-[16px] font-extrabold text-text">{monthTitleOf(m.month, locale)}</span>
+              <span className="flex items-center gap-2">
+                {i !== open && <CloseSummary month={m} currency={currency} people={people} />}
+                <ChevronDown
+                  size={16}
+                  aria-hidden
+                  className={cn('text-text-muted transition-transform', i === open && 'rotate-180')}
+                />
+              </span>
+            </button>
+            {i === open && <MonthRows month={m} currency={currency} people={people} isCurrent={false} />}
+          </Card>
+        ))
+      )}
+    </div>
+  )
+}
