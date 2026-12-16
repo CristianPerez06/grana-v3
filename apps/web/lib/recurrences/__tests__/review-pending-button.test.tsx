@@ -4,17 +4,23 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 
 /**
- * Actividad's form of the review alert: a header button that reserves NO space
- * while the read is in flight and renders nothing when there is nothing to
- * review — the inline alert's placeholder used to vanish and make the list
- * jump. A failed read renders nothing too: on Actividad it is the same as
- * having nothing (Inicio and the review screen still report it).
+ * The «Por revisar» button, the one announcement of what waits for an answer on
+ * Actividad, the dashboard and the hub. It reserves NO space while reading and
+ * renders nothing when nothing is pending or suggested. Unlike the button it
+ * replaced, a failed money read is NOT hidden: the one-line notices that used to
+ * report it are gone.
  */
 
 const readPending = vi.fn()
+const readReimbursements = vi.fn()
+const readSuggestion = vi.fn()
 
 vi.mock('@/lib/recurrences/queries', () => ({
   getPendingRecurrenceInstances: () => readPending(),
+  getTopRecurrenceSuggestion: () => readSuggestion(),
+}))
+vi.mock('@/lib/transactions/queries', () => ({
+  getPendingReimbursements: () => readReimbursements(),
 }))
 vi.mock('@/lib/backend/client', () => ({ createClient: () => ({}) }))
 vi.mock('next-intl', () => ({
@@ -39,60 +45,94 @@ const { ReviewPendingButton } = await import(
   '@/lib/recurrences/components/review-pending-button'
 )
 
-const renderButton = () =>
+const renderButton = (origin: 'transactions' | 'dashboard' | 'hub' = 'transactions') =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <ReviewPendingButton />
+      <ReviewPendingButton origin={origin} />
     </QueryClientProvider>,
   )
 
 const instance = (id: string, due_date: string) => ({ id, due_date })
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 beforeEach(() => {
   readPending.mockReset()
+  readReimbursements.mockReset()
+  readSuggestion.mockReset()
+  readPending.mockResolvedValue([])
+  readReimbursements.mockResolvedValue([])
+  readSuggestion.mockResolvedValue(null)
 })
 afterEach(() => cleanup())
 
 describe('ReviewPendingButton', () => {
-  it('renders nothing, and reserves nothing, while the read is in flight', () => {
+  it('renders nothing, and reserves nothing, while a read is in flight', () => {
     readPending.mockReturnValue(new Promise(() => {}))
     const { container } = renderButton()
     expect(container.innerHTML).toBe('')
   })
 
-  it('renders nothing when there is nothing to review', async () => {
-    readPending.mockResolvedValue([])
+  it('renders nothing when nothing is pending nor suggested', async () => {
     const { container } = renderButton()
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await tick()
     expect(container.innerHTML).toBe('')
   })
 
-  it('stands out in gold when something has already arrived, and leads to the review screen', async () => {
+  it('adds vencimientos and reimbursements, stands out when one arrived, and leads to the screen', async () => {
     readPending.mockResolvedValue([instance('a', '2026-10-06'), instance('b', '2026-10-20')])
-    renderButton()
+    readReimbursements.mockResolvedValue([{ id: 'r' }])
+    readSuggestion.mockResolvedValue({ fingerprint: 'x' })
+    renderButton('dashboard')
     const link = await screen.findByRole('link', {
-      name: 'recurrences.pending.alert({"count":2})',
+      name: 'recurrences.review_inbox.aria.both({"total":3,"instances":2,"reimbursements":1})',
     })
-    expect(link.getAttribute('href')).toBe('/activity/recurring/review?from=transactions')
+    expect(link.getAttribute('href')).toBe('/activity/review?from=dashboard')
     expect(link.className).toContain('md:border-warning-border')
-    expect(link.textContent).toContain('recurrences.pending.count({"count":2})')
-    expect(screen.getByTestId('review-pending-badge').textContent).toBe('2')
+    expect(link.textContent).toContain('recurrences.review_inbox.count({"count":3})')
+    expect(screen.getByTestId('review-pending-badge').textContent).toBe('3')
   })
 
-  it('is neutral when every occurrence is still ahead', async () => {
-    readPending.mockResolvedValue([instance('a', '2026-10-20')])
+  it('is neutral when every vencimiento is still ahead', async () => {
+    readPending.mockResolvedValue([instance('a', '2026-11-23')])
     renderButton()
-    const link = await screen.findByRole('link', {
-      name: 'recurrences.pending.alert({"count":1})',
-    })
+    const link = await screen.findByRole('link', { name: /review_inbox\.aria\.instances/ })
     expect(link.className).toContain('md:text-slate')
     expect(link.className).not.toContain('md:border-warning-border')
   })
 
-  it('renders nothing when the read failed — on Actividad, like having nothing', async () => {
-    readPending.mockRejectedValue(new Error('timeout'))
-    const { container } = renderButton()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(container.innerHTML).toBe('')
+  it('a reimbursement alone never stands out', async () => {
+    readReimbursements.mockResolvedValue([{ id: 'r' }])
+    renderButton()
+    const link = await screen.findByRole('link', { name: /review_inbox\.aria\.reimbursements/ })
+    expect(link.className).not.toContain('md:border-warning-border')
+    expect(screen.getByTestId('review-pending-badge').textContent).toBe('1')
+  })
+
+  it('with only a suggestion it is the bare icon: no count, no label, no badge', async () => {
+    readSuggestion.mockResolvedValue({ fingerprint: 'x' })
+    renderButton('hub')
+    const link = await screen.findByRole('link', { name: 'recurrences.review_inbox.aria.suggestion' })
+    expect(link.getAttribute('href')).toBe('/activity/review?from=hub')
+    expect(link.textContent).toBe('')
+    expect(screen.queryByTestId('review-pending-badge')).toBeNull()
+  })
+
+  it('a failed money read shows the failed state, never a partial total', async () => {
+    readPending.mockResolvedValue([instance('a', '2026-10-06'), instance('b', '2026-10-06')])
+    readReimbursements.mockRejectedValue(new Error('timeout'))
+    renderButton()
+    const link = await screen.findByRole('link', { name: 'recurrences.review_inbox.aria.failed' })
+    expect(link.textContent).toContain('recurrences.review_inbox.failed')
+    expect(link.className).toContain('md:border-error')
+    expect(screen.getByTestId('review-pending-badge').textContent).toBe('!')
+  })
+
+  it('a failed suggestion read does not show on the button', async () => {
+    readPending.mockResolvedValue([instance('a', '2026-10-06')])
+    readSuggestion.mockRejectedValue(new Error('boom'))
+    renderButton()
+    const link = await screen.findByRole('link', { name: /review_inbox\.aria\.instances/ })
+    expect(screen.getByTestId('review-pending-badge').textContent).toBe('1')
+    expect(link.className).toContain('md:border-warning-border')
   })
 })

@@ -84,15 +84,14 @@ const owed = (rule: string, due_date: string) =>
 const show = (pending: unknown[]) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <PendingRecurrencesList pending={pending as never} backHref="/dashboard" />
+      <PendingRecurrencesList pending={pending as never} onResolved={() => {}} />
     </QueryClientProvider>,
   )
 
-describe('la pantalla de vencimientos por revisar', () => {
+describe('la sección Vencimientos de «Por revisar»', () => {
   it('muestra todas las filas, sin nada que desplegar', () => {
     show([owed('r1', '2026-08-25'), owed('r2', '2026-09-25'), owed('r3', '2026-10-01')])
 
-    expect(screen.getByText('recurrences.pending.count({"count":3})')).toBeTruthy()
     expect(screen.getAllByText('recurrences.pending.confirm')).toHaveLength(3)
     expect(screen.queryByRole('button', { expanded: false })).toBeNull()
   })
@@ -107,15 +106,7 @@ describe('la pantalla de vencimientos por revisar', () => {
   it('una vencida y una futura cuentan las dos', () => {
     show([owed('r1', '2026-09-25'), owed('r1', '2026-11-23')])
 
-    expect(screen.getByText('recurrences.pending.count({"count":2})')).toBeTruthy()
-  })
-
-  it('sin nada por revisar dice que está todo al día y ofrece volver a donde estaba', () => {
-    show([])
-
-    expect(screen.getByText('recurrences.pending.all_clear_title')).toBeTruthy()
-    const back = screen.getByText('recurrences.pending.back').closest('a')
-    expect(back?.getAttribute('href')).toBe('/dashboard')
+    expect(screen.getAllByText('recurrences.pending.confirm')).toHaveLength(2)
   })
 
   it('cada fila ofrece Confirmar, «Ya lo tengo cargado» y Omitir, y no «Ya lo pagué»', () => {

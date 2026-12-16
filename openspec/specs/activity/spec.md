@@ -340,10 +340,10 @@ El listado de movimientos NO SHALL mostrar totales por día en los encabezados d
 
 El sistema SHALL renderizar el encabezado de `/activity` como un `PageHeader` clásico con un título corto "Actividad" (h1, 24px font-semibold) y, en su slot de acciones, **solo** dos botones, en este orden de izquierda a derecha:
 
-1. El **botón de vencimientos por revisar**, únicamente cuando corresponde según «Los vencimientos por revisar viven en una pantalla propia, anunciada por un aviso» (spec `recurring-occurrences`). Mientras esa lectura no terminó, o cuando no hay nada por revisar, NO SHALL mostrarse ni reservar lugar.
+1. El **botón «Por revisar»**, únicamente cuando corresponde según «Lo que espera una respuesta vive en la pantalla «Por revisar», anunciada por un botón» (spec `recurring-occurrences`). Mientras esa lectura no terminó, o cuando no hay nada pendiente ni sugerido, NO SHALL mostrarse ni reservar lugar.
 2. **«Registrar movimiento»**, solo en web a ancho de escritorio (`md` y hacia arriba). A ancho de teléfono, y en la app nativa, el alta pasa por el FAB definido más abajo en esta spec.
 
-Las acciones SHALL alinearse a la derecha, de modo que la aparición o ausencia del botón de vencimientos no desplace el título, la barra de filtros ni el listado.
+Las acciones SHALL alinearse a la derecha, de modo que la aparición o ausencia del botón «Por revisar» no desplace el título, la barra de filtros ni el listado.
 
 El encabezado **NO SHALL** llevar:
 - Subtítulo informativo, conteos o monedas.
@@ -351,28 +351,36 @@ El encabezado **NO SHALL** llevar:
 - Link contextual a Recurrencias, ni en el subtítulo ni en el slot de acciones: el acceso vive en la barra de filtros.
 - Ningún otro botón además de los dos de arriba.
 
+Entre el encabezado y la barra de filtros NO SHALL renderizarse ningún bloque, banner ni aviso: lo que espera una respuesta de la persona vive en la pantalla «Por revisar».
+
 Razón: las acciones del listado (buscar, ver recurrencias, filtrar) viven en una **micro-toolbar pegada al listado** especificada en el próximo requirement, donde tienen contexto inmediato con la lista sobre la que operan. El encabezado se reserva para lo que es de toda la pantalla: registrar y lo que espera una acción de la persona. La pantalla no tiene selector de mes: el período se elige con las fechas Desde/Hasta del panel de filtros (ver «El módulo global de movimientos permite búsqueda y filtros sobre todo el historial»).
 
 #### Scenario: En desktop-web el encabezado pelado no ofrece acceso para registrar (gap conocido)
 
 El gap quedó cerrado: el encabezado de escritorio ofrece «Registrar movimiento».
 
-- **WHEN** el usuario abre `/activity` en escritorio sin vencimientos por revisar
+- **WHEN** el usuario abre `/activity` en escritorio sin nada por revisar
 - **THEN** el encabezado muestra "Actividad" como h1 (~24px font-semibold) y, a la derecha, el botón «Registrar movimiento»
 - **AND** no aparece ningún subtítulo ni link a Recurrencias
 
 #### Scenario: Con vencimientos, el botón aparece a la izquierda de «Registrar movimiento»
 
-- **WHEN** el usuario abre `/activity` en escritorio y tiene vencimientos por revisar
-- **THEN** el botón de vencimientos aparece a la izquierda de «Registrar movimiento»
-- **AND** «Registrar movimiento» queda en el mismo lugar que cuando no hay vencimientos
+- **WHEN** el usuario abre `/activity` en escritorio y tiene vencimientos o reintegros por revisar
+- **THEN** el botón «Por revisar» aparece a la izquierda de «Registrar movimiento»
+- **AND** «Registrar movimiento» queda en el mismo lugar que cuando no hay nada por revisar
 
 #### Scenario: El encabezado muestra solo el título
 
-- **WHEN** el usuario abre Actividad en la app nativa o en la web a ancho de teléfono, sin vencimientos por revisar
+- **WHEN** el usuario abre Actividad en la app nativa o en la web a ancho de teléfono, sin nada por revisar
 - **THEN** el header muestra solo el título "Actividad"
-- **AND** con vencimientos por revisar, suma únicamente el botón de vencimientos
+- **AND** con algo por revisar, suma únicamente el botón «Por revisar»
 - **AND** el alta se ofrece desde el FAB, no desde el header
+
+#### Scenario: Entre el encabezado y la barra no hay bloques
+
+- **WHEN** el usuario tiene reintegros pendientes y una sugerencia de recurrencia, y abre `/activity`
+- **THEN** la barra de filtros aparece inmediatamente debajo del encabezado
+- **AND** no hay bloque de reintegros ni banner de sugerencia
 
 #### Scenario: El encabezado no lleva navegación por mes
 
@@ -561,23 +569,22 @@ Si alguna de esas tres queries falla (no resuelve), el botón MAY habilitarse ig
 
 ### Requirement: Cada sección de /activity fetchea independientemente y entrega su propio loading/error
 
-`apps/web` SHALL renderizar las secciones de `/activity` (`RecurrenceSuggestionBanner`, `PendingRecurrencesBlock`, `PendingReimbursementsBlock`, `MovementFilters`, `MovementList`) como componentes client que fetchean independientemente vía TanStack Query. Cada sección SHALL exhibir su propio estado de loading (skeleton acotado al espacio que ocupa) y su propio estado de error (mensaje + retry localizados a la sección), sin bloquear el render de las demás.
+`apps/web` SHALL renderizar las secciones de `/activity` (el botón «Por revisar» del encabezado, `MovementFilters`, `MovementList`) como componentes client que fetchean independientemente vía TanStack Query. Cada sección SHALL exhibir su propio estado de loading y su propio estado de error, sin bloquear el render de las demás. El botón «Por revisar» no muestra skeleton: mientras lee no aparece, y su estado de falla es el que define la spec `recurring-occurrences`.
 
 NO SHALL haber un fetch monolítico server-side que awaitee múltiples queries antes del primer render. Cada `useQuery` se ejecuta tan pronto el componente se monta y muestra resultado en cuanto resuelve.
 
 #### Scenario: Una sección lenta no bloquea las rápidas
 
-- **WHEN** la página de movimientos (sección de la lista) tarda 2s mientras `getPendingRecurrenceInstances` resuelve en 100ms
-- **THEN** la sección de recurrencias pendientes aparece poblada a los 100ms
+- **WHEN** la página de movimientos (sección de la lista) tarda 2s mientras la lectura de lo pendiente resuelve en 100ms
+- **THEN** el botón «Por revisar» aparece en el encabezado a los 100ms
 - **AND** la lista muestra su skeleton hasta los 2s
-- **AND** ambas son visibles simultáneamente en la pantalla
+- **AND** ambos son visibles simultáneamente en la pantalla
 
 #### Scenario: Una sección que falla no derrumba el resto
 
-- **WHEN** `getPendingReimbursements` falla con error
-- **THEN** la sección de reembolsos pendientes muestra su mensaje de error con un botón "Reintentar"
-- **AND** las otras secciones siguen visibles y operativas
-- **AND** el header sigue visible y operativo
+- **WHEN** la lista de movimientos falla con error
+- **THEN** la lista muestra su mensaje de error con un botón "Reintentar"
+- **AND** el encabezado, con su botón «Por revisar», sigue visible y operativo
 
 #### Scenario: El "Reintentar" de una sección refetcha solo esa query
 
@@ -1144,11 +1151,11 @@ Un día deshabilitado SHALL verse y NO SHALL poder elegirse: el calendario no SH
 
 La pestaña primaria **Actividad** de la app mobile SHALL renderizar el feed global de movimientos del usuario —todo el historial cuando no hay filtros; acotado por las fechas Desde/Hasta y **por filtros** cuando los hay—, como thin consumer del read compartido `getGlobalMovementsPage` de `@grana/transactions`.
 
-La pantalla SHALL mostrar, desde el primer frame, el chrome siempre visible: el `PageHeader` nativo (navy) con el título de la sección y, como única acción, el botón de vencimientos por revisar cuando corresponde (ver «Los vencimientos por revisar viven en una pantalla propia, anunciada por un aviso» en la spec `recurring-occurrences`). NO SHALL haber selector de mes ni período por defecto: al entrar sin parámetros, las fechas **Desde/Hasta** de la hoja de filtros están vacías y el feed muestra todo el historial, del más nuevo al más viejo; si la dirección trae un mes, ese mes completa Desde/Hasta. Cambiar las fechas SHALL recargar el feed y volverlo a su primera página.
+La pantalla SHALL mostrar, desde el primer frame, el chrome siempre visible: el `PageHeader` nativo (navy) con el título de la sección y, como única acción, el botón «Por revisar» cuando corresponde (ver «Lo que espera una respuesta vive en la pantalla «Por revisar», anunciada por un botón» en la spec `recurring-occurrences`). NO SHALL haber selector de mes ni período por defecto: al entrar sin parámetros, las fechas **Desde/Hasta** de la hoja de filtros están vacías y el feed muestra todo el historial, del más nuevo al más viejo; si la dirección trae un mes, ese mes completa Desde/Hasta. Cambiar las fechas SHALL recargar el feed y volverlo a su primera página.
 
 La lista SHALL reusar los primitivos nativos `MovementList` / `MovementRow` (`apps/mobile/components/movements/`), renderizando las filas del feed agrupadas por fecha, con una card por día (ver «El listado de Actividad muestra una card por día»). Las fechas del feed SHALL ser **independientes** del mes del dashboard (cambiar uno no mueve el otro).
 
-**Barra de filtros.** La pantalla SHALL ofrecer, debajo de los avisos (sugerencia de recurrencia, reintegros a confirmar), la misma barra que la web: **búsqueda de texto libre** (campo siempre visible, que ocupa el ancho que dejan los botones), **Recurrencias**, **Mostrar/ocultar compartidos** y la **hoja de filtros** (`MovementFiltersSheet`) con fechas Desde/Hasta, tipo, cuenta, categoría, subcategoría, moneda y rango de monto; debajo, los **chips de filtro activos removibles**. Los otros tres accesos SHALL ser botones de ícono de 36px alineados a la derecha (`ToolbarIconButton`), los mismos que la web dibuja sobre su listado. El botón que abre la hoja SHALL mostrar el conteo de filtros activos; ese conteo **incluye las fechas** y **excluye la búsqueda**, que tiene su propio control. El **filtro de cuenta** SHALL ofrecerse sólo cuando hay dos o más cuentas que desambiguar.
+**Barra de filtros.** La pantalla SHALL ofrecer, inmediatamente debajo del header, la misma barra que la web: **búsqueda de texto libre** (campo siempre visible, que ocupa el ancho que dejan los botones), **Recurrencias**, **Mostrar/ocultar compartidos** y la **hoja de filtros** (`MovementFiltersSheet`) con fechas Desde/Hasta, tipo, cuenta, categoría, subcategoría, moneda y rango de monto; debajo, los **chips de filtro activos removibles**. Los otros tres accesos SHALL ser botones de ícono de 36px alineados a la derecha (`ToolbarIconButton`), los mismos que la web dibuja sobre su listado. El botón que abre la hoja SHALL mostrar el conteo de filtros activos; ese conteo **incluye las fechas** y **excluye la búsqueda**, que tiene su propio control. El **filtro de cuenta** SHALL ofrecerse sólo cuando hay dos o más cuentas que desambiguar.
 
 **Los filtros SHALL resolverse en la base, no en memoria.** El estado de filtros SHALL proyectarse al contrato `MovementFilters` y viajar a la RPC `get_movements_page`; la pantalla NO SHALL filtrar las filas ya recibidas. La razón es de corrección, no de performance: el feed pagina, de modo que un filtro aplicado sobre las páginas cargadas devolvería las coincidencias **de esas páginas** en vez de las de todo el conjunto, y `hasMore` dejaría de describir el conjunto que el usuario está viendo. Esta es la diferencia de diseño con el toolbar del detalle de cuenta, que sí filtra en memoria porque tiene el historial completo de la cuenta cargado (ver la spec de `accounts`); las dos superficies comparten la hoja de filtros, no la forma de aplicarlos.
 
@@ -1167,7 +1174,7 @@ Cuando la lista queda vacía, la pantalla SHALL mostrar un empty-state con **dos
 
 NO SHALL existir una variante de "mes vacío". Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`, sin agregar keys nuevas.
 
-Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/activity/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El `QuickAddFab` está **habilitado** (alta de movimiento, ver su requirement). El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. El **bloque de reintegros a confirmar** SÍ se renderiza sobre la lista; los **vencimientos por revisar** se anuncian con el botón del header, no sobre la lista. Cada uno está especificado en su propio requirement.
+Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/activity/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El `QuickAddFab` está **habilitado** (alta de movimiento, ver su requirement). El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. Sobre la lista NO SHALL renderizarse ningún bloque ni banner: los vencimientos por revisar, los reintegros a confirmar y la sugerencia de recurrencia viven en la pantalla «Por revisar», que se anuncia con el botón del header.
 
 El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS path que web (sin cambios de datos, API ni RLS).
 
@@ -1261,7 +1268,12 @@ El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS pat
 - **THEN** navega al detalle `/activity/[txId]` de ese movimiento, pasando el contexto de origen (`?from=…`) para resolver el back
 - **AND** el feed no renderiza breakdown por categoría
 
----
+#### Scenario: Sobre el feed no hay bloques
+
+- **WHEN** el usuario tiene vencimientos sin resolver, reintegros pendientes y una sugerencia, y abre la pestaña Actividad
+- **THEN** la barra de filtros aparece inmediatamente debajo del header y el listado debajo de ella
+- **AND** no hay bloque de reintegros ni banner de sugerencia
+- **AND** el header muestra el botón «Por revisar»
 
 ### Requirement: El listado de Actividad muestra una card por día
 

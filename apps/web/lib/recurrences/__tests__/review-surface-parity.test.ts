@@ -23,30 +23,36 @@ const read = (relative: string) => readFileSync(path.join(repoRoot, relative), '
 const WEB_SHELL = 'apps/web/app/(app)/_components/app-shell.tsx'
 const NATIVE_SHELL = 'apps/mobile/app/(app)/_layout.tsx'
 
-// The rows of «Vencimientos por revisar», on their own screen.
+// The rows of the «Vencimientos» section of «Por revisar».
 const WEB_BLOCK = 'apps/web/lib/recurrences/components/review-pending-list.tsx'
 const NATIVE_BLOCK = 'apps/mobile/components/recurrences/PendingRecurrencesList.tsx'
 
+// The «Por revisar» screen.
 const WEB_FEED = 'apps/web/lib/recurrences/components/review-pending-screen.tsx'
+const NATIVE_SCREEN = 'apps/mobile/components/recurrences/ReviewInboxScreen.tsx'
 
-// The one-line alert that leads to that screen.
-const WEB_ALERT = 'apps/web/lib/recurrences/components/review-pending-alert.tsx'
-const NATIVE_ALERT = 'apps/mobile/components/recurrences/ReviewPendingAlert.tsx'
-
-// The surfaces that show the alert — and must not show the rows.
-const ALERT_SURFACES = [
-  ['apps/web/app/(app)/dashboard/_components/dashboard-content.tsx', 'dashboard'],
-  ['apps/web/app/(app)/activity/recurring/page.tsx', 'hub'],
-  ['apps/mobile/app/(app)/(tabs)/dashboard.tsx', 'dashboard'],
+// The «Por revisar» button, and the headers that carry it.
+const WEB_BUTTON = 'apps/web/lib/recurrences/components/review-pending-button.tsx'
+const NATIVE_BUTTON = 'apps/mobile/components/recurrences/ReviewPendingButton.tsx'
+const BUTTON_HEADERS = [
+  ['apps/web/app/(app)/activity/_components/transactions-header.tsx', 'transactions'],
+  ['apps/web/app/(app)/dashboard/_components/dashboard-header.tsx', 'dashboard'],
+  ['apps/web/app/(app)/activity/recurring/_components/recurrences-header.tsx', 'hub'],
+  ['apps/mobile/app/(app)/(tabs)/activity/index.tsx', 'transactions'],
+  ['apps/mobile/components/dashboard/DashboardHeader.tsx', 'dashboard'],
   ['apps/mobile/app/(app)/(tabs)/activity/recurring/index.tsx', 'hub'],
 ] as const
 
-// Actividad shows the alert as a header button instead (`tidy-activity-screen`).
-const WEB_BUTTON = 'apps/web/lib/recurrences/components/review-pending-button.tsx'
-const NATIVE_BUTTON = 'apps/mobile/components/recurrences/ReviewPendingButton.tsx'
-const WEB_ACTIVITY_HEADER = 'apps/web/app/(app)/activity/_components/transactions-header.tsx'
-const WEB_ACTIVITY_CONTENT = 'apps/web/app/(app)/activity/_components/transactions-content.tsx'
-const NATIVE_ACTIVITY = 'apps/mobile/app/(app)/(tabs)/activity/index.tsx'
+// The surfaces that used to announce what is pending above their content, and
+// must not any more: the button is the one announcement.
+const NO_NOTICE_SURFACES = [
+  'apps/web/app/(app)/dashboard/_components/dashboard-content.tsx',
+  'apps/web/app/(app)/activity/recurring/page.tsx',
+  'apps/web/app/(app)/activity/_components/transactions-content.tsx',
+  'apps/mobile/app/(app)/(tabs)/dashboard.tsx',
+  'apps/mobile/app/(app)/(tabs)/activity/recurring/index.tsx',
+  'apps/mobile/app/(app)/(tabs)/activity/index.tsx',
+]
 
 // Every surface that used to host the materialization notice, or a generation
 // trigger of its own. None of them may host one now: the notice is the shell's.
@@ -129,71 +135,49 @@ describe('the native row says what web says', () => {
 })
 
 describe('a failed read of the pending occurrences is visible on both platforms', () => {
-  it.each([WEB_FEED, NATIVE_BLOCK])('%s tells the two apart', (file) => {
+  it.each([WEB_FEED, NATIVE_SCREEN])('%s tells the two apart', (file) => {
     const source = read(file)
     expect(source).toContain('reviewFeedState')
     expect(source).toContain('RecurrenceFailureNotice')
     expect(source).toContain('read_failed_title')
+    expect(source).toContain('reimbursements_failed_title')
+    expect(source).toContain('reviewInboxAllClear')
     // `data ?? []` is the shape of the defect: it turns the error into an empty
     // list, and the block then renders nothing at all.
     expect(source).not.toMatch(/data\s*\?\?\s*\[\]\s*$/m)
   })
 })
 
-describe('the review alert is the same on both platforms', () => {
-  it.each([WEB_ALERT, NATIVE_ALERT])('%s takes its tone from the shared decision', (file) => {
+describe('the «Por revisar» button is the same on both platforms', () => {
+  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s takes its state and name from the shared decisions', (file) => {
     const source = read(file)
-    expect(source).toContain('reviewAlertTone')
-    expect(source).toContain('pending.alert')
+    expect(source).toContain('useReviewInbox')
+    expect(source).toContain('reviewInboxLabel')
     expect(source).toContain('reviewScreenHref(origin)')
+    expect(source).toContain("state.kind === 'hidden'")
   })
 
-  it.each([WEB_ALERT, NATIVE_ALERT])('%s tells a failed read apart from nothing', (file) => {
+  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s reserves no space while reading', (file) => {
     const source = read(file)
-    expect(source).toContain('reviewFeedState')
-    expect(source).toContain('RecurrenceFailureNotice')
+    expect(source).not.toMatch(/SkeletonBlock|animate-pulse/)
   })
 
-  it.each([WEB_ALERT, NATIVE_ALERT])('%s draws the gold from the token, not a hex', (file) => {
+  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s draws its tones from tokens, not a hex', (file) => {
     const source = read(file)
-    expect(source).toContain('border-warning-border')
-    expect(source).not.toMatch(/#EAD9A8/i)
+    expect(source).toMatch(/warning/)
+    expect(source).toMatch(/error/)
+    expect(source).not.toMatch(/#[0-9A-F]{6}\b/i)
   })
 
-  it.each(ALERT_SURFACES)('%s shows the alert, not the rows', (file, origin) => {
+  it.each(BUTTON_HEADERS)('%s mounts the button with its origin', (file, origin) => {
+    expect(read(file)).toContain(`<ReviewPendingButton origin="${origin}"`)
+  })
+
+  it.each(NO_NOTICE_SURFACES)('%s announces nothing above its content', (file) => {
     const source = read(file)
-    expect(source).toContain(`<ReviewPendingAlert origin="${origin}"`)
-    expect(source).not.toMatch(/PendingRecurrencesList|PendingRecurrencesBlock/)
-  })
-})
-
-describe('on Actividad the review alert is a header button', () => {
-  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s takes its state and tone from the shared decisions', (file) => {
-    const source = read(file)
-    expect(source).toContain('reviewFeedState')
-    expect(source).toContain('reviewAlertTone')
-    expect(source).toContain('pending.alert')
-    expect(source).toContain("reviewScreenHref('transactions')")
-  })
-
-  it.each([WEB_BUTTON, NATIVE_BUTTON])('%s shows up only when there is something to review', (file) => {
-    // The inline alert's placeholder vanished when there was nothing to review
-    // and the list jumped up. The button renders nothing until it has rows —
-    // while reading, with nothing, and when the read failed: on Actividad those
-    // are the same (Inicio and the review screen still report the failure).
-    const source = read(file)
-    expect(source).toContain("if (feed.kind !== 'list') return null")
-    expect(source).not.toMatch(/SkeletonBlock|animate-pulse|RecurrenceFailureNotice|read_failed/)
-  })
-
-  it.each([WEB_ACTIVITY_HEADER, NATIVE_ACTIVITY])('%s mounts the button', (file) => {
-    expect(read(file)).toContain('<ReviewPendingButton')
-  })
-
-  it.each([WEB_ACTIVITY_CONTENT, NATIVE_ACTIVITY])('%s no longer shows the inline alert', (file) => {
-    const source = read(file)
-    expect(source).not.toContain('ReviewPendingAlert')
-    expect(source).not.toMatch(/PendingRecurrencesList|PendingRecurrencesBlock/)
+    expect(source).not.toMatch(
+      /ReviewPendingAlert|RecurrenceSuggestionBanner|PendingReimbursementsBlock|PendingRecurrencesList/,
+    )
   })
 })
 
@@ -273,9 +257,13 @@ describe('the pending read comes back, one way or another', () => {
 
   // The deadline is only half of it: one automatic retry on top of 15 seconds is
   // thirty seconds of the same silence, and the user never asked for the second
-  // attempt. Native has no test runner, so this stands in for it there; web's is
-  // exercised for real in `review-pending-feed.test.tsx`.
-  it.each([WEB_FEED, NATIVE_BLOCK, WEB_ALERT, NATIVE_ALERT])('%s does not retry it behind the user', (file) => {
+  // attempt. Native renders no screens in its suite, so this stands in for it
+  // there; web's is exercised for real in `review-pending-feed.test.tsx`. Both
+  // the button and the screen read through these hooks.
+  it.each([
+    'apps/web/lib/recurrences/use-review-inbox.ts',
+    'apps/mobile/lib/recurrences/use-review-inbox.ts',
+  ])('%s does not retry it behind the user', (file) => {
     expect(read(file)).toContain('retry: false')
   })
 })

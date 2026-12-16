@@ -41,7 +41,8 @@ export async function getRecurrenceDetail(id: string): Promise<RecurrenceDetail 
   return getRecurrenceDetailImpl(db, id)
 }
 
-// Pending instances awaiting confirmation — feeds the feed's pending block.
+// Pending instances awaiting confirmation — the Vencimientos section of «Por
+// revisar» and its header button.
 export async function getPendingRecurrences(): Promise<PendingRecurrenceInstance[]> {
   return getPendingRecurrenceInstancesImpl(db)
 }

@@ -1,28 +1,18 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/backend/server'
-import { ReviewPendingScreen } from '@/lib/recurrences/components/review-pending-screen'
+import { legacyReviewRedirectHref } from '@grana/recurrences'
 
 type Props = {
-  /**
-   * `from` says which surface's alert brought the user here, so «Volver»
-   * returns there (`reviewBackHref`). Absent or unknown → the hub.
-   */
   searchParams: Promise<{ from?: string }>
 }
 
 /**
- * «Vencimientos por revisar». A thin server shell: auth only. The rows are
- * interactive (confirm, link, skip, edit before confirming) and read under the
- * same client query key as the alerts that lead here, so everything else mounts
- * under the client screen.
+ * The screen's previous address. «Por revisar» now lives at `/activity/review`;
+ * this keeps old links working, carrying `from` so «Volver» still returns to
+ * where the person was.
  */
-const ReviewPendingPage = async ({ searchParams }: Props) => {
-  const supabase = await createClient()
-  const userId = await supabase.getUserId()
-  if (!userId) redirect('/login')
-
+const LegacyReviewPage = async ({ searchParams }: Props) => {
   const { from } = await searchParams
-  return <ReviewPendingScreen from={from} />
+  redirect(legacyReviewRedirectHref(from))
 }
 
-export default ReviewPendingPage
+export default LegacyReviewPage

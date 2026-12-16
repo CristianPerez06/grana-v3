@@ -5,6 +5,7 @@ import { ChevronDown, Plus } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { dateLineVariants, reachableMonths } from '@grana/dashboard'
 import { Button } from '@/components/ui/button'
+import { ReviewPendingButton } from '@/lib/recurrences/components/review-pending-button'
 import { createClient } from '@/lib/backend/client'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
 import { useDashboardMonth } from './dashboard-month-context'
@@ -75,11 +76,11 @@ export const DashboardHeader = ({ todayISO }: Props) => {
             every Wednesday. The selector is now the date line itself; the eye
             toggle moved to the balance card, where the amounts it masks begin. */}
         <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4">
-          <h1 className="w-full text-2xl font-semibold tracking-tight text-white sm:order-1 sm:w-auto sm:min-w-0 sm:flex-1 md:text-text">
+          <h1 className="order-1 min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight text-white md:text-text">
             {greeting}
           </h1>
 
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:order-3 sm:w-full sm:flex-none">
+          <div className="order-3 flex w-full min-w-0 items-center gap-2">
             {/* THE LENS — not a label beside a control, the control itself.
                 Enabled from the first paint: it never reads the profile query,
                 which was the only reason header controls rendered disabled.
@@ -129,7 +130,11 @@ export const DashboardHeader = ({ todayISO }: Props) => {
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:order-2">
+          {/* «Por revisar» sits right of the greeting on the navy band, and left
+              of «Nuevo movimiento» from `md` up. It never waits for the profile
+              query: what is pending does not depend on the person's name. */}
+          <div className="order-2 flex shrink-0 items-center gap-2">
+            <ReviewPendingButton origin="dashboard" />
             {isLoading || !drawer ? (
               <Button className="hidden w-auto md:inline-flex" disabled>
                 <Plus size={18} strokeWidth={2} />

@@ -227,7 +227,7 @@ export async function acceptRecurrenceSuggestion(
   if (result.ok) {
     // Accepting a suggestion creates a rule from it (the rule itself is the
     // suggestion's confirmation), so invalidate both the recurrence routes and
-    // the suggestion banner.
+    // the suggestion section of «Por revisar».
     revalidateAfterRecurrenceMutation()
     revalidateAfterSuggestionMutation()
   }

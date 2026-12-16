@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation'
-import { ReviewPendingAlert } from '@/lib/recurrences/components/review-pending-alert'
 import { RecurringTabs } from './_components/recurring-tabs'
 import { UpcomingRecurrences } from './_components/upcoming-recurrences'
 import { createClient } from '@/lib/backend/server'
@@ -32,10 +31,6 @@ const RecurringPage = async () => {
 
   return (
     <>
-      {/* The pending occurrences are resolved on their own screen; the hub only
-          says how many there are, like the dashboard and Movimientos. */}
-      <ReviewPendingAlert origin="hub" />
-
       <UpcomingRecurrences rules={active} />
 
       <RecurringTabs active={active} paused={paused} finished={finished} />

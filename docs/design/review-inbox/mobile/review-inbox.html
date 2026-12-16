@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Por revisar — mobile</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .phone .scroll { gap: 12px; }
+  .phone .item { padding: 12px 14px; }
+  .phone .sec-head .hint { display: none; }
+  .phone .sec-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; padding: 0 4px 8px; margin-top: -4px; }
+  .phone .alert { border-radius: 16px; padding: 11px 12px; }
+  .phone .alert .l1 { font-size: 14px; }
+  .phone .alert .l2 { font-size: 12px; }
+  .phone .sections { gap: 18px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+</svg>
+
+
+<div class="canvas">
+  <header>
+    <h1>Por revisar · mobile</h1>
+    <p class="lede">Una sola vista para la web a ancho de teléfono y la app nativa: las dos comparten el chrome azul y la barra de cuatro pestañas. Mismos datos que el mock de escritorio: 2 vencimientos (uno ya vencido), 1 reintegro esperado y 1 sugerencia.</p>
+  </header>
+
+  <div class="frames">
+
+    <!-- 1. Actividad -->
+    <div>
+      <div class="frame-label">1 · Actividad <span class="note">reloj con «3», dorado</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <h2>Actividad</h2>
+          <div class="actions"><span class="rv-n due" aria-label="3 por revisar: 2 vencimientos y 1 reintegro"><svg><use href="#i-clock"/></svg><span class="count">3</span></span></div>
+        </div>
+        <div class="scroll">
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div class="gone">Reintegros a confirmar — se va</div>
+          <div class="gone">Sugerencia de recurrencia — se va</div>
+          <div class="days">
+            <div><div class="day-label">Hoy</div><div class="card">
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-6)">🍝</span><div style="min-width:0"><div class="t">Almuerzo con Juli</div><div class="s">Comida › Restaurantes</div></div></div><div class="amt neg">-$ 18.400</div></div>
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-4)">🛒</span><div style="min-width:0"><div class="t">Coto</div><div class="s">Supermercado</div></div></div><div class="amt neg">-$ 46.320</div></div>
+            </div></div>
+            <div><div class="day-label">Ayer</div><div class="card">
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-1)">💼</span><div style="min-width:0"><div class="t">Sueldo diciembre</div><div class="s">Ingresos › Sueldo</div></div></div><div class="amt pos">+$ 1.250.000</div></div>
+            </div></div>
+          </div>
+        </div>
+        <span class="fab"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 2. Inicio -->
+    <div>
+      <div class="frame-label">2 · Inicio <span class="note">el mismo reloj en el header azul</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <div><h2>Hola</h2><div class="sub">Jueves 12 de diciembre ▾</div></div>
+          <div class="actions"><span class="rv-n due" aria-label="3 por revisar: 2 vencimientos y 1 reintegro"><svg><use href="#i-clock"/></svg><span class="count">3</span></span></div>
+        </div>
+        <div class="scroll">
+          <div class="gone">Aviso de una línea — se va</div>
+          <div class="ph-card hero">Saldo disponible total (sin cambios)<div class="bar w60"></div><div class="bar w40"></div><div class="bar w80"></div></div>
+          <div class="ph-card">Cuánto gastaste (sin cambios)<div class="bar w80"></div><div class="bar w60"></div></div>
+          <div class="ph-card">Compromisos del próximo mes (sin cambios)<div class="bar w60"></div></div>
+        </div>
+        <div class="tabbar"><div class="on"><i></i>Inicio</div><div><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 3. Por revisar, arriba -->
+    <div>
+      <div class="frame-label">3 · Por revisar <span class="note">arriba: vencimientos y reintegros</span></div>
+      <div class="phone">
+        <div class="m-header stack">
+          <span class="back">‹ Volver</span>
+          <h2>Por revisar</h2>
+        </div>
+        <div class="scroll">
+          <div class="sections">
+            <section>
+              <div class="sec-head"><span class="ic gold"><svg><use href="#i-clock"/></svg></span><h3>Vencimientos</h3><span class="n gold">2</span></div>
+              <div class="sec-sub">Todavía no sabemos si los pagaste</div>
+              <div class="card">
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-3)">📶</span><div><div class="name">Internet</div><div class="meta">Mensual · Galicia</div></div><span class="iamt">−$ 32.500</span></div>
+                  <span class="urg over">Vencido hace 2 días</span>
+                  <span class="preview">Gasto de $ 32.500 el 10 dic desde Galicia</span>
+                  <div class="acts-row"><span class="b">Confirmar</span><span class="b sec">Ya lo tengo</span><span class="b ghost">Omitir</span></div>
+                </div>
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-2)">🏋️</span><div><div class="name">Gimnasio</div><div class="meta">Mensual · Mercado Pago</div></div><span class="iamt">−$ 28.000</span></div>
+                  <span class="urg">Vence hoy</span>
+                  <div class="acts-row"><span class="b">Confirmar</span><span class="b sec">Ya lo tengo</span><span class="b ghost">Omitir</span></div>
+                </div>
+              </div>
+            </section>
+            <section>
+              <div class="sec-head"><span class="ic slate"><svg><use href="#i-undo"/></svg></span><h3>Reintegros a confirmar</h3><span class="n slate">1</span></div>
+              <div class="sec-sub">Confirmalos cuando el dinero realmente llegue</div>
+              <div class="card">
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-4)">🛒</span><div><div class="name">Coto</div><div class="meta">A cuenta · Mercado Pago</div></div><span class="iamt exp">+$ 4.632</span></div>
+                  <div class="fields"><div class="field"><div class="k">Monto real</div><div class="v">$ 4.632</div></div><div class="field"><div class="k">Fecha</div><div class="v">12 dic</div></div></div>
+                  <div class="acts-row"><span class="b">Confirmar</span><span class="b ghost">Cancelar</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 4. Por revisar, abajo -->
+    <div>
+      <div class="frame-label">4 · Por revisar <span class="note">al final: sugerencias</span></div>
+      <div class="phone">
+        <div class="m-header stack">
+          <span class="back">‹ Volver</span>
+          <h2>Por revisar</h2>
+        </div>
+        <div class="scroll">
+          <div class="sections">
+            <section>
+              <div class="card">
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-4)">🛒</span><div><div class="name">Coto</div><div class="meta">A cuenta · Mercado Pago</div></div><span class="iamt exp">+$ 4.632</span></div>
+                  <div class="fields"><div class="field"><div class="k">Monto real</div><div class="v">$ 4.632</div></div><div class="field"><div class="k">Fecha</div><div class="v">12 dic</div></div></div>
+                  <div class="acts-row"><span class="b">Confirmar</span><span class="b ghost">Cancelar</span></div>
+                </div>
+              </div>
+            </section>
+            <section>
+              <div class="sec-head"><span class="ic plain"><svg><use href="#i-repeat"/></svg></span><h3>Sugerencias</h3></div>
+              <div class="sec-sub">Ideas de la app; no cuentan en el aviso</div>
+              <div class="card">
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-5)">🎧</span><div><div class="name">Spotify</div><div class="meta">Visa Galicia · mensual</div></div><span class="iamt">−$ 4.990</span></div>
+                  <span class="basis">Parece que pagás esto todos los meses: lo vimos 3 veces.</span>
+                  <div class="acts-row"><span class="b">Crear recurrencia</span><span class="b ghost">Descartar</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 5. Hub -->
+    <div>
+      <div class="frame-label">5 · Hub de recurrencias <span class="note">el mismo reloj, el mismo número</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <div><span class="back">‹ Actividad</span><h2>Recurrencias</h2></div>
+          <div class="actions"><span class="rv-n due" aria-label="3 por revisar: 2 vencimientos y 1 reintegro"><svg><use href="#i-clock"/></svg><span class="count">3</span></span></div>
+        </div>
+        <div class="scroll">
+          <div class="gone">Avisos de una línea — se van</div>
+          <div class="ph-card">Lo que viene (sin cambios)<div class="bar w80"></div><div class="bar w60"></div></div>
+          <div class="ph-card">Activas · Pausadas · Finalizadas<div class="bar w80"></div><div class="bar w60"></div><div class="bar w40"></div></div>
+        </div>
+        <span class="fab"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 6. Solo reintegro -->
+    <div>
+      <div class="frame-label">6 · Solo un reintegro <span class="note">cuenta, pero queda neutro</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <h2>Actividad</h2>
+          <div class="actions"><span class="rv-n" aria-label="1 por revisar: 1 reintegro"><svg><use href="#i-clock"/></svg><span class="count">1</span></span></div>
+        </div>
+        <div class="scroll">
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div class="days"><div><div class="day-label">Hoy</div><div class="card">
+            <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-4)">🛒</span><div style="min-width:0"><div class="t">Coto</div><div class="s">Supermercado</div></div></div><div class="amt neg">-$ 46.320</div></div>
+          </div></div></div>
+        </div>
+        <span class="fab"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+
+    <!-- 7. Solo sugerencia -->
+    <div>
+      <div class="frame-label">7 · Solo una sugerencia <span class="note">reloj sin número ni color</span></div>
+      <div class="phone">
+        <div class="m-header">
+          <h2>Actividad</h2>
+          <div class="actions"><span class="rv-n quiet" aria-label="1 sugerencia para revisar"><svg><use href="#i-clock"/></svg></span></div>
+        </div>
+        <div class="scroll">
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Buscar</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div class="days"><div><div class="day-label">Hoy</div><div class="card" style="height:120px"></div></div></div>
+        </div>
+        <span class="fab"><svg><use href="#i-plus"/></svg></span>
+        <div class="tabbar"><div><i></i>Inicio</div><div class="on"><i></i>Actividad</div><div><i></i>Hogar</div><div><i></i>Más</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div><span class="pin">1</span><span><b>Un solo botón en tres headers.</b> Actividad, Inicio y el hub muestran el mismo reloj, que suma vencimientos y reintegros. Nombre accesible: «3 por revisar: 2 vencimientos y 1 reintegro».</span></div>
+    <div><span class="pin">2</span><span><b>En el teléfono, la bajada de cada sección va debajo del título</b> en vez de a la derecha, para no apretar la línea.</span></div>
+    <div><span class="pin">3</span><span><b>«Ya lo tengo»</b> es el rótulo corto de «Ya lo tengo cargado» cuando no entra en el ancho del teléfono. A decidir si se acorta o se apilan los botones.</span></div>
+    <div><span class="pin">4</span><span><b>App nativa:</b> «Por revisar» es una pantalla que entra desde el costado (no un modal), como hoy «Vencimientos por revisar». «Volver» regresa a donde estabas.</span></div>
+    <div><span class="pin">5</span><span><b>Cancelar un reintegro</b> sigue pidiendo confirmación antes, como hoy.</span></div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Por revisar — web escritorio</title>
+<link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+</svg>
+
+
+<div class="canvas">
+  <header>
+    <h1>Por revisar · escritorio</h1>
+    <p class="lede">Todo lo que espera una respuesta tuya vive en una sola pantalla, «Por revisar», con tres secciones: vencimientos, reintegros a confirmar y sugerencias. A esa pantalla se llega con <b>el mismo botón en el encabezado</b> de Actividad, Inicio y el hub de recurrencias: igual en los tres, con el mismo número y el mismo color. Ya no queda ningún bloque ni aviso arriba del contenido, así que nada salta mientras carga. Datos de ejemplo: hoy es jueves 12 de diciembre.</p>
+  </header>
+
+  <div class="frames" style="flex-direction:column; align-items:center">
+
+    <!-- A. ACTIVIDAD -->
+    <div>
+      <div class="frame-label">A · Actividad <span class="note">2 vencimientos + 1 reintegro = «3 por revisar», dorado porque un vencimiento ya llegó</span></div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a><a>Cuentas</a><a>Tarjetas</a><a>Ahorro e inversión</a><a>Ajustes</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph">
+            <div><h2>Actividad</h2></div>
+            <div class="acts">
+              <span class="rv due" title="3 por revisar: 2 vencimientos y 1 reintegro"><svg><use href="#i-clock"/></svg>3 por revisar</span>
+              <span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Descripción, cuenta o texto visible</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div class="gone">Bloque «Reintegros a confirmar» — se va de acá</div>
+          <div class="gone">Banner «Parece que pagás esto todos los meses» — se va de acá</div>
+          <div class="days">
+            <div><div class="day-label">Hoy</div><div class="card">
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-6)">🍝</span><div><div class="t">Almuerzo con Juli <span class="badge">👥 Compartido</span></div><div class="s">Pagaste · Comida › Restaurantes · Galicia</div></div></div><div class="amt neg">-$ 18.400<small>Tu parte $ 9.200</small></div></div>
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-4)">🛒</span><div><div class="t">Coto</div><div class="s">Supermercado · Mercado Pago</div></div></div><div class="amt neg">-$ 46.320</div></div>
+            </div></div>
+            <div><div class="day-label">Ayer</div><div class="card">
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-1)">💼</span><div><div class="t">Sueldo diciembre</div><div class="s">Ingresos › Sueldo · Galicia</div></div></div><div class="amt pos">+$ 1.250.000</div></div>
+              <div class="row"><div class="lead"><span class="tile" style="--c:var(--cat-5)">📺</span><div><div class="t">Netflix <span class="badge slate">↻ Recurrente</span></div><div class="s">Entretenimiento › Streaming · Visa Galicia</div></div></div><div class="amt neg">-$ 9.990</div></div>
+            </div></div>
+          </div>
+        </div></main>
+      </div>
+    </div>
+
+    <!-- B. INICIO -->
+    <div>
+      <div class="frame-label">B · Inicio <span class="note">el mismo botón, a la izquierda de «Registrar movimiento»; el bloque de una línea se va</span></div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a class="on">Inicio</a><a>Actividad</a><a>Hogar</a><a>Cuentas</a><a>Tarjetas</a><a>Ahorro e inversión</a><a>Ajustes</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph"><div><h2>Hola</h2><p>Jueves 12 de diciembre ▾</p></div>
+            <div class="acts">
+              <span class="rv due" title="3 por revisar: 2 vencimientos y 1 reintegro"><svg><use href="#i-clock"/></svg>3 por revisar</span>
+              <span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span>
+            </div>
+          </div>
+          <div class="gone">Aviso de una línea «N vencimientos por revisar» — se va</div>
+          <div class="ph-card hero">Saldo disponible total (sin cambios)<div class="bar w60"></div><div class="bar w40"></div><div class="bar w80"></div></div>
+          <div class="grid2">
+            <div class="ph-card">Cuánto gastaste (sin cambios)<div class="bar w80"></div><div class="bar w60"></div></div>
+            <div class="ph-card">Compromisos del próximo mes (sin cambios)<div class="bar w60"></div><div class="bar w80"></div></div>
+          </div>
+        </div></main>
+      </div>
+    </div>
+
+    <!-- C. PANTALLA POR REVISAR -->
+    <div>
+      <div class="frame-label">C · Pantalla «Por revisar» <span class="note">/activity/review — tres secciones en orden fijo; una sección sin nada no se muestra</span></div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a><a>Cuentas</a><a>Tarjetas</a><a>Ahorro e inversión</a><a>Ajustes</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph"><div><span class="back">‹ Actividad</span><h2>Por revisar</h2><p>Lo que espera una respuesta tuya</p></div></div>
+
+          <div class="success"><span>✓ Reintegro confirmado.</span><span>✕</span></div>
+
+          <div class="sections">
+            <!-- Vencimientos -->
+            <section>
+              <div class="sec-head"><span class="ic gold"><svg><use href="#i-clock"/></svg></span><h3>Vencimientos</h3><span class="n gold">2</span><span class="hint">Todavía no sabemos si los pagaste</span></div>
+              <div class="card">
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-3)">📶</span><div><div class="name">Internet</div><div class="meta">Mensual · Galicia</div></div><span class="iamt">−$ 32.500</span></div>
+                  <span class="urg over">Vencido hace 2 días</span>
+                  <span class="preview">Al registrarlo: gasto de $ 32.500 el 10 dic desde Galicia</span>
+                  <div class="acts-row"><span class="b">Confirmar</span><span class="b sec">Ya lo tengo cargado</span><span class="b ghost">Omitir</span></div>
+                </div>
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-2)">🏋️</span><div><div class="name">Gimnasio</div><div class="meta">Mensual · Mercado Pago</div></div><span class="iamt">−$ 28.000</span></div>
+                  <span class="urg">Vence hoy</span>
+                  <span class="preview">Al registrarlo: gasto de $ 28.000 el 12 dic desde Mercado Pago</span>
+                  <div class="acts-row"><span class="b">Confirmar</span><span class="b sec">Ya lo tengo cargado</span><span class="b ghost">Omitir</span></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Reintegros -->
+            <section>
+              <div class="sec-head"><span class="ic slate"><svg><use href="#i-undo"/></svg></span><h3>Reintegros a confirmar</h3><span class="n slate">1</span><span class="hint">Confirmalos cuando el dinero realmente llegue</span></div>
+              <div class="card">
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-4)">🛒</span><div><div class="name">Coto</div><div class="meta">A cuenta · Mercado Pago</div></div><span class="iamt exp">+$ 4.632</span></div>
+                  <div class="fields" style="max-width:420px"><div class="field"><div class="k">Monto real</div><div class="v">$ 4.632</div></div><div class="field"><div class="k">Fecha</div><div class="v">12 dic 2026</div></div></div>
+                  <div class="acts-row"><span class="b">Confirmar</span><span class="b ghost">Cancelar reintegro</span></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Sugerencias -->
+            <section>
+              <div class="sec-head"><span class="ic plain"><svg><use href="#i-repeat"/></svg></span><h3>Sugerencias</h3><span class="hint">Ideas de la app; no cuentan en el aviso</span></div>
+              <div class="card">
+                <div class="item">
+                  <div class="top"><span class="tile" style="--c:var(--cat-5)">🎧</span><div><div class="name">Spotify</div><div class="meta">Visa Galicia · mensual</div></div><span class="iamt">−$ 4.990</span></div>
+                  <span class="basis">Parece que pagás esto todos los meses: lo vimos 3 veces.</span>
+                  <div class="acts-row"><span class="b">Crear recurrencia</span><span class="b ghost">Descartar</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div></main>
+      </div>
+    </div>
+
+    <!-- D. HUB -->
+    <div>
+      <div class="frame-label">D · Hub de recurrencias <span class="note">el mismo botón, con el mismo número que en Actividad e Inicio</span></div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a><a>Cuentas</a><a>Tarjetas</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph"><div><span class="back">‹ Actividad</span><h2>Recurrencias</h2><p>Tus gastos e ingresos que se repiten</p></div>
+            <div class="acts">
+              <span class="rv due" title="3 por revisar: 2 vencimientos y 1 reintegro"><svg><use href="#i-clock"/></svg>3 por revisar</span>
+              <span class="btn"><svg><use href="#i-plus"/></svg>Nueva recurrencia</span>
+            </div>
+          </div>
+          <div class="gone">Aviso de una línea «N vencimientos por revisar» — se va</div>
+          <div class="ph-card">Lo que viene (sin cambios)<div class="bar w80"></div><div class="bar w60"></div></div>
+          <div class="ph-card">Activas · Pausadas · Finalizadas (sin cambios)<div class="bar w80"></div><div class="bar w60"></div></div>
+        </div></main>
+      </div>
+    </div>
+
+    <!-- E. SOLO SUGERENCIA -->
+    <div>
+      <div class="frame-label">E · Solo hay una sugerencia <span class="note">el botón aparece como ícono solo, sin número ni color</span></div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph"><div><h2>Actividad</h2></div><div class="acts"><span class="rv icon" title="1 sugerencia para revisar"><svg><use href="#i-clock"/></svg></span><span class="btn"><svg><use href="#i-plus"/></svg>Registrar movimiento</span></div></div>
+          <div class="toolbar">
+            <div class="search"><svg><use href="#i-search"/></svg>Descripción, cuenta o texto visible</div>
+            <span class="ib"><svg><use href="#i-repeat"/></svg></span>
+            <span class="ib"><svg><use href="#i-users"/></svg></span>
+            <span class="ib"><svg><use href="#i-sliders"/></svg></span>
+          </div>
+          <div><div class="day-label">Hoy</div><div class="card" style="height:120px"></div></div>
+        </div></main>
+      </div>
+    </div>
+
+    <!-- F. TODO AL DÍA -->
+    <div>
+      <div class="frame-label">F · Después de resolver lo último <span class="note">la pantalla no se vacía sin explicación ni te saca sola</span></div>
+      <div class="browser">
+        <nav class="side"><div class="brand">grana</div><a>Inicio</a><a class="on">Actividad</a><a>Hogar</a></nav>
+        <main class="main"><div class="col">
+          <div class="ph"><div><span class="back">‹ Actividad</span><h2>Por revisar</h2><p>Lo que espera una respuesta tuya</p></div></div>
+          <div class="success"><span>✓ Movimiento confirmado.</span><span>✕</span></div>
+          <div class="card"><div class="allclear"><span class="ok">✓</span><h3>Todo al día</h3><p>No tenés vencimientos ni reintegros por revisar.</p><span class="b sec">Volver</span></div></div>
+          <div class="sections">
+            <section>
+              <div class="sec-head"><span class="ic plain"><svg><use href="#i-repeat"/></svg></span><h3>Sugerencias</h3><span class="hint">Ideas de la app; no cuentan en el aviso</span></div>
+              <div class="card"><div class="item">
+                <div class="top"><span class="tile" style="--c:var(--cat-5)">🎧</span><div><div class="name">Spotify</div><div class="meta">Visa Galicia · mensual</div></div><span class="iamt">−$ 4.990</span></div>
+                <span class="basis">Parece que pagás esto todos los meses: lo vimos 3 veces.</span>
+                <div class="acts-row"><span class="b">Crear recurrencia</span><span class="b ghost">Descartar</span></div>
+              </div></div>
+            </section>
+          </div>
+        </div></main>
+      </div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div><span class="pin">1</span><span><b>Un solo botón, en el encabezado de tres pantallas.</b> Actividad, Inicio y el hub muestran el mismo botón, a la izquierda de su acción principal. Cuenta vencimientos + reintegros. Dorado si algún vencimiento ya llegó a su fecha; si no, neutro.</span></div>
+    <div><span class="pin">2</span><span><b>Ningún bloque arriba del contenido.</b> Lo tachado en A, B y D se va: los dos bloques de Actividad y el aviso de una línea de Inicio y del hub.</span></div>
+    <div><span class="pin">3</span><span><b>El desglose va en el nombre accesible</b> del botón («3 por revisar: 2 vencimientos y 1 reintegro») y en la pantalla, que lo separa por sección.</span></div>
+    <div><span class="pin">4</span><span><b>Las filas no cambian.</b> Cada sección usa las acciones de hoy: vencimientos (Confirmar, Ya lo tengo cargado, Omitir), reintegros (monto y fecha a la vista, Confirmar, Cancelar), sugerencias (Crear recurrencia, Descartar).</span></div>
+    <div><span class="pin">5</span><span><b>Sugerencias sin alarma.</b> No suman al número. Si son lo único pendiente (E), el botón aparece como ícono solo, sin número ni color: hay algo para mirar, nada urgente.</span></div>
+    <div><span class="pin">6</span><span><b>«Todo al día»</b> habla de vencimientos y reintegros. Si queda una sugerencia, se sigue viendo debajo, sin interrumpir.</span></div>
+  </section>
+</div>
+</body>
+</html>

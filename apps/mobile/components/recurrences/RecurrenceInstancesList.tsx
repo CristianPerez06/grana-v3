@@ -26,7 +26,7 @@ const STATUS_TONE: Record<RecurrenceInstanceStatus, string> = {
 
 // The generated-instance history under the rule detail (pending/confirmed/skipped),
 // newest first. Read-only — confirming/omitting a pending instance happens from
-// the feed's pending block, not here.
+// «Por revisar», not here.
 export function RecurrenceInstancesList({
   instances,
 }: {

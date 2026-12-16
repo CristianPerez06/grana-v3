@@ -120,14 +120,14 @@ export function reviewFeedState(query: {
 export type ReviewAlertTone = 'due' | 'upcoming'
 
 /**
- * The tone of the one-line "N vencimientos por revisar" alert.
+ * The tone of the «Por revisar» button, as far as the vencimientos decide it.
  *
  * `due` when at least one unresolved occurrence has already arrived — today or
  * before — and `upcoming` when every one of them is still in the future (the
  * occurrence unlinking leaves behind, typically). What has not arrived is not a
  * backlog, so it does not get the gold.
  *
- * It asks the same question `reviewUrgency` asks of each row, so the alert and
+ * It asks the same question `reviewUrgency` asks of each row, so the button and
  * the rows it leads to cannot disagree about whether anything is overdue.
  */
 export function reviewAlertTone(
@@ -139,17 +139,30 @@ export function reviewAlertTone(
     : 'upcoming'
 }
 
-/** The surfaces that show the review alert, as carried in the screen's `from`. */
+/** The surfaces that show the «Por revisar» button, as carried in the screen's `from`. */
 export const REVIEW_ORIGINS = ['dashboard', 'transactions', 'hub'] as const
 
 export type ReviewOrigin = (typeof REVIEW_ORIGINS)[number]
 
-/** The review screen's route, on both platforms. */
-export const REVIEW_SCREEN_PATH = '/activity/recurring/review'
+/** The «Por revisar» screen's route, on both platforms. */
+export const REVIEW_SCREEN_PATH = '/activity/review'
 
-/** Where the alert on `origin` sends the user: the review screen, remembering where they were. */
+/** The screen's previous route, which now redirects to `REVIEW_SCREEN_PATH` keeping `from`. */
+export const LEGACY_REVIEW_SCREEN_PATH = '/activity/recurring/review'
+
+/** Where the button on `origin` sends the user: the screen, remembering where they were. */
 export function reviewScreenHref(origin: ReviewOrigin): string {
   return `${REVIEW_SCREEN_PATH}?from=${origin}`
+}
+
+/**
+ * The new route for whoever arrives at the old one. Only a known `from` is
+ * carried over, so the redirect cannot be used to smuggle an arbitrary value.
+ */
+export function legacyReviewRedirectHref(from: string | null | undefined): string {
+  return (REVIEW_ORIGINS as readonly string[]).includes(from ?? '')
+    ? reviewScreenHref(from as ReviewOrigin)
+    : REVIEW_SCREEN_PATH
 }
 
 const ORIGIN_PATHS: Record<ReviewOrigin, string> = {
@@ -159,19 +172,140 @@ const ORIGIN_PATHS: Record<ReviewOrigin, string> = {
 }
 
 /**
- * Where «Volver» leads from the review screen. The surface the user tapped the
- * alert on; the hub when they got there any other way — a typed URL, a missing
- * or unknown `from` — because the screen hangs off the hub.
+ * Where «Volver» leads from the «Por revisar» screen. The surface the user
+ * tapped the button on; Actividad when they got there any other way — a typed
+ * URL, a missing or unknown `from` — because the screen hangs off Actividad.
  *
- * A parameter and not the history: on native the dashboard's alert pushes into
- * the Movimientos stack, so `back()` would land on Movimientos, not where the
- * user was. Same pattern as the rule detail's `from`.
+ * A parameter and not the history: on native the dashboard's button pushes into
+ * the Actividad stack, so `back()` would land on Actividad, not where the user
+ * was. Same pattern as the rule detail's `from`.
  */
 export function reviewBackHref(from: string | null | undefined): string {
   return (REVIEW_ORIGINS as readonly string[]).includes(from ?? '')
     ? ORIGIN_PATHS[from as ReviewOrigin]
-    : ORIGIN_PATHS.hub
+    : ORIGIN_PATHS.transactions
 }
+
+// ── El botón «Por revisar» ───────────────────────────────────────────────────
+
+type ListQuery<T> = { isPending: boolean; error: unknown; data: T[] | undefined }
+
+export type ReviewInboxState =
+  /** Still reading, or nothing pending nor suggested: render nothing, reserve no space. */
+  | { kind: 'hidden' }
+  /** A money read failed with nothing cached to fall back on. Never a partial total. */
+  | { kind: 'failed' }
+  /** Nothing pending, one suggestion: the bare icon, no count and no tone. */
+  | { kind: 'suggestion-only' }
+  | {
+      kind: 'count'
+      total: number
+      instances: number
+      reimbursements: number
+      /** Only the vencimientos decide it: a pending reimbursement has no date it is late against. */
+      tone: ReviewAlertTone
+    }
+
+/**
+ * What the «Por revisar» button shows, decided once for both apps and the three
+ * headers that carry it.
+ *
+ * Two of the three reads are about money — unresolved occurrences and pending
+ * reimbursements — and they decide the number. If EITHER cannot be read and
+ * nothing was cached, the answer is `failed` even when the other one arrived:
+ * a total that only counts what was read looks complete and is not. A failed
+ * refresh over cached rows keeps them (`reviewFeedState`), so the number stays.
+ *
+ * The suggestion never counts and never fails the button: it is an idea of the
+ * app, not money waiting for an answer. Its only effect is the bare icon when
+ * nothing else is pending.
+ */
+export function reviewInboxState(
+  reads: {
+    instances: ListQuery<Pick<PendingRecurrenceInstance, 'due_date'>>
+    reimbursements: ListQuery<unknown>
+    suggestion: { isPending: boolean; error: unknown; data: unknown }
+  },
+  today: string,
+): ReviewInboxState {
+  const instances = reviewFeedState(reads.instances)
+  const reimbursements = reviewFeedState(reads.reimbursements)
+  if (instances.kind === 'unreadable' || reimbursements.kind === 'unreadable') {
+    return { kind: 'failed' }
+  }
+  if (instances.kind === 'loading' || reimbursements.kind === 'loading') return { kind: 'hidden' }
+
+  const instanceRows = reads.instances.data ?? []
+  const reimbursementCount = reads.reimbursements.data?.length ?? 0
+  const total = instanceRows.length + reimbursementCount
+  if (total > 0) {
+    return {
+      kind: 'count',
+      total,
+      instances: instanceRows.length,
+      reimbursements: reimbursementCount,
+      tone: reviewAlertTone(instanceRows, today),
+    }
+  }
+  const { suggestion } = reads
+  return suggestion.error == null && suggestion.data != null
+    ? { kind: 'suggestion-only' }
+    : { kind: 'hidden' }
+}
+
+/**
+ * The screen's «todo al día»: both money reads arrived, and both are empty. A
+ * failed or unfinished read is not «al día» — nobody knows.
+ */
+export function reviewInboxAllClear(reads: {
+  instances: ListQuery<unknown>
+  reimbursements: ListQuery<unknown>
+}): boolean {
+  return (
+    reviewFeedState(reads.instances).kind === 'empty' &&
+    reviewFeedState(reads.reimbursements).kind === 'empty'
+  )
+}
+
+/**
+ * The button's accessible name: the total and its breakdown, leaving out the
+ * part that is zero. Keys under the `recurrences` namespace. Chosen here so web
+ * and native cannot phrase it differently.
+ */
+export function reviewInboxLabel(
+  state: ReviewInboxState,
+): { key: string; params?: Record<string, number> } | null {
+  switch (state.kind) {
+    case 'hidden':
+      return null
+    case 'failed':
+      return { key: 'review_inbox.aria.failed' }
+    case 'suggestion-only':
+      return { key: 'review_inbox.aria.suggestion' }
+    case 'count': {
+      const params = {
+        total: state.total,
+        instances: state.instances,
+        reimbursements: state.reimbursements,
+      }
+      if (state.instances > 0 && state.reimbursements > 0) {
+        return { key: 'review_inbox.aria.both', params }
+      }
+      return state.instances > 0
+        ? { key: 'review_inbox.aria.instances', params }
+        : { key: 'review_inbox.aria.reimbursements', params }
+    }
+  }
+}
+
+/** Every key `reviewInboxLabel` can return, so a test can demand both catalogs have them. */
+export const REVIEW_INBOX_LABEL_KEYS: readonly string[] = [
+  'review_inbox.aria.failed',
+  'review_inbox.aria.suggestion',
+  'review_inbox.aria.both',
+  'review_inbox.aria.instances',
+  'review_inbox.aria.reimbursements',
+]
 
 // ── Qué se puede hacer para deshacer una resolución ──────────────────────────
 

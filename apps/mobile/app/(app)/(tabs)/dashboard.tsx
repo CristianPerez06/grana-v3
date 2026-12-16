@@ -12,7 +12,6 @@ import { SharedStrip } from '../../../components/dashboard/SharedStrip'
 import { SpentCard } from '../../../components/dashboard/SpentCard'
 import { SpendingOverviewContainer } from '../../../components/dashboard/SpendingOverviewContainer'
 import { SaveSuggestionStrip } from '../../../components/savings/SaveSuggestionStrip'
-import { ReviewPendingAlert } from '../../../components/recurrences/ReviewPendingAlert'
 import { QuickAddFab } from '../../../components/transactions/QuickAddFab'
 
 export default function DashboardScreen() {
@@ -81,13 +80,6 @@ export default function DashboardScreen() {
               saldo → cuánto gastaste → compromisos → en qué se fue →
               compartido. */}
           <View className="flex-col gap-3">
-            {/* Vencimientos por revisar. Va en el INICIO porque es donde
-                empieza la sesión: vivía solo en Movimientos y en el hub, así
-                que un usuario podía tener vencimientos sin revisar y no
-                enterarse nunca. El aviso de materialización vive en el layout,
-                porque la generación corre en cualquier pantalla. Una sola
-                línea que lleva a su pantalla: las filas ya no viven acá. */}
-            <ReviewPendingAlert origin="dashboard" />
             {/* La sugerencia de guardar, arriba de la card porque su momento es
                 "acabás de cobrar". Si no corresponde ofrecerla no renderiza
                 nada y la card sube sola: no es una tarea pendiente. */}

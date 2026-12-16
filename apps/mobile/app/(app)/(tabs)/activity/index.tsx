@@ -46,8 +46,6 @@ import { MovementFiltersSheet } from '../../../../components/movements/MovementF
 import { ToolbarIconButton } from '../../../../components/movements/ToolbarIconButton'
 import { QuickAddFab } from '../../../../components/transactions/QuickAddFab'
 import { ReviewPendingButton } from '../../../../components/recurrences/ReviewPendingButton'
-import { PendingReimbursementsBlock } from '../../../../components/transactions/PendingReimbursementsBlock'
-import { RecurrenceSuggestionBanner } from '../../../../components/recurrences/RecurrenceSuggestionBanner'
 import {
   getMonthCategoryLinesFeed,
   getMovementFilterOptions,
@@ -343,9 +341,13 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
 
   return (
     <View className="flex-1 bg-page">
-      {/* The review alert is a header button here, not a line over the list: it
-          reserves no space while reading, so the list never jumps. */}
-      <PageHeader title={t('nav.movements')} actions={<ReviewPendingButton />} />
+      {/* «Por revisar» is a header button, the one announcement of what waits
+          for an answer: it reserves no space while reading, so the list never
+          jumps, and nothing sits above the filters. */}
+      <PageHeader
+        title={t('nav.movements')}
+        actions={<ReviewPendingButton origin="transactions" />}
+      />
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         keyboardShouldPersistTaps="handled"
@@ -353,10 +355,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         onScroll={onScroll}
         onContentSizeChange={onContentSizeChange}
       >
-        {/* Notices first, above the filters — same order as web's Actividad. */}
-        <RecurrenceSuggestionBanner />
-        <PendingReimbursementsBlock todayISO={todayISO} />
-
         {/* Toolbar: the search field, always in view, takes the free width;
             Recurrencias · Compartidos · Filtros sit right of it — the same
             controls, in the same order, as web's Actividad. The field wears the

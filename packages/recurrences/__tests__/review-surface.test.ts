@@ -7,6 +7,10 @@ import {
   reviewAlertTone,
   reviewBackHref,
   reviewScreenHref,
+  reviewInboxState,
+  reviewInboxAllClear,
+  reviewInboxLabel,
+  legacyReviewRedirectHref,
 } from '../src/review-surface'
 
 const TODAY = '2026-09-08'
@@ -42,20 +46,186 @@ describe('reviewAlertTone', () => {
 })
 
 describe('review screen navigation', () => {
-  it('the alert remembers where the user was', () => {
-    expect(reviewScreenHref('dashboard')).toBe('/activity/recurring/review?from=dashboard')
+  it('the button remembers where the user was', () => {
+    expect(reviewScreenHref('dashboard')).toBe('/activity/review?from=dashboard')
   })
 
-  it('back returns to the surface the alert was on', () => {
+  it('back returns to the surface the button was on', () => {
     expect(reviewBackHref('dashboard')).toBe('/dashboard')
     expect(reviewBackHref('transactions')).toBe('/activity')
     expect(reviewBackHref('hub')).toBe('/activity/recurring')
   })
 
-  it('without a known origin, back goes to the hub', () => {
-    expect(reviewBackHref(undefined)).toBe('/activity/recurring')
-    expect(reviewBackHref(null)).toBe('/activity/recurring')
-    expect(reviewBackHref('https://evil.example')).toBe('/activity/recurring')
+  it('without a known origin, back goes to Actividad', () => {
+    expect(reviewBackHref(undefined)).toBe('/activity')
+    expect(reviewBackHref(null)).toBe('/activity')
+    expect(reviewBackHref('https://evil.example')).toBe('/activity')
+  })
+
+  it('the old route redirects keeping a known origin', () => {
+    expect(legacyReviewRedirectHref('hub')).toBe('/activity/review?from=hub')
+    expect(legacyReviewRedirectHref(undefined)).toBe('/activity/review')
+    expect(legacyReviewRedirectHref('https://evil.example')).toBe('/activity/review')
+  })
+})
+
+describe('reviewInboxState', () => {
+  const read = <T,>(data: T[] | undefined, error: unknown = null) => ({
+    isPending: data === undefined && error == null,
+    error,
+    data,
+  })
+  const suggestion = (data: unknown = null, error: unknown = null) => ({
+    isPending: false,
+    error,
+    data,
+  })
+  const at = (due_date: string) => ({ due_date })
+  const today = '2026-12-12'
+
+  it('adds vencimientos and reimbursements, never suggestions', () => {
+    const state = reviewInboxState(
+      {
+        instances: read([at('2026-12-01'), at('2026-12-20')]),
+        reimbursements: read([{}]),
+        suggestion: suggestion({ fingerprint: 'x' }),
+      },
+      today,
+    )
+    expect(state).toEqual({ kind: 'count', total: 3, instances: 2, reimbursements: 1, tone: 'due' })
+  })
+
+  it('a vencimiento that already arrived makes it due', () => {
+    const state = reviewInboxState(
+      { instances: read([at('2026-12-11')]), reimbursements: read([]), suggestion: suggestion() },
+      today,
+    )
+    expect(state).toMatchObject({ kind: 'count', tone: 'due' })
+  })
+
+  it('a reimbursement alone is never due', () => {
+    const state = reviewInboxState(
+      { instances: read([]), reimbursements: read([{ date: '2026-11-02' }]), suggestion: suggestion() },
+      today,
+    )
+    expect(state).toEqual({ kind: 'count', total: 1, instances: 0, reimbursements: 1, tone: 'upcoming' })
+  })
+
+  it('with everything in the future it is neutral', () => {
+    const state = reviewInboxState(
+      { instances: read([at('2026-11-23')]), reimbursements: read([]), suggestion: suggestion() },
+      '2026-10-07',
+    )
+    expect(state).toMatchObject({ kind: 'count', total: 1, tone: 'upcoming' })
+  })
+
+  it('with only a suggestion it is the bare icon', () => {
+    const state = reviewInboxState(
+      { instances: read([]), reimbursements: read([]), suggestion: suggestion({ fingerprint: 'x' }) },
+      today,
+    )
+    expect(state).toEqual({ kind: 'suggestion-only' })
+  })
+
+  it('with nothing at all it is hidden', () => {
+    expect(
+      reviewInboxState(
+        { instances: read([]), reimbursements: read([]), suggestion: suggestion() },
+        today,
+      ),
+    ).toEqual({ kind: 'hidden' })
+  })
+
+  it('while a money read is pending it is hidden', () => {
+    expect(
+      reviewInboxState(
+        { instances: read(undefined), reimbursements: read([{}]), suggestion: suggestion() },
+        today,
+      ),
+    ).toEqual({ kind: 'hidden' })
+  })
+
+  it('a failed money read with nothing cached fails, even if the other arrived', () => {
+    expect(
+      reviewInboxState(
+        {
+          instances: read([at('2026-12-01'), at('2026-12-02')]),
+          reimbursements: read(undefined, new Error('boom')),
+          suggestion: suggestion(),
+        },
+        today,
+      ),
+    ).toEqual({ kind: 'failed' })
+  })
+
+  it('a failed refresh keeps the cached count', () => {
+    const state = reviewInboxState(
+      {
+        instances: read([at('2026-12-01'), at('2026-12-02')], new Error('timeout')),
+        reimbursements: read([{}]),
+        suggestion: suggestion(),
+      },
+      today,
+    )
+    expect(state).toMatchObject({ kind: 'count', total: 3 })
+  })
+
+  it('a failed suggestion read does not touch the button', () => {
+    const state = reviewInboxState(
+      {
+        instances: read([at('2026-12-01')]),
+        reimbursements: read([]),
+        suggestion: suggestion(undefined, new Error('boom')),
+      },
+      today,
+    )
+    expect(state).toMatchObject({ kind: 'count', total: 1, tone: 'due' })
+    expect(
+      reviewInboxState(
+        { instances: read([]), reimbursements: read([]), suggestion: suggestion(undefined, new Error('boom')) },
+        today,
+      ),
+    ).toEqual({ kind: 'hidden' })
+  })
+})
+
+describe('reviewInboxLabel', () => {
+  it('breaks the total down, leaving out what is zero', () => {
+    expect(
+      reviewInboxLabel({ kind: 'count', total: 3, instances: 2, reimbursements: 1, tone: 'due' }),
+    ).toEqual({ key: 'review_inbox.aria.both', params: { total: 3, instances: 2, reimbursements: 1 } })
+    expect(
+      reviewInboxLabel({ kind: 'count', total: 2, instances: 0, reimbursements: 2, tone: 'upcoming' }),
+    ).toMatchObject({ key: 'review_inbox.aria.reimbursements' })
+    expect(
+      reviewInboxLabel({ kind: 'count', total: 1, instances: 1, reimbursements: 0, tone: 'upcoming' }),
+    ).toMatchObject({ key: 'review_inbox.aria.instances' })
+  })
+
+  it('names the suggestion-only and failed states, and nothing when hidden', () => {
+    expect(reviewInboxLabel({ kind: 'suggestion-only' })).toEqual({ key: 'review_inbox.aria.suggestion' })
+    expect(reviewInboxLabel({ kind: 'failed' })).toEqual({ key: 'review_inbox.aria.failed' })
+    expect(reviewInboxLabel({ kind: 'hidden' })).toBeNull()
+  })
+})
+
+describe('reviewInboxAllClear', () => {
+  const ok = (data: unknown[]) => ({ isPending: false, error: null, data })
+  it('only when both money reads arrived empty', () => {
+    expect(reviewInboxAllClear({ instances: ok([]), reimbursements: ok([]) })).toBe(true)
+    expect(reviewInboxAllClear({ instances: ok([]), reimbursements: ok([{}]) })).toBe(false)
+    expect(
+      reviewInboxAllClear({
+        instances: ok([]),
+        reimbursements: { isPending: false, error: new Error('x'), data: undefined },
+      }),
+    ).toBe(false)
+    expect(
+      reviewInboxAllClear({
+        instances: { isPending: true, error: null, data: undefined },
+        reimbursements: ok([]),
+      }),
+    ).toBe(false)
   })
 })
 

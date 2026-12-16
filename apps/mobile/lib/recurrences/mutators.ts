@@ -210,13 +210,16 @@ export async function skipRecurrenceInstance(
   return localize(await skipRecurrenceInstanceImpl(db, userId, instanceId), t)
 }
 
+// Carries the new rule's id, so «Por revisar» can offer to open it — web's
+// server action returns it the same way.
 export async function acceptRecurrenceSuggestion(
   input: unknown,
   t: Translate,
-): Promise<RecurrenceMutationOutcome> {
+): Promise<RecurrenceMutationOutcome & { id?: string }> {
   const userId = await currentUserId()
   if (!userId) return authError(t)
-  return localize(await acceptRecurrenceSuggestionImpl(db, userId, input), t)
+  const result = await acceptRecurrenceSuggestionImpl(db, userId, input)
+  return result.ok ? { ok: true, id: result.id } : localize(result, t)
 }
 
 export async function dismissRecurrenceSuggestion(
