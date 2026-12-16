@@ -35,9 +35,32 @@ for (const [key, value] of Object.entries(light)) {
   if (dark[key]) colors[key].dark = dark[key]
 }
 
-const output = `module.exports = ${JSON.stringify({ colors }, null, 2)};\n`
+// Radii live in the `@theme inline` block, not in `:root`, so they are read
+// separately. They are emitted in px, converted with the web's root size (16px),
+// so the native radii never depend on how NativeWind is configured to convert
+// `rem` (`inlineRem` in apps/mobile/metro.config.js).
+const WEB_ROOT_PX = 16
+const themeMatch = css.match(/@theme inline\s*\{([^}]+)\}/)
+const themeVars = themeMatch ? extractVarsFromBlock(themeMatch[1]) : {}
+
+function toPx(value) {
+  const rem = value.match(/^([\d.]+)rem$/)
+  if (rem) return `${Number(rem[1]) * WEB_ROOT_PX}px`
+  if (/^[\d.]+px$/.test(value)) return value
+  throw new Error(`Unsupported radius value: ${value}`)
+}
+
+const borderRadius = {}
+for (const [key, value] of Object.entries(themeVars)) {
+  const m = key.match(/^radius-(.+)$/)
+  if (m) borderRadius[m[1]] = toPx(value)
+}
+
+const output = `module.exports = ${JSON.stringify({ colors, borderRadius }, null, 2)};\n`
 writeFileSync(outPath, output)
-console.log(`tokens.cjs written with ${Object.keys(colors).length} colors`)
+console.log(
+  `tokens.cjs written with ${Object.keys(colors).length} colors and ${Object.keys(borderRadius).length} radii`,
+)
 
 // `tokens.css` es el mismo `:root` de `theme.css` pero sin la sintaxis de
 // Tailwind v4 (`@custom-variant`, `@theme`), que Tailwind v3 no entiende.

@@ -3,7 +3,9 @@
 ## Purpose
 
 Define la base del design system de Grana, transversal a web y mobile: las tres capas de componentes (primitivos, compartidos de feature, compuestos de página) con su ubicación canónica por plataforma, la resolución de los custom properties de `@grana/ui-tokens` en ambos runtimes, y las reglas de composición de los dos primitivos base — `Card` para superficies con shell y `Button` para acciones — que se componen en lugar de re-tipear sus clases inline. Responde la pregunta "¿puedo tipear `rounded-2xl border bg-card` inline, o tengo que componer el primitivo?". No cubre los primitivos de overlay (ver `overlay-primitives`), el componente de encabezado de página (ver `page-header`) ni el carveado del repo (ver `repo-architecture`).
+
 ## Requirements
+
 ### Requirement: Capas de componentes UI y ubicación de componentes compuestos
 
 Los componentes de UI de Grana SHALL organizarse en tres capas según su reutilización, y cada capa SHALL vivir en una ubicación canónica por plataforma:
@@ -84,7 +86,7 @@ Cuando una superficie de UI necesita la apariencia de tarjeta (un contenedor con
 
 El `Card` SHALL seguir el **modelo composable**: el shell NO lleva padding propio; el padding interno proviene de `CardHeader`/`CardContent`/`CardFooter`. Una superficie sin header SHALL reponer el padding superior vía `CardContent` con `pt-6`. Cada superficie SHALL conservar su layout propio (`min-h-*`, dirección flex, `overflow`) vía `className` sobre `Card` o sus hijos, sin re-declarar el shell.
 
-El `Card` web SHALL usar `rounded-2xl` (token `--radius-2xl`) como radio canónico de tarjeta. El `Card` SHALL exponer variantes de superficie vía una prop `variant`: `default` (`border-border bg-card`) y `emerald` (`border-emerald/30 bg-emerald/5`) para superficies de énfasis/promoción. La prop `variant` PUEDE vivir como extensión web-local (intersection sobre `CardProps`) mientras mobile no la necesite; cuando mobile requiera la misma variante, `variant` SHALL promoverse al contrato `@grana/ui-contracts` e implementarse en ambas plataformas.
+El `Card` web y el `Card` nativo SHALL usar `rounded-2xl` (token `--radius-2xl`, 18px) como radio canónico de tarjeta, de modo que la misma tarjeta tenga las mismas esquinas en la web y en la app nativa. Una superficie que compone `Card` NO SHALL pasarle otro radio por `className` para compensar una diferencia entre plataformas. El `Card` SHALL exponer variantes de superficie vía una prop `variant`: `default` (`border-border bg-card`) y `emerald` (`border-emerald/30 bg-emerald/5`) para superficies de énfasis/promoción. La prop `variant` PUEDE vivir como extensión web-local (intersection sobre `CardProps`) mientras mobile no la necesite; cuando mobile requiera la misma variante, `variant` SHALL promoverse al contrato `@grana/ui-contracts` e implementarse en ambas plataformas.
 
 Cuando una superficie tipo tarjeta es **clickeable** (toda la tarjeta navega o dispara una acción — p. ej. una card del wallet que es un `<Link>`, o la card "En curso" que es un `<button>`), SHALL componer `Card` con la prop **`asChild`** (`<Card asChild><Link …>…</Link></Card>` / `<Card asChild><button …>…</button></Card>`), de modo que el elemento interactivo BE el shell de tarjeta sin re-tipear `rounded-* border bg-card shadow-sm` inline. `asChild` (sobre Radix `Slot`) es extensión web-local sobre `CardProps`, igual que `variant`; se promueve al contrato cuando mobile lo requiera. Es el gemelo, para superficies, del `asChild` de `Button`.
 
@@ -121,6 +123,12 @@ Las cinco superficies tipo tarjeta del dashboard web (Hero, "Lo que viene", "Bal
 - **THEN** el contrato `@grana/ui-contracts` NO cambia
 - **AND** `pnpm --filter mobile typecheck` sigue verde sin que mobile implemente `variant`
 
+#### Scenario: La tarjeta nativa tiene las mismas esquinas que la web
+
+- **WHEN** se renderiza una misma tarjeta (por ejemplo, un día de Actividad) en la app nativa y en la web a ancho de teléfono
+- **THEN** las dos usan el radio canónico de 18px que define `--radius-2xl`
+- **AND** la pantalla nativa NO le pasa un radio propio a `Card` para igualarla
+
 ### Requirement: Las acciones tipo botón componen el primitivo `Button`, no recrean su estilo
 
 Cuando una superficie de UI necesita una **acción tipo botón** —un CTA primario, secundario, ghost, destructivo o un link estilizado como botón— SHALL **componer el primitivo `Button`** (`apps/web/components/ui/button.tsx`, contraparte mobile en `apps/mobile/components/ui/Button.tsx`) en lugar de re-tipear las clases de un botón (`bg-primary`/`bg-emerald`/`rounded-* px-* py-* text-… font-…`) inline en un `<button>` o un `<Link>`/`<a>`.
@@ -149,3 +157,37 @@ Excepciones acotadas y legítimas (NO requieren `Button`): los links de navegaci
 - **THEN** PUEDE renderizarse como `<Link>` con estilo de texto (`text-… hover:…`)
 - **AND** NO se exige componer `Button`, porque no pretende la apariencia de un botón
 
+### Requirement: Los radios de `@grana/ui-tokens` miden lo mismo en las dos plataformas
+
+Los radios con nombre (`sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `full`) SHALL tener una sola fuente: los tokens `--radius-*` declarados en `packages/ui-tokens/src/theme.css`. La web los toma de ahí, y `apps/mobile` SHALL tomarlos de la misma fuente, igual que ya toma los colores: el codegen del package SHALL emitirlos junto a los colores, y la configuración de Tailwind de la app nativa SHALL leerlos de ese archivo generado, sin listas de radios mantenidas a mano.
+
+Así, una misma clase de radio (por ejemplo `rounded-xl`) SHALL medir lo mismo en la web y en la app nativa. Los valores por defecto de Tailwind para esos nombres NO SHALL regir en ninguna de las dos plataformas, porque miden distinto que los tokens y hacen que la app nativa se vea más cuadrada que la web con las mismas clases.
+
+#### Scenario: La misma clase de radio mide lo mismo en las dos plataformas
+
+- **WHEN** un componente usa `rounded-xl` en la web y su contraparte nativa usa `rounded-xl`
+- **THEN** las dos esquinas miden lo que define `--radius-xl` (16px)
+- **AND** la app nativa NO aplica el valor por defecto de Tailwind para ese nombre
+
+#### Scenario: Cambiar un radio en los tokens cambia las dos plataformas
+
+- **WHEN** un colaborador cambia un `--radius-*` en `theme.css` y corre el codegen de `@grana/ui-tokens`
+- **THEN** el nuevo valor llega a la web y a la app nativa
+- **AND** no hace falta editar a mano ninguna configuración de la app nativa
+
+### Requirement: La unidad base de tamaño mide lo mismo en las dos plataformas
+
+La unidad `rem` SHALL medir 16px en la web y en la app nativa. La web la toma de la raíz del navegador. `apps/mobile` SHALL configurar NativeWind para convertir `rem` con 16px, en lugar de su valor por defecto de 14px.
+
+Así, toda clase cuyo valor sale de `rem` SHALL medir lo mismo en las dos plataformas: tamaños de texto (`text-sm`, `text-base`, …), espacios y márgenes (`p-*`, `m-*`, `gap-*`) y medidas (`h-*`, `w-*`). Lo que ya está fijo en píxeles (`text-[12px]`, los radios de `@grana/ui-tokens`) no depende de esta unidad.
+
+#### Scenario: Una misma clase de texto mide lo mismo en las dos plataformas
+
+- **WHEN** un texto usa `text-sm` en la web y su contraparte nativa usa `text-sm`
+- **THEN** los dos miden 14px
+- **AND** la app nativa NO lo convierte con una raíz de 14px (12,25px)
+
+#### Scenario: Un mismo espacio mide lo mismo en las dos plataformas
+
+- **WHEN** una superficie usa `p-4` en la web y su contraparte nativa usa `p-4`
+- **THEN** los dos dejan 16px de espacio interno

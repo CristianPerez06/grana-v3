@@ -14,4 +14,7 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
-module.exports = withNativeWind(config, { input: './global.css' });
+// `inlineRem: 16`: measure `rem` like the web's root. NativeWind's default is
+// 14px, which made every rem-based text size, spacing and dimension ~12% smaller
+// on native than on web with the same classes.
+module.exports = withNativeWind(config, { input: './global.css', inlineRem: 16 });

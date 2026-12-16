@@ -46,7 +46,7 @@ const SkeletonDayCard = ({ rows }: { rows: number }) => (
     <View className="h-4 justify-center px-1 mb-2">
       <SkeletonBlock className="h-3 w-24 rounded" />
     </View>
-    <Card className="overflow-hidden rounded-2xl">
+    <Card className="overflow-hidden">
       {Array.from({ length: rows }).map((_, i) => (
         <SkeletonRow key={i} withTopBorder={i !== 0} />
       ))}
