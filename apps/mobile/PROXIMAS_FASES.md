@@ -34,6 +34,7 @@ Tracker temporal de trabajo pendiente relacionado a la app mobile, builds y dist
   - Build subida a TestFlight, accesible para tu cuenta de tester interno.
   - Build subida a Play Console internal testing, accesible para testers de la lista.
   - `EAS_SETUP.md` extendido con Fase 8a documentada.
+- **Guía Android**: [`PLAY_STORE.md`](./PLAY_STORE.md) — cuenta, bloqueantes, perfil de tienda, ficha, prueba cerrada y producción.
 - **Notas**: hasta acá podemos vivir cómodos con distribución interna (link de instalación + ad-hoc) sin tocar stores.
 
 ### Fase 8b — EAS Update (OTA)
