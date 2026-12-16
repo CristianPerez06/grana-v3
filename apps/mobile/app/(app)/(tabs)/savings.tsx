@@ -13,7 +13,7 @@ import type { SavingsDrawerInitialView } from '../../../components/savings/Savin
 import { useSavingsDetail } from '../../../lib/savings/queries'
 import { useT } from '../../../lib/locale-context'
 import { colors } from '../../../lib/colors'
-import { TAB_BAR_CONTENT_PADDING } from '../../../components/layout/TabBar'
+import { TabBarSpacer } from '../../../components/layout/TabBar'
 
 type Currency = 'ARS' | 'USD'
 
@@ -97,8 +97,7 @@ export default function SavingsScreen() {
       />
 
       <ScrollView
-        contentContainerClassName="px-4 pt-5 gap-3"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_PADDING }}
+        contentContainerClassName="px-4 pt-5 gap-3 pb-6"
         refreshControl={
           <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={colors.navy} />
         }
@@ -149,6 +148,7 @@ export default function SavingsScreen() {
             <SavingsLedger sums={rows} history={history} monthNet={monthNet} />
           </>
         )}
+        <TabBarSpacer />
       </ScrollView>
 
       {/* No se monta hasta el primer uso: quien solo viene a mirar cuánto tiene

@@ -9,20 +9,19 @@ import { WalletSkeleton } from '../../../../components/cards/WalletSkeleton'
 import { SectionFallback } from '../../../../components/dashboard/SectionFallback'
 import { getCardsMonthSummary, getCreditCards } from '../../../../lib/cards/queries'
 import { useT } from '../../../../lib/locale-context'
-import { TAB_BAR_CONTENT_PADDING } from '../../../../components/layout/TabBar'
+import { TabBarSpacer } from '../../../../components/layout/TabBar'
 
 export default function TarjetasScreen() {
-
   return (
     <View className="flex-1 bg-page">
       <CardsHeader />
       <ScrollView
-        contentContainerClassName="gap-6 px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_PADDING }}
+        contentContainerClassName="gap-6 px-6 pt-6 pb-6"
       >
         <MonthHeroSection />
         <WalletSection />
         <ArchivedSection />
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )

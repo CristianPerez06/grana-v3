@@ -12,21 +12,15 @@ import { QuickAddFan } from './QuickAddFan'
 
 /**
  * How far the «+» rises above the tab bar, over the screen's content. Every
- * screen that shows the tab bar adds it to the bottom padding of its scroll
- * content, so the «+» never covers the last row (design § 8).
+ * screen that shows the tab bar ends its scroll content with `TabBarSpacer`,
+ * so the «+» never covers the last row (design § 8).
  */
 export const TAB_BAR_OVERHANG = QUICK_ADD_METRICS.overhang
 
 /**
- * Bottom padding for the scroll content of a screen that shows the tab bar and
- * sets it through `contentContainerStyle`: the usual 24 plus the overhang.
- */
-export const TAB_BAR_CONTENT_PADDING = TAB_BAR_OVERHANG + 24
-
-/**
- * The overhang as the last child of a scroll content styled with
- * `contentContainerClassName`. A spacer rather than a style: NativeWind maps
- * that class name onto `contentContainerStyle`, and the two collide.
+ * The overhang as the last child of a screen's scroll content. A spacer rather
+ * than a style: NativeWind maps `contentContainerClassName` onto
+ * `contentContainerStyle`, and setting both makes them collide.
  */
 export function TabBarSpacer() {
   return <View style={{ height: TAB_BAR_OVERHANG }} />

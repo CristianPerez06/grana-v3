@@ -8,7 +8,7 @@ import { ShowCentsToggle } from '../../../../components/settings/ShowCentsToggle
 import { usePreferences } from '../../../../lib/preferences-context'
 import { useLocale, useSetLocale, useT } from '../../../../lib/locale-context'
 import { locales, type Locale } from '../../../../lib/locale'
-import { TAB_BAR_CONTENT_PADDING } from '../../../../components/layout/TabBar'
+import { TabBarSpacer } from '../../../../components/layout/TabBar'
 
 export default function SettingsScreen() {
   const router = useRouter()
@@ -45,8 +45,7 @@ export default function SettingsScreen() {
         backLink={{ href: '/(app)/dashboard', label: t('nav.dashboard') }}
       />
       <ScrollView
-        contentContainerClassName="px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_PADDING }}
+        contentContainerClassName="px-6 pt-6 pb-6"
       >
         <View className="flex-col gap-6">
         <SettingsSection title={t('settings.display.label')}>
@@ -101,6 +100,7 @@ export default function SettingsScreen() {
           </Pressable>
         </SettingsSection>
         </View>
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )

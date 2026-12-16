@@ -14,7 +14,7 @@ import {
 } from '../../../../lib/accounts/queries'
 import { useT } from '../../../../lib/locale-context'
 import { colors } from '../../../../lib/colors'
-import { TAB_BAR_CONTENT_PADDING } from '../../../../components/layout/TabBar'
+import { TabBarSpacer } from '../../../../components/layout/TabBar'
 
 export default function AccountsScreen() {
   const t = useT()
@@ -61,8 +61,7 @@ export default function AccountsScreen() {
       />
 
       <ScrollView
-        contentContainerClassName="px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_PADDING }}
+        contentContainerClassName="px-6 pt-6 pb-6"
         refreshControl={
           <RefreshControl
             refreshing={listQ.isRefetching || archivedQ.isRefetching}
@@ -98,6 +97,7 @@ export default function AccountsScreen() {
             />
           </View>
         )}
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )
