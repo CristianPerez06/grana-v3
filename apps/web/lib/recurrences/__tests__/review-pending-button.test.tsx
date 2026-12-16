@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act } from 'react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 
 /**
  * The «Por revisar» button, the one announcement of what waits for an answer on
  * Actividad, the dashboard and the hub. It reserves NO space while reading and
- * renders nothing when nothing is pending or suggested. Unlike the button it
- * replaced, a failed money read is NOT hidden: the one-line notices that used to
- * report it are gone.
+ * renders nothing when nothing is pending or suggested — nor when a money read
+ * failed with nothing cached: the header carries no error notices (#258).
  */
 
 const readPending = vi.fn()
@@ -117,14 +117,32 @@ describe('ReviewPendingButton', () => {
     expect(screen.queryByTestId('review-pending-badge')).toBeNull()
   })
 
-  it('a failed money read shows the failed state, never a partial total', async () => {
+  it('a failed money read renders nothing, never a partial total nor a «!» (#258)', async () => {
     readPending.mockResolvedValue([instance('a', '2026-10-06'), instance('b', '2026-10-06')])
     readReimbursements.mockRejectedValue(new Error('timeout'))
-    renderButton()
-    const link = await screen.findByRole('link', { name: 'recurrences.review_inbox.aria.failed' })
-    expect(link.textContent).toContain('recurrences.review_inbox.failed')
-    expect(link.className).toContain('md:border-error')
-    expect(screen.getByTestId('review-pending-badge').textContent).toBe('!')
+    const { container } = renderButton()
+    await waitFor(() => expect(readReimbursements).toHaveBeenCalled())
+    await tick()
+    expect(container.innerHTML).toBe('')
+  })
+
+  it('a failed read is read again when the person comes back, and the number returns', async () => {
+    readPending.mockResolvedValue([instance('a', '2026-10-06')])
+    readReimbursements.mockRejectedValue(new Error('timeout'))
+    const { container } = renderButton()
+    await waitFor(() => expect(readReimbursements).toHaveBeenCalledTimes(1))
+    await tick()
+    expect(container.innerHTML).toBe('')
+
+    readReimbursements.mockResolvedValue([{ id: 'r' }])
+    await act(async () => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+    expect(await screen.findByTestId('review-pending-badge')).toHaveProperty('textContent', '2')
+    // Only the failed read is redone: the one that worked waits for its invalidations.
+    expect(readPending).toHaveBeenCalledTimes(1)
+    focusManager.setFocused(undefined)
   })
 
   it('a failed suggestion read does not show on the button', async () => {

@@ -12,16 +12,14 @@ import { useT } from '../../lib/locale-context'
 import { colors } from '../../lib/colors'
 
 // Tones from the design tokens, never a hex: gold when a vencimiento already
-// arrived, slate otherwise, `error` when a money read failed.
+// arrived, slate otherwise.
 const BADGE_TONE = {
   due: { box: 'bg-warning', text: 'text-white' },
   neutral: { box: 'bg-white', text: 'text-slate' },
-  failed: { box: 'bg-error', text: 'text-white' },
 } as const
 
 function badgeOf(state: Exclude<ReviewInboxState, { kind: 'hidden' }>) {
   if (state.kind === 'suggestion-only') return null
-  if (state.kind === 'failed') return { text: '!', tone: BADGE_TONE.failed }
   return {
     text: String(state.total),
     tone: state.tone === 'due' ? BADGE_TONE.due : BADGE_TONE.neutral,
@@ -35,8 +33,10 @@ function badgeOf(state: Exclude<ReviewInboxState, { kind: 'hidden' }>) {
 //
 // It reserves NO space while reading and renders nothing when nothing is pending
 // or suggested, so the header never changes height and the content stays put. A
-// failed money read is NOT hidden: it shows «!» — with the old one-line notices
-// gone, hiding it would hide the failure. Only a suggestion: the bare icon.
+// failed money read with nothing cached renders nothing too, exactly as while
+// reading: the header carries no error notices (#258), and the next read that
+// works — refetched when the app comes back to the foreground — brings the number
+// back. Only a suggestion: the bare icon.
 // Mirrors `apps/web/lib/recurrences/components/review-pending-button.tsx` below `md`.
 export function ReviewPendingButton({ origin }: { origin: ReviewOrigin }) {
   const t = useT()

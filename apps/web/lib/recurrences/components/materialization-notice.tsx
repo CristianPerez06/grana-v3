@@ -7,18 +7,10 @@ import { Button } from '@/components/ui/button'
 import { useRecurrenceMaterialization } from '@/lib/recurrences/materialization-context'
 
 /**
- * What the materialization did, when it is not "everything is up to date".
- *
- * Two states, and the point of both is that neither may look like an empty
- * screen. A failure used to be swallowed, leaving the user with a page identical
- * to somebody with nothing to review — the opposite claim to the true one. And a
- * run that still owes occurrences has to say so and offer to continue, because a
- * year of daily backlog takes several runs.
- *
- * Renders nothing when there is nothing to say, and nothing at all outside the
- * provider.
+ * A failure, with the one thing the user can do about it. Used INSIDE the
+ * «Por revisar» screen, where a section that could not be read has to say so in
+ * its place. Never in the header: that one carries no error notices (#258).
  */
-/** A failure, with the one thing the user can do about it. */
 export const RecurrenceFailureNotice = ({
   title,
   body,
@@ -50,6 +42,16 @@ export const RecurrenceFailureNotice = ({
   )
 }
 
+/**
+ * The notice above every screen: a rebuild that still owes occurrences, with
+ * the action to show the next ones — a year of daily backlog takes several runs.
+ *
+ * It says nothing about a FAILED run (#258): an error pinned to the header read
+ * as noise, since the person could do nothing useful with it and the rest of the
+ * app worked. The provider retries a failed run when the person comes back to
+ * the app. Renders nothing when there is nothing to say, and nothing at all
+ * outside the provider.
+ */
 export const MaterializationNotice = ({ className }: { className?: string }) => {
   const t = useTranslations('recurrences.materialization')
   const state = useRecurrenceMaterialization()
@@ -58,18 +60,6 @@ export const MaterializationNotice = ({ className }: { className?: string }) => 
   const { running, run } = state
   const outcome = materializationOutcome(state)
   if (outcome.kind === 'quiet') return null
-
-  if (outcome.kind === 'failed') {
-    return (
-      <RecurrenceFailureNotice
-        className={className}
-        title={t('failed_title')}
-        body={t('failed_body')}
-        onRetry={run}
-        retrying={running}
-      />
-    )
-  }
 
   return (
     // Stacks under `sm`: on a phone-width viewport the sentence and the action

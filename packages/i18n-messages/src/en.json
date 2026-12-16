@@ -1798,13 +1798,11 @@
       "title": "To review",
       "subtitle": "What is waiting for your answer",
       "count": "{count} to review",
-      "failed": "Couldn't read",
       "aria": {
         "both": "{total} to review: {instances, plural, one {# occurrence} other {# occurrences}} and {reimbursements, plural, one {# reimbursement} other {# reimbursements}}",
         "instances": "{total} to review: {instances, plural, one {# occurrence} other {# occurrences}}",
         "reimbursements": "{total} to review: {reimbursements, plural, one {# reimbursement} other {# reimbursements}}",
-        "suggestion": "1 suggestion to review",
-        "failed": "Couldn't read what you have to review"
+        "suggestion": "1 suggestion to review"
       },
       "sections": {
         "instances": "Occurrences",
@@ -1904,8 +1902,6 @@
       "form_loading": "Loading the form…"
     },
     "materialization": {
-      "failed_title": "We could not update your occurrences",
-      "failed_body": "Some may be missing. Try again.",
       "retry": "Retry",
       "remaining": "{count, plural, one {We found # earlier occurrence to review} other {We found # earlier occurrences to review}}",
       "continue": "Show the next ones",

@@ -145,7 +145,7 @@ describe('reviewInboxState', () => {
     ).toEqual({ kind: 'hidden' })
   })
 
-  it('a failed money read with nothing cached fails, even if the other arrived', () => {
+  it('a failed money read with nothing cached hides it, even if the other arrived (#258)', () => {
     expect(
       reviewInboxState(
         {
@@ -155,7 +155,29 @@ describe('reviewInboxState', () => {
         },
         today,
       ),
-    ).toEqual({ kind: 'failed' })
+    ).toEqual({ kind: 'hidden' })
+  })
+
+  it('a failed read with only a suggestion still hides it, never the bare icon', () => {
+    expect(
+      reviewInboxState(
+        {
+          instances: read(undefined, new Error('boom')),
+          reimbursements: read([]),
+          suggestion: suggestion({ id: 's' }),
+        },
+        today,
+      ),
+    ).toEqual({ kind: 'hidden' })
+  })
+
+  it('once the failed read recovers, the count comes back', () => {
+    expect(
+      reviewInboxState(
+        { instances: read([at('2026-12-01')]), reimbursements: read([]), suggestion: suggestion() },
+        today,
+      ),
+    ).toMatchObject({ kind: 'count', total: 1 })
   })
 
   it('a failed refresh keeps the cached count', () => {
@@ -202,9 +224,8 @@ describe('reviewInboxLabel', () => {
     ).toMatchObject({ key: 'review_inbox.aria.instances' })
   })
 
-  it('names the suggestion-only and failed states, and nothing when hidden', () => {
+  it('names the suggestion-only state, and nothing when hidden', () => {
     expect(reviewInboxLabel({ kind: 'suggestion-only' })).toEqual({ key: 'review_inbox.aria.suggestion' })
-    expect(reviewInboxLabel({ kind: 'failed' })).toEqual({ key: 'review_inbox.aria.failed' })
     expect(reviewInboxLabel({ kind: 'hidden' })).toBeNull()
   })
 })
@@ -279,20 +300,25 @@ describe('resolutionPreview', () => {
 })
 
 describe('materializationOutcome', () => {
-  it('reports a failure, whatever else the run said', () => {
-    expect(materializationOutcome({ remaining: 0, error: 'boom' })).toEqual({ kind: 'failed' })
-    expect(materializationOutcome({ remaining: 12, error: 'boom' })).toEqual({ kind: 'failed' })
+  it('never reports a failure: the header carries no error notice (#258)', () => {
+    const failed = { remaining: 0, error: 'boom' }
+    expect(materializationOutcome(failed)).toEqual({ kind: 'quiet' })
+  })
+
+  it('keeps what the last working run owed, even after a failed one', () => {
+    const failedContinuation = { remaining: 12, error: 'boom' }
+    expect(materializationOutcome(failedContinuation)).toEqual({ kind: 'remaining', count: 12 })
   })
 
   it('reports what is left to rebuild', () => {
-    expect(materializationOutcome({ remaining: 12, error: null })).toEqual({
+    expect(materializationOutcome({ remaining: 12 })).toEqual({
       kind: 'remaining',
       count: 12,
     })
   })
 
   it('says nothing only when there is nothing to say', () => {
-    expect(materializationOutcome({ remaining: 0, error: null })).toEqual({ kind: 'quiet' })
+    expect(materializationOutcome({ remaining: 0 })).toEqual({ kind: 'quiet' })
   })
 })
 

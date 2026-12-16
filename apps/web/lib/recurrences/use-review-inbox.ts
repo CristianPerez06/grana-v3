@@ -14,21 +14,27 @@ import { QUERY_KEYS } from '@/lib/transactions/query-keys'
  * a row on the screen and going back finds the button already up to date, through
  * the invalidations each mutation already runs.
  *
- * The two money reads do NOT auto-retry. The vencimientos read has a 15s
- * deadline of its own (`withReadTimeout`), and a silent retry on top of a failure
- * is seconds of a header that looks like having nothing to review. The retry is
- * the person's, on the screen, once they have been told.
+ * The two money reads do NOT auto-retry: the vencimientos read has a 15s
+ * deadline of its own (`withReadTimeout`), and stacking retries on it is a long
+ * wait for nothing. A read that failed is not announced either — the button just
+ * does not show (#258) — so it is read again when the person comes back to the
+ * app (`refetchOnWindowFocus` for a failed query only; the app default is off).
  */
+/** Back in the app after a failed read: try again. A read that worked waits for its invalidations. */
+const refetchIfFailed = (query: { state: { status: string } }) => query.state.status === 'error'
+
 export function useReviewInbox() {
   const instances = useQuery({
     queryKey: QUERY_KEYS.recurrencesPendingInstances,
     queryFn: () => getPendingRecurrenceInstances(createClient()),
     retry: false,
+    refetchOnWindowFocus: refetchIfFailed,
   })
   const reimbursements = useQuery({
     queryKey: QUERY_KEYS.transactionsPendingReimbursements,
     queryFn: () => getPendingReimbursements(createClient()),
     retry: false,
+    refetchOnWindowFocus: refetchIfFailed,
   })
   const suggestion = useQuery({
     queryKey: QUERY_KEYS.recurrencesTopSuggestion,
