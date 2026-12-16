@@ -89,8 +89,8 @@ export const MobileTabRoot: Story = mobileStory({
   actions: <Button className="w-auto">+ Registrar</Button>,
 })
 
-/** Chromeless section root: the back link is the only way out — no tab bar. */
-export const MobileChromelessRoot: Story = mobileStory({
+/** Root of a section reached from the menu: it keeps its back link to Inicio. */
+export const MobileMenuSectionRoot: Story = mobileStory({
   title: 'Tarjetas',
   description: '3 tarjetas · agosto 2026',
   backLink: { href: '/dashboard', label: 'Inicio' },

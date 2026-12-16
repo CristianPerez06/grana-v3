@@ -14,6 +14,7 @@ import { MovementList } from '../../../../../../../components/movements/Movement
 import { PeriodStatusPill } from '../../../../../../../components/cards/PeriodStatusPill'
 import { PeriodDetailSkeleton } from '../../../../../../../components/cards/PeriodDetailSkeleton'
 import { EditDatesSheet } from '../../../../../../../components/cards/EditDatesSheet'
+import { TabBarSpacer } from '../../../../../../../components/layout/TabBar'
 
 const fmt = (iso: string): string => {
   const [y, m, d] = iso.split('-')
@@ -205,6 +206,7 @@ export default function StatementDetailScreen() {
             </View>
           </>
         )}
+        <TabBarSpacer />
       </ScrollView>
 
       {period && canEditDates && (

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barra con «+» — web</title>
+<link rel="stylesheet" href="../shared.css">
+<script src="../shared.js"></script>
+</head>
+<body>
+<main class="stage">
+  <h1>Barra con «+» — web</h1>
+  <p class="lede">
+    A ancho de teléfono (375px) la web espeja la app nativa pieza por pieza: misma barra,
+    mismo «+» elevado, mismo abanico. En escritorio (≥ md) no cambia nada: el alta sigue
+    en el encabezado.
+  </p>
+
+  <section class="section">
+    <h2>1 · Web a ancho de teléfono</h2>
+    <p class="note">
+      Igual que en nativo, salvo lo que fuerza la plataforma: no hay zona segura inferior
+      de iPhone dentro del navegador (la barra la compensa con <code>env(safe-area-inset-bottom)</code>
+      cuando la web está instalada en la pantalla de inicio). «Foto» abre el selector de
+      imágenes del navegador, que en un teléfono ofrece cámara o galería.
+    </p>
+    <div class="row">
+      <div class="spec">
+        <span class="caption">Dashboard, en reposo (interactivo)</span>
+        <div class="device web">
+          <div class="urlbar"><span>grana.app/dashboard</span></div>
+          <div class="screen" data-screen="dashboard"></div>
+          <nav data-tabbar="dashboard"></nav>
+        </div>
+        <p class="anno">Tocá el «+». <span class="last-action"></span></p>
+      </div>
+      <div class="spec">
+        <span class="caption">Abanico abierto</span>
+        <div class="device web" data-open="true" data-static="true">
+          <div class="urlbar"><span>grana.app/dashboard</span></div>
+          <div class="screen" data-screen="dashboard"></div>
+          <nav data-tabbar="dashboard"></nav>
+        </div>
+      </div>
+      <div class="spec">
+        <span class="caption">Detalle de cuenta</span>
+        <div class="device web">
+          <div class="urlbar"><span>grana.app/accounts/…</span></div>
+          <div class="screen" data-screen="account"></div>
+          <nav data-tabbar="menu"></nav>
+        </div>
+        <p class="anno">Con barra y «Menú» marcado. El «+» abre el formulario sin ninguna cuenta elegida, como en toda la app. <span class="last-action"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2 · Escritorio — referencia, sin cambios</h2>
+    <p class="note">
+      Barra lateral y botón «Nuevo movimiento» en el encabezado, como hoy. No hay barra
+      inferior ni abanico en este ancho.
+    </p>
+    <div class="desk">
+      <aside>
+        <div class="brand">grana</div>
+        <div class="it on">Inicio</div>
+        <div class="it">Actividad</div>
+        <div class="it">Cuentas</div>
+        <div class="it">Tarjetas</div>
+        <div class="it">Hogar</div>
+        <div class="it">Ahorro e inversión</div>
+      </aside>
+      <main>
+        <div class="dh">
+          <h3>Hola, Ana</h3>
+          <button class="primary" type="button"><span data-icon="plus"></span>Nuevo movimiento</button>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="k">Saldo disponible total</div><div class="ars">$ 1.284.350</div><div class="usd">US$ 2.400</div><div class="skel w80"></div><div class="skel w60"></div></div>
+          <div class="card"><div class="k">Cuánto gastaste</div><div class="skel w80"></div><div class="skel w60"></div><div class="skel w40"></div></div>
+        </div>
+        <div class="card"><div class="k">Compromisos del próximo mes</div><div class="skel w80"></div><div class="skel w60"></div></div>
+      </main>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -341,7 +341,7 @@ El listado de movimientos NO SHALL mostrar totales por día en los encabezados d
 El sistema SHALL renderizar el encabezado de `/activity` como un `PageHeader` clásico con un título corto "Actividad" (h1, 24px font-semibold) y, en su slot de acciones, **solo** dos botones, en este orden de izquierda a derecha:
 
 1. El **botón «Por revisar»**, únicamente cuando corresponde según «Lo que espera una respuesta vive en la pantalla «Por revisar», anunciada por un botón» (spec `recurring-occurrences`). Mientras esa lectura no terminó, o cuando no hay nada pendiente ni sugerido, NO SHALL mostrarse ni reservar lugar.
-2. **«Registrar movimiento»**, solo en web a ancho de escritorio (`md` y hacia arriba). A ancho de teléfono, y en la app nativa, el alta pasa por el FAB definido más abajo en esta spec.
+2. **«Registrar movimiento»**, solo en web a ancho de escritorio (`md` y hacia arriba). A ancho de teléfono, y en la app nativa, el alta pasa por el «+» de la barra inferior (ver spec `movement-form`).
 
 Las acciones SHALL alinearse a la derecha, de modo que la aparición o ausencia del botón «Por revisar» no desplace el título, la barra de filtros ni el listado.
 
@@ -374,7 +374,7 @@ El gap quedó cerrado: el encabezado de escritorio ofrece «Registrar movimiento
 - **WHEN** el usuario abre Actividad en la app nativa o en la web a ancho de teléfono, sin nada por revisar
 - **THEN** el header muestra solo el título "Actividad"
 - **AND** con algo por revisar, suma únicamente el botón «Por revisar»
-- **AND** el alta se ofrece desde el FAB, no desde el header
+- **AND** el alta se ofrece desde el «+» de la barra inferior, no desde el header
 
 #### Scenario: Entre el encabezado y la barra no hay bloques
 
@@ -1174,7 +1174,7 @@ Cuando la lista queda vacía, la pantalla SHALL mostrar un empty-state con **dos
 
 NO SHALL existir una variante de "mes vacío". Los copies SHALL leerse del catálogo compartido `@grana/i18n-messages`, sin agregar keys nuevas.
 
-Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/activity/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El `QuickAddFab` está **habilitado** (alta de movimiento, ver su requirement). El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. Sobre la lista NO SHALL renderizarse ningún bloque ni banner: los vencimientos por revisar, los reintegros a confirmar y la sugerencia de recurrencia viven en la pantalla «Por revisar», que se anuncia con el botón del header.
+Las **filas del feed SHALL ser navegables**: tocar una fila SHALL abrir el detalle del movimiento (`/activity/[txId]`, ver el requirement del detalle nativo), pasando el contexto de origen (`?from=…`) para resolver el back. El alta de movimiento se ofrece desde el «+» de la barra inferior (ver spec `movement-form`); la pantalla NO SHALL renderizar un botón flotante. El **breakdown por categoría** del feed web sigue explícitamente fuera de alcance: es otra superficie, normada por la spec `spending-by-category`. Sobre la lista NO SHALL renderizarse ningún bloque ni banner: los vencimientos por revisar, los reintegros a confirmar y la sugerencia de recurrencia viven en la pantalla «Por revisar», que se anuncia con el botón del header.
 
 El read SHALL usar el mismo RPC `get_movements_page` y el mismo anon-key/RLS path que web (sin cambios de datos, API ni RLS).
 

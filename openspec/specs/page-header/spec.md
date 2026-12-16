@@ -425,11 +425,11 @@ Rutas hijas que ya cumplen (porque usan `<PageHeader backLink={...} />`) NO requ
 - **THEN** el back-link arriba de `AccountDetailHeader` es un `<Link>` con texto `← {t('title')}` (o el label que aplique) y clases canónicas
 - **AND** el `AccountDetailHeader` sigue renderizándose debajo sin cambios
 
-### Requirement: Las pantallas raíz de las secciones chromeless usan el back-link canónico (mobile)
+### Requirement: Las pantallas raíz de las secciones del Menú usan el back-link canónico (mobile)
 
-El requirement "Las rutas hijas bajo (app) usan el back-link canónico de PageHeader (web)" cubre las rutas **hijas** de web, donde la salida de una section root la dan el sidebar (md+) o el drawer de la top bar (narrow). En `apps/mobile` no hay sidebar: la salida de una sección chromeless —una sección sin tab bar, alcanzable desde el `AppMenu`, ver capability `mobile-app-shell`— es su back-link. Esta regla es su equivalente nativo.
+El requirement "Las rutas hijas bajo (app) usan el back-link canónico de PageHeader (web)" cubre las rutas **hijas** de web. Esta regla cubre las pantallas raíz de las secciones que se abren desde el `AppMenu` en `apps/mobile` (ver capability `mobile-app-shell`). Esas secciones muestran el tab bar, con Menú marcado; el back-link al dashboard se mantiene como salida directa a Inicio desde el header.
 
-Toda pantalla raíz de una sección chromeless de `apps/mobile/app/(app)/<section>/index.tsx` SHALL renderizar un back-link al dashboard con el estilo canónico de `PageHeader`:
+Toda pantalla raíz de una sección del `AppMenu` de `apps/mobile/app/(app)/<section>/index.tsx` SHALL renderizar un back-link al dashboard con el estilo canónico de `PageHeader`:
 
 - Prop: `backLink={{ href: '/(app)/dashboard', label: t('nav.dashboard') }}`.
 - Texto visible: `← {label}` (`← Inicio` en `es`, `← Home` en `en`), con clases `text-sm text-navy-muted`, tal como `PageHeader` ya lo renderiza.
@@ -466,9 +466,9 @@ Agregar el back-link a una pantalla que antes no lo tenía NO SHALL cambiar la a
 - **THEN** el header no muestra ningún `← …`
 - **AND** el slot vertical sigue reservado por el spacer `h-5`
 
-### Requirement: Las rutas raíz de las secciones chromeless usan el back-link canónico (web)
+### Requirement: Las rutas raíz de las secciones del menú usan el back-link canónico (web)
 
-Espejo del requirement equivalente de mobile. Bajo `md`, las secciones alcanzadas desde el menú (`/accounts`, `/cards`, `/settings`) renderizan sin tab bar, de modo que el back-link del `PageHeader` es la **única salida visible** de la pantalla.
+Espejo del requirement equivalente de mobile. Bajo `md`, las secciones alcanzadas desde el menú (`/accounts`, `/cards`, `/savings`, `/settings`) muestran la tab bar con Menú marcado (ver capability `web-app-shell`); el back-link del `PageHeader` se mantiene como salida directa a Inicio desde el header.
 
 La ruta raíz de cada una de esas secciones SHALL declarar `backLink` en su `PageHeader`, con:
 
@@ -483,7 +483,7 @@ Este requirement cubre las **raíces** de sección. Las rutas hijas ya están cu
 
 - **WHEN** un usuario llega a `/accounts` desde el menú en un viewport de 375px
 - **THEN** el `PageHeader` muestra un back-link con label "Inicio" apuntando a `/dashboard`
-- **AND** ese link es el único control de navegación visible fuera del contenido de la ruta
+- **AND** la tab bar se muestra debajo, con Menú marcado
 
 #### Scenario: El back-link no depende de cómo se llegó
 

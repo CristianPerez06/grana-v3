@@ -15,6 +15,7 @@ import {
   type Category,
 } from '../../../../../../../lib/categories'
 import { useT } from '../../../../../../../lib/locale-context'
+import { TabBarSpacer } from '../../../../../../../components/layout/TabBar'
 
 export default function SubcategoriesScreen() {
   const t = useT()
@@ -84,6 +85,7 @@ export default function SubcategoriesScreen() {
         ) : (
           <SubcategoryList subcategories={subcategories} onChanged={load} />
         )}
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )

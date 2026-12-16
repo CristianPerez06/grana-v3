@@ -8,7 +8,7 @@ type Props = {
   /**
    * Right-side actions at md+ (register purchase + edit/archive icons). Below
    * md they are not rendered here: the page puts edit/archive on the back-link
-   * row and registering a purchase is the floating «+», so the name and the
+   * row and registering a purchase is the tab bar's «+», so the name and the
    * bank get the whole width next to the avatar.
    */
   actions?: ReactNode

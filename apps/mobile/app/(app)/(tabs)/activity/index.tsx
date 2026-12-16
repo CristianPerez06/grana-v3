@@ -44,7 +44,6 @@ import {
 } from '../../../../components/movements/ActiveFilterChips'
 import { MovementFiltersSheet } from '../../../../components/movements/MovementFiltersSheet'
 import { ToolbarIconButton } from '../../../../components/movements/ToolbarIconButton'
-import { QuickAddFab } from '../../../../components/transactions/QuickAddFab'
 import { ReviewPendingButton } from '../../../../components/recurrences/ReviewPendingButton'
 import {
   getMonthCategoryLinesFeed,
@@ -58,6 +57,7 @@ import { usePreferences, useShowCents } from '../../../../lib/preferences-contex
 import { colors } from '../../../../lib/colors'
 import { filterChipLabel } from '../../../../lib/transactions/filter-chips'
 import { activityVisitKey } from '../../../../lib/transactions/activity-route'
+import { TabBarSpacer } from '../../../../components/layout/TabBar'
 
 /** Same debounce web uses; without it every keystroke is a round-trip to the DB. */
 const SEARCH_DEBOUNCE_MS = 300
@@ -67,7 +67,7 @@ const NEXT_PAGE_THRESHOLD_PX = 800
 
 // Global Movimientos feed: the whole history, filterable, with infinite scroll,
 // reusing the shared read (`getMovementsFeedPage`) and the native MovementList.
-// The QuickAddFab opens the create form; tapping a row opens the movement
+// The tab bar's «+» opens the create form; tapping a row opens the movement
 // detail (`/activity/[txId]`).
 //
 // Filters are resolved BY THE DATABASE, never over the page already received:
@@ -351,7 +351,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-4 px-6 py-6 pb-28"
+        contentContainerClassName="gap-4 px-6 py-6"
         onScroll={onScroll}
         onContentSizeChange={onContentSizeChange}
       >
@@ -461,6 +461,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
             )}
           </>
         )}
+        <TabBarSpacer />
       </KeyboardAwareScrollView>
 
       <MovementFiltersSheet
@@ -474,7 +475,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         showDateRange
         sharedFilter={household ? { otherName } : undefined}
       />
-      <QuickAddFab />
     </View>
   )
 }

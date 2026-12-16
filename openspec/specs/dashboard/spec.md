@@ -43,7 +43,7 @@ Por debajo del ancho máximo de contenido, el layout SHALL colapsar a **una sola
 
 ### Requirement: El header del dashboard saluda al usuario y muestra la fecha de hoy
 
-El header del dashboard SHALL mostrar un saludo `Hola, {name}` usando el nombre del perfil (key `dashboard.welcome`), con fallback a `dashboard.welcome_anon` ("Hola") cuando el perfil no tiene nombre. El saludo NO SHALL llevar punto final: lo que cierra la frase es el nombre de la persona, y un punto detrás lo hacía leer como un dato pegado desde el perfil en vez de como el saludo que es. El header SHALL mostrar la fecha del día calculada desde la zona horaria financiera del usuario vía `getTodayAR()`; NO SHALL usar `new Date()` directo del navegador/servidor. El botón "Nuevo movimiento" vive en este header **solo en desktop-web** (viewport `≥sm`) — en mobile-web el acceso primario para registrar es el FAB definido en la spec de `transactions` y NO se renderiza en el header. En desktop el saludo es el título grande del header; en la app nativa el saludo se pinta dentro del header navy.
+El header del dashboard SHALL mostrar un saludo `Hola, {name}` usando el nombre del perfil (key `dashboard.welcome`), con fallback a `dashboard.welcome_anon` ("Hola") cuando el perfil no tiene nombre. El saludo NO SHALL llevar punto final: lo que cierra la frase es el nombre de la persona, y un punto detrás lo hacía leer como un dato pegado desde el perfil en vez de como el saludo que es. El header SHALL mostrar la fecha del día calculada desde la zona horaria financiera del usuario vía `getTodayAR()`; NO SHALL usar `new Date()` directo del navegador/servidor. El botón "Nuevo movimiento" vive en este header **solo en desktop-web** (viewport `≥sm`) — en mobile-web el acceso primario para registrar es el «+» de la barra inferior (spec `movement-form`) y NO se renderiza en el header. En desktop el saludo es el título grande del header; en la app nativa el saludo se pinta dentro del header navy.
 
 El header SHALL llevar el **botón «Por revisar»** (spec `recurring-occurrences`) —en desktop-web a la izquierda de "Nuevo movimiento", en mobile a la derecha del saludo— sin depender de la query del perfil; el contenido NO SHALL anunciar lo pendiente.
 
@@ -137,7 +137,7 @@ La fecha del header NO SHALL depender de esa query: SHALL calcularse en el serve
 - **WHEN** un usuario web en viewport `<sm` navega a `/dashboard` y la query del nombre del perfil todavía no resolvió
 - **THEN** el header ya está montado con el saludo "Hola" (fallback `dashboard.welcome_anon`)
 - **AND** muestra la fecha de hoy correctamente
-- **AND** el botón "Nuevo movimiento" NO se renderiza en el header (su lugar lo ocupa el FAB)
+- **AND** el botón "Nuevo movimiento" NO se renderiza en el header (su lugar lo ocupa el «+» de la barra inferior)
 
 #### Scenario: Resolver la query actualiza el saludo (web)
 
@@ -165,7 +165,6 @@ La fecha del header NO SHALL depender de esa query: SHALL calcularse en el serve
 - **THEN** el siguiente paint visible del usuario incluye el header del dashboard (desde `dashboard/layout.tsx`)
 - **AND** el área del contenido muestra los skeletons shape-matched mientras las server queries del dashboard resuelven
 - **AND** el usuario NO ve un spinner full-screen entre el login y el dashboard
----
 
 ### Requirement: El selector de mes del dashboard gobierna las secciones mensuales
 El dashboard SHALL exponer un selector de mes cuyo estado vive en un context client-side compartido (`DashboardMonthProvider` en web; su espejo nativo en mobile), inicializado en el mes actual derivado de `getTodayAR()`. Su **superficie es la línea de la fecha del header**, idéntica en las dos plataformas: la línea nombra el mes seleccionado y, al activarse, abre la hoja de meses (ver el requirement de la hoja). El dashboard NO SHALL renderizar el pill `‹ Mes Año ›` (`MonthNavigator`) en su header; ese componente sigue existiendo y en uso en la home de Hogar.
@@ -266,7 +265,7 @@ Elegir un mes SHALL cerrar la hoja y aplicar la selección al `DashboardMonthPro
 
 ### Requirement: El header del dashboard ofrece un acceso primario para registrar un movimiento (web)
 
-En web **desktop** (viewport `≥sm`), el header del dashboard SHALL incluir un botón primario "Nuevo movimiento" (estilo `positive`/emerald) que, al activarse, **abre el drawer de creación de movimiento** sobre el dashboard (invoca `useMovementDrawer().openCreate()`), sin navegación a otra ruta. El label del botón SHALL leerse del catálogo i18n (no hardcodeado). En web **mobile** (viewport `<sm`), el botón NO SHALL renderizarse en el header: el acceso primario en ese viewport es el FAB definido en la spec de `transactions` (mobile-only en web). En la app nativa este acceso NO es parte del header del dashboard; en native el acceso primario es el FAB nativo definido en la spec de `transactions`.
+En web **desktop** (viewport `≥sm`), el header del dashboard SHALL incluir un botón primario "Nuevo movimiento" (estilo `positive`/emerald) que, al activarse, **abre el drawer de creación de movimiento** sobre el dashboard (invoca `useMovementDrawer().openCreate()`), sin navegación a otra ruta. El label del botón SHALL leerse del catálogo i18n (no hardcodeado). En web **mobile** (viewport `<sm`), el botón NO SHALL renderizarse en el header: el acceso primario en ese viewport es el «+» de la barra inferior definido en la spec `movement-form`. En la app nativa este acceso NO es parte del header del dashboard; el acceso primario es el mismo «+» de la barra inferior.
 
 Mientras el header esté en su estado de carga (ver requirement del saludo) **o el `MovementDrawerProvider` aún no esté disponible** (queries `accounts/categories/household` cargadas por `MovementDrawerLoader` aún pendientes), el botón "Nuevo movimiento" — cuando se renderice en el viewport activo — SHALL renderizarse en estado **disabled**: SHALL aparecer con su tipografía e ícono completos pero sin handler de click activo (sin envolver un `<Link>` ni equivalente navegable) y SHALL no responder a clicks. Cuando el header sale del estado de carga **y** el provider está listo, el botón SHALL pasar a su rendering normal: un `<Button>` que al click invoca `useMovementDrawer().openCreate()`.
 
@@ -299,9 +298,7 @@ Mientras el header esté en su estado de carga (ver requirement del saludo) **o 
 
 - **WHEN** un usuario web en viewport `<sm` abre `/dashboard`
 - **THEN** el header NO contiene el botón "Nuevo movimiento" en ningún estado (loading o habilitado)
-- **AND** el acceso primario para registrar un movimiento en ese viewport es el FAB definido en la spec de `transactions`
-
----
+- **AND** el acceso primario para registrar un movimiento en ese viewport es el «+» de la barra inferior definido en la spec `movement-form`
 
 ### Requirement: El Hero muestra el disponible total bimoneda
 

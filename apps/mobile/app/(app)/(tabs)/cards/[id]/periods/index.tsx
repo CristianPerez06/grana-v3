@@ -9,6 +9,7 @@ import { useT } from '../../../../../../lib/locale-context'
 import { PageHeader } from '../../../../../../components/ui/PageHeader'
 import { PeriodStatusPill } from '../../../../../../components/cards/PeriodStatusPill'
 import { PeriodListSkeleton } from '../../../../../../components/cards/PeriodListSkeleton'
+import { TabBarSpacer } from '../../../../../../components/layout/TabBar'
 
 // Compact `dd/mm/yy` — statements can span years, so the list carries the year.
 const fmt = (iso: string): string => {
@@ -67,6 +68,7 @@ export default function CardPeriodsScreen() {
             ))}
           </View>
         )}
+        <TabBarSpacer />
       </ScrollView>
     </View>
   )

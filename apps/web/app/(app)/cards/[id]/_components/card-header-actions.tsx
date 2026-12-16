@@ -76,7 +76,7 @@ export const CardHeaderActions = ({ cardId, showAdd = true, hasMovements = false
             size="sm"
             className="inline-flex w-auto"
             disabled={!movementDrawer}
-            onClick={() => movementDrawer?.openCreate(cardId)}
+            onClick={() => movementDrawer?.openCreate({ accountId: cardId })}
           >
             <Plus size={16} strokeWidth={2} aria-hidden />
             {t('actions.register_purchase')}

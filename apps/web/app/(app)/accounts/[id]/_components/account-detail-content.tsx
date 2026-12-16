@@ -14,7 +14,6 @@ import { AccountDetailHeader } from './account-detail-header'
 import { PendingReimbursementsAccountContainer } from './pending-reimbursements-account-container'
 import { MovementFiltersAccountContainer } from './movement-filters-account-container'
 import { MovementListAccountContainer } from './movement-list-account-container'
-import { QuickAddFab } from '@/lib/transactions/components/quick-add-fab'
 import { CurrencyLensPills } from './currency-lens-pills'
 import { useAccountCurrencyLens } from './use-account-currency-lens'
 
@@ -89,13 +88,13 @@ export function AccountDetailContent({ accountId }: Props) {
               </div>
             }
             trailing={
-              // Desktop only. On a phone, adding is the floating «+» at the
-              // bottom right — the same rule as Inicio and Movimientos.
+              // Desktop only. On a phone, adding is the tab bar's «+», which
+              // opens the form with no account chosen, as on every screen.
               <Button
                 size="sm"
                 className="w-auto shrink-0 max-md:hidden"
                 disabled={!drawer}
-                onClick={() => drawer?.openCreate(accountId)}
+                onClick={() => drawer?.openCreate({ accountId })}
               >
                 <Plus size={16} strokeWidth={2} aria-hidden />
                 {t('actions.add_transaction')}
@@ -105,11 +104,6 @@ export function AccountDetailContent({ accountId }: Props) {
           <MovementListAccountContainer accountId={accountId} />
         </div>
       </section>
-
-      {/* Phone: floating «+», the account preselected. The spacer keeps the last
-          row's amount and balance clear of it at the end of the list. */}
-      <QuickAddFab accountId={accountId} />
-      <div aria-hidden className="h-24 md:hidden" />
     </>
   )
 }

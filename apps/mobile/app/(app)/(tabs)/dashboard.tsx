@@ -12,7 +12,7 @@ import { SharedStrip } from '../../../components/dashboard/SharedStrip'
 import { SpentCard } from '../../../components/dashboard/SpentCard'
 import { SpendingOverviewContainer } from '../../../components/dashboard/SpendingOverviewContainer'
 import { SaveSuggestionStrip } from '../../../components/savings/SaveSuggestionStrip'
-import { QuickAddFab } from '../../../components/transactions/QuickAddFab'
+import { TabBarSpacer } from '../../../components/layout/TabBar'
 
 export default function DashboardScreen() {
   const today = getTodayAR()
@@ -63,7 +63,7 @@ export default function DashboardScreen() {
       <View className="flex-1 bg-page">
         <DashboardHeader todayISO={formatDateISO(today)} />
         <ScrollView
-          contentContainerClassName="px-6 pt-6 pb-28"
+          contentContainerClassName="px-6 pt-6 pb-6"
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -93,8 +93,8 @@ export default function DashboardScreen() {
             <SpendingOverviewContainer />
             <SharedStrip />
           </View>
+          <TabBarSpacer />
         </ScrollView>
-        <QuickAddFab />
       </View>
     </DashboardMonthProvider>
   )

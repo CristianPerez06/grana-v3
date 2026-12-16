@@ -2,10 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, List, MoreHorizontal, Users } from 'lucide-react'
+import { Home, List, Menu, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useQuery } from '@tanstack/react-query'
 import { useKeyboardOpen } from '@/lib/use-keyboard-open'
-import { isActive } from '@/lib/nav'
+import { isActive, isMenuSection } from '@/lib/nav'
+import { fetchReceiptScanEnabled } from '@/lib/receipt-scan/client'
+import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
+import { QuickAddFan } from '@/lib/transactions/components/quick-add-fan'
 
 type TabSlot = {
   href: string
@@ -13,24 +17,27 @@ type TabSlot = {
   icon: React.ComponentType<{ size?: number; strokeWidth?: number }>
 }
 
-/**
- * Three tabs plus the menu button — the same four slots as the native tab bar
- * (`apps/mobile/components/layout/TabBar.tsx`), in the same order.
- *
- * Accounts, Cards and Settings hang off the menu instead of getting a slot.
- * That demotes them relative to the desktop sidebar, and is the accepted cost
- * of the two mobile experiences reading as one product.
- *
- * The shared destination is `/shared` on web and `home` on native. It uses the
- * `nav.home` label on both, so desktop and mobile do not call the same place
- * two different things (decision 5 of the change's design).
- */
 const TAB_SLOTS: TabSlot[] = [
   { href: '/dashboard', labelKey: 'dashboard', icon: Home },
   { href: '/activity', labelKey: 'movements', icon: List },
   { href: '/shared', labelKey: 'home', icon: Users },
 ]
 
+/**
+ * Five slots — Inicio · Actividad · «+» · Hogar · Menú — the same as the native
+ * tab bar (`apps/mobile/components/layout/TabBar.tsx`), in the same order
+ * (spec `web-app-shell`).
+ *
+ * Accounts, Cards, Savings and Settings hang off the menu instead of getting a
+ * slot; on them the bar marks Menú. The shared destination is `/shared` on web
+ * and `home` on native, labelled `nav.home` on both.
+ *
+ * The «+» opens the quick-add fan. It reads the movement drawer (null while the
+ * drawer's catalogs load: the «+» renders disabled, never absent) and whether
+ * the receipt reader is configured (the same query the form asks). It never
+ * preselects an account: it does the same thing on every screen (spec
+ * `movement-form`, «El «+» abre el alta sin ninguna cuenta elegida»).
+ */
 export const TabBar = ({
   onOpenMenu,
   menuOpen,
@@ -41,64 +48,93 @@ export const TabBar = ({
   const pathname = usePathname()
   const tNav = useTranslations('nav')
   const keyboardOpen = useKeyboardOpen()
+  const drawer = useMovementDrawer()
+  const scanEnabledQ = useQuery({
+    queryKey: ['receiptScanEnabled'],
+    queryFn: fetchReceiptScanEnabled,
+    staleTime: Infinity,
+  })
 
   // Anchored to the bottom edge, the bar would sit on top of the keyboard — or
   // between it and the focused field, eating the room that field needs. It
   // offers nothing useful mid-edit, so it steps aside and returns on dismiss.
-  // Native does the same, for the same reason (`TabBar.tsx:84-92`).
+  // Native does the same, for the same reason.
   if (keyboardOpen) return null
+
+  const menuActive = menuOpen || isMenuSection(pathname)
 
   return (
     <nav
       aria-label={tNav('open_menu')}
-      className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-1 rounded-t-xl border-t border-border-soft bg-card px-3 pt-[14px] pb-[max(14px,var(--safe-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex items-end gap-1 rounded-t-xl border-t border-border-soft bg-card px-2 pt-[14px] pb-[max(14px,var(--safe-bottom))] md:hidden"
     >
-      {TAB_SLOTS.map((slot) => (
+      {TAB_SLOTS.slice(0, 2).map((slot) => (
         <Tab
           key={slot.href}
           slot={slot}
           label={tNav(slot.labelKey)}
-          // With the menu open no tab reads as active, even though the route
-          // behind it still belongs to one.
-          active={!menuOpen && isActive(pathname, slot.href)}
+          // Only one slot reads as active: with the menu open, or inside a
+          // section reached from it, that slot is Menú.
+          active={!menuActive && isActive(pathname, slot.href)}
         />
       ))}
-      <MenuButton label={tNav('more_options')} onPress={onOpenMenu} active={menuOpen} />
+      <QuickAddFan
+        // Remounted per route, so a fan left open closes when the screen changes.
+        key={pathname}
+        disabled={!drawer}
+        photoEnabled={scanEnabledQ.data === true}
+        onWrite={() => drawer?.openCreate()}
+        onPhoto={(file) => drawer?.openCreate({ scanFile: file })}
+      />
+      {TAB_SLOTS.slice(2).map((slot) => (
+        <Tab
+          key={slot.href}
+          slot={slot}
+          label={tNav(slot.labelKey)}
+          active={!menuActive && isActive(pathname, slot.href)}
+        />
+      ))}
+      <MenuTab label={tNav('menu')} onPress={onOpenMenu} active={menuActive} />
     </nav>
   )
 }
 
-const Tab = ({
-  slot,
+const TabBody = ({
+  icon: Icon,
   label,
   active,
 }: {
-  slot: TabSlot
+  icon: TabSlot['icon']
   label: string
   active: boolean
-}) => {
-  const Icon = slot.icon
-  return (
-    <Link
-      href={slot.href}
-      aria-current={active ? 'page' : undefined}
-      className={`flex flex-1 flex-col items-center gap-1 py-1 transition-colors ${
-        active ? 'text-positive' : 'text-text-soft'
-      }`}
-    >
-      {/* Indicator rail. Always in the layout, transparent when inactive, so
-          switching tabs never shifts the icons by 3px. */}
-      <span
-        aria-hidden
-        className={`h-[3px] w-6 rounded-full ${active ? 'bg-positive' : 'bg-transparent'}`}
-      />
-      <Icon size={22} strokeWidth={1.9} />
-      <span className={`text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>{label}</span>
-    </Link>
-  )
-}
+}) => (
+  <>
+    {/* Indicator rail. Always in the layout, transparent when inactive, so
+        switching tabs never shifts the icons by 3px. */}
+    <span
+      aria-hidden
+      className={`h-[3px] w-6 rounded-full ${active ? 'bg-positive' : 'bg-transparent'}`}
+    />
+    <Icon size={22} strokeWidth={1.9} />
+    <span className={`text-[10px] leading-[14px] ${active ? 'font-bold' : 'font-medium'}`}>
+      {label}
+    </span>
+  </>
+)
 
-const MenuButton = ({
+const tabClass = (active: boolean) =>
+  `flex flex-1 flex-col items-center gap-1 py-1 transition-colors ${
+    active ? 'text-positive' : 'text-text-soft'
+  }`
+
+const Tab = ({ slot, label, active }: { slot: TabSlot; label: string; active: boolean }) => (
+  <Link href={slot.href} aria-current={active ? 'page' : undefined} className={tabClass(active)}>
+    <TabBody icon={slot.icon} label={label} active={active} />
+  </Link>
+)
+
+/** Menú looks like any other tab; it opens the menu sheet instead of navigating. */
+const MenuTab = ({
   label,
   onPress,
   active,
@@ -107,17 +143,12 @@ const MenuButton = ({
   onPress: () => void
   active: boolean
 }) => (
-  <div className="flex flex-1 items-center justify-center py-1">
-    <button
-      type="button"
-      onClick={onPress}
-      aria-label={label}
-      aria-expanded={active}
-      className={`flex size-[52px] cursor-pointer items-center justify-center rounded-full bg-positive text-white transition-shadow ${
-        active ? 'ring-4 ring-positive/25' : ''
-      }`}
-    >
-      <MoreHorizontal size={26} strokeWidth={2} />
-    </button>
-  </div>
+  <button
+    type="button"
+    onClick={onPress}
+    aria-haspopup="dialog"
+    className={`${tabClass(active)} cursor-pointer`}
+  >
+    <TabBody icon={Menu} label={label} active={active} />
+  </button>
 )

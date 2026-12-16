@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import { draftToPrefill, toCatalog, type ScanCategory, type ScanOutcome } from '@grana/receipt-scan'
@@ -15,6 +15,11 @@ type Props = {
   onBusyChange: (busy: boolean) => void
   /** Called once per finished read; never when the person closes the picker without a photo. */
   onOutcome: (outcome: ScanOutcome) => void
+  /**
+   * A photo picked before the form opened (the tab bar's Foto, which has to open
+   * the browser picker inside the same tap). Read once, on mount.
+   */
+  initialFile?: File
 }
 
 /**
@@ -23,7 +28,13 @@ type Props = {
  * the browser, and the request through Grana's own server, which holds the key.
  * Nothing is kept: the photo only lives in memory for the request.
  */
-export function ReceiptScanButton({ categories, accountCurrencies, onBusyChange, onOutcome }: Props) {
+export function ReceiptScanButton({
+  categories,
+  accountCurrencies,
+  onBusyChange,
+  onOutcome,
+  initialFile,
+}: Props) {
   const t = useTranslations('transactions.receipt_scan')
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -48,6 +59,17 @@ export function ReceiptScanButton({ categories, accountCurrencies, onBusyChange,
       onBusyChange(false)
     }
   }
+
+  // Once per mounted form: the drawer remounts the form on every open, so a new
+  // photo always arrives with a fresh button.
+  const startedRef = useRef(false)
+  useEffect(() => {
+    if (!initialFile || startedRef.current) return
+    startedRef.current = true
+    void run(initialFile)
+    // `run` closes over props that are stable for the life of this form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialFile])
 
   return (
     <>

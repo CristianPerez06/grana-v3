@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert as NativeAlert, Text, View } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
@@ -27,6 +27,11 @@ type Props = {
   onBusyChange: (busy: boolean) => void
   /** Called once per finished read; never when the person backs out of the picker. */
   onOutcome: (outcome: ScanOutcome) => void
+  /**
+   * Offer the camera/gallery chooser on its own as soon as this is true, once
+   * per mounted form — the tab bar's Foto, as if «Escanear ticket» was tapped.
+   */
+  autoStart?: boolean
 }
 
 /**
@@ -34,7 +39,14 @@ type Props = {
  * an outcome for the form. Nothing is kept: the picker's and the resizer's
  * files live in the OS cache, and the answer only reaches the form's fields.
  */
-export function ReceiptScanButton({ config, categories, accountCurrencies, onBusyChange, onOutcome }: Props) {
+export function ReceiptScanButton({
+  config,
+  categories,
+  accountCurrencies,
+  onBusyChange,
+  onOutcome,
+  autoStart = false,
+}: Props) {
   const t = useT()
   const [busy, setBusy] = useState(false)
 
@@ -78,6 +90,15 @@ export function ReceiptScanButton({ config, categories, accountCurrencies, onBus
       { text: t('transactions.receipt_scan.cancel'), style: 'cancel' },
     ])
   }
+
+  const autoStartedRef = useRef(false)
+  useEffect(() => {
+    if (!autoStart || autoStartedRef.current) return
+    autoStartedRef.current = true
+    choose()
+    // `choose` only reads the translator; firing once is the point.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart])
 
   if (busy) {
     return (

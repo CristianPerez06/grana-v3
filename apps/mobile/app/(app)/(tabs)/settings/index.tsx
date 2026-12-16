@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { LanguageSwitcher } from '../../../../components/settings/LanguageSwitcher'
@@ -9,10 +8,10 @@ import { ShowCentsToggle } from '../../../../components/settings/ShowCentsToggle
 import { usePreferences } from '../../../../lib/preferences-context'
 import { useLocale, useSetLocale, useT } from '../../../../lib/locale-context'
 import { locales, type Locale } from '../../../../lib/locale'
+import { TAB_BAR_CONTENT_PADDING } from '../../../../components/layout/TabBar'
 
 export default function SettingsScreen() {
   const router = useRouter()
-  const insets = useSafeAreaInsets()
   const t = useT()
   const { showCents, setShowCents } = usePreferences()
   const locale = useLocale()
@@ -47,7 +46,7 @@ export default function SettingsScreen() {
       />
       <ScrollView
         contentContainerClassName="px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_PADDING }}
       >
         <View className="flex-col gap-6">
         <SettingsSection title={t('settings.display.label')}>

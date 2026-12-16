@@ -16,6 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { QUICK_ADD_METRICS } from "@grana/ui-contracts";
 import { logoutAction } from "@/app/_actions/logout";
 import { setSidebarCollapsed as setSidebarCollapsedAction } from "@/app/_actions/preferences";
 import { GranaIsotype, GranaLogo } from "@/components/ui/grana-logo";
@@ -24,7 +25,7 @@ import { MovementDrawerLoader } from "@/app/(app)/activity/_components/movement-
 import { AppMenu } from "./app-menu";
 import { ProfileBlock } from "./profile-block";
 import { TabBar } from "./tab-bar";
-import { isActive, isChromeless } from "@/lib/nav";
+import { isActive, isLoadScreen } from "@/lib/nav";
 
 type NavItem = {
   href: string;
@@ -74,10 +75,10 @@ export const AppShell = ({
   const [, startTransition] = useTransition();
   const pathname = usePathname();
 
-  // Sections reached from the menu, and full-screen flows, render bare. The
-  // decision lives here rather than inside `TabBar` because the FAB and the
-  // content padding need the same answer — see `--tab-bar-inset` below.
-  const showTabBar = !isChromeless(pathname);
+  // The bar shows everywhere except on load screens (spec `web-app-shell`). The
+  // decision lives here rather than inside `TabBar` because the content padding
+  // needs the same answer — see `--tab-bar-inset` below.
+  const showTabBar = !isLoadScreen(pathname);
 
   const toggleCollapsed = () => {
     const next = !collapsed;
@@ -91,54 +92,57 @@ export const AppShell = ({
     <div
       className="flex h-full flex-1 flex-col overflow-hidden md:flex-row"
       // How much room the fixed tab bar takes at the bottom edge: its own
-      // height (52px button + 14px of top padding + 20px of labels) plus the
-      // safe-area allowance. Zero where the bar does not render, so chromeless
-      // sections do not carry dead space.
+      // height (14px of top padding + 47px of slot + 8px of slot padding), the
+      // 30px the «+» rises above it (`QUICK_ADD_METRICS.overhang`) and the
+      // safe-area allowance. Zero on load screens, where the bar does not
+      // render, so they carry no dead space.
       //
-      // Published as a variable because two things out of the bar's control
-      // need it: the content wrapper, so the last rows are not covered, and
-      // `Fab`, which is a `components/ui/` primitive with no business knowing
-      // about app navigation.
+      // Published as a variable so anything out of the bar's control that has
+      // to clear it — today the content wrapper below — reads one number.
       style={
         {
-          '--tab-bar-inset': showTabBar
-            ? 'calc(86px + max(14px, var(--safe-bottom)))'
+          "--tab-bar-inset": showTabBar
+            ? `calc(${69 + QUICK_ADD_METRICS.overhang}px + max(14px, var(--safe-bottom)))`
             : '0px',
         } as React.CSSProperties
       }
     >
-      <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} userName={userName} userEmail={userEmail} />
-      {/* `min-h-0 overflow-y-auto` (not gated to `md`) makes <main> the scroll
-          container on mobile too — otherwise the 100vh-locked shell leaves tall
-          content (e.g. an expanded card group) unreachable with no scrollbar. */}
-      <main className="min-h-0 flex-1 overflow-y-auto">
+      {/* The «+» in the tab bar needs the movement drawer, so the loader wraps
+          the whole shell, bar included. It renders its children either way:
+          while the catalogs load, `useMovementDrawer()` is null and the «+»
+          renders disabled. */}
         <MovementDrawerLoader>
-          {/* ⚠️ `px-4 py-5` is mirrored by `PageHeader`'s `-mx-4 -mt-5`, which
-              is how the navy band goes full-bleed below `md` from inside this
-              padded wrapper. The two have to move together: change these values
-              and the band stops reaching the viewport edges, silently.
+          <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} userName={userName} userEmail={userEmail} />
+          {/* `min-h-0 overflow-y-auto` (not gated to `md`) makes <main> the scroll
+              container on mobile too — otherwise the 100vh-locked shell leaves tall
+              content (e.g. an expanded card group) unreachable with no scrollbar. */}
+          <main className="min-h-0 flex-1 overflow-y-auto">
+            {/* ⚠️ `px-4 py-5` is mirrored by `PageHeader`'s `-mx-4 -mt-5`, which
+                is how the navy band goes full-bleed below `md` from inside this
+                padded wrapper. The two have to move together: change these values
+                and the band stops reaching the viewport edges, silently.
 
-              The bottom padding clears the fixed tab bar, which is out of flow
-              and would otherwise sit on top of the last rows of content. */}
-          <div className="mx-auto w-full max-w-5xl px-4 pt-5 pb-[calc(1.25rem+var(--tab-bar-inset,0px))] md:px-8 md:py-8">
-            {/* The materialization notice belongs to the SHELL, not to a route.
-                Generation runs on every screen now, so its failure — and a
-                rebuild that still owes occurrences — can happen while the user is
-                in Cuentas, Tarjetas or Ahorros. Rendering it only on Inicio and
-                Movimientos meant the error was invisible exactly where it had
-                just occurred. It renders nothing when there is nothing to say. */}
-            <MaterializationNotice className="mb-4" />
-            {children}
-          </div>
+                The bottom padding clears the fixed tab bar, which is out of flow
+                and would otherwise sit on top of the last rows of content. */}
+            <div className="mx-auto w-full max-w-5xl px-4 pt-5 pb-[calc(1.25rem+var(--tab-bar-inset,0px))] md:px-8 md:py-8">
+              {/* The materialization notice belongs to the SHELL, not to a route.
+                  Generation runs on every screen now, so its failure — and a
+                  rebuild that still owes occurrences — can happen while the user is
+                  in Cuentas, Tarjetas or Ahorros. Rendering it only on Inicio and
+                  Movimientos meant the error was invisible exactly where it had
+                  just occurred. It renders nothing when there is nothing to say. */}
+              <MaterializationNotice className="mb-4" />
+              {children}
+            </div>
+          </main>
+          {showTabBar && <TabBar onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />}
+          <AppMenu
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            userName={userName}
+            userEmail={userEmail}
+          />
         </MovementDrawerLoader>
-      </main>
-      {showTabBar && <TabBar onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />}
-      <AppMenu
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        userName={userName}
-        userEmail={userEmail}
-      />
     </div>
   );
 };

@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Drawer } from '@/components/ui/drawer'
-import { MovementDrawerContext } from '@/lib/transactions/movement-drawer-context'
+import {
+  MovementDrawerContext,
+  type OpenCreateOptions,
+} from '@/lib/transactions/movement-drawer-context'
 import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import type { Household } from '@grana/shared'
 import type { FrequentClassification } from '@grana/movement-form'
@@ -44,6 +47,7 @@ export function MovementDrawerProvider({
   const [preselectAccountId, setPreselectAccountId] = useState<string | undefined>(
     undefined,
   )
+  const [scanFile, setScanFile] = useState<File | undefined>(undefined)
   // Bump on each open so the form remounts to a clean create state.
   const [formInstance, setFormInstance] = useState(0)
 
@@ -51,8 +55,9 @@ export function MovementDrawerProvider({
   // routes all three here) asks before throwing the input away.
   const guard = useDiscardGuard(useCallback(() => setOpen(false), []))
 
-  const openCreate = useCallback((accountId?: string) => {
-    setPreselectAccountId(accountId)
+  const openCreate = useCallback((options?: OpenCreateOptions) => {
+    setPreselectAccountId(options?.accountId)
+    setScanFile(options?.scanFile)
     setFormInstance((n) => n + 1)
     setOpen(true)
   }, [])
@@ -95,6 +100,7 @@ export function MovementDrawerProvider({
           appStartDate={appStartDate}
           showFirstMovementGuidance={showFirstMovementGuidance}
           preselectAccountId={preselectAccountId}
+          initialScanFile={scanFile}
           onClose={guard.requestClose}
           onDirtyChange={guard.setDirty}
           onSuccess={() => setOpen(false)}

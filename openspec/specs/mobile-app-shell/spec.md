@@ -61,50 +61,6 @@ Una vez aterrizado en `(app)/dashboard`, la pantalla SHALL renderizar el dashboa
 - **WHEN** un desarrollador ejecuta `pnpm --filter mobile lint` en un checkout limpio
 - **THEN** ESLint no reporta ningún error ni warning que bloquee el build
 
-### Requirement: El tab bar diferencia visualmente la acción de menú de las pestañas de navegación
-
-`apps/mobile` SHALL renderizar el cuarto slot del tab bar (la acción de abrir el menú) con un treatment visual distinto a las pestañas de navegación primaria. La composición de slots del tab bar SHALL ser, en orden:
-
-1. **Inicio** (route `dashboard`) — pestaña habilitada.
-2. **Actividad** (route `activity`) — pestaña habilitada.
-3. **Hogar** (route `home`) — pestaña **habilitada**: navega al módulo Compartido (ver capability `shared`). La pantalla `home` NO SHALL renderizar un placeholder; el badge "Próximamente" NO SHALL mostrarse sobre este slot.
-4. **Botón de menú** — acción que abre el `AppMenu` (bottom sheet modal).
-
-Reglas:
-
-- Las pestañas habilitadas (slots 1, 2 y 3) SHALL renderizarse como hoy: ícono + label vertical, ocupando ancho equitativo dentro del tab bar.
-- El slot de menú (slot 4) SHALL renderizarse como un botón circular sin label, claramente identificable como una acción (no como un destino navegable). El botón SHALL usar el color `--positive` (emerald) como fondo y un ícono blanco en su interior.
-- El slot de menú SHALL mantenerse en la misma fila del tab bar (no ser un FAB flotante encima ni un botón en un header).
-- "Tarjetas" NO SHALL aparecer como slot del tab bar; sigue navegable desde el `AppMenu` y vía deep link.
-- El comportamiento funcional del botón de menú NO cambia: presionar abre el `AppMenu`.
-- Las subpantallas de Compartido (setup, saldar, configuración, cuenta corriente) se pushean chromeless desde el tab Hogar; sus segmentos de ruta SHALL registrarse en la detección de chromeless del tab bar (ver capability `shared`).
-
-Los nombres de archivo bajo `apps/mobile/app/(app)/` SHALL estar en inglés (`activity`, `cards.tsx`, etc.), alineados con la regla "código en inglés" definida en `project-conventions`. La etiqueta visible al usuario ("Actividad", "Tarjetas") se resuelve via `@grana/i18n-messages` y es independiente del nombre del archivo.
-
-#### Scenario: El tab bar contiene los 4 slots en el orden definido
-
-- **WHEN** un usuario abre la app y observa el tab bar inferior
-- **THEN** ve, de izquierda a derecha: Inicio, Actividad, Hogar, Botón de menú
-- **AND** no ve un slot llamado "Tarjetas"
-- **AND** el slot Hogar se ve habilitado (sin badge "Próximamente")
-
-#### Scenario: El cuarto slot se ve como botón, no como pestaña
-
-- **WHEN** un usuario observa el tab bar
-- **THEN** los primeros tres slots (Inicio, Actividad, Hogar) muestran ícono + label vertical en colores normales
-- **AND** el cuarto slot muestra un botón circular con fondo emerald y un ícono blanco, sin label
-
-#### Scenario: El tab Hogar navega al módulo Compartido
-
-- **WHEN** un usuario presiona el slot Hogar
-- **THEN** navega a la pantalla `home`, que renderiza el módulo Compartido (uno de sus tres estados)
-- **AND** no ve un placeholder de texto ni una pantalla vacía
-
-#### Scenario: El botón de menú abre el AppMenu
-
-- **WHEN** un usuario presiona el botón circular del cuarto slot
-- **THEN** el `AppMenu` bottom sheet aparece desde la parte inferior de la pantalla
-
 ### Requirement: El tab bar usa la paleta de marca leyendo desde tokens
 
 El tab bar SHALL aplicar la paleta de tokens definida en `@grana/ui-tokens`. En particular:
@@ -537,64 +493,6 @@ La ausencia de un paquete bajo `apps/mobile/node_modules/` SHALL entenderse como
 - **WHEN** Metro bundlea un módulo instalado en el `node_modules` de la raíz del repo
 - **THEN** lo resuelve sin `Unable to resolve module`, porque `metro.config.js` incluye esa ruta en `nodeModulesPaths` y la raíz en `watchFolders`
 
-### Requirement: El tab bar se muestra sólo en los tabs reales, y toda sección del Menú declara su propia salida
-
-La navegación de `apps/mobile` SHALL responder a una regla de dos mitades que se mueven juntas.
-
-**Mitad 1 — visibilidad del tab bar.** El tab bar SHALL renderizarse únicamente en las pantallas de los tres tabs reales (`dashboard`, `transactions`, `home`). Toda sección top-level alcanzable desde el botón de menú del tab bar (el `AppMenu`) SHALL estar registrada en `CHROMELESS_SECTIONS` de `apps/mobile/components/layout/TabBar.tsx`, de modo que la lista sea exactamente "las secciones que se abren desde el botón …". Al momento de este change son `accounts`, `cards` y `settings`. El chromeless alcanza a la sección completa, subrutas incluidas (`/settings/categories/**`, `/accounts/[id]`, `/cards/new`, …): ninguna de ellas es un tab, así que el tab bar sólo podría mostrarse detached, sin slot resaltado.
-
-**Mitad 2 — salida visible.** Toda sección listada en `CHROMELESS_SECTIONS` SHALL declarar un `backLink` al dashboard en su **pantalla raíz**, con `href` fijo `'/(app)/dashboard'` y label `t('nav.dashboard')` (ver capability `page-header` para el estilo canónico y el requisito de primer paint). Sin esta mitad, ocultar el tab bar deja a la pantalla sin ninguna navegación visible: sólo quedan las salidas de sistema (botón físico Atrás en Android, gesto de swipe en iOS), que no son affordances en pantalla.
-
-Agregar una sección al `AppMenu` SHALL implicar las dos mitades a la vez. Cumplir una sola es un defecto: sin la mitad 1 el tab bar aparece detached; sin la mitad 2 la pantalla queda sin salida.
-
-Las rutas hijas de una sección chromeless SHALL seguir declarando su propio back-link al parent inmediato, no al dashboard.
-
-`CHROMELESS_SECTIONS` (secciones enteras alcanzables desde el Menú) y `CHROMELESS_SCREENS` (pantallas pusheadas dentro del stack de un tab, como `['transactions', 'new']` o las subpantallas de Compartido) son dos listas con reglas distintas y SHALL mantenerse separadas. En particular, la entrada `['home', 'settings']` de `CHROMELESS_SCREENS` es la pantalla de **configuración del Hogar** pusheada sobre el tab Hogar, y NO tiene relación con la sección `settings`; agregar `settings` a `CHROMELESS_SECTIONS` no la reemplaza ni la vuelve redundante.
-
-#### Scenario: Cada sección del Menú se abre sin tab bar y con back-link
-
-- **WHEN** un usuario abre el `AppMenu` desde el botón … del tab bar y navega a Cuentas, Tarjetas o Configuración
-- **THEN** la pantalla se renderiza sin tab bar
-- **AND** el header muestra el back-link `← Inicio` (`← Home` en `en`) arriba del título
-- **AND** presionarlo navega al dashboard
-
-#### Scenario: Los tabs reales conservan el tab bar y no muestran back-link
-
-- **WHEN** un usuario está en `dashboard`, `transactions` o `home`
-- **THEN** el tab bar se muestra con el slot correspondiente resaltado
-- **AND** el header de esas pantallas NO declara `backLink`
-
-#### Scenario: Las rutas hijas de una sección chromeless mantienen su propio back-link
-
-- **WHEN** un usuario navega a `/cards/new`, `/cards/[id]`, `/accounts/[id]` o `/settings/categories/**`
-- **THEN** la pantalla sigue sin tab bar
-- **AND** su header muestra el back-link al parent inmediato (no al dashboard)
-- **AND** no se apilan dos headers
-
-#### Scenario: Una sección nueva del Menú cumple las dos mitades
-
-- **WHEN** se agrega al `AppMenu` una entrada que navega a una sección top-level nueva
-- **THEN** el segmento de esa sección SHALL sumarse a `CHROMELESS_SECTIONS`
-- **AND** su pantalla raíz SHALL declarar `backLink={{ href: '/(app)/dashboard', label: t('nav.dashboard') }}`
-
-#### Scenario: La configuración del Hogar sigue siendo una pantalla pusheada del tab Hogar
-
-- **WHEN** un usuario entra a la configuración del Hogar desde el tab Hogar
-- **THEN** la pantalla sigue renderizándose chromeless por la entrada `['home', 'settings']` de `CHROMELESS_SCREENS`
-- **AND** su back-link sigue apuntando al Hogar, no al dashboard
-
-### Requirement: Las secciones chromeless compensan el safe-area inferior en su contenido scrolleable
-
-En una sección chromeless no hay tab bar, y con él desaparece el único elemento que pintaba el safe-area inferior (el tab bar aplica `paddingBottom: Math.max(14, insets.bottom)`). El contenedor scrolleable raíz de cada sección de `CHROMELESS_SECTIONS` SHALL agregar un padding inferior de al menos `insets.bottom` a su `contentContainer`, de modo que la última fila del contenido quede alcanzable y no tapada por el home indicator de iOS ni por la barra de gestos de Android.
-
-Las pantallas de formulario pusheadas ya cumplen esta regla vía el `contentClassName` por defecto de `FormScreen` (`pb-28`) y NO requieren cambios.
-
-#### Scenario: La última fila de una sección chromeless queda por encima del home indicator
-
-- **WHEN** un usuario scrollea hasta el final de Cuentas, Tarjetas o Configuración en un dispositivo con safe-area inferior mayor a cero
-- **THEN** la última fila del contenido se ve completa por encima del home indicator / barra de gestos
-- **AND** el espacio libre bajo esa fila es al menos `insets.bottom`
-
 ### Requirement: Cada pantalla nativa se presenta según lo que la persona hace en ella
 
 En `apps/mobile`, la forma en que una pantalla entra y sale SHALL depender de lo que la persona hace en ella, con tres casos:
@@ -692,3 +590,95 @@ La web no adopta esta regla. Allí el formulario de movimientos es un `Drawer` l
 
 - **WHEN** una persona enfoca el último campo de cualquiera de las diez pantallas, en iOS o en Android
 - **THEN** el campo enfocado y el botón de guardar quedan visibles por encima del teclado
+
+### Requirement: Las pantallas sin tab bar compensan el safe-area inferior en su contenido scrolleable
+
+En una pantalla sin tab bar —las pantallas de carga dentro de un tab, ver «El tab bar se ve en toda la app, salvo en las pantallas de carga»— desaparece el único elemento que pintaba el safe-area inferior (el tab bar aplica `paddingBottom: Math.max(14, insets.bottom)`). El contenedor scrolleable raíz de cada una de esas pantallas SHALL agregar un padding inferior de al menos `insets.bottom` a su `contentContainer`, de modo que la última fila del contenido quede alcanzable y no tapada por el home indicator de iOS ni por la barra de gestos de Android.
+
+Las pantallas de formulario que usan `FormScreen` ya cumplen esta regla vía su `contentClassName` por defecto (`pb-28`) y NO requieren cambios.
+
+#### Scenario: La última fila de una pantalla sin tab bar queda por encima del home indicator
+
+- **WHEN** un usuario scrollea hasta el final del pago de un resumen o de saldar una deuda en un dispositivo con safe-area inferior mayor a cero
+- **THEN** la última fila del contenido se ve completa por encima del home indicator / barra de gestos
+- **AND** el espacio libre bajo esa fila es al menos `insets.bottom`
+
+### Requirement: El tab bar tiene cinco posiciones, con el «+» al centro y Menú como pestaña
+
+`apps/mobile` SHALL renderizar el tab bar con cinco posiciones, en este orden:
+
+1. **Inicio** (route `dashboard`) — pestaña habilitada.
+2. **Actividad** (route `activity`) — pestaña habilitada.
+3. **«+»** — la acción de registrar un movimiento (lo que pasa al tocarla lo fija la spec `movement-form`). No es un destino navegable.
+4. **Hogar** (route `home`) — pestaña **habilitada**: navega al módulo Compartido (ver capability `shared`). La pantalla `home` NO SHALL renderizar un placeholder; el badge "Próximamente" NO SHALL mostrarse sobre este slot.
+5. **Menú** — acción que abre el `AppMenu` (bottom sheet modal).
+
+Reglas:
+
+- Las pestañas Inicio, Actividad y Hogar SHALL renderizarse como hoy: ícono + label vertical, ocupando ancho equitativo dentro del tab bar.
+- **Menú** SHALL renderizarse con el mismo aspecto que las pestañas —ícono de hamburguesa y la etiqueta «Menú», en los colores de una pestaña—, NO como un botón circular verde. Presionarlo abre el `AppMenu`; mientras el `AppMenu` está abierto, y en las secciones que se abren desde él, Menú SHALL marcarse como activo y ninguna otra pestaña.
+- El **«+»** SHALL ser el **único elemento verde** del tab bar en reposo, aparte del color de la pestaña activa: un círculo con fondo `--positive` e ícono blanco, **más grande** que los íconos de las pestañas, **elevado** de modo que su centro cae sobre el borde superior del tab bar (sobresale la mitad), rodeado por un borde del color del tab bar que lo despega del contenido, y con la etiqueta «Nuevo» debajo, alineada con las de las otras cuatro posiciones. SHALL tener la misma forma, tamaño y posición que el «+» de web-mobile (spec `web-app-shell`).
+- Todas las posiciones SHALL mantenerse en la misma fila del tab bar: ninguna es un botón flotante sobre el contenido ni un botón en un header.
+- "Tarjetas" NO SHALL aparecer como slot del tab bar; sigue navegable desde el `AppMenu` y vía deep link.
+- Las subpantallas de Compartido se pushean desde el tab Hogar (ver capability `shared`); cuáles muestran el tab bar lo fija el requirement de visibilidad del tab bar.
+
+Los nombres de archivo bajo `apps/mobile/app/(app)/` SHALL estar en inglés (`activity`, `cards.tsx`, etc.), alineados con la regla "código en inglés" definida en `project-conventions`. La etiqueta visible al usuario ("Actividad", "Tarjetas") se resuelve via `@grana/i18n-messages` y es independiente del nombre del archivo.
+
+#### Scenario: El tab bar contiene las 5 posiciones en el orden definido
+
+- **WHEN** un usuario abre la app y observa el tab bar inferior
+- **THEN** ve, de izquierda a derecha: Inicio, Actividad, «+», Hogar, Menú
+- **AND** no ve un slot llamado "Tarjetas"
+- **AND** el slot Hogar se ve habilitado (sin badge "Próximamente")
+
+#### Scenario: Menú se ve como pestaña y el «+» es lo único verde
+
+- **WHEN** un usuario observa el tab bar en el dashboard
+- **THEN** Inicio, Actividad, Hogar y Menú muestran ícono + label vertical; Menú con ícono de hamburguesa y sin fondo verde
+- **AND** el «+» está al centro, más grande, sobresaliendo la mitad por encima del borde del tab bar, con fondo verde, ícono blanco y la etiqueta «Nuevo»
+
+#### Scenario: El tab Hogar navega al módulo Compartido
+
+- **WHEN** un usuario presiona el slot Hogar
+- **THEN** navega a la pantalla `home`, que renderiza el módulo Compartido (uno de sus tres estados)
+- **AND** no ve un placeholder de texto ni una pantalla vacía
+
+#### Scenario: Menú abre el AppMenu
+
+- **WHEN** un usuario presiona Menú
+- **THEN** el `AppMenu` bottom sheet aparece desde la parte inferior de la pantalla
+- **AND** mientras está abierto, Menú se muestra activo y ninguna otra pestaña
+
+### Requirement: El tab bar se ve en toda la app, salvo en las pantallas de carga
+
+El tab bar SHALL renderizarse en **todas las pantallas de la capa de tabs**: los tres tabs, las secciones que se abren desde el `AppMenu` (`accounts`, `cards`, `savings`, `settings`) con todas sus pantallas internas, y las pantallas pusheadas dentro de un tab (por ejemplo la configuración del Hogar y la cuenta corriente).
+
+La única excepción son las **pantallas de carga**: pantallas cuyo propósito es completar un formulario y confirmarlo. Las de alta y edición viven en `(forms)`, presentadas por encima de toda la capa de tabs, así que el tab bar nunca queda debajo de ellas. Las que viven dentro del stack de un tab —hoy el pago de un resumen (`cards/[id]/periods/[periodId]/pay`), las monedas de una cuenta (`accounts/[id]/currency`), el cambio de contraseña (`settings/password`) y saldar una deuda del hogar (`home/settle`)— SHALL renderizarse sin tab bar. Una pantalla de carga nueva dentro de un tab SHALL sumarse a esa excepción; cualquier otra pantalla nueva muestra el tab bar sin hacer nada.
+
+En una sección que se abre desde el `AppMenu`, la pestaña marcada SHALL ser **Menú**. La pantalla raíz de cada una de esas secciones SHALL seguir declarando su `backLink` al dashboard (`href: '/(app)/dashboard'`, label `t('nav.dashboard')`), y sus rutas hijas su back-link al parent inmediato.
+
+El contenido scrolleable de toda pantalla que muestra el tab bar SHALL dejar espacio al final para que el tab bar —y el «+» que sobresale— no tape la última fila.
+
+#### Scenario: Cada sección del Menú se abre con el tab bar y Menú marcado
+
+- **WHEN** un usuario abre el `AppMenu` y navega a Cuentas, Tarjetas, Ahorro o Configuración
+- **THEN** la pantalla se renderiza con el tab bar y Menú marcado como activo
+- **AND** el header sigue mostrando el back-link `← Inicio` (`← Home` en `en`) arriba del título
+
+#### Scenario: Los detalles de cuenta y de tarjeta muestran el tab bar
+
+- **WHEN** un usuario navega a `/accounts/[id]`, `/cards/[id]` o los resúmenes de una tarjeta
+- **THEN** la pantalla se renderiza con el tab bar y Menú marcado
+- **AND** su header muestra el back-link al parent inmediato
+- **AND** al scrollear hasta el final, la última fila no queda tapada por el tab bar
+
+#### Scenario: Una pantalla de carga dentro de un tab esconde el tab bar
+
+- **WHEN** un usuario abre el pago de un resumen, las monedas de una cuenta, el cambio de contraseña o saldar una deuda del hogar
+- **THEN** la pantalla se renderiza sin tab bar
+
+#### Scenario: Las pantallas internas del Hogar muestran el tab bar
+
+- **WHEN** un usuario entra a la configuración del Hogar o a la cuenta corriente desde el tab Hogar
+- **THEN** la pantalla se renderiza con el tab bar y Hogar marcado
+- **AND** su back-link sigue apuntando al Hogar

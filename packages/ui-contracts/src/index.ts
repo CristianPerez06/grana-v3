@@ -56,7 +56,7 @@ export type ButtonVariant =
  * como una sola línea y no como dos tamaños peleando. `xs` sigue siendo la
  * acción chica normal.
  */
-export type ButtonSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'fab'
+export type ButtonSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'icon'
 
 export type ButtonProps = {
   variant?: ButtonVariant
@@ -681,4 +681,52 @@ export type MonthSheetProps = {
   onSelect: (month: MonthSheetSelection) => void
   /** Scrim, gesture or Escape. MUST NOT change the selection. */
   onDismiss: () => void
+}
+
+// ── QuickAddFan (the tab bar's central «+» and its fan) ─────────────────────
+
+// Below `md` on web and in the native app, registering a movement starts from
+// the «+» in the middle of the bottom bar, which opens a fan of three buttons.
+// Each platform draws it with its own primitives; the props and the geometry
+// live here so a size or an angle cannot drift between the two by accident.
+
+export type QuickAddFanProps<TPhoto = void> = {
+  /** Escribir: opens the usual movement form. */
+  onWrite: () => void
+  /**
+   * Foto: opens the form on Gasto with the receipt scan launched. Web passes
+   * `File` as `TPhoto` and receives the image the browser picker returned (the
+   * picker has to open inside the same tap, or iOS Safari refuses it); native
+   * keeps `void` and lets the form launch its own camera/gallery chooser.
+   */
+  onPhoto: (photo: TPhoto) => void
+  /** False when the receipt-scan service is not configured: Foto renders off. */
+  photoEnabled: boolean
+  /** The «+» itself renders disabled (web, while the form cannot open yet). */
+  disabled?: boolean
+}
+
+/** Sizes in px and angles in degrees. Colors come from the tokens. */
+export const QUICK_ADD_METRICS = {
+  /** Diameter of the «+». */
+  plusSize: 60,
+  /** Ring in the bar's color around the «+». */
+  plusRing: 5,
+  /** How far the «+» rises above the bar's top edge: half of it. */
+  overhang: 30,
+  /** Diameter of each fan button. */
+  fanButton: 52,
+  /** Distance from the «+»'s center to each fan button's center. */
+  fanRadius: 108,
+  /** Dictar · Escribir · Foto, left to right. */
+  fanAngles: [145, 90, 35] as const,
+} as const
+
+/** Offset of a fan button's center from the «+»'s center (y grows downward). */
+export function quickAddFanOffset(angleDeg: number): { x: number; y: number } {
+  const rad = (angleDeg * Math.PI) / 180
+  return {
+    x: Math.round(Math.cos(rad) * QUICK_ADD_METRICS.fanRadius),
+    y: -Math.round(Math.sin(rad) * QUICK_ADD_METRICS.fanRadius),
+  }
 }

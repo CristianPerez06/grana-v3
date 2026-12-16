@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { moduleHasSavings } from '@grana/savings'
 import type { Purpose } from '@grana/savings'
@@ -14,6 +13,7 @@ import type { SavingsDrawerInitialView } from '../../../components/savings/Savin
 import { useSavingsDetail } from '../../../lib/savings/queries'
 import { useT } from '../../../lib/locale-context'
 import { colors } from '../../../lib/colors'
+import { TAB_BAR_CONTENT_PADDING } from '../../../components/layout/TabBar'
 
 type Currency = 'ARS' | 'USD'
 
@@ -61,7 +61,6 @@ const ALLOCATE_ARS = {
  */
 export default function SavingsScreen() {
   const t = useT()
-  const insets = useSafeAreaInsets()
   const queryClient = useQueryClient()
 
   const today = getTodayAR()
@@ -99,7 +98,7 @@ export default function SavingsScreen() {
 
       <ScrollView
         contentContainerClassName="px-4 pt-5 gap-3"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_PADDING }}
         refreshControl={
           <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={colors.navy} />
         }

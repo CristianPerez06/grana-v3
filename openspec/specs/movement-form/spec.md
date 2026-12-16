@@ -5,66 +5,14 @@ Define el alta y la edición de un movimiento en web y nativo: el formulario ún
 
 ## Requirements
 
-### Requirement: El usuario tiene un acceso rápido flotante para registrar un movimiento
-
-En **web**, el sistema SHALL ofrecer un **acceso rápido flotante** (FAB) para registrar un movimiento, **visible solo en viewport `<md` (mobile-web, el mismo corte en el que el shell web pasa a la barra de pestañas y el dashboard esconde su botón "Nuevo movimiento")** en el listado global de Actividad, en el dashboard, en el **detalle de una cuenta** y en el **detalle de una tarjeta de crédito activa con historial**, de modo que el usuario pueda iniciar un alta sin scrollear de vuelta al header. El FAB SHALL **abrir el drawer de creación de movimiento** (mismo provider que el resto de entry points), sin navegación. En mobile-web el FAB **reemplaza** al botón "Nuevo movimiento" del header del dashboard (el botón no se renderiza en ese viewport, ver spec de `dashboard`); el FAB es el único acceso primario para registrar desde esas pantallas. En el detalle de una cuenta el FAB SHALL abrir el drawer con **esa cuenta preseleccionada**, y reemplaza en mobile-web al CTA «+ Agregar» de la fila del título, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de cuenta, que abre el formulario con la cuenta preseleccionada (`presetAccount`). En el detalle de una tarjeta el FAB SHALL abrir el alta con **esa tarjeta preseleccionada** y reemplaza en mobile-web al botón «Registrar consumo» del header, que en ese viewport no se renderiza; la app nativa SHALL ofrecer el mismo FAB en su detalle de tarjeta (`presetAccount` con la tarjeta). En el detalle de una tarjeta sin historial o archivada el FAB NO SHALL renderizarse (ver spec `cards`). En desktop-web (viewport `≥md`) el FAB NO SHALL renderizarse: el acceso primario lo cumple el botón "Nuevo movimiento" del header del dashboard y los accesos propios de la pantalla `/activity`.
-
-El FAB web SHALL ser un cuadrado de 64×64 px con esquinas ligeramente redondeadas (`rounded-2xl`, ≈16 px), fondo verde semántico (`bg-success` / `text-success-foreground`, mapeado al token `--success` = emerald), anclado en `bottom-10 right-10` (40 px de cada borde) con `z-index` por encima del contenido scrolleable. El label accesible SHALL leerse del catálogo i18n (`transactions.actions.register_movement`), nunca hardcodeado.
-
-Las pantallas que renderizan el FAB en mobile-web SHALL reservar padding inferior suficiente para que el FAB no tape la última fila de contenido al scrollear hasta el final (`pb-24 md:pb-0` o equivalente).
-
-Mientras el `MovementDrawerProvider` no esté disponible (las queries `accounts/categories/household` aún cargando o falladas), el FAB SHALL renderizarse en estado **disabled** (sin handler de click) usando el estado disabled estándar del componente `@/components/ui/button`, no SHALL navegar a ninguna ruta de fallback, y SHALL pasar a habilitado cuando el provider resuelve. El visual del estado disabled lo define el design system del `Button` (no se especifica una opacity literal a nivel spec).
-
-#### Scenario: FAB visible en Actividad y dashboard (mobile-web)
-
-- **WHEN** el usuario autenticado abre `/activity` o `/dashboard` en viewport `<md`
-- **THEN** ve un FAB cuadrado verde anclado en la esquina inferior derecha, visible aunque haya scrolleado la pantalla
-- **AND** al activarlo se abre el drawer de creación de movimiento sobre la pantalla actual, sin navegación
-
-#### Scenario: FAB no visible en desktop-web
-
-- **WHEN** el usuario abre `/activity` o `/dashboard` en viewport `≥md`
-- **THEN** el FAB NO se renderiza
-- **AND** el acceso primario para registrar lo cumple el botón "Nuevo movimiento" del header del dashboard (en `/dashboard`) y los accesos propios de la pantalla en `/activity`
-
-#### Scenario: El FAB no aparece en otras pantallas web
-
-- **WHEN** el usuario está en una pantalla web que no es Actividad, el dashboard, el detalle de una cuenta ni el detalle de una tarjeta activa con historial (cualquier viewport)
-- **THEN** el FAB no se muestra (los accesos de esa pantalla son los suyos propios)
-
-#### Scenario: El contenido scrolleable reserva padding inferior para el FAB en mobile-web
-
-- **WHEN** el usuario en viewport `<md` scrollea hasta el final del contenido de `/dashboard` o `/activity`
-- **THEN** la última fila de contenido NO queda tapada por el FAB
-- **AND** el padding inferior solo se aplica en mobile-web (en desktop el FAB no existe y el padding NO SHALL inflar la página innecesariamente)
-
-#### Scenario: El FAB está disabled mientras el provider del drawer no está listo
-
-- **WHEN** el usuario abre `/activity` o `/dashboard` en viewport `<md` durante el primer paint y `useMovementDrawer()` aún devuelve `null` porque las queries `accounts/categories/household` no resolvieron
-- **THEN** el FAB se renderiza con el estado disabled estándar del componente `Button` (sin handler activo, visual atenuado por el design system)
-- **AND** un tap sobre el FAB NO produce navegación ni abre el drawer
-- **AND** cuando las queries resuelven y `useMovementDrawer()` retorna el opener, el FAB pasa a su rendering normal
-
-#### Scenario: El FAB del detalle de cuenta preselecciona la cuenta
-
-- **WHEN** el usuario, en el celular (web o app), toca el «+» flotante en el detalle de la cuenta Santander
-- **THEN** se abre el formulario de alta con Santander ya elegida como cuenta
-- **AND** en desktop-web el mismo alta se ofrece con el botón «+ Agregar» al final de la fila del título, y el FAB no se renderiza
-
-#### Scenario: El FAB del detalle de tarjeta preselecciona la tarjeta
-
-- **WHEN** el usuario, en el celular (web o app), toca el «+» flotante en el detalle de la tarjeta "Visa Comafi"
-- **THEN** se abre el formulario de alta con "Visa Comafi" ya elegida
-- **AND** en desktop-web el mismo alta se ofrece con el botón «Registrar consumo» del header, y el FAB no se renderiza
-
 ### Requirement: El usuario puede registrar un movimiento desde el módulo global
 
-El módulo global de Actividad (`/activity`) SHALL ofrecer el **punto de entrada único** para registrar un nuevo movimiento, de modo que el usuario no esté obligado a entrar primero a una cuenta para cargar un ingreso, gasto, transferencia, ajuste o cambio. El alta SHALL ocurrir **dentro del drawer de creación**, abierto vía `useMovementDrawer().openCreate(preselectedAccountId?)` desde cualquier entry point. **No existe una URL navegable para el alta** (no hay `/activity/new` ni equivalente). La cuenta puede venir **pre-seleccionada** vía el argumento `preselectedAccountId` cuando el alta se lanza desde el detalle de una cuenta o de una tarjeta.
+El módulo global de Actividad (`/activity`) SHALL ofrecer el **punto de entrada único** para registrar un nuevo movimiento, de modo que el usuario no esté obligado a entrar primero a una cuenta para cargar un ingreso, gasto, transferencia, ajuste o cambio. El alta SHALL ocurrir **dentro del drawer de creación**, abierto vía `useMovementDrawer().openCreate({ accountId?, scanFile? })` desde cualquier entry point. **No existe una URL navegable para el alta** (no hay `/activity/new` ni equivalente). La cuenta puede venir **pre-seleccionada** vía `accountId` cuando el alta se lanza desde un botón propio del detalle de una cuenta o de una tarjeta; el «+» de la barra inferior nunca la pasa.
 
 #### Scenario: Punto de entrada visible en el módulo global
 
 - **WHEN** el usuario autenticado abre `/activity`
-- **THEN** ve una acción para registrar un nuevo movimiento (botón "Registrar movimiento" del header en desktop-web, FAB en mobile-web)
+- **THEN** ve una acción para registrar un nuevo movimiento (botón "Registrar movimiento" del header en desktop-web, el «+» de la barra inferior en mobile-web)
 - **AND** al activarla se abre el drawer de creación sobre `/activity` sin navegación
 
 #### Scenario: La cuenta se elige dentro del formulario, después del tipo
@@ -76,8 +24,8 @@ El módulo global de Actividad (`/activity`) SHALL ofrecer el **punto de entrada
 
 #### Scenario: Alta con cuenta pre-seleccionada
 
-- **WHEN** el usuario activa un entry point desde el detalle de una cuenta o de una tarjeta
-- **THEN** el call-site invoca `openCreate(<accountId>)` y el drawer se abre con el selector arrancando en esa cuenta
+- **WHEN** el usuario activa un botón propio del detalle de una cuenta o de una tarjeta («+ Agregar transacción», «Registrar consumo»)
+- **THEN** el call-site invoca `openCreate({ accountId })` y el drawer se abre con el selector arrancando en esa cuenta
 - **AND** si es una tarjeta de crédito, el formulario arranca en el tipo Gasto
 
 #### Scenario: Al guardar se cierra el drawer y se refresca la ruta
@@ -275,34 +223,9 @@ Este aviso SHALL ser mutuamente excluyente con la sugerencia por historial: el c
 
 ---
 
-### Requirement: La app nativa expone un FAB para registrar un movimiento
-
-En la app nativa, las pantallas `dashboard` y `transactions` SHALL renderizar un FAB equivalente al de mobile-web para iniciar el alta de un movimiento. El FAB nativo SHALL ser un cuadrado de 80×80 px con esquinas ligeramente redondeadas (`rounded-2xl`), fondo `bg-emerald` (token emerald del mirror de tokens, no hex hardcodeado), ícono `Plus` blanco, anclado en `bottom-10 right-10` por encima del tab bar (no debajo). El label accesible SHALL leerse del catálogo i18n (`transactions.actions.register_movement`).
-
-Con la pantalla `/activity/new` mobile ya existente, el FAB nativo SHALL estar **habilitado**: SHALL renderizarse sin `opacity-50` y sin `accessibilityState.disabled`, y un tap SHALL ejecutar `router.push('/activity/new')` navegando a la pantalla de alta. El destino `/activity/new` SHALL seguir declarado en el componente.
-
-La pantalla `dashboard` SHALL reservar padding inferior en su `ScrollView` (`pb-28` o equivalente) para que el FAB nativo no tape la última sección al scrollear. La pantalla `transactions` SHALL aplicar la misma reserva en su contenido scrolleable.
-
-#### Scenario: FAB visible en dashboard y transactions (mobile native)
-
-- **WHEN** el usuario autenticado abre la pestaña `Dashboard` o `Actividad` en la app nativa
-- **THEN** ve un FAB cuadrado verde de 80 px anclado en la esquina inferior derecha, por encima del tab bar
-- **AND** el FAB respeta el safe-area del dispositivo (el tab bar es quien maneja el inset bottom)
-
-#### Scenario: El FAB nativo navega a `/activity/new`
-
-- **WHEN** el usuario tapea el FAB en la app nativa
-- **THEN** el FAB se renderiza habilitado (sin `opacity-50` ni `accessibilityState.disabled`)
-- **AND** el tap ejecuta `router.push('/activity/new')` y abre la pantalla de alta
-
-#### Scenario: El label del FAB nativo es traducible
-
-- **WHEN** un desarrollador inspecciona el FAB en la app nativa
-- **THEN** el `accessibilityLabel` se obtiene del catálogo i18n (`transactions.actions.register_movement`), sin string hardcodeado
-
 ### Requirement: El alta y edición de movimientos se presenta como drawer lateral en desktop
 
-El sistema SHALL presentar el formulario de **alta y edición** de movimientos en un drawer lateral derecho que se desliza sobre el contenido actual, sin perder el contexto. El drawer SHALL abrirse en modo **creación** desde todos los entry points del producto (FAB mobile-web, `RegisterMovementButton` del header de `/activity`, botón "Nuevo movimiento" del header del dashboard en desktop-web, CTA "+ Agregar transacción" del detalle de cuenta, CTA equivalente del detalle de tarjeta y del header de tarjeta, empty state del listado global). El modo edición NO SHALL abrirse desde la fila del listado: el click en una fila navega a la página de **detalle** del movimiento (donde viven reintegros/cuotas), y es el botón "Editar" de ese detalle el que abre el drawer en modo edición. La ruta `/activity/[txId]/edit` SHALL seguir resolviendo y renderizando el mismo formulario para deep-link y clientes sin JS. **No existe equivalente para el alta** — el alta solo vive en el drawer.
+El sistema SHALL presentar el formulario de **alta y edición** de movimientos en un drawer lateral derecho que se desliza sobre el contenido actual, sin perder el contexto. El drawer SHALL abrirse en modo **creación** desde todos los entry points del producto (el «+» de la barra inferior en mobile-web, `RegisterMovementButton` del header de `/activity`, botón "Nuevo movimiento" del header del dashboard en desktop-web, CTA "+ Agregar transacción" del detalle de cuenta, CTA equivalente del detalle de tarjeta y del header de tarjeta, empty state del listado global). El modo edición NO SHALL abrirse desde la fila del listado: el click en una fila navega a la página de **detalle** del movimiento (donde viven reintegros/cuotas), y es el botón "Editar" de ese detalle el que abre el drawer en modo edición. La ruta `/activity/[txId]/edit` SHALL seguir resolviendo y renderizando el mismo formulario para deep-link y clientes sin JS. **No existe equivalente para el alta** — el alta solo vive en el drawer.
 
 El drawer SHALL tener header fijo, body scrolleable y footer fijo. Al abrir en modo creación, el campo de monto SHALL recibir el foco automáticamente una vez completada la animación de entrada.
 
@@ -310,7 +233,7 @@ La lógica del formulario (estado, validaciones, mutators) SHALL ser la misma pa
 
 #### Scenario: Abrir el drawer de alta desde el listado
 
-- **WHEN** el usuario, en `/activity`, activa el FAB de alta o el botón "Registrar movimiento"
+- **WHEN** el usuario, en `/activity`, elige Escribir en el «+» de la barra inferior o activa el botón "Registrar movimiento"
 - **THEN** el drawer entra desde la derecha sobre el listado
 - **AND** el listado permanece visible detrás del scrim
 - **AND** el campo de monto toma el foco al terminar la animación
@@ -582,7 +505,7 @@ Al guardar con éxito, `onSuccess` SHALL navegar de vuelta al feed y `onMutation
 
 #### Scenario: Registrar un gasto simple desde mobile
 
-- **WHEN** el usuario tapea el FAB, elige la tab "Gasto", una cuenta cash/bank, un monto, una categoría y guarda
+- **WHEN** el usuario toca el «+» de la barra inferior y elige Escribir, elige la tab "Gasto", una cuenta cash/bank, un monto, una categoría y guarda
 - **THEN** la pantalla invoca `form.onSubmit`, que dispara el mutator `createExpense` nativo (validate + auth + la thin mutation compartida)
 - **AND** al éxito navega de vuelta al feed y el gasto aparece en el mes correspondiente sin recarga manual
 
@@ -1007,3 +930,97 @@ La paridad se evalúa por **rol y estructura** de los elementos (qué es el hero
 
 - **WHEN** el formulario de alta se renderiza en viewport de escritorio
 - **THEN** conserva su maqueta de escritorio y no adopta la presentación mobile
+
+### Requirement: El alta rápida vive en el «+» central de la barra inferior y abre un abanico
+
+En el celular —web bajo `md` y app nativa, con la misma forma en las dos— el acceso rápido para registrar un movimiento SHALL ser el **«+» central de la barra inferior** (su lugar y su aspecto en la barra los fijan las specs `web-app-shell` y `mobile-app-shell`). NO SHALL existir ningún botón flotante para registrar un movimiento en ninguna pantalla.
+
+Tocar el «+» SHALL abrir un **abanico** y no el formulario directamente:
+
+- Un velo oscuro SHALL cubrir toda la pantalla, barra inferior incluida; solo el «+» y el abanico quedan por encima.
+- El «+» SHALL girar y quedar como «×», y su etiqueta SHALL ocultarse mientras el abanico está abierto.
+- Tres botones redondos SHALL aparecer en arco por encima del «+», cada uno con su nombre debajo, en este orden de izquierda a derecha: **Dictar** (ícono de micrófono), **Escribir** (ícono de lápiz, arriba al centro) y **Foto** (ícono de cámara).
+- Tocar el velo, la «×» o —en web— la tecla Escape SHALL cerrar el abanico sin hacer nada más.
+- Con `prefers-reduced-motion` (web) o la reducción de movimiento del sistema (nativo) el abanico SHALL aparecer y desaparecer sin animación.
+
+Lo que hace cada botón:
+
+- **Escribir** SHALL cerrar el abanico y abrir el alta de movimiento de siempre: en web el drawer de creación (`openCreate`), en nativo la pantalla `/activity/new`.
+- **Dictar** SHALL verse **apagado** (atenuado, sin sombra) y NO SHALL hacer nada al tocarlo. NO SHALL llevar ningún texto que anuncie que llega después. SHALL exponerse como deshabilitado a los lectores de pantalla.
+- **Foto** SHALL abrir el alta en la pestaña **Gasto** con el escaneo de ticket ya lanzado (spec `receipt-scan`): en nativo, el alta se abre y ofrece de inmediato elegir entre cámara y galería; en web, el selector de imágenes del navegador se abre con el mismo toque y, al elegir una imagen, el alta se abre en Gasto leyendo esa imagen. Si la persona cierra el selector sin elegir, NO SHALL abrirse nada. Cuando el servicio de lectura no está configurado, **Foto** SHALL verse apagado como **Dictar**.
+
+En web, mientras el drawer de alta todavía no puede abrirse (los catálogos de cuentas, categorías y hogar no cargaron), el «+» SHALL renderizarse **deshabilitado**, no ausente, y pasar a habilitado cuando cargan. En nativo el «+» SHALL estar siempre habilitado: la pantalla de alta muestra su chrome mientras carga. Las etiquetas accesibles del «+» («Registrar movimiento» cerrado, «Cerrar» abierto) y los nombres de los tres botones SHALL leerse del catálogo i18n.
+
+#### Scenario: Tocar el «+» abre el abanico, no el formulario
+
+- **WHEN** la persona toca el «+» de la barra en el dashboard, en el celular (web o app)
+- **THEN** la pantalla se oscurece, barra incluida, y el «+» queda como «×»
+- **AND** aparecen Dictar, Escribir y Foto en arco sobre el «+», cada uno con su nombre
+- **AND** el formulario todavía no se abrió
+
+#### Scenario: Escribir abre el alta de siempre
+
+- **WHEN** la persona abre el abanico y toca Escribir
+- **THEN** el abanico se cierra y se abre el alta de movimiento, igual que antes con el botón flotante
+
+#### Scenario: Dictar está apagado y no hace nada
+
+- **WHEN** la persona abre el abanico y toca Dictar
+- **THEN** no pasa nada: el abanico sigue abierto y no se abre ningún formulario
+- **AND** Dictar se ve atenuado y no muestra ningún texto como «Pronto»
+
+#### Scenario: Foto abre el alta en Gasto con el escaneo lanzado (mobile)
+
+- **WHEN** la persona, en la app nativa, abre el abanico y toca Foto
+- **THEN** se abre el alta en la pestaña Gasto y enseguida se ofrece elegir entre cámara y galería
+- **AND** al elegir una foto, el alta lee el ticket como si se hubiera tocado «Escanear ticket»
+
+#### Scenario: Foto abre el selector de imágenes con el mismo toque (web)
+
+- **WHEN** la persona, en la web a ancho de teléfono, abre el abanico y toca Foto
+- **THEN** se abre el selector de imágenes del navegador
+- **AND** al elegir una imagen, se abre el alta en Gasto leyendo esa imagen
+- **AND** si cierra el selector sin elegir, no se abre nada
+
+#### Scenario: Sin servicio de lectura, Foto está apagado
+
+- **WHEN** el servicio de lectura de tickets no está configurado y la persona abre el abanico
+- **THEN** Foto se ve apagado como Dictar y no hace nada al tocarlo
+
+#### Scenario: Tocar afuera cierra el abanico
+
+- **WHEN** el abanico está abierto y la persona toca el velo oscuro o la «×»
+- **THEN** el abanico se cierra, el «×» vuelve a ser «+» y no se abre nada
+
+#### Scenario: El «+» espera a que el alta pueda abrirse (web)
+
+- **WHEN** la persona abre la web a ancho de teléfono y los catálogos de cuentas y categorías todavía no cargaron
+- **THEN** el «+» se ve en la barra, deshabilitado
+- **AND** cuando los catálogos cargan, pasa a habilitado sin aparecer de la nada
+
+#### Scenario: En escritorio no hay «+» ni abanico
+
+- **WHEN** la persona usa la web a ancho de escritorio (`md` o más)
+- **THEN** no hay barra inferior, ni «+», ni abanico
+- **AND** el alta se ofrece desde los botones de cada pantalla («Nuevo movimiento» del dashboard, «Registrar movimiento» de Actividad, «+ Agregar» del detalle de cuenta, «Registrar consumo» de la tarjeta)
+
+### Requirement: El «+» abre el alta sin ninguna cuenta elegida, en cualquier pantalla
+
+Escribir y Foto SHALL abrir el alta **sin ninguna cuenta ni tarjeta elegida**, en todas las pantallas, incluidos el detalle de una cuenta, el de una tarjeta y sus pantallas internas. El «+» está en toda la app y SHALL hacer siempre lo mismo, sin depender de la pantalla en la que se tocó: así nadie carga un movimiento en una cuenta que no eligió.
+
+Los botones propios de una pantalla —«+ Agregar transacción» del detalle de cuenta y «Registrar consumo» o «Registrar primer consumo» de la tarjeta— SÍ SHALL seguir abriendo el alta con esa cuenta o tarjeta elegida: son acciones de esa pantalla, no del «+» común.
+
+#### Scenario: Desde el detalle de una cuenta, el «+» no trae la cuenta
+
+- **WHEN** la persona está en el detalle de la cuenta Santander, toca el «+» y elige Escribir
+- **THEN** se abre el alta sin ninguna cuenta elegida
+
+#### Scenario: Desde el detalle de una tarjeta, Foto no trae la tarjeta
+
+- **WHEN** la persona está en el detalle de la tarjeta activa "Visa Comafi", toca el «+» y elige Foto
+- **THEN** el alta se abre en Gasto con el escaneo lanzado y sin ninguna cuenta elegida
+
+#### Scenario: El botón propio de la pantalla sí trae la cuenta (web)
+
+- **WHEN** la persona, en la web a ancho de escritorio, toca «+ Agregar transacción» en el detalle de la cuenta Santander
+- **THEN** se abre el alta con Santander ya elegida

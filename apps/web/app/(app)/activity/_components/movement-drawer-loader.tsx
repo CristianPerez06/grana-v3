@@ -24,9 +24,9 @@ type Props = {
  * `<MovementDrawerProvider>` once it's all ready. Children render either way:
  * when the queries are pending or errored, children render outside the drawer
  * context (so `useMovementDrawer()` returns `null` and CTAs across the app
- * render visually disabled — see `RegisterMovementButton`, `QuickAddFab`, etc.).
+ * render visually disabled — see `RegisterMovementButton`, the tab bar's «+», etc.).
  *
- * Mounted inside `AppShell` around the `{children}` slot, so the drawer is
+ * Mounted inside `AppShell` around the whole shell (tab bar included), so the drawer is
  * available from any authenticated route. The queries share their `queryKey`
  * with `<TransactionsHeader>` and other consumers, so TanStack dedupes the
  * fetches: the network roundtrip happens once.
