@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
 export const SPEC_BUDGET = 120_000
 
 /** AGENTS.md is loaded in every session; lower this when it shrinks, never raise it. */
-export const AGENTS_BUDGET = 75_000
+export const AGENTS_BUDGET = 63_000
 
 /**
  * @param {string} root repository root
