@@ -345,7 +345,7 @@ Las cuentas archivadas se siguen omitiendo del listado por default, pero cuando 
 #### Scenario: Las tarjetas no aparecen en la lista de cuentas
 
 - **WHEN** el usuario tiene tarjetas de crédito (`type='credit'`) activas
-- **THEN** no aparecen en la pantalla de cuentas (su listado vive en la capability `cards`)
+- **THEN** no aparecen en la pantalla de cuentas (su listado vive en la capability `card-wallet`)
 
 #### Scenario: Las archivadas no aparecen por default
 
@@ -689,7 +689,7 @@ La exclusión NO está condicionada a `status='pending'`. Un consumo de tarjeta 
 
 ### Requirement: El usuario puede ver el detalle de una tarjeta de crédito
 
-El sistema SHALL renderizar la pantalla de detalle para una cuenta `type='credit'` con la estructura definida en la capability `cards` (hero del período, CTA de pago, acciones, sección de períodos, detalles, movimientos).
+El sistema SHALL renderizar la pantalla de detalle para una cuenta `type='credit'` con la estructura definida en la capability `card-detail` (hero del período, CTA de pago, acciones, sección de períodos, detalles, movimientos).
 
 #### Scenario: Acceso al detalle de una tarjeta propia
 

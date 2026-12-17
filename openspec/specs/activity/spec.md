@@ -127,7 +127,7 @@ El contrato inicial SHALL cubrir al menos estas variantes: ingreso, gasto, trans
 
 El sistema SHALL poder marcar movimientos con estados de revisión funcionales cuando detecta que podrían requerir atención del usuario. Estos estados no cambian el impacto contable del movimiento: solamente ayudan a priorizar revisión, corrección o categorización.
 
-Un movimiento MAY requerir revisión por motivos como: falta de categoría, monto inusualmente alto, posible duplicado, datos incompletos, ajuste frecuente o inconsistencia funcional detectada. La **cotización faltante NO es un motivo de revisión**: un consumo USD en tarjeta sin cotización es el estado normal (la conversión ocurre al pagar el resumen, con la cotización del día de pago — ver capability `cards`).
+Un movimiento MAY requerir revisión por motivos como: falta de categoría, monto inusualmente alto, posible duplicado, datos incompletos, ajuste frecuente o inconsistencia funcional detectada. La **cotización faltante NO es un motivo de revisión**: un consumo USD en tarjeta sin cotización es el estado normal (la conversión ocurre al pagar el resumen, con la cotización del día de pago — ver capability `card-payment`).
 
 #### Scenario: Movimiento sin categoría requiere revisión
 

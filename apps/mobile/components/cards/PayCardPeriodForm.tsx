@@ -72,7 +72,7 @@ const formatShortDate = (iso: string) => iso.split('-').reverse().join('/')
 
 /**
  * Native pay-statement form, mirror of web's pay-card-period-form: one column, in
- * the order the user answers it (spec `cards`). Every number on screen comes from
+ * the order the user answers it (spec `card-payment`). Every number on screen comes from
  * `computeStatementPaymentDraft` (@grana/money-logic), the same calculation web
  * uses; this file only holds what the user typed and assembles the input.
  */

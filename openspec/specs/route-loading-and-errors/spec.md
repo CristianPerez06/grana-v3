@@ -221,7 +221,7 @@ Otras rutas (ej. `/cards/[id]`) MAY adoptar cualquiera de las tres variantes cua
 - **WHEN** un usuario navega a `/cards` y las queries de month hero, wallet, archived (server-side) aún no resolvieron
 - **THEN** el `<CardsHeader />` ya está visible desde el primer paint (proviene de `cards/layout.tsx`)
 - **AND** el área del contenido muestra los skeletons shape-matched de `cards/loading.tsx` durante la transición de segmento
-- **AND** una vez que el page renderiza, las secciones internas mantienen su `<Suspense>` con `<SectionFallback>` por sección (regla preexistente del spec `cards`)
+- **AND** una vez que el page renderiza, las secciones internas mantienen su `<Suspense>` con `<SectionFallback>` por sección (regla preexistente del spec `card-wallet`)
 - **AND** no se muestra un spinner full-screen del layout group `(app)`
 
 #### Scenario: /shared mantiene el header durante el loading del contenido
