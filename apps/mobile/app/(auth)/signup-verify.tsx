@@ -35,6 +35,9 @@ export default function SignupVerifyScreen() {
     >
       <OtpVerifyForm email={email} type="signup" onVerified={handleVerified} />
       <Text className="mt-4 text-center text-sm text-text-muted">
+        {t('auth.verify.not_arrived')}
+      </Text>
+      <Text className="mt-2 text-center text-sm text-text-muted">
         {t('auth.verify.signup_existing_account')}
       </Text>
       <Pressable className="mt-6 items-center">

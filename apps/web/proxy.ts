@@ -97,8 +97,11 @@ async function onboardingPending(request: NextRequest): Promise<boolean> {
   }
 }
 
+// `api/webhooks` stays out: those calls come from services, not browsers, carry
+// their own signature, and must never be redirected to the login (Neon Auth
+// does not follow redirects, so its `send.otp` call would fail).
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|api/webhooks/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

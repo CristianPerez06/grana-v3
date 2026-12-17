@@ -71,7 +71,8 @@
       "no_email_title": "Email missing",
       "no_email_body": "Start over so we can send you a new code.",
       "signup_existing_account": "If this email already has an account, no code will arrive: sign in or reset your password.",
-      "back_to_login": "Back to sign in"
+      "back_to_login": "Back to sign in",
+      "not_arrived": "If it hasn't arrived in a couple of minutes, check your spam folder or request another code."
     },
     "resend": {
       "button": "Resend code",
@@ -102,6 +103,20 @@
       "otp_expired": "The code expired. Request a new one.",
       "over_email_send_rate_limit": "Too many attempts. Wait a few minutes before trying again.",
       "generic": "Something went wrong. Please try again in a moment."
+    },
+    "emails": {
+      "signup": {
+        "subject": "Your code to confirm your Grana account",
+        "title": "Confirm your Grana account",
+        "body": "To finish creating your account, enter this 6-digit code in the app:"
+      },
+      "recovery": {
+        "subject": "Your code to reset your Grana password",
+        "title": "Reset your password",
+        "body": "To choose a new password, enter this 6-digit code in the app:"
+      },
+      "expiry": "The code expires in 5 minutes.",
+      "ignore": "If you didn't request it, ignore this email: your account stays the same."
     }
   },
   "validation": {

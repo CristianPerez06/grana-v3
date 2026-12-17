@@ -335,7 +335,7 @@ Both gates always run, and the command fails if either did. The grep runs even w
 
 ## Sign-in emails
 
-- **Neon sends them, with its own template.** The sign-up and recovery codes go out from Neon Auth: in English, signed «Neon Auth on behalf of Grana» (the Neon project's name), from a shared sender with a send cap. There is no template in the repo to edit and nothing to mirror into a dashboard. Branded templates are ticket #217; the last Supabase-era ones live in `supabase/templates/` on `main`'s history, before the `move-to-neon` change.
+- **Grana sends them, through Neon's `send.otp` webhook.** Neon hands the code to `apps/web/app/api/webhooks/neon-auth` (signature checked against the branch's JWKS), which mails it via Resend from `no-responder@mail.heygrana.app`, always in Spanish (spec `sign-in-emails`). The webhook is set per Neon branch: on in `production`, off in `development`, where Neon's English email still goes out. If it fails, Neon still answers success to the app — the person never sees an error.
 - **The auth flow is a code, not a link.** Both emails carry a **6-digit** code that the person types into the in-app verify screen. There is no `/auth/callback` route; do not add one, and do not add any flow that depends on a link in the email.
 - **The code lasts 5 minutes** — measured on `neon_auth.verification.expiresAt`. The email itself says 10; the app says 5, which is what the database enforces. Any copy that names the duration says 5.
 - **Signing up with an email that already has an account looks exactly like a new sign-up**: Neon answers success, sends no email, and creates nothing usable (protection against probing which emails exist). The verify screen therefore always carries a line for people who already have an account, pointing them to sign in or recover the password.
@@ -402,7 +402,7 @@ Each row is one line: status, what the module is, and `Specs:` — the capabilit
 
 | # | Module | Status | What it includes |
 |---|--------|--------|-------------|
-| 1 | `auth` | ✅ Done | Sign-up with a 6-digit email code, sign-in, password recovery and change, session on web and native, on Neon Auth. Specs: `auth`, `profiles` (the bootstrap after sign-in) |
+| 1 | `auth` | ✅ Done | Sign-up with a 6-digit email code, sign-in, password recovery and change, session on web and native, on Neon Auth. Specs: `auth`, `sign-in-emails`, `profiles` (the bootstrap after sign-in) |
 | 2 | `schema-base` | ✅ Done | Currencies, institutions, card networks, `Money` type, accounting date and financial timezone |
 | 3 | `profiles` | ✅ Done | User profile, financial timezone, onboarding flag |
 | 4 | `card-networks` | ✅ Done | Card network catalog with BIN ranges and branding |
