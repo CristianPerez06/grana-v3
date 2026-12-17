@@ -1,7 +1,12 @@
 # CI for grana-v3 monorepo (apps/web + apps/mobile + shared packages/).
 # Runs on every PR targeting main + every push to main.
 #
-# Jobs run in parallel:
+# A first job, `changes`, decides whether a pull request touches documentation
+# only (any .md, anything under docs/ or openspec/ — rule in spec `toolchain`,
+# code in .github/scripts/docs-only.mjs). If it does, the four code jobs below
+# are skipped and only `specs` runs. A push to main always runs everything.
+#
+# Then, in parallel:
 #   - quality        : eslint + tsc --noEmit for both apps
 #   - web-build      : next build for apps/web with placeholder env
 #   - web-test       : vitest tests for apps/web AND every package
@@ -30,8 +35,49 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Answers one question: does this pull request touch documentation only?
+  # `docs_only` is 'true' only on a pull_request whose every file is
+  # documentation; anything else — a push, a code file, no base to diff
+  # against, the script failing — publishes 'false'. The step never fails, so a
+  # broken classifier can only make CI run more.
+  #
+  # The four code jobs read it with `!cancelled() && … != 'true'`, and the
+  # `!cancelled()` is load-bearing: without it, a failed `changes` skips every
+  # job that needs it, a skipped job counts as passed for a required check, and
+  # a pull request with code would be mergeable having run nothing. With it, a
+  # failed `changes` leaves the output empty and everything runs.
+  #
+  # Skipping by job `if:` and not by `paths-ignore` on the workflow: a workflow
+  # that never runs never reports its checks, and `main` requires all five by
+  # name, so the pull request would sit blocked forever (issue #275).
+  changes:
+    name: Classify changed files
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      # fetch-depth: 0 for the three-dot diff against the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Is this pull request documentation only?
+        id: classify
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && node .github/scripts/docs-only.mjs; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
   quality:
     name: Lint & typecheck
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +106,8 @@ jobs:
 
   web-build:
     name: Web production build
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -100,6 +148,8 @@ jobs:
   # el yml.
   web-test:
     name: Web tests
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -214,6 +264,8 @@ jobs:
     # por nombre, y renombrar uno deja al check requerido esperando a alguien que
     # ya no se reporta nunca. Lo que corre está en los steps.
     name: Monorepo health (lockfile + peer dep dedup)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
