@@ -8,6 +8,7 @@ import { directionOf, monthNameOf, type BalanceDirection } from '@grana/shared'
 import type { CurrentAccountData } from '../../../../lib/shared/queries'
 import { getCurrentAccount } from '../../../../lib/shared/queries'
 import { PageHeader } from '../../../../components/ui/PageHeader'
+import { Card } from '../../../../components/ui/Card'
 import { Button } from '../../../../components/ui/Button'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
 import { ListCardSkeleton } from '../../../../components/shared/HogarSkeleton'
@@ -49,18 +50,18 @@ export default function CuentaCorrienteScreen() {
       <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
         {query.isPending ? (
           <View className="flex-col gap-3">
-            <View className="items-center gap-3 rounded-[18px] border border-border bg-card p-5">
+            <Card className="items-center gap-3 p-5">
               <SkeletonBlock className="h-4 w-40 rounded" />
               <SkeletonBlock className="h-8 w-44 rounded" />
-            </View>
+            </Card>
             <ListCardSkeleton rows={5} />
           </View>
         ) : query.data ? (
           <Account data={query.data} currency={currency} />
         ) : (
-          <View className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <Card className="p-5">
             <Text className="text-sm text-text-muted">{t('shared.dashboard.settled')}</Text>
-          </View>
+          </Card>
         )}
       </ScrollView>
     </View>
@@ -158,7 +159,7 @@ function Account({ data, currency }: { data: CurrentAccountData; currency: Balan
 
   return (
     <>
-      <View className="flex-col gap-3 rounded-[18px] border border-border bg-card px-5 py-4 shadow-sm">
+      <Card className="flex-col gap-3 px-5 py-4">
         <View className="items-center gap-0.5">
           {dir === 'settled' ? (
             <Text className="text-[20px] font-extrabold text-text">{sentence}</Text>
@@ -176,11 +177,11 @@ function Account({ data, currency }: { data: CurrentAccountData; currency: Balan
             {k('pay_to', { name })}
           </Button>
         )}
-      </View>
+      </Card>
       {nextNote && <Note icon={<CalendarDays size={14} color={WARNING_DEEP} />} text={nextNote} />}
 
       {current && (
-        <View className="flex-col gap-2 rounded-[18px] border border-border bg-card p-4 shadow-sm">
+        <Card className="flex-col gap-2 p-4">
           <View className="flex-row items-center justify-between gap-3 px-0.5 pb-1">
             <Text className="text-[17px] font-extrabold text-text">{k('where_title')}</Text>
             {months.length > 1 && (
@@ -197,7 +198,7 @@ function Account({ data, currency }: { data: CurrentAccountData; currency: Balan
             )}
           </View>
           <MonthRows month={current} currency={currency} people={people} isCurrent />
-        </View>
+        </Card>
       )}
     </>
   )

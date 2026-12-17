@@ -201,7 +201,7 @@ const BalanceHero = ({
   return (
     <>
       {/* Phone */}
-      <Card className="flex flex-col gap-3 rounded-[18px] px-5 py-4 md:hidden">
+      <Card className="flex flex-col gap-3 px-5 py-4 md:hidden">
         <div className="flex flex-col items-center gap-0.5 text-center">
           {dir === 'settled' ? (
             <span className="text-[20px] font-extrabold text-text">{sentence}</span>
@@ -225,7 +225,7 @@ const BalanceHero = ({
       )}
 
       {/* Desktop */}
-      <Card className="hidden flex-col gap-3 rounded-[20px] px-7 py-[18px] md:flex">
+      <Card className="hidden flex-col gap-3 px-7 py-[18px] md:flex">
         <div className="flex items-center">
           <FlowWide
             dir={dir}
@@ -263,7 +263,7 @@ const WhereFrom = ({
   if (!month) return null
 
   return (
-    <Card className="flex flex-col gap-2 rounded-[18px] p-4 md:rounded-[20px] md:p-[18px]">
+    <Card className="flex flex-col gap-2 p-4 md:p-[18px]">
       <div className="flex items-baseline justify-between gap-3 px-0.5 pb-1">
         <div className="flex items-baseline gap-2.5">
           <h2 className="text-[17px] font-extrabold text-text">

@@ -44,7 +44,7 @@ export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccount
         <Card className="p-5 text-sm text-text-muted">{t('previous_months_empty')}</Card>
       ) : (
         months.map((m, i) => (
-          <Card key={m.month} className="flex flex-col gap-2 rounded-[18px] p-4">
+          <Card key={m.month} className="flex flex-col gap-2 p-4">
             <button
               type="button"
               aria-expanded={i === open}

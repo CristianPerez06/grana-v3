@@ -7,6 +7,7 @@ import type { BalanceCurrency } from '@grana/money-logic'
 import { monthTitleOf } from '@grana/shared'
 import { getCurrentAccount } from '../../../../lib/shared/queries'
 import { PageHeader } from '../../../../components/ui/PageHeader'
+import { Card } from '../../../../components/ui/Card'
 import { ListCardSkeleton } from '../../../../components/shared/HogarSkeleton'
 import {
   CloseSummary,
@@ -61,12 +62,12 @@ export default function PastMonthsScreen() {
         {query.isPending ? (
           <ListCardSkeleton rows={4} />
         ) : !people || months.length === 0 ? (
-          <View className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <Card className="p-5">
             <Text className="text-sm text-text-muted">{t('shared.cuenta_corriente.previous_months_empty')}</Text>
-          </View>
+          </Card>
         ) : (
           months.map((m, i) => (
-            <View key={m.month} className="flex-col gap-2 rounded-[18px] border border-border bg-card p-4 shadow-sm">
+            <Card key={m.month} className="flex-col gap-2 p-4">
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: i === open }}
@@ -82,7 +83,7 @@ export default function PastMonthsScreen() {
                 </View>
               </Pressable>
               {i === open && <MonthRows month={m} currency={currency} people={people} isCurrent={false} />}
-            </View>
+            </Card>
           ))
         )}
       </ScrollView>
