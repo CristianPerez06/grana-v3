@@ -23,7 +23,10 @@ export {
   getSharedAccruedMovements,
   getMovementSharedInfo,
   getSharedExpenses,
+  pickInitialCurrency,
+  nextChangeFrom,
   type CurrentAccountData,
+  type CurrentAccountNextChange,
   type MovementSharedInfo,
 } from './queries'
 
@@ -47,3 +50,5 @@ export {
   type MemberContribution,
   type SpendingTrend,
 } from './spending'
+
+export * from './current-account-view'

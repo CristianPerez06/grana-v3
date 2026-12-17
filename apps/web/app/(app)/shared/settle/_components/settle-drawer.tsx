@@ -21,12 +21,15 @@ export function SettleDrawer({
   partnerName,
   appStartDate = null,
   triggerClassName,
+  triggerLabel,
 }: {
   owed: Partial<Record<BalanceCurrency, number>>
   accounts: SettleAccount[]
   partnerName: string
   appStartDate?: string | null
   triggerClassName?: string
+  /** Replaces the default «Saldar» trigger (icon and text). */
+  triggerLabel?: string
 }) {
   const t = useTranslations('shared')
   const tCommon = useTranslations('common')
@@ -36,7 +39,11 @@ export function SettleDrawer({
   return (
     <>
       <Button className={triggerClassName ?? 'w-auto px-4'} onPress={() => setOpen(true)}>
-        <Send size={16} /> {t('settle.title')}
+        {triggerLabel ?? (
+          <>
+            <Send size={16} /> {t('settle.title')}
+          </>
+        )}
       </Button>
       <Drawer open={open} onClose={() => setOpen(false)} ariaLabel={t('settle.title')}>
         {/* Same shell as the movement drawer: header, scrollable body and a
