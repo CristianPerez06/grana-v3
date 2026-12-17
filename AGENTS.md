@@ -175,6 +175,11 @@ new CI step goes into `verify` as well as into the workflow**; its own
 `pnpm install --frozen-lockfile`, on purpose — verifying should not prune your
 `node_modules`. Run it yourself when you touch dependencies.
 
+On a branch that touches documentation only (any `.md`, anything under `docs/`
+or `openspec/`), `verify` runs the documentation checks and skips lint,
+typecheck, tests and build — the same thing CI does with that pull request
+(spec `toolchain`). `pnpm verify:code` runs the skipped half by hand.
+
 `apps/mobile` has a suite too, and it is new: the app shipped for months with
 none, which is not neutral — the two defects the 18-09 review found (a rejection
 that read «algo salió mal» and a stale balance after registering a payment) both

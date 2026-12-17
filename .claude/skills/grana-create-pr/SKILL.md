@@ -90,23 +90,21 @@ Stop and explain instead of guessing if any of these fails:
 
 ## Validations
 
-Run these before creating the PR. They mirror the five CI jobs in `.github/workflows/ci.yml` (`quality`, `web-build`, `web-test`, `monorepo-health`, `specs`), so a green local run means a green PR.
-
-Order is fail-fast — cheapest first, so a lint error doesn't cost a full monorepo build:
+Run these before creating the PR. Use `pnpm verify`: it runs what the five CI jobs in `.github/workflows/ci.yml` run (`quality`, `web-build`, `web-test`, `monorepo-health`, `specs`), so a green local run means a green PR. Do not run a hand-picked list of scripts instead — a list kept here drifts from CI, and this one already had.
 
 ```bash
-pnpm lint && pnpm lint:mobile          # → quality
-pnpm typecheck && pnpm typecheck:mobile # → quality
-pnpm openspec:check                     # → specs
-pnpm test                               # → web-test
-pnpm build                              # → web-build
+pnpm verify
 ```
+
+**Documentation-only branches.** When every file the branch touches, committed or not, is documentation (any `.md`, anything under `docs/` or `openspec/`), `pnpm verify` runs only the documentation checks and prints a line saying it skipped lint, typecheck, tests and build — exactly what CI will do with the PR (rule in spec `toolchain`, code in `.github/scripts/docs-only.mjs`). Read that line from the output; do not decide it yourself from the file list.
 
 Rules:
 
 - **Failure aborts.** Report which command failed with its output, and stop. Do not push, do not create the PR, do not offer to tick the box anyway.
 - **Only tick what actually ran and passed.** This is not a formality: the `specs` job in `ci.yml` exists because "a checklist box was once ticked for a run that never happened". A tick in this repo is a claim about a command that produced exit code 0 in this session.
 - **The user may skip explicitly** ("ya las corrí"). Then leave those boxes unticked and say so in the draft — never tick on someone's say-so.
+- When `pnpm verify` passes, tick its line. Tick the per-script lines only for scripts that ran inside it.
+- **On a documentation-only branch**, remove the lint, typecheck, tests and build lines from the checklist rather than ticking them, and rewrite the `check:duplicate-deps` / `check:test-timezone` / `check:unarchived` line down to `check:unarchived` alone: the others did not run, and CI will not run them either.
 - `pnpm install --frozen-lockfile` and the duplicate-`react` check only matter if the branch touched a `package.json` or `pnpm-lock.yaml`. Check with `git diff main..HEAD --name-only`; if untouched, omit those two lines from the checklist rather than ticking them.
 
 ## Body structure
