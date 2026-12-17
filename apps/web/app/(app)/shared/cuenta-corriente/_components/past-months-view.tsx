@@ -20,6 +20,7 @@ export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccount
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
   const [currency, setCurrency] = useState<BalanceCurrency>(initialCurrency)
+  // Index of the open month; -1 when all are folded (tapping the open one closes it).
   const [open, setOpen] = useState(0)
   const people = peopleOf(data, t('you'))
   const months = data.months[currency].slice(1)
@@ -47,7 +48,7 @@ export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccount
             <button
               type="button"
               aria-expanded={i === open}
-              onClick={() => setOpen(i)}
+              onClick={() => setOpen(i === open ? -1 : i)}
               className="flex items-center justify-between gap-3 text-left"
             >
               <span className="text-[16px] font-extrabold text-text">{monthTitleOf(m.month, locale)}</span>

@@ -120,7 +120,7 @@ Las filas NO SHALL ser tocables en este cambio (llevar a Actividad filtrada qued
 
 "Meses anteriores" SHALL mostrar cada mes cerrado con la **misma cuenta** que "¿De dónde sale?": su "Al 1", sus filas y una fila final "= Al {último día} {relación} {monto}". El "Al 1" de cada mes SHALL ser exactamente el cierre del mes anterior. Los meses SHALL listarse del más reciente al más viejo, desde el mes anterior al actual hasta el primer mes con movimientos; un mes sin movimientos NO SHALL listarse (su cierre es el del mes anterior).
 
-En todas las superficies (web de escritorio, web en el teléfono y nativo) SHALL ser una pantalla propia, a la que se llega desde el acceso «Meses anteriores ›» de "¿De dónde sale?", con un mes abierto por vez y los demás plegados mostrando su cierre en el color de su dirección. La pantalla principal NO SHALL mostrar chips ni una tira de meses: muestra sólo la cuenta del mes en curso.
+En todas las superficies (web de escritorio, web en el teléfono y nativo) SHALL ser una pantalla propia, a la que se llega desde el acceso «Meses anteriores ›» de "¿De dónde sale?", con un mes abierto por vez y los demás plegados mostrando su cierre en el color de su dirección. Tocar el mes abierto SHALL plegarlo, sin abrir otro. La pantalla principal NO SHALL mostrar chips ni una tira de meses: muestra sólo la cuenta del mes en curso.
 
 #### Scenario: Los meses se encadenan
 

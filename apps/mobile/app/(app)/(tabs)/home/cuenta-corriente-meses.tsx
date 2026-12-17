@@ -33,6 +33,7 @@ export default function PastMonthsScreen() {
   const [picked, setPicked] = useState<BalanceCurrency | null>(
     params.currency === 'USD' ? 'USD' : params.currency === 'ARS' ? 'ARS' : null,
   )
+  // Index of the open month; -1 when all are folded (tapping the open one closes it).
   const [open, setOpen] = useState(0)
   const currency = picked ?? query.data?.initialCurrency ?? 'ARS'
   const data = query.data
@@ -69,7 +70,7 @@ export default function PastMonthsScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: i === open }}
-                onPress={() => setOpen(i)}
+                onPress={() => setOpen(i === open ? -1 : i)}
                 className="flex-row items-center justify-between gap-3"
               >
                 <Text className="text-[16px] font-extrabold text-text">{monthTitleOf(m.month, locale)}</Text>
