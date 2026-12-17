@@ -23,6 +23,8 @@ EAS es el pipeline oficial de Expo para builds nativos en la nube, gestión de c
 
 Empezar con cuenta gratis de Expo + Apple Developer paga (si necesitás iOS hoy). Postergar Google Play hasta el momento de publicar.
 
+Para publicar en Play Store: [`PLAY_STORE.md`](./PLAY_STORE.md).
+
 ---
 
 ## Fase 1 — Instalación del CLI y login
