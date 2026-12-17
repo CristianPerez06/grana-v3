@@ -2211,7 +2211,6 @@
       "chip_settled": "even",
       "previous_months": "Previous months",
       "previous_months_empty": "No previous months yet.",
-      "see_all": "See all",
       "revert": "Reverse",
       "revert_confirm": "Reverse this payment?",
       "revert_yes": "Yes, reverse",

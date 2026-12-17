@@ -12,10 +12,9 @@ import { CloseSummary, CurrencyToggle, MonthRows } from './account-parts'
 import { peopleOf } from './current-account-view'
 
 /**
- * «Meses anteriores» on the phone: every closed month with the same account as
- * «¿De dónde sale?», one open at a time, the others folded down to their close.
- * Each opens with the previous one's close. On desktop the same months live in
- * the strip under the account; this route still works there for a deep link.
+ * «Meses anteriores», at every width: every closed month with the same account
+ * as «¿De dónde sale?», one open at a time, the others folded down to their
+ * close. Each opens with the previous one's close.
  */
 export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccountData; initialCurrency: BalanceCurrency }) {
   const t = useTranslations('shared.cuenta_corriente')

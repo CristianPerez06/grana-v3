@@ -21,7 +21,7 @@
 - [x] 3.1 Reescribir `current-account-view.tsx`.
   - Celular: el saldo de hoy en una columna centrada, con frase, monto, dibujo y el botón «Pagarle a {name}».
   - Escritorio: el saldo de hoy con las caras en las puntas, la frase y el monto sobre la flecha, y el botón a la derecha.
-  - Debajo, «¿De dónde sale?» y la tira de meses, que se ve en `md` o más.
+  - Debajo, «¿De dónde sale?» con el link a «Meses anteriores» en todos los anchos.
   - El botón usa el primitivo `Button`.
   - Para verificarlo, los cinco estados del boceto (te debe, debés, a mano, pendiente, revertido) coinciden con el canvas.
 - [x] 3.2 Crear la ruta `/shared/cuenta-corriente/meses` para el teléfono: un mes abierto por vez y los demás plegados con su cierre. El link se ve solo por debajo de `md`, y la ruta declara `backLink` a la pantalla anterior. Para verificarlo, en un viewport de 390 px el link abre la lista y «Volver» regresa.

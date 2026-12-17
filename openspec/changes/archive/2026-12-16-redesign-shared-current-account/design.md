@@ -47,9 +47,9 @@ El cálculo de la deuda no cambia. Lo que cambia es cómo se agrupa y se dibuja.
 - `getCurrentAccount` agrega `months` por moneda (el mes en curso primero), el aviso de la próxima cuota (el primer mes de `outlook` que mueve el saldo) y `initialCurrency`.
 - Las dos apps solo dibujan, sin recalcular nada.
 
-**5. «Meses anteriores» en web: una ruta para el teléfono y una tira en escritorio.**
-- En el teléfono es `/shared/cuenta-corriente/meses`: el link se ve solo por debajo de `md`.
-- En escritorio es una tira de meses en la misma página: se ve solo en `md` o más.
+**5. «Meses anteriores» en web: una ruta propia en todos los anchos.**
+- Es `/shared/cuenta-corriente/meses`, a la que lleva el link «Meses anteriores ›» en celular y en escritorio.
+- No hay chips ni tira de meses en la pantalla principal (decidido en el QA: solo el link).
 - En nativo es una pantalla nueva en el stack del tab Hogar (`home/cuenta-corriente-meses.tsx`), presentada igual que las demás subpantallas de Compartido.
 
 **6. Revertir y cancelar siguen usando la acción de hoy (`deleteSettlement`).**

@@ -18,8 +18,7 @@ El rediseño se acordó sobre un boceto (canvas «Grana · Las cuentas entre ust
   - **Una fila final con «=»** que da exactamente el saldo de hoy.
 - **Verde con + lo que te favorece, terracota con − lo que va en tu contra.** Los pagos entre ustedes van en gris.
 - **«Meses anteriores»:** cada mes cerrado se ve con la misma cuenta, empezando por el cierre del mes anterior. Así se puede seguir la cadena hacia atrás.
-  - En el celular es una pantalla aparte, con un mes abierto por vez.
-  - En la computadora es una tira de meses debajo de la cuenta.
+  - Es una pantalla aparte, en celular y en computadora, con un mes abierto por vez.
 - **Pesos y dólares se ven por separado**, con un selector Pesos / Dólares. Nunca se suman.
 - **La próxima cuota que va a cambiar el saldo se avisa en una línea**, por ejemplo «En enero entra la cuota 4 de 6 de la heladera: Ana te pasaría a deber $67.400». Reemplaza el tramo «Lo que se viene».
 - **Todo entra sin scroll** en los tres lugares: la web en la computadora, la web en el teléfono y la app nativa.

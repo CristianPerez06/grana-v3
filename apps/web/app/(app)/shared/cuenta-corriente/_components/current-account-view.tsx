@@ -10,7 +10,6 @@ import {
   firstNameOf,
   initialOf,
   monthNameOf,
-  monthTitleOf,
   type BalanceDirection,
   type CurrentAccountData,
 } from '@grana/shared'
@@ -20,7 +19,7 @@ import { cn } from '@/lib/utils'
 import { fmtMoney } from '../../_components/money'
 import { SettleDrawer } from '../../settle/_components/settle-drawer'
 import type { SettleAccount } from '../../settle/_components/settle-form'
-import { CloseSummary, CurrencyToggle, Face, MonthRows, type People } from './account-parts'
+import { CurrencyToggle, Face, MonthRows, type People } from './account-parts'
 
 export type SettleProps = {
   accounts: SettleAccount[]
@@ -248,9 +247,6 @@ const BalanceHero = ({
 
 // ── «¿De dónde sale?» ────────────────────────────────────────────────────────
 
-/** Closed months the desktop strip shows before «Ver todos». */
-const STRIP_MONTHS = 3
-
 const WhereFrom = ({
   data,
   currency,
@@ -263,66 +259,32 @@ const WhereFrom = ({
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
   const months = data.months[currency]
-  const [selected, setSelected] = useState(0)
-  const index = Math.min(selected, months.length - 1)
-  const month: MonthlyAccount | undefined = months[index]
+  const month: MonthlyAccount | undefined = months[0]
   if (!month) return null
-  const isCurrent = index === 0
 
   return (
     <Card className="flex flex-col gap-2 rounded-[18px] p-4 md:rounded-[20px] md:p-[18px]">
       <div className="flex items-baseline justify-between gap-3 px-0.5 pb-1">
         <div className="flex items-baseline gap-2.5">
           <h2 className="text-[17px] font-extrabold text-text">
-            {isCurrent ? t('where_title') : monthTitleOf(month.month, locale)}
+            {t('where_title')}
           </h2>
-          {isCurrent && (
-            <span className="hidden text-[12.5px] font-semibold text-text-muted md:inline">
-              {t('where_sub', { month: monthNameOf(month.month, locale) })}
-            </span>
-          )}
+          <span className="hidden text-[12.5px] font-semibold text-text-muted md:inline">
+            {t('where_sub', { month: monthNameOf(month.month, locale) })}
+          </span>
         </div>
         {months.length > 1 && (
           <Link
             href={`/shared/cuenta-corriente/meses?currency=${currency}`}
-            className="inline-flex items-center gap-0.5 text-[13px] font-bold text-slate hover:underline md:hidden"
+            className="inline-flex items-center gap-0.5 text-[13px] font-bold text-slate hover:underline"
           >
             {t('previous_months')}
             <ChevronRight size={14} aria-hidden />
           </Link>
         )}
       </div>
-      <MonthRows month={month} currency={currency} people={people} isCurrent={isCurrent} />
+      <MonthRows month={month} currency={currency} people={people} isCurrent />
 
-      {months.length > 1 && (
-        <div className="mt-1.5 hidden flex-wrap items-center gap-2 border-t border-border-soft pt-3 md:flex">
-          <span className="mr-1 text-[12.5px] font-semibold text-text-muted">{t('previous_months')}</span>
-          {months.slice(0, STRIP_MONTHS + 1).map((m, i) => (
-            <button
-              key={m.month}
-              type="button"
-              aria-pressed={i === index}
-              onClick={() => setSelected(i)}
-              className={cn(
-                'inline-flex items-baseline gap-2 rounded-full border px-3 py-1.5 transition-colors',
-                i === index ? 'border-navy bg-page' : 'border-border bg-card hover:bg-page',
-              )}
-            >
-              <span className="text-[13px] font-bold text-text">{monthTitleOf(m.month, locale)}</span>
-              {i > 0 && <CloseSummary month={m} currency={currency} people={people} />}
-            </button>
-          ))}
-          {months.length > STRIP_MONTHS + 1 && (
-            <Link
-              href={`/shared/cuenta-corriente/meses?currency=${currency}`}
-              className="inline-flex items-center gap-0.5 text-[13px] font-bold text-slate hover:underline"
-            >
-              {t('see_all')}
-              <ChevronRight size={14} aria-hidden />
-            </Link>
-          )}
-        </div>
-      )}
     </Card>
   )
 }
