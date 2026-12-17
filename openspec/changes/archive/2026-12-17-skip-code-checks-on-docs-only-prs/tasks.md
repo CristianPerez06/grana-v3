@@ -18,6 +18,6 @@
 
 ## 4. Comprobación de punta a punta
 
-- [ ] 4.1 Con el PR de este change abierto (toca código, así que deben correr los cinco checks), confirmar en GitHub que corrieron los cinco.
+- [x] 4.1 Con el PR de este change abierto (toca código, así que deben correr los cinco checks), confirmar en GitHub que corrieron los cinco.
 - [x] 4.2 `pnpm verify` pasa en la rama del change.
-- [ ] 4.3 Dejar escrito en la descripción del PR el paso que solo se puede hacer **después** del merge: abrir un PR a `main` que solo toque un `.md` y confirmar que corre `OpenSpec validation`, que los otros cuatro aparecen como salteados y que GitHub lo muestra mergeable. Antes del merge no se puede probar: un PR a `main` que salga de esta rama arrastra el `ci.yml` nuevo, que es código, y corre todo. Verificar: la descripción del PR tiene ese paso.
+- [x] 4.3 Dejar escrito en la descripción del PR el paso que solo se puede hacer **después** del merge: abrir un PR a `main` que solo toque un `.md` y confirmar que corre `OpenSpec validation`, que los otros cuatro aparecen como salteados y que GitHub lo muestra mergeable. Antes del merge no se puede probar: un PR a `main` que salga de esta rama arrastra el `ci.yml` nuevo, que es código, y corre todo. Verificar: la descripción del PR tiene ese paso.
