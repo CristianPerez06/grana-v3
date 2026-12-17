@@ -19,7 +19,7 @@ La regla de qué cuenta como documentación está fijada en la spec (`specs/tool
 ## Decisions
 
 **1. Un script nuevo, `.github/scripts/docs-only.mjs`, con la regla.**
-Exporta una función pura `isDocsOnly(paths)` (lista vacía → `false`) y, ejecutado directamente, sale con código `0` si el cambio es de solo documentación y con código distinto de `0` en cualquier otro caso, incluido no encontrar base o un error. Reusa `resolveBase` y `changedPaths` importándolos de `check-unarchived-change.mjs` en lugar de copiarlos. Se le escribe `docs-only.test.mjs` con `node --test`, igual que los demás scripts de esa carpeta.
+Exporta una función pura `isDocsOnly(paths)` (lista vacía → `false`) y, ejecutado directamente, sale con código `0` si el cambio es de solo documentación y con código distinto de `0` en cualquier otro caso, incluido no encontrar base o un error. Reusa `resolveBase` importándolo de `check-unarchived-change.mjs`. La lista de archivos NO sale de `changedPaths`: ese diff junta un archivo movido en su destino, así que mover `apps/web/x.ts` a `docs/x.ts` se leería como un cambio de solo documentación. El script arma su propia lista con `--no-renames` y cuenta las dos puntas de cada movimiento. Se le escribe `docs-only.test.mjs` con `node --test`, igual que los demás scripts de esa carpeta.
 Usar el código de salida como respuesta hace que el modo de falla sea el seguro: cualquier cosa que no sea un "sí" explícito se lee como "hay código".
 
 **2. En CI, un job `changes` que corre primero, y los cuatro jobs de código dependen de él.**
