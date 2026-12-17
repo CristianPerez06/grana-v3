@@ -72,8 +72,8 @@ const Row = ({
   children?: React.ReactNode
 }) => (
   <li className={cn('flex flex-col gap-1.5 rounded-xl px-3 py-2', className)}>
-    <div className="flex items-center gap-3">
-      <span className="flex w-[58px] shrink-0 items-center">{icon}</span>
+    <div className="flex items-center gap-2.5">
+      <span className="flex w-[26px] shrink-0 items-center">{icon}</span>
       <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-baseline md:gap-2">
         <span className={cn('truncate text-[14px] font-bold', titleClass ?? 'text-text')}>{title}</span>
         {(sub || subExtra) && (
@@ -137,10 +137,12 @@ const PaymentAction = ({ payment }: { payment: MonthlyPayment }) => {
 }
 
 const PairFaces = ({ fromYou, people }: { fromYou: boolean; people: People }) => (
-  <span className="flex items-center gap-0.5" aria-hidden>
-    <Face you={fromYou} letter={fromYou ? people.youInitial : people.partnerInitial} size={22} />
-    <span className="text-[11px] font-bold text-text-soft">→</span>
-    <Face you={!fromYou} letter={fromYou ? people.partnerInitial : people.youInitial} size={22} />
+  // Stacked, payer on top, so the icon column stays as narrow as one face.
+  <span className="flex flex-col items-center" aria-hidden>
+    <Face you={fromYou} letter={fromYou ? people.youInitial : people.partnerInitial} size={20} />
+    <span className="-mt-1 rounded-[7px] ring-2 ring-card">
+      <Face you={!fromYou} letter={fromYou ? people.partnerInitial : people.youInitial} size={20} />
+    </span>
   </span>
 )
 
@@ -167,8 +169,8 @@ const PaymentRow = ({ p, people, currency }: { p: MonthlyPayment; people: People
   if (p.reversal) {
     return (
       <li className="flex flex-col gap-1.5 rounded-xl bg-border-soft px-3 py-2">
-        <div className="flex items-center gap-3 opacity-70">
-          <span className="flex w-[58px] shrink-0 items-center">
+        <div className="flex items-center gap-2.5 opacity-70">
+          <span className="flex w-[26px] shrink-0 items-center">
             <PairFaces fromYou={fromYou} people={people} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-baseline md:gap-2">
@@ -179,8 +181,8 @@ const PaymentRow = ({ p, people, currency }: { p: MonthlyPayment; people: People
             {signedMoney(p.amountForA, currency)}
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="flex w-[58px] shrink-0 items-center justify-center">
+        <div className="flex items-center gap-2.5">
+          <span className="flex w-[26px] shrink-0 items-center justify-center">
             <Undo2 size={16} className="text-text-muted" aria-hidden />
           </span>
           <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-text-muted">
@@ -207,7 +209,7 @@ const PaymentRow = ({ p, people, currency }: { p: MonthlyPayment; people: People
       subExtra={canAct ? <PaymentAction payment={p} /> : undefined}
     >
       {pending && (
-        <div className="flex items-center gap-2 pl-[70px]">
+        <div className="flex items-center gap-2 pl-[36px]">
           {pending ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-2 py-0.5 text-[11.5px] font-bold text-warning-deep">
               <Clock size={12} aria-hidden />
@@ -222,8 +224,8 @@ const PaymentRow = ({ p, people, currency }: { p: MonthlyPayment; people: People
 
 /** The "=" row: what the account adds up to. */
 const EqualsRow = ({ sentence, amount, direction }: { sentence: string; amount: string; direction: BalanceDirection }) => (
-  <li className="mt-1 flex items-center gap-3 border-t-2 border-dashed border-border px-3 pt-3.5 pb-1">
-    <span className="flex w-[58px] shrink-0 items-center">
+  <li className="mt-1 flex items-center gap-2.5 border-t-2 border-dashed border-border px-3 pt-3.5 pb-1">
+    <span className="flex w-[26px] shrink-0 items-center">
       <span
         aria-hidden
         className={cn(

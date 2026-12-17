@@ -95,8 +95,8 @@ function Row({
 }) {
   return (
     <View className={`flex-col gap-1.5 rounded-xl px-3 py-2 ${className ?? ''}`}>
-      <View className="flex-row items-center gap-3">
-        <View className="w-[58px] flex-row items-center">{icon}</View>
+      <View className="flex-row items-center gap-2.5">
+        <View className="w-[26px] flex-row items-center">{icon}</View>
         <View className="min-w-0 flex-1 flex-col">
           <Text numberOfLines={1} className={`text-[14px] font-bold ${titleClass ?? 'text-text'}`}>
             {title}
@@ -174,10 +174,12 @@ function PaymentAction({ payment }: { payment: MonthlyPayment }) {
 
 function PairFaces({ fromYou, people }: { fromYou: boolean; people: People }) {
   return (
-    <View className="flex-row items-center gap-0.5">
-      <Face you={fromYou} letter={fromYou ? people.youInitial : people.partnerInitial} size={22} />
-      <Text className="text-[11px] font-bold text-text-soft">→</Text>
-      <Face you={!fromYou} letter={fromYou ? people.partnerInitial : people.youInitial} size={22} />
+    // Stacked, payer on top, so the icon column stays as narrow as one face.
+    <View className="items-center">
+      <Face you={fromYou} letter={fromYou ? people.youInitial : people.partnerInitial} size={20} />
+      <View className="-mt-1 rounded-[7px] border-2 border-card">
+        <Face you={!fromYou} letter={fromYou ? people.partnerInitial : people.youInitial} size={20} />
+      </View>
     </View>
   )
 }
@@ -209,8 +211,8 @@ function PaymentRow({ p, people, currency }: { p: MonthlyPayment; people: People
   if (p.reversal) {
     return (
       <View className="flex-col gap-1.5 rounded-xl bg-border-soft px-3 py-2">
-        <View className="flex-row items-center gap-3 opacity-70">
-          <View className="w-[58px] flex-row items-center">
+        <View className="flex-row items-center gap-2.5 opacity-70">
+          <View className="w-[26px] flex-row items-center">
             <PairFaces fromYou={fromYou} people={people} />
           </View>
           <View className="min-w-0 flex-1 flex-col">
@@ -223,8 +225,8 @@ function PaymentRow({ p, people, currency }: { p: MonthlyPayment; people: People
             {signedMoney(p.amountForA, currency)}
           </Text>
         </View>
-        <View className="flex-row items-center gap-3">
-          <View className="w-[58px] items-center">
+        <View className="flex-row items-center gap-2.5">
+          <View className="w-[26px] items-center">
             <Undo2 size={16} color={TEXT_MUTED} />
           </View>
           <Text numberOfLines={1} className="min-w-0 flex-1 text-[12.5px] font-semibold text-text-muted">
@@ -253,7 +255,7 @@ function PaymentRow({ p, people, currency }: { p: MonthlyPayment; people: People
       amountClass={pending ? 'text-text-muted' : 'text-text'}
     >
       {pending && (
-        <View className="flex-row pl-[70px]">
+        <View className="flex-row pl-[36px]">
           <View className="flex-row items-center gap-1.5 rounded-full bg-warning-bg px-2 py-0.5">
             <Clock size={12} color={WARNING_DEEP} />
             <Text className="text-[11.5px] font-bold text-warning-deep">
@@ -271,8 +273,8 @@ function PaymentRow({ p, people, currency }: { p: MonthlyPayment; people: People
 function EqualsRow({ sentence, amount, direction }: { sentence: string; amount: string; direction: BalanceDirection }) {
   const bg = direction === 'owed' ? 'bg-emerald' : direction === 'owe' ? 'bg-terracotta' : 'bg-text-soft'
   return (
-    <View className="mt-1 flex-row items-center gap-3 border-t-2 border-dashed border-border px-3 pb-1 pt-3.5">
-      <View className="w-[58px] flex-row items-center">
+    <View className="mt-1 flex-row items-center gap-2.5 border-t-2 border-dashed border-border px-3 pb-1 pt-3.5">
+      <View className="w-[26px] flex-row items-center">
         <View className={`h-[26px] w-[26px] items-center justify-center rounded-lg ${bg}`}>
           <Text className="text-[15px] font-extrabold text-white">=</Text>
         </View>
