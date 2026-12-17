@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { useRouter } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { parseMoneyInput } from '@grana/validation'
@@ -97,7 +98,7 @@ export function CreateAccountForm({ institutions }: Props) {
   return (
     <View className="flex-col gap-5">
       {/* Live preview */}
-      <View className="flex-row items-center gap-3 rounded-[18px] border border-border bg-card p-4">
+      <Card className="flex-row items-center gap-3 p-4">
         <AccountAvatar {...avatar} size="md" />
         <View className="flex-1">
           <Text
@@ -112,7 +113,7 @@ export function CreateAccountForm({ institutions }: Props) {
               : t('accounts.preview.meta_bank', { bank: t('accounts.preview.meta_bank_empty') })}
           </Text>
         </View>
-      </View>
+      </Card>
 
       <View className="flex-col gap-1.5">
         <Label>{t('accounts.labels.institution')}</Label>

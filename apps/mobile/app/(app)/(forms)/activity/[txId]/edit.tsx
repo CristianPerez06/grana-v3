@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Text, View } from 'react-native'
+import { Text } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { getAccounts } from '@grana/accounts'
@@ -15,6 +15,7 @@ import { getHousehold } from '../../../../../lib/shared/queries'
 import { buildMovementEditContext } from '../../../../../lib/transactions/edit-context'
 import { db } from '../../../../../lib/backend'
 import { useT } from '../../../../../lib/locale-context'
+import { Card } from '../../../../../components/ui/Card'
 
 // `/activity/[txId]/edit` — the edit screen. Mirror of `new.tsx`: loads the
 // form's data inputs (all accounts incl. credit, category tree, household) plus
@@ -73,14 +74,14 @@ export default function EditMovementScreen() {
           {t('transactions.new.load_error')}
         </Text>
       ) : notFound ? (
-        <View className="rounded-2xl border border-border-soft bg-card p-8">
+        <Card className="p-8">
           <Text className="text-center text-base font-bold text-text">
             {t('notFound.transactions.title')}
           </Text>
           <Text className="mt-1.5 text-center text-sm text-text-muted">
             {t('notFound.transactions.description')}
           </Text>
-        </View>
+        </Card>
       ) : !ready || !editQ.data ? (
         <MovementFormSkeleton variant="edit" />
       ) : (

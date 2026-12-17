@@ -14,6 +14,7 @@ import { Button } from '../../../../components/ui/Button'
 import { FormField } from '../../../../components/ui/FormField'
 import { Alert } from '../../../../components/ui/Alert'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
+import { Card } from '../../../../components/ui/Card'
 import { InviteCard } from '../../../../components/shared/InviteCard'
 import { CARD } from '../../../../components/shared/ui'
 import { useT, type TFn } from '../../../../lib/locale-context'
@@ -40,9 +41,9 @@ export default function SettingsScreen() {
         ) : household ? (
           <SettingsBody household={household} t={t} />
         ) : (
-          <View className="rounded-2xl border border-border bg-card shadow-sm p-5">
+          <Card className="p-5">
             <Text className="text-sm text-text-muted">{t('shared.dashboard.empty')}</Text>
-          </View>
+          </Card>
         )}
       </ScrollView>
     </View>
@@ -62,7 +63,7 @@ function SettingsBody({ household, t }: { household: Household; t: TFn }) {
   return (
     <View className="flex-col gap-6">
       {/* Name */}
-      <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
+      <Card className="flex-col gap-2 p-5">
         <Text className="text-xs font-medium uppercase text-text-soft">
           {t('shared.settings.name_label')}
         </Text>
@@ -72,10 +73,10 @@ function SettingsBody({ household, t }: { household: Household; t: TFn }) {
             {t('shared.settings.edit_action')}
           </Button>
         </View>
-      </View>
+      </Card>
 
       {/* Members */}
-      <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
+      <Card className="flex-col gap-2 p-5">
         <Text className="text-xs font-medium uppercase text-text-soft">
           {t('shared.settings.members_title')}
         </Text>
@@ -87,11 +88,11 @@ function SettingsBody({ household, t }: { household: Household; t: TFn }) {
             </Text>
           </View>
         ))}
-      </View>
+      </Card>
 
       {/* Default split (only with two members) */}
       {twoMembers && (
-        <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
+        <Card className="flex-col gap-2 p-5">
           <Text className="text-xs font-medium uppercase text-text-soft">
             {t('shared.settings.default_split_title')}
           </Text>
@@ -105,19 +106,19 @@ function SettingsBody({ household, t }: { household: Household; t: TFn }) {
               {t('shared.settings.edit_action')}
             </Button>
           </View>
-        </View>
+        </Card>
       )}
 
       {/* Invite (only when fewer than two members) */}
       {!twoMembers && <InviteCard />}
 
       {/* Leave */}
-      <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
+      <Card className="flex-col gap-2 p-5">
         <Text className="text-sm text-text-muted">{t('shared.settings.leave_description')}</Text>
         <Button variant="destructive" onPress={() => setLeaveOpen(true)}>
           {t('shared.settings.leave_action')}
         </Button>
-      </View>
+      </Card>
 
       <NameEditDrawer
         open={nameOpen}

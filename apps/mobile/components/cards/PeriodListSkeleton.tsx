@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
@@ -29,14 +30,14 @@ const RowSkeleton = ({ isFirst }: { isFirst?: boolean }) => (
 export const PeriodListSkeleton = () => {
   const t = useT()
   return (
-    <View
+    <Card
       accessibilityState={{ busy: true }}
       accessibilityLabel={t('cards.route.periods_loading')}
-      className="overflow-hidden rounded-2xl border border-border bg-card"
+      className="overflow-hidden"
     >
       {Array.from({ length: 4 }).map((_, i) => (
         <RowSkeleton key={i} isFirst={i === 0} />
       ))}
-    </View>
+    </Card>
   )
 }

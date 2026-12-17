@@ -7,6 +7,7 @@ import { FormScreen } from '../../../../../components/layout/FormScreen'
 import { Button } from '../../../../../components/ui/Button'
 import { Label } from '../../../../../components/ui/Label'
 import { MoneyAmountInput } from '../../../../../components/ui/MoneyAmountInput'
+import { Card } from '../../../../../components/ui/Card'
 import { AccountCurrenciesSkeleton } from '../../../../../components/accounts/AccountCurrenciesSkeleton'
 import { useAccountDetail } from '../../../../../lib/accounts/queries'
 import {
@@ -92,7 +93,7 @@ export default function AccountCurrencyScreen() {
           <>
             {/* Add currency */}
             {currentAdd && (
-              <View className="gap-3 rounded-[18px] border border-border bg-card p-5">
+              <Card className="gap-3 p-5">
                 <Text className="text-[15px] font-bold text-text">
                   {t('accounts.actions.addCurrency')}
                 </Text>
@@ -130,11 +131,11 @@ export default function AccountCurrencyScreen() {
                 <Button onPress={handleAdd} loading={pending}>
                   {t('accounts.actions.addCurrency')}
                 </Button>
-              </View>
+              </Card>
             )}
 
             {/* Deactivate currency */}
-            <View className="gap-3 rounded-[18px] border border-border bg-card p-5">
+            <Card className="gap-3 p-5">
               <Text className="text-[15px] font-bold text-text">
                 {t('accounts.actions.deactivateCurrency')}
               </Text>
@@ -153,7 +154,7 @@ export default function AccountCurrencyScreen() {
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </Card>
           </>
         )}
     </FormScreen>

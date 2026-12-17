@@ -43,6 +43,7 @@ import {
   TileTransferFlow,
   type DetailRowSpec,
 } from './tiles'
+import { Card } from '../../ui/Card'
 
 // Orquestador RN del detalle de movimiento — mirror de web
 // `global-transaction-detail.tsx`, read-only: hero tonal + tiles core por tipo.
@@ -399,14 +400,15 @@ export function MovementDetailView({ data }: { data: MovementDetailData }) {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push(`/activity/${installmentParentId}`)}
-          className="rounded-2xl border border-border bg-card px-4 py-3"
         >
-          <Text className="text-[13px] font-medium text-text-muted">
-            {t('transactions.detail.installment_child_note')}
-          </Text>
-          <Text className="mt-1 text-[13px] font-bold text-slate">
-            {t('transactions.detail.installment_child_link')} →
-          </Text>
+          <Card className="px-4 py-3">
+            <Text className="text-[13px] font-medium text-text-muted">
+              {t('transactions.detail.installment_child_note')}
+            </Text>
+            <Text className="mt-1 text-[13px] font-bold text-slate">
+              {t('transactions.detail.installment_child_link')} →
+            </Text>
+          </Card>
         </Pressable>
       )}
 

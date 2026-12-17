@@ -6,6 +6,7 @@ import { useT } from '../../lib/locale-context'
 import { colors } from '../../lib/colors'
 import { CommittedRow } from './CommittedRow'
 import { MaskedAmount } from './MaskedAmount'
+import { Card } from '../ui/Card'
 
 export type CommittedDetailGroup = {
   key: string
@@ -108,9 +109,9 @@ export const CommittedBody = ({ summary, groups }: Props) => {
 
       {/* Back face — absolutely positioned: it cannot resize the box. */}
       {open !== null && (
-        <View
+        <Card
           accessibilityLabel={open.label}
-          className="absolute inset-0 overflow-hidden rounded-2xl border border-border bg-card"
+          className="absolute inset-0 overflow-hidden"
         >
           <Pressable
             onPress={() => setOpenKey(null)}
@@ -159,7 +160,7 @@ export const CommittedBody = ({ summary, groups }: Props) => {
               <Text className="text-[12px] font-bold text-positive">{open.link.label} ›</Text>
             </Pressable>
           )}
-        </View>
+        </Card>
       )}
     </View>
   )

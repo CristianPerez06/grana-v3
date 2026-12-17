@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
@@ -26,7 +27,7 @@ export const PayCardPeriodSkeleton = () => {
       accessibilityLabel={t('cards.route.pay_loading')}
       className="flex-col gap-5"
     >
-      <View className="flex-col gap-5 rounded-2xl border border-border bg-card p-5">
+      <Card className="flex-col gap-5 p-5">
         <SkeletonBlock className="h-2.5 w-32 rounded" />
         <FieldSkeleton withHelper />
         <FieldSkeleton withHelper />
@@ -36,7 +37,7 @@ export const PayCardPeriodSkeleton = () => {
 
         <FieldSkeleton />
         <FieldSkeleton />
-      </View>
+      </Card>
 
       <SkeletonBlock className="h-11 w-full rounded-xl" />
     </View>

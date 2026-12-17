@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
@@ -28,11 +29,11 @@ const SkeletonGroup = ({ rows }: { rows: number }) => (
       <SkeletonBlock className="h-3 w-24 rounded" />
       <SkeletonBlock className="h-3 w-4 rounded" />
     </View>
-    <View className="overflow-hidden rounded-[18px] border border-border bg-card">
+    <Card className="overflow-hidden">
       {Array.from({ length: rows }).map((_, i) => (
         <SkeletonRow key={i} withTopBorder={i !== 0} />
       ))}
-    </View>
+    </Card>
   </View>
 )
 

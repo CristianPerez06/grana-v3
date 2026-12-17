@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
@@ -29,7 +30,7 @@ const CardRowSkeleton = ({ isFirst }: { isFirst?: boolean }) => (
 )
 
 const BankGroupSkeleton = ({ rows }: { rows: number }) => (
-  <View className="overflow-hidden rounded-xl border border-border bg-card">
+  <Card className="overflow-hidden">
     <View className="flex-row items-center gap-2.5 px-4 py-3">
       <SkeletonBlock className="h-4 w-4 rounded" />
       <View className="min-w-0 flex-1 flex-col gap-1">
@@ -49,7 +50,7 @@ const BankGroupSkeleton = ({ rows }: { rows: number }) => (
         <CardRowSkeleton key={i} isFirst={i === 0} />
       ))}
     </View>
-  </View>
+  </Card>
 )
 
 export const WalletSkeleton = () => {

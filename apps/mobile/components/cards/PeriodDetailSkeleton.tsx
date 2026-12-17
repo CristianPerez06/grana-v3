@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { MovementListSkeleton } from '../movements/MovementListSkeleton'
 import { useT } from '../../lib/locale-context'
@@ -23,18 +24,18 @@ export const PeriodDetailSkeleton = () => {
         <SkeletonBlock className="h-3.5 w-32 rounded" />
       </View>
 
-      <View className="flex-col gap-1.5 rounded-2xl border border-border bg-card p-4">
+      <Card className="flex-col gap-1.5 p-4">
         <SkeletonBlock className="h-8 w-48 rounded" />
         <SkeletonBlock className="h-3.5 w-28 rounded" />
-      </View>
+      </Card>
 
       <SkeletonBlock className="h-11 w-full rounded-xl" />
 
       <View className="flex-col gap-3">
         <SkeletonBlock className="h-3 w-36 rounded" />
-        <View className="overflow-hidden rounded-2xl border border-border bg-card">
+        <Card className="overflow-hidden">
           <MovementListSkeleton />
-        </View>
+        </Card>
       </View>
     </View>
   )

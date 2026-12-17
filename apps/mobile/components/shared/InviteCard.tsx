@@ -3,6 +3,7 @@ import { Share, Text, View } from 'react-native'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../ui/Button'
 import { Alert } from '../ui/Alert'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 import { createInvite } from '../../lib/shared/mutators'
 
@@ -35,7 +36,7 @@ export function InviteCard() {
   }
 
   return (
-    <View className="flex-col gap-4 rounded-2xl border border-border bg-card shadow-sm p-5">
+    <Card className="flex-col gap-4 p-5">
       <View className="flex-col gap-1">
         <Text className="text-lg font-semibold text-text">{t('shared.invite.title')}</Text>
         <Text className="text-sm text-text-muted">{t('shared.invite.hint')}</Text>
@@ -59,6 +60,6 @@ export function InviteCard() {
       )}
 
       {error ? <Alert variant="error">{error}</Alert> : null}
-    </View>
+    </Card>
   )
 }

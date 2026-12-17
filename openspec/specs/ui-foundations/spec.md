@@ -92,6 +92,10 @@ Cuando una superficie tipo tarjeta es **clickeable** (toda la tarjeta navega o d
 
 Las cinco superficies tipo tarjeta del dashboard web (Hero, "Lo que viene", "Balance del mes", la tarjeta de bienvenida y el teaser "En qué se fue") SHALL componer `Card`; ninguna SHALL retener el shell duplicado inline.
 
+En la app nativa la regla rige igual: ninguna pantalla SHALL armar el recuadro de tarjeta con un `View` (o un `Pressable`) y las clases del shell. El `className` que una pantalla nativa le pasa a `Card` SHALL limitarse a layout y espaciado (padding, `gap`, dirección flex, `overflow`, márgenes, posición) y NO SHALL incluir clases de radio, borde, fondo ni sombra: NativeWind resuelve dos clases que chocan por el orden de su hoja de estilos, no por el orden en el `className`, así que la clase de la pantalla puede ganarle o perder contra la del `Card` sin que el código lo muestre. Por eso, en la app nativa el padding de una tarjeta PUEDE ir en el `className` del propio `Card`. Una superficie que necesita otro tono de borde o de fondo necesita una variante del contrato `@grana/ui-contracts`, no una clase suelta. Una tarjeta nativa tocable entera SHALL envolver el `Card` en un `Pressable` que lleva el toque, la accesibilidad y el tamaño exterior; `asChild` sigue siendo web-local.
+
+No son tarjetas, y quedan fuera de esta regla en las dos plataformas: los controles (campos, selects, buscadores, chips, botones de ícono, opciones seleccionables), incluidas las superficies cuyo borde cambia para marcar el estado de un campo; los recuadros punteados que marcan un lugar vacío; los bloques de esqueleto (`SkeletonBlock`); y las superficies de otra jerarquía que llevan su propio radio, igual en la web y en la app nativa (por ejemplo, el héroe de Ahorro, con `rounded-3xl` en las dos plataformas). Un esqueleto de carga que dibuja el marco de una tarjeta SÍ compone `Card`, para que cambie junto con la tarjeta que reemplaza.
+
 #### Scenario: Una nueva superficie tipo tarjeta compone `Card`
 
 - **WHEN** un colaborador necesita una superficie con apariencia de tarjeta en web
@@ -128,6 +132,24 @@ Las cinco superficies tipo tarjeta del dashboard web (Hero, "Lo que viene", "Bal
 - **WHEN** se renderiza una misma tarjeta (por ejemplo, un día de Actividad) en la app nativa y en la web a ancho de teléfono
 - **THEN** las dos usan el radio canónico de 18px que define `--radius-2xl`
 - **AND** la pantalla nativa NO le pasa un radio propio a `Card` para igualarla
+
+#### Scenario: Una pantalla nativa no arma el recuadro de tarjeta a mano
+
+- **WHEN** una pantalla nativa necesita una superficie con apariencia de tarjeta
+- **THEN** compone `<Card>` de `apps/mobile/components/ui/Card.tsx`
+- **AND** el `className` que le pasa solo lleva layout y espaciado, sin clases de radio, borde, fondo ni sombra
+
+#### Scenario: Una tarjeta nativa tocable envuelve el `Card`
+
+- **WHEN** toda una tarjeta nativa responde al toque (por ejemplo, la franja de Compartido de Inicio)
+- **THEN** un `Pressable` con el toque y la accesibilidad envuelve al `Card`
+- **AND** el recuadro de la tarjeta sale del `Card`, no de clases puestas en el `Pressable`
+
+#### Scenario: Cambiar la tarjeta nativa cambia todas las pantallas
+
+- **WHEN** un colaborador cambia el radio, el borde, el fondo o la sombra en `apps/mobile/components/ui/Card.tsx`
+- **THEN** el cambio llega a todas las tarjetas de la app nativa, y a los esqueletos de carga que dibujan su marco
+- **AND** ninguna pantalla nativa queda con el recuadro anterior por tenerlo escrito a mano
 
 ### Requirement: Las acciones tipo botón componen el primitivo `Button`, no recrean su estilo
 

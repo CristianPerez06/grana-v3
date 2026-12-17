@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native'
+import { Card } from '../../ui/Card'
 import { BarChart3 } from 'lucide-react-native'
 import { formatARS } from '@grana/i18n-messages'
 import { subtractMoneyValues } from '../../../lib/cards/utils'
@@ -23,7 +24,7 @@ export const CardLimitPanel = ({ creditLimit, committedARS, accent, showCents = 
 
   if (creditLimit === null || creditLimit <= 0) {
     return (
-      <View className="flex-row items-center gap-4 rounded-2xl border border-border-soft bg-card p-5">
+      <Card className="flex-row items-center gap-4 p-5">
         <View className="h-10 w-10 items-center justify-center rounded-xl bg-border-soft">
           <BarChart3 size={20} color={detailColors.textMuted} />
         </View>
@@ -31,7 +32,7 @@ export const CardLimitPanel = ({ creditLimit, committedARS, accent, showCents = 
           <Text className="font-semibold text-text">{t('cards.detail.limit_cta_title')}</Text>{' '}
           {t('cards.detail.limit_cta_body')}
         </Text>
-      </View>
+      </Card>
     )
   }
 
@@ -40,7 +41,7 @@ export const CardLimitPanel = ({ creditLimit, committedARS, accent, showCents = 
   const available = subtractMoneyValues(creditLimit, used)
 
   return (
-    <View className="flex-col gap-2.5 rounded-2xl border border-border-soft bg-card p-6">
+    <Card className="flex-col gap-2.5 p-6">
       <View className="flex-row items-baseline justify-between gap-2">
         <Text className="flex-1 text-sm text-text-muted">
           {stripBold(
@@ -58,6 +59,6 @@ export const CardLimitPanel = ({ creditLimit, committedARS, accent, showCents = 
       <Text className="text-sm text-text-muted">
         {stripBold(t('cards.detail.limit_available', { available: formatARS(available, showCents) }))}
       </Text>
-    </View>
+    </Card>
   )
 }

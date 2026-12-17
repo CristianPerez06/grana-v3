@@ -27,6 +27,7 @@ import { Alert } from '../ui/Alert'
 import { AccountSelectField, AccountFamilySelect, CategorySelectField } from './form-pickers'
 import { SelectSheet } from '../ui/SelectSheet'
 import { SheetRow } from '../ui/SelectField'
+import { Card } from '../ui/Card'
 import { colors } from '../../lib/colors'
 import { useT, useLocale } from '../../lib/locale-context'
 import { formatShortDate } from './detail/format'
@@ -65,14 +66,14 @@ function GroupCard({ children }: { children: ReactNode }) {
   const rows = Children.toArray(children).filter(Boolean)
   if (rows.length === 0) return null
   return (
-    <View className="overflow-hidden rounded-2xl border border-border bg-card">
+    <Card className="overflow-hidden">
       {rows.map((row, i) => (
         <View key={i}>
           {i > 0 && <View className="h-px bg-border-soft" />}
           {row}
         </View>
       ))}
-    </View>
+    </Card>
   )
 }
 
@@ -513,7 +514,7 @@ export function MovementForm({
           cuota): the same card, read-only — no input, no calculator, currency as a
           static chip. Mirror of web's locked hero. */}
       {isEdit && !showAmount && (
-        <View className="rounded-2xl border border-border bg-card px-4 pb-4 pt-3.5">
+        <Card className="px-4 pb-4 pt-3.5">
           <View className="flex-row items-start justify-between">
             <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
               {t('transactions.form.amount_label')}
@@ -536,7 +537,7 @@ export function MovementForm({
           <Text className="mt-2 text-center text-[12px] text-text-soft">
             {t('common.not_editable')}
           </Text>
-        </View>
+        </Card>
       )}
 
       {/* Amount hero — big centered number, faded currency glyph, currency chip,
@@ -612,7 +613,7 @@ export function MovementForm({
       {/* Immutable context (edit): the few facts that live nowhere else, as
           label/value rows with a "no editable" caption. Mirror of web's card. */}
       {contextRows.length > 0 && (
-        <View className="overflow-hidden rounded-xl border border-border bg-card">
+        <Card className="overflow-hidden">
           {contextRows.map((row, i) => (
             <View
               key={row.label}
@@ -629,7 +630,7 @@ export function MovementForm({
               </Text>
             </View>
           ))}
-        </View>
+        </Card>
       )}
 
       {/* Adjustment direction (Suma / Resta) + informative banner — before the
@@ -918,7 +919,7 @@ export function MovementForm({
       {/* Exchange: received amount + implicit rate — after the grouped card (it's
           a mini amount hero, not a row). */}
       {showExchangeReceived && (
-        <View className="flex-col gap-3 rounded-xl border border-border bg-card p-4">
+        <Card className="flex-col gap-3 p-4">
           <View className="flex-row items-center justify-between">
             <Text className="text-sm font-semibold text-text">
               {t('transactions.labels.exchange_received')}
@@ -938,7 +939,7 @@ export function MovementForm({
               {fmtAmount(exchangeRate)} {form.currencyCode}
             </Text>
           )}
-        </View>
+        </Card>
       )}
       {showExchangeNoCurrencyHint && (
         <Text className="text-sm text-text-muted">
@@ -986,7 +987,7 @@ export function MovementForm({
 
       {/* Adjustment balance preview: current → resulting balance */}
       {adjustmentPreview && (
-        <View className="flex-row items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
+        <Card className="flex-row items-center justify-between px-4 py-3">
           <Text className="text-sm text-text-muted">
             {t('transactions.drawer.balance_will_be')}
           </Text>
@@ -999,7 +1000,7 @@ export function MovementForm({
             {CURRENCY_SYMBOL[form.currencyCode]}
             {fmtAmount(adjustmentPreview.next)}
           </Text>
-        </View>
+        </Card>
       )}
 
       {/* Negative-balance warning (non-blocking) */}
@@ -1189,7 +1190,7 @@ export function MovementForm({
 
       {/* Shared split params (shown when its chip is on) */}
       {showShared && members && form.sharedEnabled && (
-        <View className="flex-col gap-2 rounded-xl border border-border bg-card p-4">
+        <Card className="flex-col gap-2 p-4">
           {/* Fila 1 — atajos (o los dos campos % en modo "Otro") */}
           {splitOtherMode ? (
             <View className="flex-row items-center gap-1.5">
@@ -1352,13 +1353,13 @@ export function MovementForm({
               </View>
             </View>
           )}
-        </View>
+        </Card>
       )}
 
       {/* Recurrence ("Repetir") params — gasto (no cuotas) / ingreso / transferencia */}
       {showRepeat && form.isRecurrent && (
         <View className="flex-col">
-          <View className="flex-col gap-2 rounded-xl border border-border bg-card p-4">
+          <Card className="flex-col gap-2 p-4">
             {/* Fila 1 — chips de frecuencia (sin Anual en mobile) */}
             <View className="flex-row flex-wrap gap-1.5">
               {FREQUENCIES.map((f) => {
@@ -1436,7 +1437,7 @@ export function MovementForm({
               startDate={form.date}
               variant="bare"
             />
-          </View>
+          </Card>
 
           {/* Línea de aviso fuera de la card (reemplaza el banner verde) */}
           <View className="px-1 pt-1.5">

@@ -7,6 +7,7 @@ import { getCardPeriods } from '../../../../../../lib/cards/queries'
 import { useShowCents } from '../../../../../../lib/preferences-context'
 import { useT } from '../../../../../../lib/locale-context'
 import { PageHeader } from '../../../../../../components/ui/PageHeader'
+import { Card } from '../../../../../../components/ui/Card'
 import { PeriodStatusPill } from '../../../../../../components/cards/PeriodStatusPill'
 import { PeriodListSkeleton } from '../../../../../../components/cards/PeriodListSkeleton'
 import { TabBarSpacer } from '../../../../../../components/layout/TabBar'
@@ -56,7 +57,7 @@ export default function CardPeriodsScreen() {
             {t('cards.list.periods_empty')}
           </Text>
         ) : (
-          <View className="overflow-hidden rounded-2xl border border-border bg-card">
+          <Card className="overflow-hidden">
             {periods.map((period, index) => (
               <PeriodRow
                 key={period.id}
@@ -66,7 +67,7 @@ export default function CardPeriodsScreen() {
                 onPress={() => openPeriod(period.id)}
               />
             ))}
-          </View>
+          </Card>
         )}
         <TabBarSpacer />
       </ScrollView>

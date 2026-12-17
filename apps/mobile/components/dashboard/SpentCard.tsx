@@ -20,6 +20,7 @@ import { useEyeMask } from './EyeMaskContext'
 import { SpentTile } from './SpentTile'
 import { SpentCardSkeleton } from './SpentCardSkeleton'
 import { activityRoute } from '../../lib/transactions/activity-route'
+import { Card } from '../ui/Card'
 
 // Native mirror of the web `spent-card.tsx`: the month's OWN spending split by
 // where it stands (`Gastaste = Ya se pagó + Por pagar`), with the shared
@@ -150,7 +151,7 @@ export const SpentCard = () => {
     otherName != null && (ars.yaSePago.pusoElOtro !== 0 || ars.porPagar.leDebesAlOtro !== 0)
 
   return (
-    <View className="rounded-2xl border border-border bg-card p-4">
+    <Card className="p-4">
       <View className="flex-row items-center justify-between">
         <Text className="text-[15px] font-extrabold text-text">{t('dashboard.spent.title')}</Text>
         <Pressable
@@ -268,6 +269,6 @@ export const SpentCard = () => {
           <PaceStrip pace={pace} />
         </>
       )}
-    </View>
+    </Card>
   )
 }

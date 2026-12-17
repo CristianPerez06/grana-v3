@@ -6,6 +6,7 @@ import { Pause, Pencil, Play, Trash2 } from 'lucide-react-native'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { Drawer } from '../../../../../components/ui/Drawer'
 import { SkeletonBlock } from '../../../../../components/ui/SkeletonBlock'
+import { Card } from '../../../../../components/ui/Card'
 import { RecurrenceInstancesList } from '../../../../../components/recurrences/RecurrenceInstancesList'
 import { ResolveAheadActions } from '../../../../../components/recurrences/ResolveAheadActions'
 import { RecurrenceEditForm } from '../../../../../components/recurrences/RecurrenceEditForm'
@@ -182,18 +183,18 @@ export default function RecurrenceDetailScreen() {
             <SkeletonBlock className="h-40 w-full rounded-2xl" />
           </>
         ) : notFound || !rule ? (
-          <View className="rounded-2xl border border-border-soft bg-card p-8">
+          <Card className="p-8">
             <Text className="text-center text-base font-bold text-text">
               {t('notFound.transactions.title')}
             </Text>
             <Text className="mt-1.5 text-center text-sm text-text-muted">
               {t('notFound.transactions.description')}
             </Text>
-          </View>
+          </Card>
         ) : (
           <>
             {/* Summary — amount protagonist + metadata rows. */}
-            <View className="rounded-2xl border border-border bg-card p-5">
+            <Card className="p-5">
               <Text className={`text-[30px] font-extrabold ${amountToneClass(rule.movement_type)}`}>
                 {amountSign(rule.movement_type)}
                 {fmtMoney(Number(rule.amount), rule.currency_code, showCents)}
@@ -322,7 +323,7 @@ export default function RecurrenceDetailScreen() {
                   <Row label={t('recurrences.labels.description')} value={rule.description} />
                 ) : null}
               </View>
-            </View>
+            </Card>
 
             <RecurrenceInstancesList instances={rule.instances} />
           </>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { ChevronRight, Plus, Tag } from 'lucide-react-native'
 import {
   moduleGroupCurrency,
@@ -264,45 +265,46 @@ const PurposeCard = ({ group, onOpen }: { group: ModuleGroup; onOpen: () => void
     <Pressable
       onPress={onOpen}
       accessibilityRole="button"
-      className="min-h-[72px] flex-row items-center gap-[13px] rounded-2xl border border-border-soft bg-card px-3.5 py-[13px]"
     >
-      {/* Caja fija para el emoji: suelto al lado del texto, los nombres arrancan
-          en distinta `x` según el ancho del glifo y la lista deja de leerse como
-          lista. El tinte sale del id, así que el color de un propósito no cambia
-          cuando otro crece. */}
-      <View
-        className={`size-[42px] shrink-0 items-center justify-center rounded-xl ${purposeTint(
-          group.purposeId,
-        )}`}
-      >
-        <Text className="text-[20px]">{purposeGlyph(group.icon)}</Text>
-      </View>
+      <Card className="min-h-[72px] flex-row items-center gap-[13px] px-3.5 py-[13px]">
+        {/* Caja fija para el emoji: suelto al lado del texto, los nombres arrancan
+            en distinta `x` según el ancho del glifo y la lista deja de leerse como
+            lista. El tinte sale del id, así que el color de un propósito no cambia
+            cuando otro crece. */}
+        <View
+          className={`size-[42px] shrink-0 items-center justify-center rounded-xl ${purposeTint(
+            group.purposeId,
+          )}`}
+        >
+          <Text className="text-[20px]">{purposeGlyph(group.icon)}</Text>
+        </View>
 
-      {/* El que cede es el nombre, nunca el monto (D24). La fila NO se parte en
-          dos líneas: probado en web y descartado — con montos normales unas
-          cards se partían y otras no, y una lista con altos distintos deja de
-          leerse como lista. */}
-      <Text className="min-w-0 flex-1 text-[14.5px] font-extrabold text-text" numberOfLines={1}>
-        {group.name}
-      </Text>
+        {/* El que cede es el nombre, nunca el monto (D24). La fila NO se parte en
+            dos líneas: probado en web y descartado — con montos normales unas
+            cards se partían y otras no, y una lista con altos distintos deja de
+            leerse como lista. */}
+        <Text className="min-w-0 flex-1 text-[14.5px] font-extrabold text-text" numberOfLines={1}>
+          {group.name}
+        </Text>
 
-      <View className="shrink-0 items-end">
-        {visible.map((a, i) => (
-          <Text
-            key={a.currency}
-            className={
-              i === 0
-                ? 'text-[16.5px] font-extrabold text-text'
-                : 'text-[11.5px] font-bold text-text-muted'
-            }
-            numberOfLines={1}
-          >
-            {money(a.reserved, a.currency)}
-          </Text>
-        ))}
-      </View>
+        <View className="shrink-0 items-end">
+          {visible.map((a, i) => (
+            <Text
+              key={a.currency}
+              className={
+                i === 0
+                  ? 'text-[16.5px] font-extrabold text-text'
+                  : 'text-[11.5px] font-bold text-text-muted'
+              }
+              numberOfLines={1}
+            >
+              {money(a.reserved, a.currency)}
+            </Text>
+          ))}
+        </View>
 
-      <ChevronRight size={18} color="#8A97A6" />
+        <ChevronRight size={18} color="#8A97A6" />
+      </Card>
     </Pressable>
   )
 }

@@ -18,6 +18,7 @@ import {
   PayCardPeriodForm,
   type PaymentAccount,
 } from '../../../../../../../components/cards/PayCardPeriodForm'
+import { Card } from '../../../../../../../components/ui/Card'
 
 /**
  * Pay-statement screen. Assembles the reads (card detail, period detail,
@@ -138,11 +139,11 @@ export default function PayStatementScreen() {
       {query.isPending ? (
         <PayCardPeriodSkeleton />
       ) : !props ? (
-        <View className="rounded-2xl border border-border-soft bg-card p-8">
+        <Card className="p-8">
           <Text className="text-center text-sm text-text-muted">
             {t('cards.period.pending_short')}
           </Text>
-        </View>
+        </Card>
       ) : (
         <View className="flex-col gap-3">
           {/* La nota de dólares, como la web al ancho del celular: la pregunta del

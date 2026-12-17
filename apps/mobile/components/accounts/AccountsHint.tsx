@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 
 type Props = {
@@ -10,7 +11,7 @@ type Props = {
 export function AccountsHint({ onDismiss }: Props) {
   const t = useT()
   return (
-    <View className="flex-row items-start gap-3 rounded-[18px] border border-border bg-card px-5 py-4">
+    <Card className="flex-row items-start gap-3 px-5 py-4">
       <View className="flex-1 gap-1">
         <Text className="text-[15px] font-bold text-text">{t('accounts.hint.title')}</Text>
         <Text className="text-[13px] text-text-muted">{t('accounts.hint.description')}</Text>
@@ -20,6 +21,6 @@ export function AccountsHint({ onDismiss }: Props) {
           {t('accounts.hint.dismiss')}
         </Text>
       </Pressable>
-    </View>
+    </Card>
   )
 }

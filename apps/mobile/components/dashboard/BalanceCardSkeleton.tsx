@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 import { useT } from '../../lib/locale-context'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
+import { Card } from '../ui/Card'
 
 /** The two top accounts per currency, which is what `derivePlacement` returns. */
 const PLACEMENT_ROWS = 2
@@ -92,10 +93,10 @@ const FlowSkeleton = () => (
 export const BalanceCardSkeleton = () => {
   const t = useT()
   return (
-    <View
+    <Card
       accessibilityState={{ busy: true }}
       accessibilityLabel={t('dashboard.hero_loading')}
-      className="overflow-hidden rounded-2xl border border-border bg-card"
+      className="overflow-hidden"
     >
       {/* Navy zone */}
       <View className="bg-navy px-[18px] pb-[17px] pt-5">
@@ -126,6 +127,6 @@ export const BalanceCardSkeleton = () => {
           <FlowSkeleton />
         </View>
       </View>
-    </View>
+    </Card>
   )
 }

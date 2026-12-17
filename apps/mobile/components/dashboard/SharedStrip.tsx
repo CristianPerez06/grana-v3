@@ -6,6 +6,7 @@ import { useT } from '../../lib/locale-context'
 import { colors } from '../../lib/colors'
 import { getHousehold, getHouseholdDebt } from '../../lib/shared/queries'
 import { MaskedAmount } from './MaskedAmount'
+import { Card } from '../ui/Card'
 
 // Native mirror of the web `shared-strip.tsx` — the block the mobile dashboard
 // did not have. A thin strip with the household net, in one direction only
@@ -63,44 +64,45 @@ export const SharedStrip = () => {
       onPress={() => router.push('/home')}
       accessibilityRole="button"
       style={{ minHeight: 54 }}
-      className="flex-row items-center gap-2.5 rounded-2xl border border-border bg-card px-3.5 py-2.5"
     >
-      <View className="size-[30px] items-center justify-center rounded-xl bg-emerald-soft">
-        <Users size={16} color={colors.emeraldDeep} />
-      </View>
-      {/* The household's own name says whose money this is; the two member
-          initials said it a third time, in the width where there is least room
-          for any of them. This block shrinks first so the amount never does —
-          which is exactly why every text node in it is capped at one line. */}
-      <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className="text-[13px] font-extrabold text-text">
-          {t('dashboard.shared_strip.title')}
-        </Text>
-        <Text numberOfLines={1} className="text-[11px] font-medium text-text-soft">
-          {data.householdName}
-        </Text>
-      </View>
-      {/* Stacked, not inline — same as web below `sm`. "Te deben $225.450" on
-          one line is ~160px of a row that has ~290px total; it left the identity
-          block too little to hold even its own title, and what a block that may
-          shrink below its content does with the overflow is paint it over its
-          neighbour. The number gets the line; the direction goes under it. */}
-      <View className="shrink-0 flex-row items-center gap-1.5">
-        <View className="items-end">
-          <MaskedAmount
-            amount={primary.amount}
-            currency={primary.currency}
-            showCentsOverride={primary.currency === 'USD'}
-            className={`text-[13.5px] font-extrabold ${credit ? 'text-positive' : 'text-terracotta'}`}
-          />
+      <Card className="flex-1 flex-row items-center gap-2.5 px-3.5 py-2.5">
+        <View className="size-[30px] items-center justify-center rounded-xl bg-emerald-soft">
+          <Users size={16} color={colors.emeraldDeep} />
+        </View>
+        {/* The household's own name says whose money this is; the two member
+            initials said it a third time, in the width where there is least room
+            for any of them. This block shrinks first so the amount never does —
+            which is exactly why every text node in it is capped at one line. */}
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} className="text-[13px] font-extrabold text-text">
+            {t('dashboard.shared_strip.title')}
+          </Text>
           <Text numberOfLines={1} className="text-[11px] font-medium text-text-soft">
-            {credit
-              ? t('dashboard.shared_strip.they_owe_you')
-              : t('dashboard.shared_strip.you_owe')}
+            {data.householdName}
           </Text>
         </View>
-        <ChevronRight size={15} color={colors.textSoft} />
-      </View>
+        {/* Stacked, not inline — same as web below `sm`. "Te deben $225.450" on
+            one line is ~160px of a row that has ~290px total; it left the identity
+            block too little to hold even its own title, and what a block that may
+            shrink below its content does with the overflow is paint it over its
+            neighbour. The number gets the line; the direction goes under it. */}
+        <View className="shrink-0 flex-row items-center gap-1.5">
+          <View className="items-end">
+            <MaskedAmount
+              amount={primary.amount}
+              currency={primary.currency}
+              showCentsOverride={primary.currency === 'USD'}
+              className={`text-[13.5px] font-extrabold ${credit ? 'text-positive' : 'text-terracotta'}`}
+            />
+            <Text numberOfLines={1} className="text-[11px] font-medium text-text-soft">
+              {credit
+                ? t('dashboard.shared_strip.they_owe_you')
+                : t('dashboard.shared_strip.you_owe')}
+            </Text>
+          </View>
+          <ChevronRight size={15} color={colors.textSoft} />
+        </View>
+      </Card>
     </Pressable>
   )
 }

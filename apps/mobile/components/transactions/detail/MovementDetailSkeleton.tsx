@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 import { SkeletonBlock } from '../../ui/SkeletonBlock'
+import { Card } from '../../ui/Card'
 import { useT } from '../../../lib/locale-context'
 
 // Loading skeleton for the movement detail. Mirrors the anatomy of
@@ -10,7 +11,7 @@ import { useT } from '../../../lib/locale-context'
 // Sits below the always-visible PageHeader, never covering the topbar.
 
 const TileSkeleton = ({ rows }: { rows: number }) => (
-  <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+  <Card className="flex-col gap-3 p-4">
     <SkeletonBlock className="h-4 w-28 rounded" />
     {Array.from({ length: rows }).map((_, i) => (
       <View
@@ -23,7 +24,7 @@ const TileSkeleton = ({ rows }: { rows: number }) => (
         <SkeletonBlock className="h-3.5 w-16 rounded" />
       </View>
     ))}
-  </View>
+  </Card>
 )
 
 export const MovementDetailSkeleton = () => {

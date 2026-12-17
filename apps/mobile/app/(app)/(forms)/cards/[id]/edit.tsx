@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Alert, Text, View } from 'react-native'
+import { Alert, Text } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { getInstitutions } from '@grana/accounts'
@@ -11,6 +11,7 @@ import { FormScreen } from '../../../../../components/layout/FormScreen'
 import { useFormExit } from '../../../../../components/layout/form-modal-options'
 import { EditCardForm } from '../../../../../components/cards/EditCardForm'
 import { EditCardFormSkeleton } from '../../../../../components/cards/EditCardFormSkeleton'
+import { Card } from '../../../../../components/ui/Card'
 
 /**
  * Pushed edit screen for a credit card. Loads the card detail + institutions +
@@ -62,14 +63,14 @@ export default function EditCardScreen() {
       onBackPress={goBack}
     >
       {notFound ? (
-        <View className="rounded-2xl border border-border-soft bg-card p-8">
+        <Card className="p-8">
           <Text className="text-center text-base font-bold text-text">
             {t('notFound.cards.title')}
           </Text>
           <Text className="mt-1.5 text-center text-sm text-text-muted">
             {t('notFound.cards.description')}
           </Text>
-        </View>
+        </Card>
       ) : !ready ? (
         <EditCardFormSkeleton />
       ) : (

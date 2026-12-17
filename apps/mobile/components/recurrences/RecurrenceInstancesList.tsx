@@ -9,6 +9,7 @@ import {
 } from '@grana/recurrences'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../ui/Button'
+import { Card } from '../ui/Card'
 import { invalidateAfterRecurrenceResolution } from '../../lib/recurrences/invalidate'
 import { unlinkMovementFromRecurrence } from '../../lib/recurrences/mutators'
 import { deleteMovement } from '../../lib/transactions/mutators'
@@ -138,7 +139,7 @@ export function RecurrenceInstancesList({
           </Text>
         </View>
       ) : (
-        <View className="overflow-hidden rounded-2xl border border-border bg-card">
+        <Card className="overflow-hidden">
           {instances.map((instance, i) => {
             const undoable = canUndo(instance) && instance.confirmed_transaction_id != null
             const unlinkable = canUnlink(instance)
@@ -210,7 +211,7 @@ export function RecurrenceInstancesList({
               </View>
             )
           })}
-        </View>
+        </Card>
       )}
       {error ? <Text className="text-[13px] text-terracotta">{error}</Text> : null}
       {/* El acuse: la ocurrencia se queda en pantalla, vuelta a «por revisar»

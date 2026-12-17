@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { useRouter } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Lock } from 'lucide-react-native'
@@ -248,7 +249,7 @@ export function EditCardForm({
 
       {/* Ciclo — actual + próximo, cada par visible solo si el período existe */}
       {cycle.currentPeriodId ? (
-        <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        <Card className="flex-col gap-3 p-4">
           <Text className="text-[11px] font-bold uppercase tracking-wider text-text-soft">
             {t('cards.labels.current_period')}
           </Text>
@@ -337,11 +338,11 @@ export function EditCardForm({
                 ? t('cards.edit.cycle_estimated_hint')
                 : t('cards.edit.cycle_hint')}
           </Text>
-        </View>
+        </Card>
       ) : (
-        <View className="rounded-2xl border border-border bg-card px-4 py-3.5">
+        <Card className="px-4 py-3.5">
           <Text className="text-sm text-text-muted">{t('cards.edit.cycle_unknown')}</Text>
-        </View>
+        </Card>
       )}
 
       {/* Límite — opcional */}
