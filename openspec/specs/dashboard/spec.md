@@ -409,7 +409,7 @@ Ambas apps (web y mobile) SHALL consumir esas queries y tipos desde `@grana/dash
 
 ### Requirement: Los componentes del dashboard mobile siguen la convención de naming espejo del web
 
-Los componentes del dashboard SHALL llamarse igual que sus pares web a nivel de export PascalCase, sobre la composición de cuatro bloques vigente: `BalanceCard` + `BalanceCardSkeleton`, `SpentCard` + `SpentCardSkeleton` + `SpentTile`, `CommittedSection` + `CommittedSkeleton` + `CommittedBody` + `CommittedRow`, `SharedStrip`, más el chrome compartido `DashboardHeader`, `MonthNavigator`, `MaskedAmount`, `MaskedAmountDisplay`, `EyeMaskToggle`, `EyeMaskProvider`, `useEyeMask`, `DashboardMonthProvider`, `useDashboardMonth`. Las props públicas SHALL coincidir cuando es técnicamente posible.
+Los componentes del dashboard SHALL llamarse igual que sus pares web a nivel de export PascalCase, sobre la composición vigente que fija el requisito «El dashboard es la landing universal y suma el desglose por categoría»: `BalanceCard` + `BalanceCardSkeleton`, `SpentCard` + `SpentCardSkeleton` + `SpentTile`, `CommittedSection` + `CommittedSkeleton` + `CommittedBody` + `CommittedRow`, `SpendingOverviewContainer` + `CategorySpendingOverview` + `CategorySpendingOverviewSkeleton`, `SharedStrip`, más el chrome compartido `DashboardHeader`, `MonthNavigator`, `MaskedAmount`, `MaskedAmountDisplay`, `EyeMaskToggle`, `EyeMaskProvider`, `useEyeMask`, `DashboardMonthProvider`, `useDashboardMonth`. Las props públicas SHALL coincidir cuando es técnicamente posible.
 
 Los componentes de composiciones anteriores NO existen en ninguna plataforma: `UpcomingFortnightSection`, `WelcomeFirstMoveCard`, `CategoryTeaser`, `MonthBalanceChart`, y —dados de baja por `redesign-dashboard-home-v2`— `HeroSection`, `AccountsCard`, `MonthBalanceSection`, `SpentThisMonthSection`, `SpendingSection`, `SpendingDonut` con sus skeletons `HeroSkeleton`, `AccountsCardSkeleton`, `MonthBalanceSkeleton` y `SpendingSkeleton`. La tira "Compartido" SÍ tiene par mobile (`SharedStrip`): el módulo `shared` nativo ya existe y el rediseño la llevó a las dos plataformas.
 
@@ -426,12 +426,12 @@ Cada componente mobile SHALL usar las primitivas idiomáticas de RN/Expo (`View`
 #### Scenario: Los componentes nuevos del rediseño existen en mobile
 
 - **WHEN** se inspecciona `apps/mobile/components/dashboard/`
-- **THEN** existen `CommittedSection`, `CommittedSkeleton` y `SpentThisMonthSection`
+- **THEN** existen `CommittedSection`, `CommittedSkeleton` y `SpendingOverviewContainer`
 - **AND** exportan el mismo nombre PascalCase que sus pares web (donde el par existe)
 
 #### Scenario: Componente mobile usa primitivas RN
 
-- **WHEN** se inspecciona `apps/mobile/components/dashboard/HeroSection.tsx`
+- **WHEN** se inspecciona `apps/mobile/components/dashboard/BalanceCard.tsx`
 - **THEN** el componente usa `View`/`Text`/`Pressable` y NO usa elementos del DOM como `div`, `span`, ni `<Link>` de Next
 - **AND** la navegación usa `useRouter()` de `expo-router`
 
@@ -445,8 +445,6 @@ Cada componente mobile SHALL usar las primitivas idiomáticas de RN/Expo (`View`
 
 - **WHEN** se busca `UpcomingFortnightSection`, `WelcomeFirstMoveCard`, `CategoryTeaser` o `MonthBalanceChart` en `apps/web` y `apps/mobile`
 - **THEN** ningún archivo los define ni los importa
-
----
 
 ### Requirement: El dashboard nativo pinta el header y la status bar con el navy de marca (mobile)
 
@@ -468,14 +466,14 @@ En la app nativa, el header del dashboard (que contiene el saludo y el `eye togg
 
 ### Requirement: La pantalla `(app)/dashboard` mobile renderiza las secciones del dashboard con tolerancia a fallas parciales
 
-La pantalla nativa SHALL renderizar los **mismos cuatro bloques** que la web, en el mismo orden, en una sola columna, tomando el diseño mobile del handoff como referencia. Cada bloque SHALL tolerar la falla de su propia lectura sin tumbar la pantalla.
+La pantalla nativa SHALL renderizar los **mismos bloques** que la web —los que fija el requisito «El dashboard es la landing universal y suma el desglose por categoría»—, en el mismo orden, en una sola columna, tomando el diseño mobile del handoff como referencia. Cada bloque SHALL tolerar la falla de su propia lectura sin tumbar la pantalla.
 
 Los componentes nativos SHALL mantener la convención de naming espejo respecto de los de web. Los controles interactivos —las cabeceras de los grupos desplegables y la tira Compartido— SHALL tener un área táctil de al menos 44px.
 
 #### Scenario: La app nativa muestra la misma composición
 
 - **WHEN** el usuario abre el dashboard en la app nativa
-- **THEN** ve los cuatro bloques en el mismo orden que en web, apilados
+- **THEN** ve los mismos bloques que en web, en el mismo orden, apilados
 - **AND** incluye la tira Compartido cuando hay actividad
 
 #### Scenario: Área táctil de los desplegables en mobile
@@ -483,8 +481,6 @@ Los componentes nativos SHALL mantener la convención de naming espejo respecto 
 - **WHEN** el usuario toca la cabecera de un grupo de compromisos en la app nativa
 - **THEN** el área activa es de al menos 44px
 - **AND** el grupo alterna su estado sin afectar al otro
-
----
 
 ### Requirement: Las secciones del dashboard renderizan su estado de carga como skeleton shape-matched
 
