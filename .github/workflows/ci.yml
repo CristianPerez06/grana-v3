@@ -181,9 +181,8 @@ jobs:
         if: always()
         run: pnpm check:openspec-workflows
 
-      # The size budgets: every master spec at most 120 KB (cards and dashboard
-      # keep their size of the day as their own ceiling) and AGENTS.md at most
-      # its own. A spec is read to work on it and AGENTS.md is loaded in every
+      # The size budgets: every master spec at most 120 KB, with no per-spec
+      # exceptions, and AGENTS.md at most its own. A spec is read to work on it and AGENTS.md is loaded in every
       # agent session; `transactions` reached 486 KB one change at a time, with
       # no single diff looking wrong. Normative in `project-conventions`.
       #

@@ -394,7 +394,7 @@ export const PayCardPeriodForm = ({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
-      {/* Una sola columna, en el orden en que se responde (spec `cards`). */}
+      {/* Una sola columna, en el orden en que se responde (spec `card-payment`). */}
       <Card>
         <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:px-7 sm:py-5">
           {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende

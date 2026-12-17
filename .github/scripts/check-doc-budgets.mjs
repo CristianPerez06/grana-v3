@@ -17,22 +17,14 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Every master spec must stay at or under this. */
+/**
+ * Every master spec must stay at or under this. One ceiling for all of them: there
+ * is no per-spec exception, and none is to be added to let a spec that grew pass.
+ */
 export const SPEC_BUDGET = 120_000
 
 /** AGENTS.md is loaded in every session; lower this when it shrinks, never raise it. */
 export const AGENTS_BUDGET = 75_000
-
-/**
- * Specs that were already over SPEC_BUDGET when the budget was introduced. Each
- * keeps its size of that day as its own ceiling: it may shrink, not grow. Remove
- * an entry once its spec is under SPEC_BUDGET (ticket #249); never add one to let
- * a spec that grew pass.
- */
-export const EXCEPTIONS = {
-  cards: 186_000,
-  dashboard: 128_000,
-}
 
 /**
  * @param {string} root repository root
@@ -50,9 +42,8 @@ export function inspect(root) {
       if (!existsSync(path)) continue
       checked++
       const size = statSync(path).size
-      const budget = EXCEPTIONS[entry.name] ?? SPEC_BUDGET
-      if (size > budget) {
-        problems.push({ path: `openspec/specs/${entry.name}/spec.md`, size, budget, kind: 'spec' })
+      if (size > SPEC_BUDGET) {
+        problems.push({ path: `openspec/specs/${entry.name}/spec.md`, size, budget: SPEC_BUDGET, kind: 'spec' })
       }
     }
   }

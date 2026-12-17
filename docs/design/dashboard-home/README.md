@@ -6,7 +6,8 @@
 > **La semántica y el comportamiento NO se gobiernan desde este archivo.** Los define
 > el spec del change `redesign-dashboard-home-v2`
 > (`openspec/changes/redesign-dashboard-home-v2/specs/dashboard/spec.md`, y una vez
-> archivado, `openspec/specs/dashboard/spec.md`). Este handoff se escribió sin el
+> archivado, `openspec/specs/dashboard/spec.md` y las specs de cada card:
+> `dashboard-balance`, `dashboard-spending` y `dashboard-commitments`). Este handoff se escribió sin el
 > contexto de las decisiones de producto que se tomaron después, así que en varios
 > puntos dice lo contrario de lo vigente. Donde difieran, **manda el spec**.
 >

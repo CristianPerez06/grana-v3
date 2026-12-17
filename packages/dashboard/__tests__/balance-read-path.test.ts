@@ -14,7 +14,7 @@ import { getDashboardHero, getMonthBalanceSeries } from '../src/queries'
 //
 //   1. `getMonthBalanceSeries` resolved its owned accounts WITHOUT
 //      `is_active = true`, so an archived account's movements moved the month
-//      net but not the Disponible → the reconciliation the `dashboard` spec
+//      net but not the Disponible → the reconciliation the `dashboard-balance` spec
 //      demands broke.
 //   3. `classifyCashContribution` discarded EVERY `transfer`, assuming both
 //      legs are owned. With one leg outside the owned universe the Disponible

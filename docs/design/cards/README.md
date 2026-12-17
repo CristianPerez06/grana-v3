@@ -54,7 +54,7 @@ No propongo nuevos totales, filtros, búsquedas, acciones ni queries.
 
 ## Observación de implementación
 
-Durante la inspección, `apps/mobile/components/cards/CreditCardItem.tsx` navega a `router.push('/cards')` al tocar una tarjeta. La spec de `cards` dice que cada card debe navegar a `/cards/[id]`. Esto no es parte del mock visual, pero conviene corregirlo cuando se implemente el pase de UI.
+Durante la inspección, `apps/mobile/components/cards/CreditCardItem.tsx` navega a `router.push('/cards')` al tocar una tarjeta. La spec `card-wallet` dice que cada card debe navegar a `/cards/[id]`. Esto no es parte del mock visual, pero conviene corregirlo cuando se implemente el pase de UI.
 
 ## Dirección visual
 

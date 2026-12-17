@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { inspect, SPEC_BUDGET, AGENTS_BUDGET, EXCEPTIONS } from './check-doc-budgets.mjs'
+import { inspect, SPEC_BUDGET, AGENTS_BUDGET } from './check-doc-budgets.mjs'
 
 /** @param {{specs?: Record<string, number>, agents?: number}} tree sizes in bytes */
 function build(tree) {
@@ -35,15 +35,11 @@ test('a spec over the budget fails, named', () => {
   assert.equal(problems[0].budget, SPEC_BUDGET)
 })
 
-test('an exception within its own ceiling passes', () => {
-  const { problems } = inspect(build({ specs: { cards: EXCEPTIONS.cards } }))
-  assert.deepEqual(problems, [])
-})
-
-test('an exception that grew past its own ceiling fails', () => {
-  const { problems } = inspect(build({ specs: { cards: EXCEPTIONS.cards + 1 } }))
+test('no spec has a ceiling of its own: cards over the budget fails like any other', () => {
+  const { problems } = inspect(build({ specs: { cards: SPEC_BUDGET + 1 } }))
   assert.equal(problems.length, 1)
-  assert.equal(problems[0].budget, EXCEPTIONS.cards)
+  assert.equal(problems[0].path, 'openspec/specs/cards/spec.md')
+  assert.equal(problems[0].budget, SPEC_BUDGET)
 })
 
 test('AGENTS.md over its budget fails', () => {
