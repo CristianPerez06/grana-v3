@@ -72,7 +72,7 @@ En consecuencia, cuando el guardado se muestre junto a un listado de cuentas, SH
 El sistema SHALL exponer el disponible real y el flujo reservado del período como **funciones de Postgres**, y toda superficie —web, mobile y las agregaciones del dashboard— SHALL consumirlas sin recomponer la resta por su cuenta:
 
 - `get_available_sums(p_today)` SHALL devolver, **por moneda**: el neto de las cuentas propias cortado a la fecha, lo reservado vigente, y el **disponible real** ya calculado.
-- `get_reserve_flow_sums(p_from, p_to)` SHALL devolver, **por moneda**, el **neto reservado** en el rango (guardado menos liberado). Lo consume la **vista de detalle**, no la card: el resumen del mes muestra el stock.
+- `get_reserve_flow_sums(p_from, p_to)` SHALL devolver, **por moneda**, el **neto reservado** en el rango (guardado menos liberado). Lo consume el **módulo Ahorro e inversión**, no la card: el resumen del mes muestra el stock.
 
 Es la misma regla que estableció la migración `0051` para el criterio de "cuenta propia": ese predicado estaba replicado a mano en cada call site y **ya había divergido** en producción. Un concepto de plata, una definición. `get_available_sums` tiene tres consumidores —el Hero, el tope del alta y la validación del write path—, de modo que derivar la resta por separado en cada uno garantiza la divergencia.
 
@@ -140,7 +140,7 @@ El sistema SHALL ofrecer el alta de guardado en un **drawer**. Cuando el alta se
 
 El drawer SHALL mostrar el cálculo **al momento de la operación** —disponible actual, monto a guardar, remanente— y NO SHALL calcularlo contra el monto del ingreso: eso implicaría que la reserva sale de ese movimiento, y una reserva es fungible y no pertenece a ninguno.
 
-Abierto desde la vista de detalle —que es **por moneda**— el drawer SHALL heredar esa moneda y NO SHALL ofrecer elegirla. Abierto suelto NO SHALL prellenar ningún monto: sin un ingreso del cual sacar el porcentaje, un número prellenado sería una cifra recomendada por Grana, que es justamente lo que el producto no hace.
+Abierto desde el módulo, sin venir de un ingreso, el drawer SHALL comportarse como abierto suelto: el módulo se organiza por propósito y no por moneda, así que no tiene una moneda que heredar. Abierto suelto NO SHALL prellenar ningún monto: sin un ingreso del cual sacar el porcentaje, un número prellenado sería una cifra recomendada por Grana, que es justamente lo que el producto no hace.
 
 **Liberar NO SHALL pedir una cuenta de destino, y el copy SHALL decir explícitamente que la plata no se mueve.** Es el punto donde el modelo se puede malentender: el usuario puede esperar elegir adónde va.
 
@@ -164,16 +164,14 @@ El copy NO SHALL sugerir que hubo una transferencia. Grana **nunca inventa un mo
 
 #### Scenario: Abierto suelto, el monto viene vacío
 
-- **WHEN** el usuario abre el drawer de Guardar desde la vista de detalle, sin venir de un ingreso
+- **WHEN** el usuario abre el drawer de Guardar desde el módulo, sin venir de un ingreso
 - **THEN** el monto viene vacío
-- **AND** la moneda es la de la vista de detalle y no se ofrece elegirla
+- **AND** la moneda se ofrece con la misma regla que abierto suelto
 
 #### Scenario: El cálculo es del momento, no del cierre del mes
 
 - **WHEN** el usuario abre el drawer el día 5, con $2.000.000 arrastrados y un ingreso de $2.000.000 recién registrado
 - **THEN** el drawer muestra $4.000.000 disponibles, no el saldo que tendrá a fin de mes
-
----
 
 ### Requirement: Grana sugiere guardar después de un ingreso, una vez por ingreso
 
@@ -271,28 +269,26 @@ nunca dicta un monto en la otra.
   que lo sacó
 - **AND** si nunca guardó en esa moneda, propone el 10% de partida
 
-### Requirement: El guardado tiene una vista de detalle, y no entra en la navegación
+### Requirement: El módulo muestra el total, el neto del mes y el historial del guardado
 
-El sistema SHALL exponer una vista de detalle del guardado con: el **total guardado por moneda** (stock), el **neto del mes en curso** (flujo) y el **historial** de reservas y liberaciones con su fecha. La vista SHALL ofrecer las acciones **Guardar** y **Volver a usar**.
+El módulo **Ahorro e inversión** SHALL mostrar: el **total guardado por moneda** (stock), el **neto del mes en curso** (flujo) y el **historial** de reservas y liberaciones con su fecha, y SHALL ofrecer las acciones **Guardar** y **Volver a usar**.
 
-Se SHALL llegar a ella **tocando la fila de guardado del dashboard**, y esa fila SHALL estar presente en el mes corriente sin importar si el usuario guardó algo o no. NO SHALL agregarse una entrada nueva a la navegación de la app.
+Cómo se llega al módulo —el menú, la fila de Guardado del dashboard— lo fija el requisito «El ahorro tiene un módulo propio, con entrada de navegación».
 
-La vista SHALL presentarse como **overlay sobre el dashboard** —`Drawer` lateral en web, `BottomSheet` en nativo— y NO SHALL tener ruta propia ni cambiar la URL. Es el mismo mecanismo con el que ya se edita una cuenta desde la lista. Que no entre a la navegación no es una postura de producto: no hay ninguna dirección a la que ir.
+Esta lectura existe por una razón de fondo: como guardar no es un movimiento, **no aparece en Actividad**, y sin ella el usuario no podría auditar su propia decisión — lo que contradiría el pilar de confianza contable.
 
-La vista existe por una razón de fondo: como guardar no es un movimiento, **no aparece en Actividad**, y sin este detalle el usuario no podría auditar su propia decisión — lo que contradiría el pilar de confianza contable.
-
-El historial SHALL incluir las operaciones de meses anteriores, pero la vista NO SHALL seguir el selector de mes del dashboard ni presentar ese historial como una reconciliación mensual. *"Guardaste $200.000 en mayo"* es un **dato histórico** y NO SHALL restarse del saldo al cierre de mayo en ninguna superficie: el saldo al cierre de un mes es un hecho del ledger, y una decisión tomada en mayo —que el usuario pudo haber revertido en junio— no puede deformarlo hacia atrás. La reconciliación del guardado vive en el mes corriente y en ningún otro.
+El historial SHALL incluir las operaciones de meses anteriores, pero el módulo NO SHALL seguir el selector de mes del dashboard ni presentar ese historial como una reconciliación mensual. *"Guardaste $200.000 en mayo"* es un **dato histórico** y NO SHALL restarse del saldo al cierre de mayo en ninguna superficie: el saldo al cierre de un mes es un hecho del ledger, y una decisión tomada en mayo —que el usuario pudo haber revertido en junio— no puede deformarlo hacia atrás. La reconciliación del guardado vive en el mes corriente y en ningún otro.
 
 #### Scenario: El historial pasado no deforma un mes cerrado
 
 - **WHEN** el usuario guardó $200.000 en mayo y navega el dashboard a mayo
-- **THEN** el historial de la vista de detalle sigue mostrando esa operación con su fecha
+- **THEN** el historial del módulo sigue mostrando esa operación con su fecha
 - **AND** el saldo al cierre de mayo que muestra la card es el mismo que sería si nunca hubiera guardado
 
 #### Scenario: El historial distingue stock de flujo
 
 - **WHEN** el usuario venía con $200.000 guardados y este mes guardó $150.000
-- **THEN** la vista muestra $350.000 como total y `+$150.000` como neto del mes
+- **THEN** el módulo muestra $350.000 como total y `+$150.000` como neto del mes
 - **AND** el historial lista las dos operaciones con su fecha
 
 ### Requirement: El guardado puede llevar un propósito, y el propósito es solo una etiqueta
@@ -575,21 +571,21 @@ operación.
 
 ### Requirement: El detalle se organiza por propósito, no por moneda
 
-La vista de detalle del guardado SHALL organizarse por **propósito**, y cada grupo SHALL mostrar sus
+El módulo **Ahorro e inversión** SHALL organizar el guardado por **propósito**, y cada grupo SHALL mostrar sus
 montos en todas las monedas en que tenga algo, sin sumarlos y sin convertirlos. NO SHALL partir el
-detalle por moneda ni obligar a cambiar de moneda para conocer el total de un propósito.
+guardado por moneda ni obligar a cambiar de moneda para conocer el total de un propósito.
 
 La elección de moneda SHALL vivir en los formularios de operación, donde determina el tope o el piso
 aplicable.
 
 La explicación de la diferencia con el saldo bancario SHALL seguir disponible, y PUEDE presentarse
-plegada. El **disponible** NO SHALL competir como número principal de esta vista: el detalle contesta
+plegada. El **disponible** NO SHALL competir como número principal de esta lectura: el módulo contesta
 cuánto hay guardado y para qué; el disponible es el número del dashboard.
 
 #### Scenario: Un propósito bimoneda se lee de una vez
 
 - **GIVEN** "Viaje" con $90.000 y US$ 10
-- **WHEN** el usuario abre el detalle del guardado
+- **WHEN** el usuario abre el módulo
 - **THEN** la fila de "Viaje" muestra los dos montos
 - **AND** no aparece ningún número que los combine
 
@@ -603,8 +599,6 @@ cuánto hay guardado y para qué; el disponible es el número del dashboard.
 - **WHEN** el usuario destina un monto
 - **THEN** puede elegir la moneda en el formulario
 - **AND** el piso mostrado corresponde a la moneda elegida
-
----
 
 ### Requirement: El rótulo lleva la dirección, no el signo
 

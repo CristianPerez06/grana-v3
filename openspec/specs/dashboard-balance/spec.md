@@ -126,7 +126,7 @@ donde **`Guardado` es el total apartado**, meses anteriores incluidos, y **`Ten�
 
 Esa combinación es deliberada y es lo que hace la card verificable. La alternativa —restar solo el **flujo del mes** y que `Tenías` pase a ser "el disponible con el que entraste"— también cierra, pero **netea las reservas de meses anteriores adentro de un número que no lo dice**: alguien que suma los tres montos no puede reconstruir dónde fueron a parar esos pesos, y `Tenías` deja de ser algo que el usuario pueda verificar contra sus propias cuentas. Restar el stock los pone **en pantalla, una vez, con nombre**.
 
-El flujo del mes no se pierde: vive en la **vista de detalle**, que es donde corresponde la pregunta *"¿qué hice este mes?"*.
+El flujo del mes no se pierde: vive en el módulo **Ahorro e inversión**, que es donde corresponde la pregunta *"¿qué hice este mes?"*.
 
 Esa fila NO SHALL sumarse como cuarta columna de la tira: SHALL renderizarse **debajo de una regla**, a lo ancho, con el rótulo a la izquierda y el monto a la derecha. La tira de tres es **liquidez** —plata entrando y saliendo de las cuentas— y guardar no es ninguna de las dos cosas: es una decisión sobre plata que se quedó donde estaba. Meterla como cuarto hermano diría que es lo mismo que un ingreso o un gasto.
 
@@ -134,12 +134,12 @@ Esa fila NO SHALL sumarse como cuarta columna de la tira: SHALL renderizarse **d
 
 | Estado | Rótulo | Monto | Adónde lleva |
 |---|---|---|---|
-| Hay algo guardado | *Guardado* | el **total**, con signo menos | detalle del guardado |
-| No hay nada guardado | *Guardar algo* | ninguno | drawer de Guardar |
+| Hay algo guardado | *Guardado* | el **total**, con signo menos | módulo Ahorro e inversión |
+| No hay nada guardado | *Guardar algo* | ninguno | módulo Ahorro e inversión |
 
-Renderizarla solo cuando hay actividad dejaría dos agujeros, y los dos son de uso normal: quien guardó en agosto y en septiembre no tocó nada **vería el Hero restando una plata que la pantalla no nombra en ningún lado**, sin forma de llegar al detalle; y quien descartó la sugerencia y se arrepiente tres días después no tendría por dónde volver. El acto tiene que tener una puerta que no dependa de haberlo hecho antes.
+Renderizarla solo cuando hay actividad dejaría dos agujeros, y los dos son de uso normal: quien guardó en agosto y en septiembre no tocó nada **vería el Hero restando una plata que la pantalla no nombra en ningún lado**, sin forma de llegar al módulo; y quien descartó la sugerencia y se arrepiente tres días después no tendría por dónde volver. El acto tiene que tener una puerta que no dependa de haberlo hecho antes.
 
-El estado sin stock SHALL abrir **directamente el drawer de Guardar**, no un detalle vacío: no hay nada que mirar todavía. SHALL renderizarse como una sola fila en gris, sin monto, sin ícono y sin color — es el precio de la puerta permanente para quien nunca va a guardar, y hay que mantenerlo en una línea.
+El estado sin stock SHALL llevar **al mismo módulo**, que es donde se guarda: la fila invita, no opera, y NO SHALL abrir ningún formulario sobre el dashboard. SHALL renderizarse como una sola fila en gris, sin monto, sin ícono y sin color — es el precio de la puerta permanente para quien nunca va a guardar, y hay que mantenerlo en una línea.
 
 El monto SHALL llevar **signo menos** —salió de lo que el usuario puede gastar— y renderizarse en **emerald**, no en terracota: el terracota está reservado en Grana para lo que está por pagar o vencido, y esto es progreso.
 
@@ -147,7 +147,7 @@ El stock SHALL leerse de la función normativa `get_available_sums(p_today)`, po
 
 En un mes que **no** es el corriente la fila NO SHALL renderizarse, ni la regla: la zona SHALL verse exactamente como antes de existir el guardado.
 
-La zona clara SHALL seguir siendo read-only en todo lo demás: la fila navega o abre un overlay, no edita.
+La zona clara SHALL seguir siendo read-only en todo lo demás: la fila navega al módulo, no edita.
 
 La zona SHALL leerse como **liquidez**: cómo se movió el dinero dentro y fuera de las cuentas en el mes. Por lo tanto, **todo movimiento que haya tocado el saldo de una cuenta SHALL caer de exactamente uno de los dos lados**, según su signo: "Entró" suma los ingresos, los reintegros recibidos y el lado positivo de los buckets con signo (liquidaciones a favor, la pata de destino de un cambio de moneda, un ajuste positivo); "Se fué" suma los gastos pagados desde una cuenta, los pagos de resumen de tarjeta y el lado negativo de esos mismos buckets.
 
@@ -199,7 +199,8 @@ Los montos SHALL responder al selector de mes. La zona NO SHALL renderizar la ba
 
 - **WHEN** el usuario no tiene nada guardado
 - **THEN** la fila muestra "Guardar algo", sin monto
-- **AND** tocarla abre el drawer de Guardar, no un detalle vacío
+- **AND** tocarla lleva al módulo **Ahorro e inversión**
+- **AND** no se abre ningún formulario sobre el dashboard
 
 #### Scenario: La fila no aparece en meses pasados
 
