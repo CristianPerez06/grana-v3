@@ -12,6 +12,7 @@ import { invalidateAfterRecurrenceMutation } from '../../lib/recurrences/invalid
 import { useT } from '../../lib/locale-context'
 import { useShowCents } from '../../lib/preferences-context'
 import { categoryName, movementLabel } from './format'
+import { Card } from '../ui/Card'
 
 type Suggestion = NonNullable<Awaited<ReturnType<typeof getTopRecurrenceSuggestion>>>
 
@@ -92,7 +93,7 @@ export function RecurrenceSuggestionCard({
   }
 
   return (
-    <View className="gap-3 rounded-2xl border border-border bg-card p-4">
+    <Card className="gap-3 p-4">
       <View>
         <View className="flex-row items-center justify-between gap-2">
           <Text className="min-w-0 flex-shrink text-[15px] font-extrabold text-text">
@@ -138,6 +139,6 @@ export function RecurrenceSuggestionCard({
           </Text>
         </Pressable>
       </View>
-    </View>
+    </Card>
   )
 }

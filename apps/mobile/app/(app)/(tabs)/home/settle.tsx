@@ -22,6 +22,7 @@ import { useT } from '../../../../lib/locale-context'
 import { fmtMoney } from '../../../../components/shared/money'
 import { CARD } from '../../../../components/shared/ui'
 import { MoneyCalculator } from '../../../../components/ui/MoneyCalculator'
+import { Card } from '../../../../components/ui/Card'
 import { colors } from '../../../../lib/colors'
 
 const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
@@ -135,7 +136,7 @@ export default function SettleScreen() {
         backLink={backLink}
         contentClassName="px-6 pt-6"
       >
-        <View className="flex-col gap-3 rounded-2xl border border-border bg-card shadow-sm p-5">
+        <Card className="flex-col gap-3 p-5">
           <Text className="text-lg font-semibold text-text">
             {t('shared.settle.sent_title', { amount: fmtMoney(sent.amount, sent.currency) })}
           </Text>
@@ -145,7 +146,7 @@ export default function SettleScreen() {
           <Button variant="primary" onPress={() => router.back()}>
             {t('shared.settle.sent_done')}
           </Button>
-        </View>
+        </Card>
       </FormScreen>
     )
   }
@@ -171,9 +172,9 @@ export default function SettleScreen() {
             </View>
           </View>
         ) : currencies.length === 0 ? (
-          <View className="rounded-2xl border border-border bg-card shadow-sm p-5">
+          <Card className="p-5">
             <Text className="text-sm text-text-muted">{t('shared.dashboard.settled')}</Text>
-          </View>
+          </Card>
         ) : (
           <View className="flex-col gap-4">
             {currencies.length > 1 && (
@@ -248,7 +249,7 @@ export default function SettleScreen() {
 
             {/* Pagar desde + Fecha — one grouped card, label and control on the
                 same row (the movement form's GroupCard rows). */}
-            <View className="overflow-hidden rounded-2xl border border-border bg-card">
+            <Card className="overflow-hidden">
               <Pressable
                 onPress={() => setPickerOpen(true)}
                 accessibilityRole="button"
@@ -301,7 +302,7 @@ export default function SettleScreen() {
                   })}
                 </View>
               </View>
-            </View>
+            </Card>
 
             {/* Qué pasa al pagar — two cards (account + debt), before → after,
                 with an arrow between: the same block as web. */}

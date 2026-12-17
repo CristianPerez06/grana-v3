@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native'
+import { Card } from '../../ui/Card'
 import type { FinancialMovement } from '@grana/transactions'
 import type { LifecyclePeriod, PeriodKey } from '@grana/cards'
 import { cardPeriodTransactionToMovement, installmentChip } from '@grana/cards'
@@ -65,7 +66,7 @@ export function PeriodMovementsPane({
       {movements.length === 0 ? (
         list
       ) : (
-        <View className="overflow-hidden rounded-2xl border border-border bg-card">{list}</View>
+        <Card className="overflow-hidden">{list}</Card>
       )}
     </View>
   )

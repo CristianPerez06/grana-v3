@@ -9,6 +9,7 @@ import { useDashboardMonth } from './DashboardMonthContext'
 import { CommittedBody, type CommittedDetailGroup } from './CommittedBody'
 import { CommittedSkeleton } from './CommittedSkeleton'
 import { MaskedAmount } from './MaskedAmount'
+import { Card } from '../ui/Card'
 
 // Native mirror of the web `committed-section.tsx`: the committed total with its
 // Tarjetas / Gastos fijos split and the two details behind a body that swaps in
@@ -85,10 +86,10 @@ export const CommittedSection = () => {
 
   if (!data) {
     return (
-      <View
+      <Card
         accessibilityState={query.isError ? undefined : { busy: true }}
         accessibilityLabel={query.isError ? undefined : t('dashboard.committed.loading')}
-        className="rounded-2xl border border-border bg-card p-4"
+        className="p-4"
       >
         {header}
         {query.isError ? (
@@ -98,7 +99,7 @@ export const CommittedSection = () => {
         ) : (
           <CommittedSkeleton />
         )}
-      </View>
+      </Card>
     )
   }
 
@@ -248,7 +249,7 @@ export const CommittedSection = () => {
   )
 
   return (
-    <View className="rounded-2xl border border-border bg-card p-4">
+    <Card className="p-4">
       {header}
 
       {isEmpty ? (
@@ -262,6 +263,6 @@ export const CommittedSection = () => {
           <CommittedBody summary={summary} groups={groups} />
         </View>
       )}
-    </View>
+    </Card>
   )
 }

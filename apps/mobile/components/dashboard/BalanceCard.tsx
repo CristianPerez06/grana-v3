@@ -26,6 +26,7 @@ import {
 import { EyeMaskToggle } from './EyeMaskToggle'
 import { MaskedAmount } from './MaskedAmount'
 import { MaskedAmountDisplay } from './MaskedAmountDisplay'
+import { Card } from '../ui/Card'
 
 // Native mirror of the web `balance-card.tsx`. One card, two zones: the dark
 // one with the balance, the USD line and "Dónde está" folded in; the light one
@@ -345,7 +346,7 @@ export const BalanceCard = ({ todayISO }: { todayISO: string }) => {
   if (isLoading && isCurrent) return <BalanceCardSkeleton />
 
   return (
-    <View className="overflow-hidden rounded-2xl border border-border bg-card">
+    <Card className="overflow-hidden">
       {/* Dark zone — today's balance; does NOT follow the month selector. */}
       <View className="bg-navy px-[18px] pb-[17px] pt-5">
         {/* The eye toggle lives HERE, not in the header: it masks amounts, so
@@ -524,6 +525,6 @@ export const BalanceCard = ({ todayISO }: { todayISO: string }) => {
         )}
       </View>
 
-    </View>
+    </Card>
   )
 }

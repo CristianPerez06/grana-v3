@@ -14,6 +14,7 @@ import {
 } from '@grana/recurrences'
 import { db } from '../../../../../lib/backend'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
+import { Card } from '../../../../../components/ui/Card'
 import { MovementDetailView } from '../../../../../components/transactions/detail/MovementDetailView'
 import { MovementDetailSkeleton } from '../../../../../components/transactions/detail/MovementDetailSkeleton'
 import { getMovementDetail } from '../../../../../lib/transactions/queries'
@@ -248,14 +249,14 @@ export default function MovementDetailScreen() {
         {query.isPending ? (
           <MovementDetailSkeleton />
         ) : notFound || !data ? (
-          <View className="rounded-2xl border border-border-soft bg-card p-8">
+          <Card className="p-8">
             <Text className="text-center text-base font-bold text-text">
               {t('notFound.transactions.title')}
             </Text>
             <Text className="mt-1.5 text-center text-sm text-text-muted">
               {t('notFound.transactions.description')}
             </Text>
-          </View>
+          </Card>
         ) : (
           <>
             {/* DE QUÉ REGLA VIENE ESTE MOVIMIENTO. En web esta frase se mudó

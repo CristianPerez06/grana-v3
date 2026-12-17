@@ -10,6 +10,7 @@ import { getTodayAR, formatDateISO } from '../../../../../../../lib/date'
 import { useShowCents } from '../../../../../../../lib/preferences-context'
 import { useT } from '../../../../../../../lib/locale-context'
 import { PageHeader } from '../../../../../../../components/ui/PageHeader'
+import { Card } from '../../../../../../../components/ui/Card'
 import { MovementList } from '../../../../../../../components/movements/MovementList'
 import { PeriodStatusPill } from '../../../../../../../components/cards/PeriodStatusPill'
 import { PeriodDetailSkeleton } from '../../../../../../../components/cards/PeriodDetailSkeleton'
@@ -98,11 +99,11 @@ export default function StatementDetailScreen() {
         {query.isPending ? (
           <PeriodDetailSkeleton />
         ) : !period ? (
-          <View className="rounded-2xl border border-border-soft bg-card p-8">
+          <Card className="p-8">
             <Text className="text-center text-base font-bold text-text">
               {t('notFound.cards.title')}
             </Text>
-          </View>
+          </Card>
         ) : (
           <>
             {/* Header: range + status + due */}
@@ -130,7 +131,7 @@ export default function StatementDetailScreen() {
             </View>
 
             {/* Amount summary */}
-            <View className="flex-col gap-1 rounded-2xl border border-border bg-card p-4">
+            <Card className="flex-col gap-1 p-4">
               <Text className="text-3xl font-extrabold tracking-tight text-text">
                 {formatARS(totalARS, showCents)}
               </Text>
@@ -165,7 +166,7 @@ export default function StatementDetailScreen() {
                     </View>
                   )
                 })}
-            </View>
+            </Card>
 
             {canPay && (
               <Pressable
@@ -191,7 +192,7 @@ export default function StatementDetailScreen() {
                   {t('cards.period.empty_movements_period')}
                 </Text>
               ) : (
-                <View className="overflow-hidden rounded-2xl border border-border bg-card">
+                <Card className="overflow-hidden">
                   <MovementList
                     movements={movements}
                     perspective={{ kind: 'account', accountId: id }}
@@ -201,7 +202,7 @@ export default function StatementDetailScreen() {
                     groupByDate
                     onPressMovement={goMovement}
                   />
-                </View>
+                </Card>
               )}
             </View>
           </>

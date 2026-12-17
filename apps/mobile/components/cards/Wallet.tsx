@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { useRouter } from 'expo-router'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
@@ -105,11 +106,11 @@ export const Wallet = ({ cards }: Props) => {
       ) : (
         <>
           <WalletFilterChips value={filter} counts={counts} onValueChange={setFilter} />
-          <View className="overflow-hidden rounded-xl border border-border bg-card">
+          <Card className="overflow-hidden">
             {sortCardsByDue(applyFilter(cards, filter)).map((card, i) => (
               <CompactRowMobile key={card.id} card={card} isFirst={i === 0} />
             ))}
-          </View>
+          </Card>
         </>
       )}
     </View>
@@ -135,7 +136,7 @@ const BankGroupMobile = ({ group }: GroupProps) => {
     : t('cards.pill.ok')
 
   return (
-    <View className="overflow-hidden rounded-xl border border-border bg-card">
+    <Card className="overflow-hidden">
       {/* Two lines: the header carries six pieces of information and a single
           row of them does not fit a phone width without crushing the text. */}
       <Pressable
@@ -187,7 +188,7 @@ const BankGroupMobile = ({ group }: GroupProps) => {
           ))}
         </View>
       )}
-    </View>
+    </Card>
   )
 }
 

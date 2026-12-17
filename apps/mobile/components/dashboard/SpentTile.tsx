@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { type AmountDensity } from '@grana/dashboard'
 import { colors } from '../../lib/colors'
 import { MaskedAmount } from './MaskedAmount'
+import { Card } from '../ui/Card'
 
 export type TileTone = 'spent' | 'paid' | 'pending'
 
@@ -162,12 +163,12 @@ export const SpentTile = ({
 
   if (!flippable) {
     return (
-      <View
+      <Card
         style={{ height: TILE_HEIGHT }}
-        className="flex-1 overflow-hidden rounded-2xl border border-border bg-card"
+        className="flex-1 overflow-hidden"
       >
         {content}
-      </View>
+      </Card>
     )
   }
 
@@ -178,9 +179,9 @@ export const SpentTile = ({
       accessibilityState={{ expanded: flipped }}
       accessibilityLabel={label}
       style={{ height: TILE_HEIGHT }}
-      className="flex-1 overflow-hidden rounded-2xl border border-border bg-card"
+      className="flex-1"
     >
-      {content}
+      <Card className="flex-1 overflow-hidden">{content}</Card>
     </Pressable>
   )
 }

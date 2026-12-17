@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 
 // Loading skeleton for the new/edit movement form. Mirrors the resting anatomy
@@ -28,7 +29,7 @@ const FieldBlock = ({ control }: { control: 'input' | 'select' }) => (
 // A bordered card with a title + toggle header (mirror of the reimbursement /
 // repeat cards). The white `bg-card` surface gives the pale blocks contrast.
 const CardBlock = () => (
-  <View className="flex-col gap-3 rounded-xl border border-border bg-card p-4">
+  <Card className="flex-col gap-3 p-4">
     <View className="flex-row items-center justify-between">
       <View className="flex-1 gap-2 pr-3">
         <SkeletonBlock className="h-4 w-40 rounded" />
@@ -36,7 +37,7 @@ const CardBlock = () => (
       </View>
       <SkeletonBlock className="h-7 w-12 rounded-full" />
     </View>
-  </View>
+  </Card>
 )
 
 // The two-row wrapping tab-selector pill group (create only). Chip-shaped blocks
@@ -53,7 +54,7 @@ const TabSelectorBlock = () => (
 
 // The immutable context-rows card shown at the top of the edit form.
 const ContextRowsBlock = () => (
-  <View className="overflow-hidden rounded-xl border border-border bg-card">
+  <Card className="overflow-hidden">
     {[0, 1, 2].map((i) => (
       <View
         key={i}
@@ -65,7 +66,7 @@ const ContextRowsBlock = () => (
         <SkeletonBlock className="h-3.5 w-28 rounded" />
       </View>
     ))}
-  </View>
+  </Card>
 )
 
 export const MovementFormSkeleton = ({ variant = 'create' }: { variant?: 'create' | 'edit' }) => {

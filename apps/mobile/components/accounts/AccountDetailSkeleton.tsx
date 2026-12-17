@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { MovementRowsSkeleton } from './MovementRowsSkeleton'
 import { useT } from '../../lib/locale-context'
@@ -35,7 +36,7 @@ const HeroSkeleton = () => (
 )
 
 const MovementsCardSkeleton = () => (
-  <View className="gap-3 rounded-[18px] border border-border bg-card p-5">
+  <Card className="gap-3 p-5">
     <View className="flex-row items-center justify-between gap-2">
       <SkeletonBlock className="h-4 w-28 rounded" />
       <SkeletonBlock className="h-8 w-36 rounded-lg" />
@@ -46,7 +47,7 @@ const MovementsCardSkeleton = () => (
       <SkeletonBlock className="h-7 w-20 rounded-full" />
     </View>
     <MovementRowsSkeleton />
-  </View>
+  </Card>
 )
 
 export const AccountDetailSkeleton = () => {

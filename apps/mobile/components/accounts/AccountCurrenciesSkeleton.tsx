@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
@@ -15,7 +16,7 @@ export const AccountCurrenciesSkeleton = () => {
       accessibilityLabel={t('accounts.route.detail_loading')}
       className="gap-6"
     >
-      <View className="gap-3 rounded-[18px] border border-border bg-card p-5">
+      <Card className="gap-3 p-5">
         <SkeletonBlock className="h-4 w-36 rounded" />
         <View className="flex-row gap-2">
           <SkeletonBlock className="h-10 flex-1 rounded-xl" />
@@ -26,9 +27,9 @@ export const AccountCurrenciesSkeleton = () => {
           <SkeletonBlock className="h-11 w-full rounded-lg" />
         </View>
         <SkeletonBlock className="h-11 w-full rounded-xl" />
-      </View>
+      </Card>
 
-      <View className="gap-3 rounded-[18px] border border-border bg-card p-5">
+      <Card className="gap-3 p-5">
         <SkeletonBlock className="h-4 w-32 rounded" />
         <View className="flex-row items-center justify-between">
           <SkeletonBlock className="h-3.5 w-24 rounded" />
@@ -38,7 +39,7 @@ export const AccountCurrenciesSkeleton = () => {
           <SkeletonBlock className="h-3.5 w-24 rounded" />
           <SkeletonBlock className="h-8 w-20 rounded-lg" />
         </View>
-      </View>
+      </Card>
     </View>
   )
 }

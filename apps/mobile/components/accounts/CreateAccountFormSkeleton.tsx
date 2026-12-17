@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
@@ -14,13 +15,13 @@ export const CreateAccountFormSkeleton = () => {
       className="flex-col gap-5"
     >
       {/* Identity preview */}
-      <View className="flex-row items-center gap-3 rounded-[18px] border border-border bg-card p-4">
+      <Card className="flex-row items-center gap-3 p-4">
         <SkeletonBlock className="h-11 w-11 rounded-[10px]" />
         <View className="flex-1 gap-2">
           <SkeletonBlock className="h-4 w-2/5 rounded" />
           <SkeletonBlock className="h-3 w-3/5 rounded" />
         </View>
-      </View>
+      </Card>
 
       {/* Institution */}
       <View className="flex-col gap-1.5">

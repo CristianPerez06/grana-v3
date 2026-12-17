@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from 'react-native'
+import { Card } from '../../ui/Card'
 import type { PeriodKey } from '@grana/cards'
 import { formatDayMonth } from '@grana/cards'
 import { useT } from '../../../lib/locale-context'
@@ -79,8 +80,8 @@ export const LifecycleTimeline = ({
   }
 
   return (
-    <View
-      className="flex-row rounded-2xl border border-border-soft bg-card px-2 py-3"
+    <Card
+      className="flex-row px-2 py-3"
       accessibilityLabel={t('cards.detail.timeline_rail_title')}
     >
       {steps.map((step, i) => {
@@ -136,6 +137,6 @@ export const LifecycleTimeline = ({
           </View>
         )
       })}
-    </View>
+    </Card>
   )
 }

@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { Button } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
 import { db } from '../../lib/backend'
 import { useT } from '../../lib/locale-context'
 
@@ -100,7 +101,7 @@ export default function DoneScreen() {
           </Text>
         </View>
 
-        <View className="gap-3 rounded-xl border border-border bg-card p-6">
+        <Card className="gap-3 p-6">
           <Text className="text-xs uppercase tracking-wide text-text-muted">
             {t('onboarding.done.balance_label')}
           </Text>
@@ -110,7 +111,7 @@ export default function DoneScreen() {
           {totals.USD > 0 ? (
             <Text className="text-sm text-text-muted">{formatUSD(totals.USD)}</Text>
           ) : null}
-        </View>
+        </Card>
 
         <Text className="text-center text-sm text-text-muted">
           {hasData

@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../ui/Card'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
 import { useT } from '../../lib/locale-context'
 
@@ -7,10 +8,10 @@ import { useT } from '../../lib/locale-context'
 export const SubcategoryListSkeleton = () => {
   const t = useT()
   return (
-    <View
+    <Card
       accessibilityState={{ busy: true }}
       accessibilityLabel={t('settings.categories.route.subcategories_loading')}
-      className="overflow-hidden rounded-[18px] border border-border bg-card"
+      className="overflow-hidden"
     >
       {Array.from({ length: 4 }).map((_, i) => (
         <View
@@ -23,6 +24,6 @@ export const SubcategoryListSkeleton = () => {
           <SkeletonBlock className="h-9 w-9 rounded-[12px]" />
         </View>
       ))}
-    </View>
+    </Card>
   )
 }

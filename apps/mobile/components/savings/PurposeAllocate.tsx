@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { ChevronDown, Plus } from 'lucide-react-native'
 import { colors } from '../../lib/colors'
 import { PURPOSE_SEEDS, fitChipCount, type Purpose } from '@grana/savings'
@@ -193,7 +194,7 @@ export const PurposeAllocate = ({
           `tabular-nums` va por `fontVariant`, que es como se pide en RN, y el
           `lineHeight` explícito reemplaza al `leading-none` de web: sin él, RN
           le suma al renglón el ascendente y el descendente de la fuente. */}
-      <View className="mt-3 rounded-2xl border border-border bg-card px-4 py-3">
+      <Card className="mt-3 px-4 py-3">
         <View className="flex-row items-start justify-between">
           <Text className="text-[11px] font-bold uppercase tracking-wider leading-[1.5] text-text-soft">
             {t('savings.amount_label')}
@@ -252,7 +253,7 @@ export const PurposeAllocate = ({
             <MoneyCalculator seed={amount} onResult={setAmount} />
           </View>
         </View>
-      </View>
+      </Card>
 
       {/* Elegir para qué EN LA MISMA PANTALLA: cuánto y para qué son dos datos
           de una sola decisión, y separarlos cobraba navegación por no decidir
@@ -361,7 +362,7 @@ export const PurposeAllocate = ({
         </View>
       )}
 
-      <View className="mt-4 rounded-xl border border-border-soft bg-card px-4 py-3">
+      <Card className="mt-4 px-4 py-3">
         <View className="flex-row justify-between py-0.5">
           <Text className="text-[13.5px] leading-[1.5] text-text-muted">
             {allocating
@@ -391,7 +392,7 @@ export const PurposeAllocate = ({
             {`${remainder < 0 ? '−' : ''}${money(Math.abs(remainder))}`}
           </Text>
         </View>
-      </View>
+      </Card>
 
       {/* Decirlo en voz alta: esta operación no toca ningún total. Sin la frase,
           ver dos números moverse hace suponer que algo se gastó. */}

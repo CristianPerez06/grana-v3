@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native'
+import { Card } from '../../ui/Card'
 import { CreditCard } from 'lucide-react-native'
 import { formatARS } from '@grana/i18n-messages'
 import type { ActiveInstallment } from '../../../lib/cards/queries'
@@ -44,7 +45,7 @@ export const CuotasEnCursoPane = ({ items, totalRemaining, accent, showCents = f
 
   return (
     <View className="flex-col gap-4">
-      <View className="flex-row items-center justify-between gap-4 rounded-2xl border border-border-soft bg-card p-5">
+      <Card className="flex-row items-center justify-between gap-4 p-5">
         <Text className="flex-1 text-sm text-text-muted">
           {stripBold(
             t('cards.detail.cuotas_intro', {
@@ -58,13 +59,13 @@ export const CuotasEnCursoPane = ({ items, totalRemaining, accent, showCents = f
           </Text>
           <Text className="text-lg font-extrabold text-text">{formatARS(totalRemaining, showCents)}</Text>
         </View>
-      </View>
+      </Card>
 
       <View className="flex-col gap-3">
         {items.map((q) => {
           const catLabel = categoryLabelOf(q)
           return (
-            <View key={q.parentId} className="flex-col gap-3 rounded-2xl border border-border-soft bg-card p-5">
+            <Card key={q.parentId} className="flex-col gap-3 p-5">
               <View className="flex-row items-center gap-3">
                 <View
                   className="h-10 w-10 items-center justify-center rounded-xl"
@@ -104,7 +105,7 @@ export const CuotasEnCursoPane = ({ items, totalRemaining, accent, showCents = f
                   value={formatDayMonth(q.nextDueDate)}
                 />
               </View>
-            </View>
+            </Card>
           )
         })}
       </View>

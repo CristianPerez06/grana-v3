@@ -2,13 +2,14 @@ import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { Check } from 'lucide-react-native'
 import { colors } from '../../../lib/colors'
+import { Card } from '../../ui/Card'
 
 // Primitivas de la grilla "de un vistazo" del detalle — mirror RN de web
 // `detail/glance.tsx`. Mobile es una sola columna (siempre full-width), así que
 // no hay `span2`. Cards blancos, eyebrow uppercase, filas clave/valor.
 
 export const Tile = ({ children }: { children: ReactNode }) => (
-  <View className="rounded-2xl border border-border bg-card px-5 py-5">{children}</View>
+  <Card className="px-5 py-5">{children}</Card>
 )
 
 export const Eyebrow = ({ children }: { children: ReactNode }) => (

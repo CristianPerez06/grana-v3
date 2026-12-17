@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 import { Button } from '../ui/Button'
 
@@ -10,7 +11,7 @@ type Props = {
 export function AccountsEmptyState({ onCreate }: Props) {
   const t = useT()
   return (
-    <View className="items-center gap-3 rounded-[18px] border border-border bg-card px-6 py-12">
+    <Card className="items-center gap-3 px-6 py-12">
       <Text className="text-center text-lg font-bold text-text">
         {t('accounts.empty.title')}
       </Text>
@@ -20,6 +21,6 @@ export function AccountsEmptyState({ onCreate }: Props) {
       <View className="pt-2">
         <Button onPress={onCreate}>{t('accounts.empty.cta')}</Button>
       </View>
-    </View>
+    </Card>
   )
 }

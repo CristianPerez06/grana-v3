@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import { Card } from '../../ui/Card'
 import { SkeletonBlock } from '../../ui/SkeletonBlock'
 import { useT } from '../../../lib/locale-context'
 
@@ -19,7 +20,7 @@ const TimelineSkeleton = () => (
 )
 
 const PeriodCardSkeleton = () => (
-  <View className="gap-3 rounded-2xl border border-border bg-card p-4">
+  <Card className="gap-3 p-4">
     <View className="flex-row items-center justify-between gap-2">
       <SkeletonBlock className="h-3 w-24 rounded" />
       <SkeletonBlock className="h-5 w-20 rounded-full" />
@@ -27,11 +28,11 @@ const PeriodCardSkeleton = () => (
     <SkeletonBlock className="h-8 w-40 rounded" />
     <SkeletonBlock className="h-3 w-2/3 rounded" />
     <SkeletonBlock className="h-11 w-full rounded-xl" />
-  </View>
+  </Card>
 )
 
 const LimitPanelSkeleton = () => (
-  <View className="gap-3 rounded-2xl border border-border bg-card p-4">
+  <Card className="gap-3 p-4">
     <View className="flex-row items-center justify-between gap-2">
       <SkeletonBlock className="h-3 w-20 rounded" />
       <SkeletonBlock className="h-3 w-16 rounded" />
@@ -41,7 +42,7 @@ const LimitPanelSkeleton = () => (
       <SkeletonBlock className="h-2.5 w-24 rounded" />
       <SkeletonBlock className="h-2.5 w-20 rounded" />
     </View>
-  </View>
+  </Card>
 )
 
 const MovementRowSkeleton = ({ isFirst }: { isFirst?: boolean }) => (
@@ -71,11 +72,11 @@ export const CardDetailSkeleton = () => {
       <PeriodCardSkeleton />
       <LimitPanelSkeleton />
       <SkeletonBlock className="h-10 w-full rounded-xl" />
-      <View className="overflow-hidden rounded-2xl border border-border bg-card">
+      <Card className="overflow-hidden">
         <MovementRowSkeleton isFirst />
         <MovementRowSkeleton />
         <MovementRowSkeleton />
-      </View>
+      </Card>
       <SkeletonBlock className="h-11 w-full rounded-xl" />
     </View>
   )

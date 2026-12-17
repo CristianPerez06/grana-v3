@@ -8,6 +8,7 @@ import { deleteSettlement } from '../../../../lib/shared/mutators'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { Segmented } from '../../../../components/ui/Segmented'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
+import { Card } from '../../../../components/ui/Card'
 import { ListCardSkeleton } from '../../../../components/shared/HogarSkeleton'
 import { useT, type TFn } from '../../../../lib/locale-context'
 import { fmtMoney } from '../../../../components/shared/money'
@@ -73,9 +74,9 @@ export default function CuentaCorrienteScreen() {
         ) : query.data ? (
           <Ledger data={query.data} t={t} />
         ) : (
-          <View className="rounded-2xl border border-border bg-card shadow-sm p-5">
+          <Card className="p-5">
             <Text className="text-sm text-text-muted">{t('shared.dashboard.settled')}</Text>
-          </View>
+          </Card>
         )}
       </ScrollView>
     </View>
@@ -140,7 +141,7 @@ function Ledger({ data, t }: { data: CurrentAccountData; t: TFn }) {
       </View>
 
       {/* Equation */}
-      <View className="flex-col gap-2 rounded-2xl border border-border bg-card shadow-sm p-5">
+      <Card className="flex-col gap-2 p-5">
         <Pressable
           className="flex-row items-center justify-between"
           onPress={() => setEqOpen((v) => !v)}
@@ -164,7 +165,7 @@ function Ledger({ data, t }: { data: CurrentAccountData; t: TFn }) {
             </View>
           </View>
         )}
-      </View>
+      </Card>
 
       {/* Filters */}
       <View className="flex-col gap-2">
@@ -189,7 +190,7 @@ function Ledger({ data, t }: { data: CurrentAccountData; t: TFn }) {
       </View>
 
       {/* Entries */}
-      <View className="flex-col gap-3 rounded-2xl border border-border bg-card shadow-sm p-5">
+      <Card className="flex-col gap-3 p-5">
         {entries.length === 0 ? (
           <Text className="text-sm text-text-muted">{t('shared.cuenta_corriente.empty')}</Text>
         ) : (
@@ -249,7 +250,7 @@ function Ledger({ data, t }: { data: CurrentAccountData; t: TFn }) {
             )
           })
         )}
-      </View>
+      </Card>
 
       <Text className="px-1 text-xs text-text-soft">{t('shared.cuenta_corriente.usd_note')}</Text>
     </View>

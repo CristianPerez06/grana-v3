@@ -7,6 +7,7 @@ import { assignSettlementAccount } from '../../lib/shared/mutators'
 import { Button } from '../ui/Button'
 import { Alert } from '../ui/Alert'
 import { SelectSheet } from '../ui/SelectSheet'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 import { fmtMoney } from './money'
 
@@ -52,7 +53,7 @@ export function PendingSettlementCard({ settlement }: { settlement: PendingSettl
   }
 
   return (
-    <View className="flex-col gap-3 rounded-2xl border border-border bg-card shadow-sm p-5">
+    <Card className="flex-col gap-3 p-5">
       <View className="flex-col gap-1">
         <Text className="text-sm font-semibold text-text">
           {t('shared.settle.pending_from', {
@@ -104,6 +105,6 @@ export function PendingSettlementCard({ settlement }: { settlement: PendingSettl
           </Pressable>
         )}
       />
-    </View>
+    </Card>
   )
 }

@@ -8,6 +8,7 @@ import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { ReviewPendingButton } from '../../../../../components/recurrences/ReviewPendingButton'
 import { Segmented } from '../../../../../components/ui/Segmented'
 import { SkeletonBlock } from '../../../../../components/ui/SkeletonBlock'
+import { Card } from '../../../../../components/ui/Card'
 import { RecurrenceRuleCard } from '../../../../../components/recurrences/RecurrenceRuleCard'
 import { getRecurrencesList } from '../../../../../lib/recurrences/queries'
 import { colors } from '../../../../../lib/colors'
@@ -100,11 +101,11 @@ export default function RecurringHubScreen() {
         />
 
         {query.isPending ? (
-          <View className="gap-2 rounded-2xl border border-border bg-card p-3">
+          <Card className="gap-2 p-3">
             {[0, 1, 2].map((i) => (
               <SkeletonBlock key={i} className="h-16 w-full rounded-2xl" />
             ))}
-          </View>
+          </Card>
         ) : query.isError ? (
           <View className="rounded-[20px] border border-dashed border-border p-8">
             <Text className="text-center text-sm text-text-muted">
@@ -116,7 +117,7 @@ export default function RecurringHubScreen() {
             <Text className="text-center text-sm text-text-muted">{t(emptyKey)}</Text>
           </View>
         ) : (
-          <View className="overflow-hidden rounded-2xl border border-border bg-card p-1">
+          <Card className="overflow-hidden p-1">
             {shown.map((rule) => (
               <RecurrenceRuleCard
                 key={rule.id}
@@ -126,7 +127,7 @@ export default function RecurringHubScreen() {
                 onPress={() => router.push(`/activity/recurring/${rule.id}`)}
               />
             ))}
-          </View>
+          </Card>
         )}
       </ScrollView>
     </View>

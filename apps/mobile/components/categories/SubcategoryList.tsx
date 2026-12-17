@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Alert as RNAlert, Pressable, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { MoreHorizontal } from 'lucide-react-native'
 import { useQueryClient } from '@tanstack/react-query'
 import { archiveSubcategory, deleteSubcategory, type Subcategory } from '../../lib/categories'
@@ -29,13 +30,13 @@ export function SubcategoryList({ subcategories, onChanged }: Props) {
   }
 
   return (
-    <View className="overflow-hidden rounded-[18px] border border-border bg-card">
+    <Card className="overflow-hidden">
       {subcategories.map((sub, index) => (
         <View key={sub.id} className={index === 0 ? '' : 'border-t border-border-soft'}>
           <SubcategoryRow subcategory={sub} onChanged={onChanged} />
         </View>
       ))}
-    </View>
+    </Card>
   )
 }
 

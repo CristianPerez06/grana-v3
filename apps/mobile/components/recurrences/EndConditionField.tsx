@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import {
   sanitizeOccurrenceCount,
@@ -7,6 +8,7 @@ import {
 import { Label } from '../ui/Label'
 import { Input } from '../ui/Input'
 import { DateField } from '../ui/DateField'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 
 type Props = {
@@ -24,6 +26,14 @@ type Props = {
    */
   variant?: 'card' | 'bare'
 }
+
+/** The recurrence form's own box when `card`; a plain column when `bare`. */
+const Shell = ({ bare, children }: { bare: boolean; children: ReactNode }) =>
+  bare ? (
+    <View className="flex-col gap-2">{children}</View>
+  ) : (
+    <Card className="flex-col gap-3 p-4">{children}</Card>
+  )
 
 const ANSWERS: RecurrenceEndAnswer[] = ['never', 'on-date', 'after-count']
 
@@ -67,11 +77,7 @@ export const EndConditionField = ({
   const bare = variant === 'bare'
 
   return (
-    <View
-      className={
-        bare ? 'flex-col gap-2' : 'flex-col gap-3 rounded-xl border border-border bg-card p-4'
-      }
-    >
+    <Shell bare={bare}>
       {bare ? null : (
         <Text className="text-sm font-semibold text-text">
           {t('recurrences.create.end_question')}
@@ -159,6 +165,6 @@ export const EndConditionField = ({
           )}
         </View>
       ) : null}
-    </View>
+    </Shell>
   )
 }

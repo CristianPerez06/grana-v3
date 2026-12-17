@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { Pencil, Trash2 } from 'lucide-react-native'
 import { RESERVE_HISTORY_LIMIT, type Purpose } from '@grana/savings'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
@@ -101,7 +102,7 @@ export const PurposeGroup = ({
         }
       />
 
-      <View className="mt-4 rounded-2xl border border-border bg-card p-4">
+      <Card className="mt-4 p-4">
         <Text className="text-[10.5px] font-extrabold uppercase tracking-widest text-text-soft">
           {t('savings.purposes.totals')}
         </Text>
@@ -223,7 +224,7 @@ export const PurposeGroup = ({
             </Text>
           </Pressable>
         </View>
-      </View>
+      </Card>
     </View>
   )
 }

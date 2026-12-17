@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 
 // Loading skeleton for `/activity/recurring/new` while the accounts,
@@ -39,11 +40,11 @@ export const RecurrenceFormSkeleton = () => {
       <FieldSkeleton />
 
       {/* Frequency card */}
-      <View className="flex-col gap-3 rounded-xl border border-border bg-card p-4">
+      <Card className="flex-col gap-3 p-4">
         <SkeletonBlock className="h-3.5 w-28 rounded" />
         <SkeletonBlock className="h-10 w-full rounded-xl" />
         <SkeletonBlock className="h-3 w-3/5 rounded" />
-      </View>
+      </Card>
 
       <SkeletonBlock className="h-11 w-full rounded-xl" />
     </View>

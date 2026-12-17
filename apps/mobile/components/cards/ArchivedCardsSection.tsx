@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { useRouter } from 'expo-router'
 import type { CreditCardSummary } from '../../lib/cards/queries'
 import { useT } from '../../lib/locale-context'
@@ -21,7 +22,7 @@ export const ArchivedCardsSection = ({ cards }: Props) => {
   if (cards.length === 0) return null
 
   return (
-    <View className="overflow-hidden rounded-xl border border-border bg-card">
+    <Card className="overflow-hidden">
       <Pressable
         onPress={() => setExpanded((v) => !v)}
         accessibilityRole="button"
@@ -55,6 +56,6 @@ export const ArchivedCardsSection = ({ cards }: Props) => {
           ))}
         </View>
       )}
-    </View>
+    </Card>
   )
 }

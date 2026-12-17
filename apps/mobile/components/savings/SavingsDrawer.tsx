@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { ChevronDown, Plus } from 'lucide-react-native'
 import { useQueryClient } from '@tanstack/react-query'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
@@ -792,7 +793,7 @@ const SavingsForm = ({
           `tabular-nums` va por `fontVariant`, que es como se pide en RN, y el
           `lineHeight` explícito reemplaza al `leading-none` de web: sin él, RN
           le suma al renglón el ascendente y el descendente de la fuente. */}
-      <View className="mt-3 rounded-2xl border border-border bg-card px-4 py-3">
+      <Card className="mt-3 px-4 py-3">
         <View className="flex-row items-start justify-between">
           <Text className="text-[11px] font-bold uppercase tracking-wider leading-[1.5] text-text-soft">
             {t('savings.amount_label')}
@@ -845,7 +846,7 @@ const SavingsForm = ({
             <MoneyCalculator seed={amount} onResult={setAmount} />
           </View>
         </View>
-      </View>
+      </Card>
 
       {/* Atajos de monto: suman al valor actual, y «Todo» lleva al tope. Guardar
           suele ser una cifra redonda, y escribir 50.000 en el teclado de un
@@ -1037,7 +1038,7 @@ const SavingsForm = ({
       {/* El resumen, con las mismas medidas que web: `border-soft`, radio 12,
           `px-4 py-3` y cuerpo 13.5. Con `p-4`, radio 16 y 14px pesaba como el
           héroe del monto, que es el bloque que sí manda acá. */}
-      <View className="mt-4 rounded-xl border border-border-soft bg-card px-4 py-3">
+      <Card className="mt-4 px-4 py-3">
         <View className="flex-row justify-between py-0.5">
           <Text className="text-[13.5px] leading-[1.5] text-text-muted">
             {mode === 'save'
@@ -1077,7 +1078,7 @@ const SavingsForm = ({
             {`${remainder < 0 ? '−' : ''}${money(Math.abs(remainder), currency)}`}
           </Text>
         </View>
-      </View>
+      </Card>
 
       {/* The copy never suggests a transfer happened. */}
       <Text className="mt-3.5 px-1 text-[12.5px] leading-snug text-text-muted">

@@ -13,6 +13,7 @@ import {
 import { reactivateCard } from '../../../../../lib/cards/mutations'
 import { useT } from '../../../../../lib/locale-context'
 import { Button } from '../../../../../components/ui/Button'
+import { Card } from '../../../../../components/ui/Card'
 import { CardDetailHeader } from '../../../../../components/cards/detail/CardDetailHeader'
 import { CardDetailView } from '../../../../../components/cards/detail/CardDetailView'
 import { CardDetailSkeleton } from '../../../../../components/cards/detail/CardDetailSkeleton'
@@ -133,8 +134,8 @@ export default function CardDetailScreen() {
 }
 
 const EmptyInfo = ({ title, body }: { title: string; body?: string }) => (
-  <View className="rounded-2xl border border-border-soft bg-card p-8">
+  <Card className="p-8">
     <Text className="text-center text-base font-bold text-text">{title}</Text>
     {body && <Text className="mt-1.5 text-center text-sm text-text-muted">{body}</Text>}
-  </View>
+  </Card>
 )

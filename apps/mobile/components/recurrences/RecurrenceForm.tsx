@@ -26,6 +26,7 @@ import { FormError } from '../ui/FormError'
 import { Alert } from '../ui/Alert'
 import { EndConditionField } from './EndConditionField'
 import { Spinner } from '../ui/Spinner'
+import { Card } from '../ui/Card'
 import { AccountSelectField, CategorySelectField } from '../transactions/form-pickers'
 import { colors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
@@ -332,7 +333,7 @@ export function RecurrenceForm({ accounts, categories, household, onDone }: Prop
       </View>
 
       {/* Frequency */}
-      <View className="flex-col gap-3 rounded-xl border border-border bg-card p-4">
+      <Card className="flex-col gap-3 p-4">
         <Text className="text-sm font-semibold text-text">{t('recurrences.labels.frequency')}</Text>
         <View className="flex-row flex-wrap gap-2">
           {FREQUENCIES.map((f) => {
@@ -391,7 +392,7 @@ export function RecurrenceForm({ accounts, categories, household, onDone }: Prop
             </View>
           </View>
         )}
-      </View>
+      </Card>
 
       {/* «¿Cómo termina?» — one question, three answers (#142). The count used
           to sit in its own section, always visible and always sent, so a rule
@@ -404,7 +405,7 @@ export function RecurrenceForm({ accounts, categories, household, onDone }: Prop
 
       {/* Shared split (expense, 2-member household) */}
       {showShared && members && (
-        <View className="flex-col gap-3 rounded-xl border border-border bg-card p-4">
+        <Card className="flex-col gap-3 p-4">
           <View className="flex-row items-center justify-between">
             <Text className="text-sm font-semibold text-text">
               {t('transactions.form.shared_toggle')}
@@ -432,7 +433,7 @@ export function RecurrenceForm({ accounts, categories, household, onDone }: Prop
               </Text>
             </View>
           )}
-        </View>
+        </Card>
       )}
 
       {duplicates && duplicates.length > 0 && (

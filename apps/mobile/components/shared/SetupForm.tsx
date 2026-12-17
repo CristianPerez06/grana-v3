@@ -5,6 +5,7 @@ import { Segmented } from '../ui/Segmented'
 import { Button } from '../ui/Button'
 import { FormField } from '../ui/FormField'
 import { Alert } from '../ui/Alert'
+import { Card } from '../ui/Card'
 import { useT } from '../../lib/locale-context'
 import { createHousehold, joinHousehold } from '../../lib/shared/mutators'
 
@@ -42,7 +43,7 @@ export function SetupForm() {
   }
 
   return (
-    <View className="flex-col gap-4 rounded-2xl border border-border bg-card shadow-sm p-5">
+    <Card className="flex-col gap-4 p-5">
       <View className="flex-col gap-1">
         <Text className="text-lg font-semibold text-text">{t('shared.setup.title')}</Text>
         <Text className="text-sm text-text-muted">{t('shared.setup.description')}</Text>
@@ -86,6 +87,6 @@ export function SetupForm() {
       <Button variant="primary" onPress={submit} loading={submitting} disabled={!canSubmit}>
         {mode === 'create' ? t('shared.setup.create_action') : t('shared.setup.join_action')}
       </Button>
-    </View>
+    </Card>
   )
 }

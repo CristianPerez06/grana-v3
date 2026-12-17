@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 import type { SettingsSectionProps } from '@grana/ui-contracts'
+import { Card } from '../ui/Card'
 
 export function SettingsSection({ title, children, className }: SettingsSectionProps) {
   return (
@@ -7,9 +8,9 @@ export function SettingsSection({ title, children, className }: SettingsSectionP
       <Text className="text-xs font-medium uppercase tracking-wider text-text-soft">
         {title}
       </Text>
-      <View className="rounded-2xl border border-border-soft bg-card p-4">
+      <Card className="p-4">
         {children}
-      </View>
+      </Card>
     </View>
   )
 }

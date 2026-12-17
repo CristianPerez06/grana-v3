@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { categoryScope, getCategoryName, type CategoryWithSubcategories } from '../../lib/categories'
 import { useT } from '../../lib/locale-context'
 import { CategoryRow } from './CategoryRow'
@@ -94,9 +95,9 @@ function Group({ heading, children }: { heading: string; children: React.ReactNo
       <Text className="text-xs font-extrabold uppercase tracking-[0.08em] text-text-muted">
         {heading}
       </Text>
-      <View className="overflow-hidden rounded-[18px] border border-border bg-card">
+      <Card className="overflow-hidden">
         {children}
-      </View>
+      </Card>
     </View>
   )
 }

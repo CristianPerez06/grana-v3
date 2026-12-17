@@ -1,14 +1,15 @@
 import { View } from 'react-native'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
+import { Card } from '../ui/Card'
 
 /** Same fixed height as `SpentTile`, so the row does not change when it resolves. */
 const TILE_HEIGHT = 150
 
 /** Mirror of `SpentTile`'s front face: icon, label, amount, USD line and caption. */
 const TileSkeleton = () => (
-  <View
+  <Card
     style={{ height: TILE_HEIGHT }}
-    className="flex-1 overflow-hidden rounded-2xl border border-border bg-card"
+    className="flex-1 overflow-hidden"
   >
     <View className="flex-1 items-center px-2 pt-2.5">
       <SkeletonBlock className="size-8 rounded-xl" />
@@ -29,7 +30,7 @@ const TileSkeleton = () => (
     </View>
     {/* The accent rule at the foot, which carries the tile's tone in the real card. */}
     <SkeletonBlock className="h-1 w-full" />
-  </View>
+  </Card>
 )
 
 /**

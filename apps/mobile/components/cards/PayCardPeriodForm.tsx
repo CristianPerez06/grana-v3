@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { AlertTriangle, ChevronDown, Undo2 } from 'lucide-react-native'
 import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import { useRouter } from 'expo-router'
@@ -305,7 +306,7 @@ export function PayCardPeriodForm({
 
   return (
     <View className="flex-col gap-3">
-      <View className="flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <Card className="flex-col gap-3 p-4">
         {/* 1 · Cómo se pagan los dólares: lo primero, porque de la respuesta depende
             qué sigue. Pregunta corta y selector chico (a la medida del texto del título)
             en la misma línea, igual que la web al ancho del celular. En un teléfono
@@ -704,7 +705,7 @@ export function PayCardPeriodForm({
             {d.error && <Text className="text-xs text-error">{d.error}</Text>}
           </View>
         ))}
-      </View>
+      </Card>
 
       {/* El pago se puede deshacer desde el resumen. */}
       <View className="flex-row gap-2 px-1">

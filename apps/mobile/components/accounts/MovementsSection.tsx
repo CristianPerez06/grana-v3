@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
+import { Card } from '../ui/Card'
 import { useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { Search, SlidersHorizontal, X } from 'lucide-react-native'
@@ -174,7 +175,7 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
   }
 
   return (
-    <View className="gap-3 rounded-[18px] border border-border bg-card p-5">
+    <Card className="gap-3 p-5">
       {/* Title row: «Movimientos» + Buscar / Filtros — same row
           as on web. No month navigator: the account reads as one continuous
           list, like a bank statement; «Desde / Hasta» in the filters finds a
@@ -304,7 +305,7 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
         showCurrencyFilter={!showCurrencyLens}
         showDateRange
       />
-    </View>
+    </Card>
   )
 }
 
