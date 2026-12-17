@@ -397,7 +397,7 @@ Grana tiene **capabilities meta**: las que aplican a todo el repo en vez de a un
 | `project-conventions` | El proceso de trabajo sobre el repo: idioma, control de versiones, workflow de OpenSpec, merge | "¿Cómo se trabaja en este repo?" |
 | `repo-architecture` | El carveado del repo: layout `apps/`/`packages/`, frontera por acoplamiento a plataforma, política web↔mobile | "¿Dónde vive este módulo?" |
 | `ui-foundations` | La base del design system: capas de componentes, tokens, composición de los primitivos base | "¿Qué compongo para construir esta pantalla?" |
-| `toolchain` | Las herramientas que chequean, arman y prueban el repo, y la versión que usa cada una | "¿Con qué se chequea esto, y por qué esa versión?" |
+| `toolchain` | Las herramientas que chequean, arman y prueban el repo, la versión que usa cada una, y cuáles corren para cada cambio | "¿Con qué se chequea esto, y por qué esa versión?" |
 
 Un requirement SHALL entrar a una capability meta **sólo si su sujeto es el sujeto de esa capability**. El sujeto de un requirement es aquello de lo que la regla habla, no el ámbito sobre el que se aplica: una regla sobre aritmética decimal habla de plata aunque aplique a todo el repo, y por lo tanto NO es meta.
 
