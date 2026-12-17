@@ -71,7 +71,8 @@
       "no_email_title": "Falta tu email",
       "no_email_body": "Volvé a empezar para que podamos enviarte un código nuevo.",
       "signup_existing_account": "Si este email ya tiene una cuenta, no te va a llegar ningún código: iniciá sesión o recuperá tu contraseña.",
-      "back_to_login": "Volver a iniciar sesión"
+      "back_to_login": "Volver a iniciar sesión",
+      "not_arrived": "Si en un par de minutos no te llegó, revisá la carpeta de spam o pedí otro código."
     },
     "resend": {
       "button": "Reenviar código",
@@ -102,6 +103,20 @@
       "otp_expired": "El código expiró. Pedí uno nuevo.",
       "over_email_send_rate_limit": "Demasiados intentos. Esperá unos minutos antes de volver a intentar.",
       "generic": "Algo salió mal. Probá de nuevo en un momento."
+    },
+    "emails": {
+      "signup": {
+        "subject": "Tu código para confirmar tu cuenta de Grana",
+        "title": "Confirmá tu cuenta de Grana",
+        "body": "Para terminar de crear tu cuenta, ingresá este código de 6 dígitos en la app:"
+      },
+      "recovery": {
+        "subject": "Tu código para recuperar tu contraseña de Grana",
+        "title": "Recuperá tu contraseña",
+        "body": "Para elegir una contraseña nueva, ingresá este código de 6 dígitos en la app:"
+      },
+      "expiry": "El código vence a los 5 minutos.",
+      "ignore": "Si no lo pediste vos, ignorá este mail: tu cuenta sigue igual."
     }
   },
   "validation": {

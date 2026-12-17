@@ -33,6 +33,8 @@ Ninguna app recibe una cadena de conexión a la base: hablan con la API de datos
 | `NEXT_PUBLIC_NEON_DATA_API_URL`  | Dirección de la API de datos de la rama, termina en `/rest/v1` |
 | `NEON_AUTH_URL`                  | Dirección del sign-in de la rama, termina en `/auth`. Solo servidor |
 | `NEON_AUTH_COOKIE_SECRET`        | Firma las cookies de sesión. Solo servidor, 32+ caracteres: `openssl rand -base64 32` |
+| `RESEND_API_KEY`                 | Key de Resend (`grana-sign-in`, solo envío, limitada a `mail.heygrana.app`) para los mails del sign-in. Solo servidor, nunca con `NEXT_PUBLIC_`. Hace falta solo donde apunta el aviso de Neon (ver § 6) |
+| `SIGN_IN_EMAIL_REPLY_TO`         | Casilla del equipo que recibe las respuestas a esos mails. Solo servidor |
 
 **Nativo** — `apps/mobile/.env` para desarrollo; en EAS, las variables del entorno correspondiente (ver `apps/mobile/EAS_SETUP.md`). Copiá `apps/mobile/.env.example`:
 
@@ -83,7 +85,14 @@ Para borrar a **una** persona, alcanza con borrar su fila de `neon_auth."user"` 
 
 ## 6. Emails
 
-Neon manda los códigos de alta y de recuperación con su propia plantilla, en inglés, firmada «Neon Auth on behalf of Grana», desde un remitente compartido con tope de envíos. El código tiene **6 dígitos** y vence a los **5 minutos** (el email dice 10; la app dice 5, que es lo medido). Plantillas propias: ticket #217.
+Los códigos de alta y de recuperación (**6 dígitos**, vencen a los **5 minutos**) los manda Grana, en español y con su diseño, desde `Grana <no-responder@mail.heygrana.app>` (spec `sign-in-emails`). El camino: Neon Auth avisa con el evento `send.otp` a `https://<sitio>/api/webhooks/neon-auth`; la ruta comprueba la firma contra `NEON_AUTH_URL/.well-known/jwks.json` y manda el mail por Resend. Suscribirse al evento apaga el mail de Neon.
+
+**El aviso se configura por rama**, en la consola de Neon: Auth → Settings → Webhooks, evento `send.otp`, timeout 5 s.
+
+- `production`: activo, apuntando al sitio real. Se activa **después** de desplegar el código con `RESEND_API_KEY` y `SIGN_IN_EMAIL_REPLY_TO` cargadas en Vercel (Production): activado antes, no sale ningún mail y nadie se entera.
+- `development`: apagado. Sale el mail en inglés de Neon, que alcanza para trabajar. Neon no acepta `localhost`; para probar las plantillas contra esta rama hace falta un túnel HTTPS (`cloudflared tunnel --url http://localhost:3000`) y las dos variables en `apps/web/.env`.
+
+**Si el envío falla, la app no se entera**: Neon reintenta hasta 3 veces y después igual contesta éxito, a propósito, para no revelar qué emails tienen cuenta. El motivo queda en los logs de Vercel de la ruta, con el prefijo `[sign-in-emails]`. **Para volver atrás**, desactivar el aviso en la rama: Neon vuelve a mandar su mail en el acto.
 
 ## 7. Lo que conviene saber
 
