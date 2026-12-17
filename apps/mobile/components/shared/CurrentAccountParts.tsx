@@ -319,10 +319,13 @@ export function MonthRows({
       {openDir !== 'settled' && (
         <Row
           icon={<CalendarDays size={20} color={TEXT_MUTED} />}
-          title={k('opening', { month: monthNameOf(month.month, locale) })}
-          sub={openDir === 'owed' ? k('opening_owed', { name }) : k('opening_owe', { name })}
+          // The direction leads, in its colour, like every other row: read as a
+          // plain «Al 1» date it was taken for a positive amount in QA.
+          title={openDir === 'owed' ? k('opening_owed', { name }) : k('opening_owe', { name })}
+          sub={k('opening', { month: monthNameOf(month.month, locale) })}
           amount={signedMoney(month.openingForA, currency)}
-          className="bg-page"
+          className={openDir === 'owed' ? 'bg-emerald-bg' : 'bg-terracotta-soft'}
+          titleClass={toneOf(month.openingForA)}
           amountClass={toneOf(month.openingForA)}
         />
       )}

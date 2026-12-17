@@ -73,7 +73,7 @@ En `apps/mobile`, la pantalla de cuenta corriente SHALL mostrar lo mismo que la 
 
 La sección "¿De dónde sale?" SHALL presentar, por moneda, la cuenta del **mes en curso hasta hoy** como una lista corta de filas, cada una con su monto **firmado desde el punto de vista del usuario** (+ lo que lo favorece, − lo que va en su contra), y una fila final **"="** igual al saldo de hoy. Las filas SHALL ser:
 
-- **Al 1 de {mes}**: el saldo con el que abrió el mes, con la relación entre personas ("Ana te debía" / "Le debías a Ana"). SHALL mostrarse **solo si ese saldo no es cero**.
+- **Saldo al 1 de {mes}**: el saldo con el que abrió el mes. La fila SHALL encabezarse con la dirección del saldo ("Arrancaste a favor" / "Arrancaste debiendo"), en el color de su dirección y con fondo del mismo tono, como las demás filas; la fecha va debajo. SHALL mostrarse **solo si ese saldo no es cero**.
 - **Pagaste vos**: la suma de la parte del otro miembro en los gastos compartidos que pagó el usuario e impactan en el mes, con la cantidad de gastos entre paréntesis ("la parte de Ana (11)"). Fondo y monto en verde (`emerald`). SHALL omitirse si no hay ninguno.
 - **Pagó {name}**: la suma de la parte del usuario en los gastos compartidos que pagó el otro, con la cantidad entre paréntesis ("tu parte (7)"). Fondo y monto en terracota. SHALL omitirse si no hay ninguno.
 - **Reintegros**: la suma del efecto de los reintegros recibidos sobre gastos compartidos que impactan en el mes, con la cantidad entre paréntesis, con el signo y color de su efecto. SHALL omitirse si no hay ninguno.
@@ -125,7 +125,7 @@ En todas las superficies (web de escritorio, web en el teléfono y nativo) SHALL
 #### Scenario: Los meses se encadenan
 
 - **WHEN** noviembre cerró con Ana debiéndole `$43.000` al usuario
-- **THEN** diciembre abre con "Al 1 de diciembre · Ana te debía `+ $43.000`"
+- **THEN** diciembre abre con "Arrancaste a favor · Saldo al 1 de diciembre `+ $43.000`", en verde
 - **AND** la cuenta de noviembre termina en "= Al 30 nov Ana te debía `$43.000`"
 
 #### Scenario: Un mes sin movimientos no se lista
