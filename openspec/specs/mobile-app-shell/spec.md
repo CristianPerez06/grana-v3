@@ -12,7 +12,7 @@ Asegura las condiciones de base para que `apps/mobile` (Expo) pueda construir fe
 
 La resolución inicial vive en `app/index.tsx`: `landingFor()` (`lib/landing.ts`) lee la cuenta guardada en el teléfono y el estado del onboarding, y se emite `<Redirect />` con el destino. El `app/_layout.tsx` raíz se suscribe a `onAccountChange` (`lib/backend.ts`), que avisa cada cambio de quién está logueado: con una cuenta redirige a su destino, sin cuenta a `(auth)/login`. Las rutas autenticadas viven bajo el grupo `(app)/`; las no autenticadas, bajo `(auth)/`.
 
-Una vez aterrizado en `(app)/dashboard`, la pantalla SHALL renderizar el dashboard completo (las cuatro secciones definidas por la capability `dashboard`) y NO un placeholder de texto. La responsabilidad de implementar esa pantalla vive en la capability `dashboard`; el shell solo provee la ruta y el shell de tabs/menú a su alrededor.
+Una vez aterrizado en `(app)/dashboard`, la pantalla SHALL renderizar el dashboard completo, con la composición que fija el requisito «El dashboard es la landing universal y suma el desglose por categoría» de la capability `dashboard`, y NO un placeholder de texto. Este requisito no cuenta ni nombra los bloques: si la composición cambia, cambia allá. La responsabilidad de implementar esa pantalla vive en la capability `dashboard`; el shell solo provee la ruta y el shell de tabs/menú a su alrededor.
 
 #### Scenario: El dev server arranca desde la raíz del monorepo
 
@@ -30,7 +30,7 @@ Una vez aterrizado en `(app)/dashboard`, la pantalla SHALL renderizar el dashboa
 
 - **WHEN** un usuario abre la app con una sesión válida persistida en `expo-secure-store`
 - **THEN** `app/index.tsx` resuelve `getSession()` con una sesión
-- **AND** la app aterriza en `(app)/dashboard` con el dashboard renderizado (Hero, Lo que viene, Balance del mes, Tarjetas)
+- **AND** la app aterriza en `(app)/dashboard` con el dashboard renderizado según la capability `dashboard`
 - **AND** la pantalla NO muestra el placeholder de texto "Dashboard"
 
 ### Requirement: El seam con los paquetes del workspace está preparado
