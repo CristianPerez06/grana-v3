@@ -2,7 +2,7 @@
 
 - [x] 1.1 Confirmar contra `origin/main` el próximo número libre en `database/migrations/` y escribir la migración con `receipt_scan_usage` (RLS activado, solo lectura de la fila propia) y `claim_receipt_scan()` (`SECURITY DEFINER`, `search_path` vacío, `current_user_id()`, día en hora argentina, tope 5, `GRANT EXECUTE … TO authenticated`); verificar leyendo que no use `auth.uid()` y que el upsert no pase de 5
 - [x] 1.2 Agregar `claim_receipt_scan` (sin argumentos, devuelve `boolean`) en `packages/backend/src/types.ts`, comparado línea a línea con el SQL; `pnpm typecheck` y `pnpm typecheck:mobile` pasan
-- [ ] 1.3 (Usuario) Aplicar la migración en el SQL Editor de `development`, refrescar el schema de la Data API y correr `database/validate_schema.sql`; verificar llamando a la función 6 veces con una cuenta de prueba: 5 `true` y después `false`
+- [ ] 1.3 (Usuario; se saltea: se fue directo a `production`, ver 7.3) Aplicar la migración en el SQL Editor de `development`, refrescar el schema de la Data API y correr `database/validate_schema.sql`; verificar llamando a la función 6 veces con una cuenta de prueba: 5 `true` y después `false`
 
 ## 2. Servicio de lectura (repo `grana-receipt-reader`, en su propia rama)
 
@@ -37,11 +37,11 @@
 
 - [x] 6.1 Actualizar `apps/mobile/EAS_SETUP.md` § 4.1: cuatro variables, sin la clave, y reemplazar la nota «Sobre la clave del escaneo» por cómo se protege ahora el servicio
 - [x] 6.2 Actualizar la fila de variables de entorno en `AGENTS.md`: sacar la excepción de la clave del escaneo en la app nativa y los ejemplos de `RECEIPT_SCAN_KEY`/`app/api/receipt-scan`, que ya no existen
-- [ ] 6.3 Actualizar el `Purpose` de `openspec/specs/receipt-scan/spec.md` al archivar: las dos apps hablan directo con el servicio usando la sesión, con tope diario
+- [x] 6.3 Actualizar el `Purpose` de `openspec/specs/receipt-scan/spec.md` al archivar: las dos apps hablan directo con el servicio usando la sesión, con tope diario
 
 ## 7. Verificación y rollout
 
-- [ ] 7.1 `pnpm verify` pasa
-- [ ] 7.2 (Usuario) Contra `development`: escanear en web y en nativo funciona; la sexta lectura del día muestra el aviso en las dos; un `curl` sin pase al servicio da 401
+- [x] 7.1 `pnpm verify` pasa
+- [ ] 7.2 (Usuario; se hace contra `production`, ver 7.3) Contra `development`: escanear en web y en nativo funciona; la sexta lectura del día muestra el aviso en las dos; un `curl` sin pase al servicio da 401
 - [ ] 7.3 (Usuario) Aplicar la migración en `production`, refrescar el schema, cargar `NEXT_PUBLIC_RECEIPT_SCAN_URL` en Vercel, mergear y desplegar la web; armar un build nativo sin la clave y verificar con `grep` sobre el bundle que no aparece
 - [ ] 7.4 (Usuario) Cuando el build nuevo esté instalado: sacar el modo clave del servicio (2ª PR en `grana-receipt-reader`) y borrar `RECEIPT_POC_KEY`, `RECEIPT_SCAN_URL`, `RECEIPT_SCAN_KEY` y `EXPO_PUBLIC_RECEIPT_SCAN_KEY` de Vercel y EAS; verificar que un pedido con la clave vieja da 401

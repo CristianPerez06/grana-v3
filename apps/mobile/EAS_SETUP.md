@@ -285,7 +285,7 @@ Flags relevantes:
 pnpm --filter mobile exec eas env:list --environment production --format short
 ```
 
-Tiene que listar las tres de Neon (`EXPO_PUBLIC_NEON_AUTH_URL`, `EXPO_PUBLIC_NEON_DATA_API_URL`, `EXPO_PUBLIC_WEB_ORIGIN`) y las dos del escaneo. Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
+Tiene que listar las tres de Neon (`EXPO_PUBLIC_NEON_AUTH_URL`, `EXPO_PUBLIC_NEON_DATA_API_URL`, `EXPO_PUBLIC_WEB_ORIGIN`) y la del escaneo (`EXPO_PUBLIC_RECEIPT_SCAN_URL`). Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
 
 ### 4.5 Cuándo (re)crear estas vars
 

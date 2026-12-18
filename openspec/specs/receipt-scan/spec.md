@@ -1,13 +1,13 @@
 # receipt-scan Specification
 
 ## Purpose
-Prueba de concepto para cargar un gasto desde la foto de un ticket, en la web y en la app nativa. La foto se achica, se manda una sola vez a un servicio de lectura externo y vuelve un borrador que completa el formulario de alta. La persona lo revisa y lo guarda ella: nada se guarda solo. Cubre qué campos se completan, cuáles quedan vacíos o resaltados, qué se ve cuando la foto no es un ticket o la lectura falla, y que ni la foto ni la respuesta se guardan ni se registran. En la web, la clave del servicio queda en el servidor de Grana y nunca llega al navegador.
+Prueba de concepto para cargar un gasto desde la foto de un ticket, en la web y en la app nativa. La foto se achica, se manda una sola vez a un servicio de lectura externo y vuelve un borrador que completa el formulario de alta. La persona lo revisa y lo guarda ella: nada se guarda solo. Cubre qué campos se completan, cuáles quedan vacíos o resaltados, qué se ve cuando la foto no es un ticket o la lectura falla, y que ni la foto ni la respuesta se guardan ni se registran. Las dos apps hablan directo con el servicio usando la sesión de Grana de la persona, sin ninguna clave, y cada persona tiene hasta 5 lecturas por día.
 
 ## Requirements
 
 ### Requirement: El alta de gasto ofrece escanear un ticket, en la web y en la app nativa
 
-El alta de un movimiento nuevo SHALL ofrecer la acción «Escanear ticket» mientras la pestaña activa es Gasto, en la web (a cualquier ancho) y en la app nativa. La acción MUST NOT aparecer en otras pestañas, al editar un movimiento, ni cuando falta la configuración del servicio de lectura.
+El alta de un movimiento nuevo SHALL ofrecer la acción «Escanear ticket» mientras la pestaña activa es Gasto, en la web (a cualquier ancho) y en la app nativa. La acción MUST NOT aparecer en otras pestañas, al editar un movimiento, ni cuando falta la dirección del servicio de lectura. Ninguna de las dos apps necesita una clave para ofrecerla.
 
 En la app nativa, la acción SHALL permitir elegir entre sacar una foto con la cámara o tomar una imagen de la galería. En la web, la acción SHALL abrir el selector de archivos del navegador limitado a imágenes, que en un teléfono ofrece la cámara y la galería.
 
@@ -34,32 +34,18 @@ En la app nativa, la acción SHALL permitir elegir entre sacar una foto con la c
 
 #### Scenario: Sin configuración no hay botón (mobile)
 
-- **WHEN** la app se compiló sin la dirección del servicio o sin la clave del PoC
+- **WHEN** la app se compiló sin la dirección del servicio de lectura
 - **THEN** la acción «Escanear ticket» no se muestra y el alta funciona como siempre
 
 #### Scenario: Sin configuración no hay botón (web)
 
-- **WHEN** el servidor de la web no tiene configurada la dirección del servicio o la clave del PoC
+- **WHEN** la web se publicó sin la dirección del servicio de lectura
 - **THEN** la acción «Escanear ticket» no se muestra y el alta funciona como siempre
 
 #### Scenario: Cancelar la elección de la foto no cambia nada
 
 - **WHEN** la persona abre la cámara, la galería o el selector de archivos y sale sin elegir una imagen, o niega el permiso
 - **THEN** el formulario queda exactamente como estaba y no se manda nada al servicio
-
-### Requirement: En la web, la clave del servicio nunca llega al navegador
-
-En la web, la foto SHALL viajar al servicio de lectura a través del servidor de Grana, que agrega la clave del PoC. La clave MUST NOT llegar al navegador. El servidor SHALL aceptar el pedido solo de una persona con la sesión iniciada en Grana, y MUST NOT guardar ni registrar en el log la foto ni la respuesta.
-
-#### Scenario: Pedido sin sesión (web)
-
-- **WHEN** llega un pedido de escaneo al servidor de la web sin una sesión iniciada
-- **THEN** el servidor lo rechaza sin llamar al servicio de lectura
-
-#### Scenario: La clave no está en la página (web)
-
-- **WHEN** alguien inspecciona el código y los pedidos que recibe el navegador
-- **THEN** la clave del PoC no aparece en ninguno
 
 ### Requirement: La foto se achica, se manda una sola vez y no se guarda
 
@@ -181,7 +167,7 @@ Un campo que el servicio devuelve vacío o nombra en `unreadable_fields` SHALL q
 
 ### Requirement: Si no es un ticket o la lectura falla, no se completa nada
 
-Cuando el servicio responde `not_receipt`, la app SHALL avisar «No parece un ticket». Cuando responde `failed`, cuando el pedido no llega o responde con un error, o cuando se pasa el tiempo de espera, la app SHALL avisar «No pude leerlo, completalo a mano». En ambos casos el formulario MUST quedar exactamente como estaba antes de escanear, y la persona SHALL poder volver a escanear o cargar el gasto a mano.
+Cuando el servicio responde `not_receipt`, la app SHALL avisar «No parece un ticket». Cuando responde `failed`, cuando el pedido no llega o responde con un error (incluido el rechazo de la sesión), o cuando se pasa el tiempo de espera, la app SHALL avisar «No pude leerlo, completalo a mano». En ambos casos el formulario MUST quedar exactamente como estaba antes de escanear, y la persona SHALL poder volver a escanear o cargar el gasto a mano.
 
 #### Scenario: Foto que no es un ticket
 
@@ -191,6 +177,65 @@ Cuando el servicio responde `not_receipt`, la app SHALL avisar «No parece un ti
 
 #### Scenario: El servicio falla
 
-- **WHEN** el servicio no responde, responde con un error o rechaza la clave
+- **WHEN** el servicio no responde, responde con un error o rechaza la sesión
 - **THEN** la persona ve «No pude leerlo, completalo a mano»
 - **AND** ningún campo cambia y puede seguir cargando a mano
+
+### Requirement: El servicio de lectura atiende solo a personas con la sesión iniciada
+
+Las dos apps SHALL mandar cada pedido de lectura directo al servicio, desde el dispositivo de la persona (el navegador en la web), con la sesión de Grana de la persona. Es el mismo mecanismo en la web y en la app nativa. El servicio de lectura SHALL leer el ticket solo si esa sesión es válida y pertenece a una rama de Neon en la que confía. Ninguna de las dos apps MUST llevar una clave fija del servicio, ni en el código que llega al navegador ni en el paquete de la app nativa. Ninguna app MUST depender de la otra para leer un ticket. El servicio SHALL aceptar pedidos de un navegador solo desde los sitios de Grana, y MUST NOT guardar ni registrar en el log la foto, la sesión ni la respuesta. Un pedido rechazado MUST NOT llegar a leerse ni consumir el tope diario.
+
+#### Scenario: Pedido sin sesión
+
+- **WHEN** llega al servicio de lectura un pedido sin sesión, con una sesión vencida o con una sesión inventada
+- **THEN** el servicio lo rechaza sin leer la foto
+
+#### Scenario: Sesión de otra rama
+
+- **WHEN** llega al servicio un pedido con la sesión de una rama de Neon en la que no confía
+- **THEN** el servicio lo rechaza sin leer la foto
+
+#### Scenario: Pedido desde otro sitio (web)
+
+- **WHEN** una página de un sitio que no es de Grana intenta mandar un pedido al servicio desde el navegador
+- **THEN** el navegador bloquea el pedido
+
+#### Scenario: Ninguna app lleva una clave
+
+- **WHEN** alguien desarma la app nativa publicada o inspecciona el código y los pedidos que recibe el navegador
+- **THEN** no encuentra ninguna clave del servicio de lectura
+
+#### Scenario: La app nativa lee sin la web (mobile)
+
+- **WHEN** la web de Grana no responde y la persona escanea un ticket desde la app nativa
+- **THEN** la lectura funciona igual
+
+### Requirement: Cada persona tiene hasta 5 lecturas por día
+
+El servicio de lectura SHALL aceptar hasta 5 lecturas por persona por día, contando el día en hora de Argentina: el cupo se renueva a la medianoche de Buenos Aires. Cuenta cada pedido que el servicio acepta, salga la lectura bien, salga `not_receipt` o falle. El día MUST salir del reloj del servicio llevado a hora argentina, nunca de una fecha que mande la app. Pasado el tope, el servicio MUST NOT leer la foto y SHALL responder que se alcanzó el tope. La app SHALL avisar «Ya usaste las 5 lecturas de hoy. Mañana podés escanear de nuevo; mientras tanto, cargá el gasto a mano.», el formulario MUST quedar exactamente como estaba y la persona SHALL poder cargar el gasto a mano. El tope es por persona: SHALL ser el mismo para la web y la app nativa juntas.
+
+#### Scenario: La sexta lectura del día se rechaza
+
+- **WHEN** la persona ya hizo 5 lecturas hoy y escanea otro ticket
+- **THEN** ve el aviso de que usó las 5 lecturas de hoy
+- **AND** ningún campo cambia y puede cargar el gasto a mano
+
+#### Scenario: El tope suma las dos apps
+
+- **WHEN** la persona hizo 3 lecturas en la web y 2 en la app nativa hoy, y escanea otro ticket en cualquiera de las dos
+- **THEN** ve el aviso de que usó las 5 lecturas de hoy
+
+#### Scenario: Una lectura que falla cuenta
+
+- **WHEN** la persona manda la foto de un paisaje y ve «No parece un ticket»
+- **THEN** esa lectura cuenta para el tope del día
+
+#### Scenario: El cupo se renueva a la medianoche de Argentina
+
+- **WHEN** la persona usó las 5 lecturas el martes y escanea el miércoles a las 00:05 hora de Buenos Aires
+- **THEN** la lectura se hace
+
+#### Scenario: La fecha que manda la app no cambia el día
+
+- **WHEN** un pedido llega con una fecha de hoy distinta a la de Argentina
+- **THEN** el cupo se cuenta igual sobre el día de Argentina
