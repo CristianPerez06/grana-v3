@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   detectRecurrenceSuggestions,
+  type ExistingRuleStream,
   type SuggestionMovement,
 } from '../suggestions'
 
@@ -20,18 +21,42 @@ function makeMovement(
     category_id: CATEGORY_X,
     currency_code: 'ARS',
     amount: 10000,
-    description: null,
+    description: 'Netflix',
     ...overrides,
+  }
+}
+
+function makeRule(overrides: Partial<ExistingRuleStream> = {}): ExistingRuleStream {
+  return {
+    movement_type: 'expense',
+    account_id: ACCOUNT_A,
+    destination_account_id: null,
+    category_id: CATEGORY_X,
+    currency_code: 'ARS',
+    description: 'Netflix',
+    amount: 10000,
+    ...overrides,
+  }
+}
+
+function makeTransfer(date: string, destination: string | null): SuggestionMovement {
+  return {
+    id: date,
+    type: 'transfer',
+    account_id: ACCOUNT_A,
+    destination_account_id: destination,
+    category_id: null,
+    currency_code: 'ARS',
+    amount: 50000,
+    date,
+    description: 'Ahorro',
   }
 }
 
 describe('detectRecurrenceSuggestions', () => {
   it('returns empty when there are fewer than 3 movements', () => {
     const result = detectRecurrenceSuggestions(
-      [
-        makeMovement({ date: '2026-04-01' }),
-        makeMovement({ date: '2026-05-01' }),
-      ],
+      [makeMovement({ date: '2026-04-01' }), makeMovement({ date: '2026-05-01' })],
       new Set(),
       [],
     )
@@ -56,6 +81,7 @@ describe('detectRecurrenceSuggestions', () => {
     expect(result[0].amount).toBe(10500) // median
     expect(result[0].occurrence_count).toBe(3)
     expect(result[0].start_date).toBe('2026-04-15')
+    expect(result[0].description).toBe('Netflix')
   })
 
   it('detects a weekly pattern', () => {
@@ -72,6 +98,21 @@ describe('detectRecurrenceSuggestions', () => {
     expect(result).toHaveLength(1)
     expect(result[0].frequency).toBe('weekly')
     expect(result[0].occurrence_count).toBe(4)
+  })
+
+  it('reads a weekly habit as weekly, not as monthly by skipping weeks', () => {
+    const dates = [
+      '2026-02-02', '2026-02-09', '2026-02-16', '2026-02-23', '2026-03-02',
+      '2026-03-09', '2026-03-16', '2026-03-23', '2026-03-30',
+    ]
+    const result = detectRecurrenceSuggestions(
+      dates.map((date) => makeMovement({ date, description: 'Verdulería' })),
+      new Set(),
+      [],
+    )
+    expect(result).toHaveLength(1)
+    expect(result[0].frequency).toBe('weekly')
+    expect(result[0].occurrence_count).toBe(9)
   })
 
   it('detects a biweekly pattern', () => {
@@ -101,58 +142,124 @@ describe('detectRecurrenceSuggestions', () => {
     expect(result).toEqual([])
   })
 
-  it('uses the median as the proposed amount (resistant to outliers)', () => {
+  // Spec scenario «Dos apariciones en el mismo período cuentan como una».
+  it('counts two appearances in the same period as one', () => {
     const result = detectRecurrenceSuggestions(
       [
-        makeMovement({ date: '2026-02-15', amount: 10000 }),
+        makeMovement({ date: '2026-04-02', description: 'Verdulería' }),
+        makeMovement({ date: '2026-04-04', description: 'Verdulería' }),
+        makeMovement({ date: '2026-04-30', description: 'Verdulería' }),
+      ],
+      new Set(),
+      [],
+    )
+    expect(result).toEqual([])
+  })
+
+  // Spec scenario «Un gasto único no se sugiere aunque su categoría tenga movimiento».
+  it('never suggests a one-off expense because its category is busy', () => {
+    const result = detectRecurrenceSuggestions(
+      [
+        makeMovement({ date: '2026-03-01', description: 'Rappi', amount: 15000 }),
+        makeMovement({ date: '2026-03-29', description: 'Café', amount: 5000 }),
+        makeMovement({ date: '2026-04-27', description: 'Súper', amount: 40000 }),
+        makeMovement({ date: '2026-05-25', description: 'Moneda Japonesa', amount: 30000 }),
+      ],
+      new Set(),
+      [],
+    )
+    expect(result).toEqual([])
+  })
+
+  // Spec scenario «La descripción se compara sin mayúsculas, tildes ni espacios».
+  it('compares descriptions without case, accents or extra spaces', () => {
+    const result = detectRecurrenceSuggestions(
+      [
+        makeMovement({ date: '2026-04-01', description: 'Café Martínez' }),
+        makeMovement({ date: '2026-04-08', description: 'cafe martinez' }),
+        makeMovement({ date: '2026-04-15', description: ' CAFE  MARTINEZ ' }),
+      ],
+      new Set(),
+      [],
+    )
+    expect(result).toHaveLength(1)
+    expect(result[0].occurrence_count).toBe(3)
+    expect(result[0].description).toBe(' CAFE  MARTINEZ ')
+  })
+
+  // Spec scenario «Movimientos sin descripción no son evidencia».
+  it('does not use movements without a description as evidence', () => {
+    const result = detectRecurrenceSuggestions(
+      ['2026-01-15', '2026-02-15', '2026-03-15', '2026-04-15', '2026-05-15'].map((date) =>
+        makeMovement({ date, description: null }),
+      ),
+      new Set(),
+      [],
+    )
+    expect(result).toEqual([])
+
+    const tooShort = detectRecurrenceSuggestions(
+      ['2026-02-15', '2026-03-15', '2026-04-15'].map((date) =>
+        makeMovement({ date, description: ' x ' }),
+      ),
+      new Set(),
+      [],
+    )
+    expect(tooShort).toEqual([])
+  })
+
+  // Spec scenario «Un monto muy distinto no cuenta».
+  it('drops an amount far from the usual one, and with it the pattern', () => {
+    const result = detectRecurrenceSuggestions(
+      [
+        makeMovement({ date: '2026-01-10', description: 'Gimnasio', amount: 20000 }),
+        makeMovement({ date: '2026-02-10', description: 'Gimnasio', amount: 21000 }),
+        makeMovement({ date: '2026-03-10', description: 'Gimnasio', amount: 60000 }),
+      ],
+      new Set(),
+      [],
+    )
+    expect(result).toEqual([])
+  })
+
+  it('proposes the median of the amounts that count', () => {
+    const result = detectRecurrenceSuggestions(
+      [
+        makeMovement({ date: '2026-01-15', amount: 10000 }),
+        makeMovement({ date: '2026-02-15', amount: 11000 }),
         makeMovement({ date: '2026-03-15', amount: 12000 }),
         makeMovement({ date: '2026-04-15', amount: 999999 }),
       ],
       new Set(),
       [],
     )
-    expect(result[0].amount).toBe(12000)
+    expect(result).toHaveLength(1)
+    expect(result[0].amount).toBe(11000)
+    expect(result[0].occurrence_count).toBe(3)
   })
 
-  it('uses the most recent description as the suggested one', () => {
+  it('keeps patterns with different descriptions apart within one category', () => {
     const result = detectRecurrenceSuggestions(
       [
-        makeMovement({ date: '2026-02-15', description: 'Sueldo viejo' }),
-        makeMovement({ date: '2026-03-15', description: null }),
-        makeMovement({ date: '2026-04-15', description: 'Sueldo Abril' }),
+        makeMovement({ date: '2026-02-01', description: 'Netflix' }),
+        makeMovement({ date: '2026-03-01', description: 'Netflix' }),
+        makeMovement({ date: '2026-04-01', description: 'Netflix' }),
+        makeMovement({ date: '2026-02-10', description: 'Spotify', amount: 4000 }),
+        makeMovement({ date: '2026-03-10', description: 'Spotify', amount: 4000 }),
+        makeMovement({ date: '2026-04-10', description: 'Spotify', amount: 4000 }),
       ],
       new Set(),
       [],
     )
-    expect(result[0].description).toBe('Sueldo Abril')
+    expect(result.map((s) => s.description).sort()).toEqual(['Netflix', 'Spotify'])
   })
 
-  it('groups movements by account+category+currency stream', () => {
+  it('separates patterns by category and by currency', () => {
     const result = detectRecurrenceSuggestions(
       [
-        // Stream 1: monthly on (ACCOUNT_A, CATEGORY_X)
-        makeMovement({ date: '2026-02-01', category_id: CATEGORY_X }),
-        makeMovement({ date: '2026-03-01', category_id: CATEGORY_X }),
-        makeMovement({ date: '2026-04-01', category_id: CATEGORY_X }),
-        // Stream 2: monthly on (ACCOUNT_A, CATEGORY_Y)
-        makeMovement({ date: '2026-02-10', category_id: CATEGORY_Y }),
-        makeMovement({ date: '2026-03-10', category_id: CATEGORY_Y }),
-        makeMovement({ date: '2026-04-10', category_id: CATEGORY_Y }),
-      ],
-      new Set(),
-      [],
-    )
-    expect(result).toHaveLength(2)
-    const categories = result.map((s) => s.category_id).sort()
-    expect(categories).toEqual([CATEGORY_X, CATEGORY_Y].sort())
-  })
-
-  it('separates streams by currency', () => {
-    const result = detectRecurrenceSuggestions(
-      [
-        makeMovement({ date: '2026-02-15', currency_code: 'ARS' }),
-        makeMovement({ date: '2026-03-15', currency_code: 'ARS' }),
-        makeMovement({ date: '2026-04-15', currency_code: 'ARS' }),
+        makeMovement({ date: '2026-02-15', category_id: CATEGORY_X }),
+        makeMovement({ date: '2026-03-15', category_id: CATEGORY_X }),
+        makeMovement({ date: '2026-04-15', category_id: CATEGORY_Y }),
         makeMovement({ date: '2026-02-15', currency_code: 'USD' }),
         makeMovement({ date: '2026-03-15', currency_code: 'USD' }),
         makeMovement({ date: '2026-04-15', currency_code: 'USD' }),
@@ -160,50 +267,81 @@ describe('detectRecurrenceSuggestions', () => {
       new Set(),
       [],
     )
-    expect(result).toHaveLength(2)
-    expect(new Set(result.map((s) => s.currency_code))).toEqual(
-      new Set(['ARS', 'USD']),
-    )
+    expect(result).toHaveLength(1)
+    expect(result[0].currency_code).toBe('USD')
   })
 
-  // Test 6.10 from tasks.md: dismissed suggestion does not reappear for the
-  // same fingerprint. The algorithm filters out dismissed fingerprints; the
-  // DB-side UNIQUE(user_id, fingerprint) on recurrence_suggestion_dismissals
-  // is the backstop (covered in migration.test.ts).
-  it('excludes streams whose fingerprint was dismissed', () => {
+  it('excludes a pattern whose fingerprint was dismissed', () => {
     const movements = [
       makeMovement({ date: '2026-02-15' }),
       makeMovement({ date: '2026-03-15' }),
       makeMovement({ date: '2026-04-15' }),
     ]
-    const firstPass = detectRecurrenceSuggestions(movements, new Set(), [])
-    const fingerprint = firstPass[0].fingerprint
-
-    const secondPass = detectRecurrenceSuggestions(
-      movements,
-      new Set([fingerprint]),
-      [],
-    )
-    expect(secondPass).toEqual([])
+    const [first] = detectRecurrenceSuggestions(movements, new Set(), [])
+    expect(first.fingerprint.startsWith('v2|')).toBe(true)
+    expect(detectRecurrenceSuggestions(movements, new Set([first.fingerprint]), [])).toEqual([])
   })
 
-  it('excludes streams that already have an active rule', () => {
+  // Spec scenario «Un patrón descartado no vuelve con otra frecuencia».
+  it('keeps a dismissed pattern silent in any other frequency', () => {
+    const weekly = ['2026-03-02', '2026-03-09', '2026-03-16'].map((date) =>
+      makeMovement({ date, description: 'Verdulería' }),
+    )
+    const [first] = detectRecurrenceSuggestions(weekly, new Set(), [])
+    expect(first.frequency).toBe('weekly')
+
+    const biweekly = ['2026-04-06', '2026-04-20', '2026-05-04', '2026-05-18'].map((date) =>
+      makeMovement({ date, description: 'verduleria' }),
+    )
+    expect(detectRecurrenceSuggestions(biweekly, new Set(), [])[0].frequency).toBe('biweekly')
+    expect(detectRecurrenceSuggestions(biweekly, new Set([first.fingerprint]), [])).toEqual([])
+  })
+
+  // Spec scenario «Lo descartado antes de este cambio sigue silenciado».
+  it('reads a dismissal from before descriptions as silencing the whole category', () => {
+    const legacy = `expense|${ACCOUNT_A}|cat:${CATEGORY_X}|ARS|monthly`
     const result = detectRecurrenceSuggestions(
       [
-        makeMovement({ date: '2026-02-15' }),
-        makeMovement({ date: '2026-03-15' }),
-        makeMovement({ date: '2026-04-15' }),
+        ...['2026-02-01', '2026-03-01', '2026-04-01'].map((date) =>
+          makeMovement({ date, description: 'Netflix' }),
+        ),
+        ...['2026-04-01', '2026-04-08', '2026-04-15'].map((date) =>
+          makeMovement({ date, description: 'Verdulería' }),
+        ),
+        ...['2026-02-01', '2026-03-01', '2026-04-01'].map((date) =>
+          makeMovement({ date, currency_code: 'USD' }),
+        ),
       ],
+      new Set([legacy]),
+      [],
+    )
+    expect(result).toHaveLength(1)
+    expect(result[0].currency_code).toBe('USD')
+  })
+
+  // Spec scenario «Una regla silencia solo su propio pago».
+  it('lets a rule silence only its own payment', () => {
+    const movements = [
+      ...['2026-02-05', '2026-03-05', '2026-04-05'].map((date) =>
+        makeMovement({ date, description: 'Netflix', amount: 11000 }),
+      ),
+      ...['2026-02-10', '2026-03-10', '2026-04-10'].map((date) =>
+        makeMovement({ date, description: 'Spotify', amount: 4000 }),
+      ),
+    ]
+    const result = detectRecurrenceSuggestions(movements, new Set(), [
+      makeRule({ description: 'Netflix', amount: 11000 }),
+    ])
+    expect(result.map((s) => s.description)).toEqual(['Spotify'])
+  })
+
+  it('lets a rule with another name silence a pattern with a similar amount', () => {
+    const result = detectRecurrenceSuggestions(
+      ['2026-02-05', '2026-03-05', '2026-04-05'].map((date) =>
+        makeMovement({ date, description: 'NETFLIX.COM', amount: 11000 }),
+      ),
       new Set(),
-      [
-        {
-          movement_type: 'expense',
-          account_id: ACCOUNT_A,
-          destination_account_id: null,
-          category_id: CATEGORY_X,
-          currency_code: 'ARS',
-        },
-      ],
+      [makeRule({ description: 'Netflix', amount: 10500 })],
     )
     expect(result).toEqual([])
   })
@@ -211,62 +349,24 @@ describe('detectRecurrenceSuggestions', () => {
   it('sorts suggestions by occurrence count (more frequent first)', () => {
     const result = detectRecurrenceSuggestions(
       [
-        // Stream X: 3 occurrences
         makeMovement({ date: '2026-02-15', category_id: CATEGORY_X }),
         makeMovement({ date: '2026-03-15', category_id: CATEGORY_X }),
         makeMovement({ date: '2026-04-15', category_id: CATEGORY_X }),
-        // Stream Y: 5 occurrences (weekly)
-        makeMovement({ date: '2026-04-01', category_id: CATEGORY_Y }),
-        makeMovement({ date: '2026-04-08', category_id: CATEGORY_Y }),
-        makeMovement({ date: '2026-04-15', category_id: CATEGORY_Y }),
-        makeMovement({ date: '2026-04-22', category_id: CATEGORY_Y }),
-        makeMovement({ date: '2026-04-29', category_id: CATEGORY_Y }),
+        ...['2026-04-01', '2026-04-08', '2026-04-15', '2026-04-22', '2026-04-29'].map((date) =>
+          makeMovement({ date, category_id: CATEGORY_Y }),
+        ),
       ],
       new Set(),
       [],
     )
     expect(result).toHaveLength(2)
-    expect(result[0].category_id).toBe(CATEGORY_Y) // 5 occurrences first
+    expect(result[0].category_id).toBe(CATEGORY_Y)
     expect(result[1].category_id).toBe(CATEGORY_X)
   })
 
-  it('detects transfer streams via destination account, not category', () => {
+  it('detects transfer patterns via destination account, not category', () => {
     const result = detectRecurrenceSuggestions(
-      [
-        {
-          id: '1',
-          type: 'transfer',
-          account_id: ACCOUNT_A,
-          destination_account_id: ACCOUNT_B,
-          category_id: null,
-          currency_code: 'ARS',
-          amount: 50000,
-          date: '2026-02-15',
-          description: null,
-        },
-        {
-          id: '2',
-          type: 'transfer',
-          account_id: ACCOUNT_A,
-          destination_account_id: ACCOUNT_B,
-          category_id: null,
-          currency_code: 'ARS',
-          amount: 50000,
-          date: '2026-03-15',
-          description: null,
-        },
-        {
-          id: '3',
-          type: 'transfer',
-          account_id: ACCOUNT_A,
-          destination_account_id: ACCOUNT_B,
-          category_id: null,
-          currency_code: 'ARS',
-          amount: 50000,
-          date: '2026-04-15',
-          description: null,
-        },
-      ],
+      ['2026-02-15', '2026-03-15', '2026-04-15'].map((date) => makeTransfer(date, ACCOUNT_B)),
       new Set(),
       [],
     )
@@ -278,11 +378,9 @@ describe('detectRecurrenceSuggestions', () => {
 
   it('skips income/expense movements without category_id', () => {
     const result = detectRecurrenceSuggestions(
-      [
-        makeMovement({ date: '2026-02-15', category_id: null }),
-        makeMovement({ date: '2026-03-15', category_id: null }),
-        makeMovement({ date: '2026-04-15', category_id: null }),
-      ],
+      ['2026-02-15', '2026-03-15', '2026-04-15'].map((date) =>
+        makeMovement({ date, category_id: null }),
+      ),
       new Set(),
       [],
     )
@@ -291,41 +389,7 @@ describe('detectRecurrenceSuggestions', () => {
 
   it('skips transfers without destination_account_id', () => {
     const result = detectRecurrenceSuggestions(
-      [
-        {
-          id: '1',
-          type: 'transfer',
-          account_id: ACCOUNT_A,
-          destination_account_id: null,
-          category_id: null,
-          currency_code: 'ARS',
-          amount: 50000,
-          date: '2026-02-15',
-          description: null,
-        },
-        {
-          id: '2',
-          type: 'transfer',
-          account_id: ACCOUNT_A,
-          destination_account_id: null,
-          category_id: null,
-          currency_code: 'ARS',
-          amount: 50000,
-          date: '2026-03-15',
-          description: null,
-        },
-        {
-          id: '3',
-          type: 'transfer',
-          account_id: ACCOUNT_A,
-          destination_account_id: null,
-          category_id: null,
-          currency_code: 'ARS',
-          amount: 50000,
-          date: '2026-04-15',
-          description: null,
-        },
-      ],
+      ['2026-02-15', '2026-03-15', '2026-04-15'].map((date) => makeTransfer(date, null)),
       new Set(),
       [],
     )

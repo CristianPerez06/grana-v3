@@ -1259,11 +1259,12 @@ export async function getTopRecurrenceSuggestion(
   //    pattern. The read above failing returns no suggestion at all (spec
   //    `recurring-rules`): never one built as if nothing were linked.
 
-  // 3) Active/paused rules — their streams should be excluded.
+  // 3) Active/paused rules — a rule silences the pattern of its own payment
+  //    (same description, or a similar amount), not its whole category.
   const { data: rules } = await supabase
     .from('recurrences')
     .select(
-      'movement_type, account_id, transfer_destination_account_id, category_id, currency_code',
+      'movement_type, account_id, transfer_destination_account_id, category_id, currency_code, description, amount',
     )
     .eq('user_id', userId)
     .in('status', ['active', 'paused'])
@@ -1309,6 +1310,8 @@ export async function getTopRecurrenceSuggestion(
     destination_account_id: rule.transfer_destination_account_id as string | null,
     category_id: rule.category_id as string | null,
     currency_code: rule.currency_code as string,
+    description: (rule.description as string | null) ?? null,
+    amount: typeof rule.amount === 'string' ? Number(rule.amount) : (rule.amount as number),
   }))
 
   const suggestions = detectRecurrenceSuggestions(
