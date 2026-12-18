@@ -45,6 +45,7 @@ export type {
 export {
   toMovementViewInput,
   toFinancialMovement,
+  isRecurringRow,
   toInitialBalanceMovement,
   isInitialBalanceMovement,
   INITIAL_BALANCE_ID_PREFIX,
@@ -132,6 +133,7 @@ export {
   quickChips,
   toggleQuickChip,
   paidWithSummary,
+  collapsePaidWith,
   offersPaidWith,
   joinNames,
   clearSheetFilters,

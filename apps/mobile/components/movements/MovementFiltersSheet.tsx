@@ -6,6 +6,7 @@ import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import { parseMoneyInput } from '@grana/validation'
 import {
   clearSheetFilters,
+  collapsePaidWith,
   MOVEMENT_TYPE_KEYS,
   normalizeFilters,
   offersPaidWith,
@@ -157,14 +158,15 @@ export function MovementFiltersSheet({
   const pending = useMemo(
     () =>
       normalizeFilters({
-        ...draft,
+        // Everything marked in «Pagado con» is no filter (`collapsePaidWith`).
+        ...collapsePaidWith(draft, options?.accounts ?? []),
         // The search is not the sheet's: keep the applied one.
         query: filters.query,
         amountMin: parseAmount(amountMin),
         amountMax: parseAmount(amountMax),
         ...(showDateRange ? {} : { dateFrom: filters.dateFrom, dateTo: filters.dateTo }),
       }),
-    [draft, filters.query, filters.dateFrom, filters.dateTo, amountMin, amountMax, showDateRange],
+    [draft, options?.accounts, filters.query, filters.dateFrom, filters.dateTo, amountMin, amountMax, showDateRange],
   )
   useEffect(() => {
     if (visible) onDraftChange?.(pending)
@@ -371,6 +373,7 @@ export function MovementFiltersSheet({
                 <Segmented
                   value={draft.currency ?? ''}
                   activeTone="slate"
+                  shape="soft"
                   allowDeselect
                   options={[
                     { value: 'ARS', label: 'ARS' },
@@ -416,6 +419,7 @@ export function MovementFiltersSheet({
                 <Segmented
                   value={draft.recurringOnly ? 'only' : 'all'}
                   activeTone="slate"
+                  shape="soft"
                   neutralValue="all"
                   options={[
                     { value: 'all', label: t('transactions.filters.all_masc') },
@@ -434,6 +438,7 @@ export function MovementFiltersSheet({
                 <Segmented
                   value={draft.sharedScope}
                   activeTone="slate"
+                  shape="soft"
                   neutralValue="all"
                   options={[
                     { value: 'all', label: t('transactions.filters.activity_all') },
@@ -448,21 +453,25 @@ export function MovementFiltersSheet({
                     <Text className="text-sm font-semibold text-text-muted">
                       {t('transactions.filters.paid_by')}
                     </Text>
-                    <Segmented
-                      size="sm"
-                      value={draft.paidBy ?? 'all'}
-                      activeTone="slate"
-                      neutralValue="all"
-                      options={[
-                        { value: 'all', label: t('transactions.filters.all_masc') },
-                        { value: 'me', label: t('transactions.filters.paid_by_me') },
-                        { value: 'other', label: otherLabel },
-                      ]}
-                      onValueChange={(v) =>
-                        setDraft((d) => setPaidBy(d, v === 'me' || v === 'other' ? v : null))
-                      }
-                      ariaLabel={t('transactions.filters.paid_by')}
-                    />
+                    {/* Full size, like the selectors above (Actividad mockups):
+                        only the label sits beside it instead of on top. */}
+                    <View className="flex-1">
+                      <Segmented
+                        value={draft.paidBy ?? 'all'}
+                        activeTone="slate"
+                        shape="soft"
+                        neutralValue="all"
+                        options={[
+                          { value: 'all', label: t('transactions.filters.all_masc') },
+                          { value: 'me', label: t('transactions.filters.paid_by_me') },
+                          { value: 'other', label: otherLabel },
+                        ]}
+                        onValueChange={(v) =>
+                          setDraft((d) => setPaidBy(d, v === 'me' || v === 'other' ? v : null))
+                        }
+                        ariaLabel={t('transactions.filters.paid_by')}
+                      />
+                    </View>
                   </View>
                 )}
               </View>

@@ -16,7 +16,6 @@ export {
   getPendingInstancesByRecurrenceId,
   getRecurrenceDetail,
   countPendingSharedRecurrenceInstances,
-  getRecurrenceLinkedTransactionIds,
   getRecurrenceLinkForTransaction,
   buildPendingInstanceInsert,
   type RecurrenceRuleForGeneration,

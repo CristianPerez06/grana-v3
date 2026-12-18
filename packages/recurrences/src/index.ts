@@ -11,7 +11,6 @@ export {
   getPendingInstancesByRecurrenceId,
   getRecurrenceDetail,
   countPendingSharedRecurrenceInstances,
-  getRecurrenceLinkedTransactionIds,
   getRecurrenceLinkForTransaction,
   occurrenceAfterDelete,
   generateDueRecurrenceInstances,

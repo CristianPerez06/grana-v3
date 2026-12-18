@@ -45,7 +45,6 @@ type Props = {
   todayISO: string
   /** Show the account in each row's subtitle (only when the user has multiple accounts). */
   showAccount?: boolean
-  recurrenceLinkedIds?: Set<string>
   /** Per-movement running balance snapshots (account view, no filters); null hides them. */
   runningBalances?: Map<string, Record<'ARS' | 'USD', number>> | null
   /** Account detail currency lens: each row shows only its leg and balance in this currency. */
@@ -77,7 +76,6 @@ export const MovementList = ({
   perspective,
   todayISO,
   showAccount = false,
-  recurrenceLinkedIds,
   runningBalances = null,
   currencyLens = null,
   installments,
@@ -173,7 +171,7 @@ export const MovementList = ({
         movement={movement}
         perspective={perspective}
         showAccount={showAccount}
-        isRecurrent={recurrenceLinkedIds?.has(movement.id) ?? false}
+        isRecurrent={movement.isRecurring}
         runningBalanceSnapshot={runningBalances?.get(movement.id) ?? null}
         currencyLens={currencyLens}
         installment={installments?.get(movement.id) ?? null}

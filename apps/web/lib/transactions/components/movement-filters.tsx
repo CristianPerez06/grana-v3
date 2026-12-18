@@ -19,6 +19,7 @@ import {
   activeFilterChips,
   activeFilterCount,
   clearSheetFilters,
+  collapsePaidWith,
   joinNames,
   normalizeFilters,
   offersPaidWith,
@@ -228,13 +229,14 @@ export const MovementFilters = ({
   const pending = useMemo(
     () =>
       normalizeFilters({
-        ...draft,
+        // Everything marked in «Pagado con» is no filter (`collapsePaidWith`).
+        ...collapsePaidWith(draft, accounts),
         // The search is not the panel's: keep the applied one.
         query: filters.query,
         amountMin: parseAmount(amountMinDraft),
         amountMax: parseAmount(amountMaxDraft),
       }),
-    [draft, filters.query, amountMinDraft, amountMaxDraft],
+    [draft, accounts, filters.query, amountMinDraft, amountMaxDraft],
   )
   useEffect(() => {
     if (sheetOpen) onDraftChange?.(pending)
@@ -313,8 +315,6 @@ export const MovementFilters = ({
     switch (summary.kind) {
       case 'all':
         return { text: t('filters.paid_with_all') }
-      case 'everything':
-        return { text: t('filters.paid_with_everything') }
       case 'allCards':
         return { text: t('filters.paid_with_all_cards') }
       case 'allAccounts':
@@ -692,7 +692,11 @@ export const MovementFilters = ({
                       className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-input bg-card px-3 text-left transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {draftCategory && <CategoryGlyph category={toGlyphCategory(draftCategory)} size="sm" />}
-                      <span className={`min-w-0 flex-1 truncate ${fieldValueCls} ${draftCategory ? 'text-text' : 'font-normal text-text-soft'}`}>
+                      <span
+                        // Size and weight apart: `font-semibold` and `font-normal` on one
+                        // element resolve by stylesheet order, not by the order here.
+                        className={`min-w-0 flex-1 truncate text-base md:text-sm ${draftCategory ? 'font-semibold text-text' : 'text-text-soft'}`}
+                      >
                         {categoryFieldText}
                       </span>
                       <ChevronDown className="size-4 shrink-0 text-text-soft" aria-hidden />
@@ -787,6 +791,7 @@ export const MovementFilters = ({
                   <Segmented
                     value={draft.currency ?? ''}
                     activeTone="slate"
+                    shape="soft"
                     allowDeselect
                     options={[
                       { value: 'ARS', label: 'ARS' },
@@ -830,6 +835,7 @@ export const MovementFilters = ({
                   <Segmented
                     value={draft.recurringOnly ? 'only' : 'all'}
                     activeTone="slate"
+                    shape="soft"
                     neutralValue="all"
                     options={[
                       { value: 'all', label: t('filters.all_masc') },
@@ -848,6 +854,7 @@ export const MovementFilters = ({
                   <Segmented
                     value={draft.sharedScope}
                     activeTone="slate"
+                    shape="soft"
                     neutralValue="all"
                     options={[
                       { value: 'all', label: t('filters.activity_all') },
@@ -862,12 +869,14 @@ export const MovementFilters = ({
                       <span className="shrink-0 text-sm font-semibold text-text-muted md:text-xs">
                         {t('filters.paid_by')}
                       </span>
+                      {/* Full size, like the selectors above (Actividad mockups):
+                          only the label sits beside it instead of on top. */}
                       <Segmented
-                        size="sm"
                         value={draft.paidBy ?? 'all'}
                         activeTone="slate"
+                        shape="soft"
                         neutralValue="all"
-                        className="text-sm md:text-xs"
+                        className="flex-1"
                         options={[
                           { value: 'all', label: t('filters.all_masc') },
                           { value: 'me', label: t('filters.paid_by_me') },

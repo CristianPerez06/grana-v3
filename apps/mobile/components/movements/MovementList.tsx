@@ -54,7 +54,6 @@ type Props = {
   /** Per-movement card installment position (2 of 6), keyed by id. */
   installments?: Map<string, { n: number; total: number }>
   /** Ids of the movements that confirmed a recurring occurrence (↻ on the row). */
-  recurrenceLinkedIds?: Set<string>
   /** Card statement: ids of the charges already paid (check beside the amount). */
   paidIds?: Set<string>
   /** Group rows under date headers (Hoy / Ayer / weekday). On by default. */
@@ -90,7 +89,6 @@ export function MovementList({
   perspective,
   todayISO,
   installments,
-  recurrenceLinkedIds,
   paidIds,
   groupByDate = true,
   dayCards = false,
@@ -145,7 +143,7 @@ export function MovementList({
         movement={movement}
         perspective={perspective}
         installment={installments?.get(movement.id) ?? null}
-        isRecurrent={recurrenceLinkedIds?.has(movement.id) ?? false}
+        isRecurrent={movement.isRecurring}
         isFuture={movement.date > todayISO}
         paid={paidIds?.has(movement.id) ?? false}
         showAccount={showAccount}

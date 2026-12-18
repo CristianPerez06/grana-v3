@@ -501,6 +501,9 @@ importers:
       '@grana/money-logic':
         specifier: workspace:*
         version: link:../money-logic
+      '@grana/transactions':
+        specifier: workspace:*
+        version: link:../transactions
       '@grana/transactions-mutations':
         specifier: workspace:*
         version: link:../transactions-mutations

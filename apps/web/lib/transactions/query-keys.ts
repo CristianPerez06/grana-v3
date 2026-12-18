@@ -18,8 +18,6 @@ export const QUERY_KEYS = {
   // shape alone (no page size): a change that moves the query starts a new list
   // on its first page, and unrelated React state does not invalidate the cache.
   transactionsPage: (filters: MovementFiltersState) => ['transactions', 'page', filters] as const,
-  transactionsLinkedRecurrenceIds: (txIds: readonly string[]) =>
-    ['transactions', 'linked-recurrence-ids', txIds] as const,
   // Every subcategory comes with the catalog, so one key serves every category.
   transactionsFilterOptions: ['transactions', 'filter-options'] as const,
   // «Ver N movimientos»: the count of the panel's draft, keyed like the page.

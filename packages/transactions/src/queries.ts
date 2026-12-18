@@ -43,7 +43,8 @@ export const TRANSACTION_SELECT = `
       due_date,
       account:accounts(id, name, type)
     )
-  )
+  ),
+  recurrence_instance:recurrence_instances!recurrence_instances_confirmed_transaction_id_fkey(id)
 `
 
 // Reimbursements derive their category from the linked expense. PostgREST can't

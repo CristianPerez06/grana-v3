@@ -14,7 +14,7 @@ import {
   KeyboardAwareScrollView,
 } from '../../../../components/layout/keyboard-aware-scroll-view'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -67,7 +67,6 @@ import {
   hasAnyTransaction,
 } from '../../../../lib/transactions/queries'
 import { getHousehold } from '../../../../lib/shared/queries'
-import { getRecurrenceLinkedTransactionIds } from '../../../../lib/recurrences/queries'
 import { useActivityDraftCount } from '../../../../lib/transactions/use-draft-count'
 import { useLocale, useT } from '../../../../lib/locale-context'
 import { useShowCents } from '../../../../lib/preferences-context'
@@ -234,22 +233,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       : feedQuery.data?.pages.flatMap((page) => page.movements)) ?? []
   const hasData = drilling ? drillQuery.data !== undefined : feedQuery.data !== undefined
 
-  // ↻ on the rows: which loaded movements confirmed a recurring occurrence,
-  // asked once per loaded page (or once for the drilled list), like web.
-  const idBatches = drilling
-    ? drillQuery.data
-      ? [drillQuery.data.movements.map((m) => m.id)]
-      : []
-    : (feedQuery.data?.pages ?? []).map((page) => page.movements.map((m) => m.id))
-  const recurrenceLinkedIds = useQueries({
-    queries: idBatches
-      .filter((ids) => ids.length > 0)
-      .map((ids) => ({
-        queryKey: ['transactions', 'linked-recurrence-ids', ids] as const,
-        queryFn: () => getRecurrenceLinkedTransactionIds(ids),
-      })),
-    combine: (results) => new Set(results.flatMap((r) => (r.data ? [...r.data] : []))),
-  })
   const isEmpty = hasData && movements.length === 0
   // The dates are a filter like any other: there is no empty-month variant.
   const variant = emptyVariant(filters)
@@ -373,7 +356,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       emptyState={emptyState}
       // The account in the subtitle only means something with several.
       showAccount={accounts.length >= 2}
-      recurrenceLinkedIds={recurrenceLinkedIds}
       dayCards
       // Only set while drilled: the «2/6» is what tells the user the row is the
       // cuota of THIS month and not the whole purchase — which is exactly why

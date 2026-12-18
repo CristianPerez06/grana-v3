@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { MovementList } from "@/lib/transactions/components/movement-list";
 import {
   MovementListSkeleton,
@@ -13,7 +13,6 @@ import { formatDateISO, getTodayAR } from "@/lib/date";
 import { createClient } from "@/lib/backend/client";
 import { hasAnyTransaction } from "@/lib/transactions/queries";
 import { useActivityDrillLines, useActivityFeed } from "@/lib/transactions/use-activity-feed";
-import { getRecurrenceLinkedTransactionIds } from "@/lib/recurrences/queries";
 import { QUERY_KEYS } from "@/lib/transactions/query-keys";
 import { useMovementDrawer } from "@/lib/transactions/movement-drawer-context";
 import { useTransactionsFilters } from "@/lib/transactions/filters-context";
@@ -67,32 +66,6 @@ export function MovementListContainer() {
   const loadingMore = !pureCategoryDrill && pageQ.isFetchingNextPage;
   const moreFailed = !pureCategoryDrill && pageQ.isFetchNextPageError;
   const { fetchNextPage } = pageQ;
-
-  // Which rows carry the recurrence badge, asked ONE PAGE AT A TIME: each page
-  // keeps its own cached answer, so a new page asks only about its own rows
-  // instead of re-asking about everything loaded so far (which grew with every
-  // page). The drilled list is a single batch.
-  const idBatches = useMemo(
-    () =>
-      (pureCategoryDrill
-        ? [linesQ.data?.movements ?? []]
-        : (pageQ.data?.pages.map((page) => page.movements) ?? [])
-      )
-        .map((batch) => batch.map((m) => m.id))
-        .filter((ids) => ids.length > 0),
-    [pureCategoryDrill, linesQ.data, pageQ.data],
-  );
-  const recurrenceLinkedIds = useQueries({
-    queries: idBatches.map((ids) => ({
-      queryKey: QUERY_KEYS.transactionsLinkedRecurrenceIds(ids),
-      queryFn: () => getRecurrenceLinkedTransactionIds(createClient(), ids),
-    })),
-    // undefined until at least one batch answered, as before; then the union.
-    combine: (results) =>
-      results.some((r) => r.data)
-        ? new Set(results.flatMap((r) => (r.data ? [...r.data] : [])))
-        : undefined,
-  });
 
   // Installment position («2/6») of the drilled installment children, by row id.
   const installments = useMemo(
@@ -174,7 +147,6 @@ export function MovementListContainer() {
       perspective={{ kind: "global" }}
       todayISO={formatDateISO(getTodayAR())}
       showAccount={showAccount}
-      recurrenceLinkedIds={recurrenceLinkedIds}
       installments={installments}
       globalFrom={activityFrom(arrival)}
       sharedViewer={sharedViewer}

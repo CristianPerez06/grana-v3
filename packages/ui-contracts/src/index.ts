@@ -616,6 +616,12 @@ export type SegmentedProps = {
    * that may have no option active (Moneda: ARS, USD or neither). Default false.
    */
   allowDeselect?: boolean
+  /**
+   * `soft` rounds the control further (16px around, 12px on the active option;
+   * 12/10 at `sm`): the filter panel's selectors, per the Actividad mockups.
+   * `default` keeps the forms' corners.
+   */
+  shape?: 'default' | 'soft'
   className?: string
 }
 

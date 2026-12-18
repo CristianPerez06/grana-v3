@@ -40,6 +40,8 @@ export const cardPeriodTransactionToMovement = (tx: CardTx): FinancialMovement =
     // The card-statement pane does not surface the shared marker (the global
     // movements list does); the card-period query doesn't carry is_shared.
     isShared: false,
+    // Same for the ↻ mark: the card-period query doesn't carry it.
+    isRecurring: false,
   }
 
   if (tx.type === 'reimbursement') {

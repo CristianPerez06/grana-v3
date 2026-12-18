@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { Calendar } from 'lucide-react-native'
-import DateTimePicker, {
-  type DateTimePickerEvent,
-} from '@react-native-community/datetimepicker'
+import DateTimePicker from '@react-native-community/datetimepicker'
 import { useLocale, useT } from '../../lib/locale-context'
 import { colors } from '../../lib/colors'
 import { BottomSheet } from './BottomSheet'
@@ -119,9 +117,16 @@ export function DateField({
       })
     : (placeholder ?? t('common.pick_date'))
 
-  const handleChange = (event: DateTimePickerEvent, selected?: Date) => {
+  // The picker's own listeners (datetimepicker 9.1 deprecates `onChange`):
+  // `onValueChange` only fires with a picked day, `onDismiss` when the person
+  // closes without picking. The Android dialog closes itself either way, so the
+  // field mirrors that; the iOS sheet stays open until «Cerrar».
+  const handleValueChange = (_event: unknown, selected: Date) => {
     if (Platform.OS === 'android') setShow(false)
-    if (event.type === 'set' && selected) onChange(dateToISO(selected))
+    onChange(dateToISO(selected))
+  }
+  const handleDismiss = () => {
+    if (Platform.OS === 'android') setShow(false)
   }
 
   const borderClass = invalid ? 'border-error' : 'border-border'
@@ -195,7 +200,8 @@ export function DateField({
               display="spinner"
               minimumDate={minimumDate}
               maximumDate={maximumDate}
-              onChange={handleChange}
+              onValueChange={handleValueChange}
+              onDismiss={handleDismiss}
             />
           </View>
         </BottomSheet>
@@ -209,7 +215,8 @@ export function DateField({
             display="default"
             minimumDate={minimumDate}
             maximumDate={maximumDate}
-            onChange={handleChange}
+            onValueChange={handleValueChange}
+            onDismiss={handleDismiss}
           />
         )
       )}

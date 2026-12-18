@@ -66,6 +66,7 @@ describe('movementMatchesText', () => {
     detail_href: '/accounts/account-1/transactions/tx-1',
     review_flags: [],
     isShared: false,
+    isRecurring: false,
   }
 
   // A currency exchange shows BOTH ends on the row exactly like a transfer does,
@@ -111,6 +112,7 @@ describe('movementMatchesText', () => {
     detail_href: '/accounts/account-1/transactions/tx-3',
     review_flags: [],
     isShared: false,
+    isRecurring: false,
   }
 
   it('matches visible functional text case-insensitively', () => {

@@ -26,7 +26,6 @@ export function invalidateAfterMovementMutation(qc: QueryClient): void {
   qc.invalidateQueries({ queryKey: ['transactions', 'filter-options'] })
   qc.invalidateQueries({ queryKey: ['transactions', 'has-any'] })
   qc.invalidateQueries({ queryKey: ['transactions', 'pending-reimbursements'] })
-  qc.invalidateQueries({ queryKey: ['transactions', 'linked-recurrence-ids'] })
   qc.invalidateQueries({ queryKey: ['recurrences', 'top-suggestion'] })
   qc.invalidateQueries({ queryKey: ['accounts', 'list'] })
   // Dashboard client widgets (balance series, category breakdown, and any

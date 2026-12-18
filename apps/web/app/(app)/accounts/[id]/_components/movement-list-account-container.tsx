@@ -3,7 +3,6 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useQuery } from '@tanstack/react-query'
 import { computeRunningBalances, type RunningBalanceRow } from '@grana/money-logic'
 import {
   clearEmptyState,
@@ -15,13 +14,9 @@ import { MovementList } from '@/lib/transactions/components/movement-list'
 import { MovementListSkeleton } from '@/lib/transactions/components/movement-list-skeleton'
 import { Button } from '@/components/ui/button'
 import { formatDateISO, getTodayAR } from '@/lib/date'
-import { getRecurrenceLinkedTransactionIds } from '@/lib/recurrences/queries'
-import { createClient } from '@/lib/backend/client'
-import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
 import {
   INITIAL_BALANCE_ID_PREFIX,
-  isInitialBalanceMovement,
 } from '@/lib/transactions/movements'
 import { useTransactionsFilters } from '@/lib/transactions/filters-context'
 import { useAccountCurrencyLens } from './use-account-currency-lens'
@@ -93,19 +88,6 @@ export function MovementListAccountContainer({ accountId }: Props) {
   )
   const hasMore = filteredMovements.length > pagedMovements.length
 
-  // Synthetic rows are not transactions — their ids must never reach the
-  // server (the recurrence lookup casts them to uuid).
-  const movementIds = useMemo(
-    () => pagedMovements.filter((m) => !isInitialBalanceMovement(m)).map((m) => m.id),
-    [pagedMovements],
-  )
-
-  const linkedQ = useQuery({
-    queryKey: QUERY_KEYS.transactionsLinkedRecurrenceIds(movementIds),
-    queryFn: () => getRecurrenceLinkedTransactionIds(createClient(), movementIds),
-    enabled: movementIds.length > 0,
-  })
-
   if (ascendingQ.isPending) return <MovementListSkeleton />
   if (ascendingQ.error || !ascendingQ.data) {
     return (
@@ -120,7 +102,6 @@ export function MovementListAccountContainer({ accountId }: Props) {
 
   const surface = { currencyIsLens, showAccountFilter: false }
   const variant = emptyVariant(filters, surface)
-  const recurrenceLinkedIds = linkedQ.data ? new Set(linkedQ.data) : undefined
   // Content filters AND a text search skip rows, so a running balance over what
   // is left would be wrong: hide it. The currency is the exception — it is the
   // lens, and it skips no row of the ledger whose balance is shown.
@@ -133,7 +114,6 @@ export function MovementListAccountContainer({ accountId }: Props) {
         perspective={{ kind: 'account', accountId }}
         todayISO={formatDateISO(getTodayAR())}
         showAccount={false}
-        recurrenceLinkedIds={recurrenceLinkedIds}
         runningBalances={showRunningBalance}
         currencyLens={lens}
         emptyState={{

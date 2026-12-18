@@ -33,7 +33,6 @@ import { colors } from '../../lib/colors'
 import { applyAccountFilters } from '../../lib/accounts/movement-filters'
 import { filterChipLabel } from '../../lib/transactions/filter-chips'
 import { getMovementFilterOptions } from '../../lib/transactions/queries'
-import { getRecurrenceLinkedTransactionIds } from '../../lib/recurrences/queries'
 import { MovementList } from '../movements/MovementList'
 import { MovementRowsSkeleton } from './MovementRowsSkeleton'
 import { MovementFiltersSheet } from '../movements/MovementFiltersSheet'
@@ -152,13 +151,6 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
     [filtersOpen, draft, movements, movementById, accountId, lens],
   )
 
-  // ↻ on the rows shown: which of them confirmed a recurring occurrence.
-  const visibleIds = visible.map((m) => m.id)
-  const linkedQuery = useQuery({
-    queryKey: ['transactions', 'linked-recurrence-ids', visibleIds] as const,
-    queryFn: () => getRecurrenceLinkedTransactionIds(visibleIds),
-    enabled: visibleIds.length > 0,
-  })
   const todayISO = formatDateISO(getTodayAR())
   // With the lens shown, the currency is not a filter: no badge count, no chip,
   // no block in the sheet (its «Limpiar todo» does not touch it either). The
@@ -297,7 +289,6 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
             todayISO={todayISO}
             runningBalances={showRunningBalance ? running.snapshots : null}
             currencyLens={lens}
-            recurrenceLinkedIds={linkedQuery.data}
             onPressMovement={(m) => router.push(`/activity/${m.id}`)}
           />
         </View>

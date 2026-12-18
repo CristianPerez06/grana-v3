@@ -58,8 +58,6 @@ export function paidWithText(
   switch (summary.kind) {
     case 'all':
       return { text: t('transactions.filters.paid_with_all') }
-    case 'everything':
-      return { text: t('transactions.filters.paid_with_everything') }
     case 'allCards':
       return { text: t('transactions.filters.paid_with_all_cards') }
     case 'allAccounts':

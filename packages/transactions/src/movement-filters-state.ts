@@ -412,8 +412,8 @@ type PaidWithOption = { id: string; name: string; type: 'cash' | 'bank' | 'credi
 /**
  * What the closed «Pagado con» field says. The words are each app's; this
  * decides which case applies:
- *   - `all`: nothing marked (no filter);
- *   - `everything`: every account and every card marked («Todo»);
+ *   - `all`: nothing marked, or everything marked — both mean no filter
+ *     (`collapsePaidWith` turns the second into the first when applying);
  *   - `allCards` / `allAccounts`: one section complete and the other empty;
  *   - `names`: the marked names, in catalog order, and how many. When one
  *     section is complete, `whole` names it and `names` carries only the
@@ -422,7 +422,6 @@ type PaidWithOption = { id: string; name: string; type: 'cash' | 'bank' | 'credi
  */
 export type PaidWithSummary =
   | { kind: 'all' }
-  | { kind: 'everything' }
   | { kind: 'allCards' }
   | { kind: 'allAccounts' }
   | { kind: 'names'; whole: 'accounts' | 'cards' | null; names: string[]; count: number }
@@ -440,7 +439,7 @@ export function paidWithSummary(
   const pickedAccounts = picked.filter((o) => o.type !== 'credit')
   const allCards = cards.length > 0 && pickedCards.length === cards.length
   const allAccounts = accounts.length > 0 && pickedAccounts.length === accounts.length
-  if (picked.length === options.length) return { kind: 'everything' }
+  if (picked.length === options.length) return { kind: 'all' }
   if (allCards && pickedAccounts.length === 0) return { kind: 'allCards' }
   if (allAccounts && pickedCards.length === 0) return { kind: 'allAccounts' }
   if (allAccounts) {
@@ -450,6 +449,20 @@ export function paidWithSummary(
     return { kind: 'names', whole: 'cards', names: pickedAccounts.map((o) => o.name), count: picked.length }
   }
   return { kind: 'names', whole: null, names: picked.map((o) => o.name), count: picked.length }
+}
+
+/**
+ * Every account and every card marked asks for nothing: it is the same as no
+ * «Pagado con» at all. The panel applies it as an empty choice, so it adds no
+ * chip and no count, and the list asks the database for no account filter.
+ */
+export function collapsePaidWith<S extends Pick<MovementFiltersState, 'accountIds'>>(
+  state: S,
+  options: readonly Pick<PaidWithOption, 'id'>[],
+): S {
+  if (options.length === 0 || state.accountIds.length === 0) return state
+  const marked = new Set(state.accountIds)
+  return options.every((o) => marked.has(o.id)) ? { ...state, accountIds: [] } : state
 }
 
 /** «Pagado con» is offered only with two or more accounts and cards in total. */
@@ -551,13 +564,13 @@ export function filtersSkipRows(state: MovementFiltersState): boolean {
  * that currency FOR THIS ACCOUNT, so a same-account exchange belongs to both
  * ledgers. It replaces the plain currency match.
  *
- * `recurringIds` are the movements confirmed from a recurrence (the ones the
- * row marks with ↻). Without them, «Solo recurrentes» keeps nothing.
+ * «Solo recurrentes» reads `movement.isRecurring`, the same fact the row's ↻
+ * mark shows, so the filter and the mark cannot disagree.
  */
 export function movementMatchesFilters(
   movement: FinancialMovement,
   state: MovementFiltersState,
-  context: { accountId: string; lens: BalanceCurrency | null; recurringIds?: ReadonlySet<string> },
+  context: { accountId: string; lens: BalanceCurrency | null },
 ): boolean {
   if (state.dateFrom && movement.date < state.dateFrom) return false
   if (state.dateTo && movement.date > state.dateTo) return false
@@ -574,7 +587,7 @@ export function movementMatchesFilters(
   if (state.accountIds.length > 0 && !(movement.account_id && state.accountIds.includes(movement.account_id))) {
     return false
   }
-  if (state.recurringOnly && !context.recurringIds?.has(movement.id)) return false
+  if (state.recurringOnly && !movement.isRecurring) return false
   if (state.sharedScope === 'mine' && movement.isShared) return false
   if (state.sharedScope === 'shared' && !movement.isShared) return false
   if (state.categoryId && movement.category_id !== state.categoryId) return false

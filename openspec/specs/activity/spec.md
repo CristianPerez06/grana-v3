@@ -325,7 +325,7 @@ El sistema SHALL renderizar cada fila de movimiento, en Actividad y en el detall
 
 El sistema SHALL mostrar en la fila, en web y en nativo, los marcadores de estado aplicables al movimiento, sin alterar su impacto contable:
 
-- **Recurrente**: una flecha ↻ en violeta (`--indigo`), sin texto, inmediatamente después del título. Aplica a los movimientos que confirmaron una ocurrencia de una regla recurrente. Lleva la etiqueta accesible «Recurrente».
+- **Recurrente**: una flecha ↻ en violeta (`--indigo`), sin texto, inmediatamente después del título. Aplica a los movimientos que confirmaron una ocurrencia de una regla recurrente. Lleva la etiqueta accesible «Recurrente». Si el movimiento es recurrente SHALL llegar con la fila, en la misma lectura que la trae, en Actividad (lista general y drill de categoría) y en el detalle de cuenta; la app NO SHALL averiguarlo con un pedido aparte que lleve los ids de las filas cargadas.
 - **Compartido**: el ícono de dos personas en azul pizarra (`--slate`), después de la marca de recurrente si la hay. Lleva la etiqueta accesible «Compartido».
 - **Revisión**: chip corto «Revisar» con ícono de alerta, en color warning.
 - **Cuota**: para una cuota de tarjeta, debajo del monto, una barra de segmentos con la cuota en curso marcada y la posición («1/6»).
@@ -373,6 +373,17 @@ Las marcas SHALL aparecer igual en Actividad y en el detalle de cuenta. Los grup
 
 - **WHEN** un gasto recurrente y sin categoría se muestra en `/activity` y en el detalle de su cuenta
 - **THEN** en ambas vistas la fila muestra la flecha ↻ y el chip «Revisar»
+
+#### Scenario: La marca llega con la fila
+
+- **WHEN** la persona abre Actividad y la lista muestra el pago de Netflix que confirmó una ocurrencia de su regla
+- **THEN** la fila aparece desde el primer momento con la flecha ↻, sin un instante en que la fila está y la marca no
+
+#### Scenario: Un historial largo no pierde la marca
+
+- **WHEN** la persona tiene cientos de movimientos cargados en Actividad o en el detalle de una cuenta
+- **THEN** cada movimiento recurrente muestra su ↻
+- **AND** la app no hace ningún pedido que incluya los ids de las filas cargadas para saber cuáles son recurrentes
 
 ### Requirement: El listado de movimientos no muestra totales agregados
 
@@ -918,7 +929,7 @@ El panel de filtros de Actividad SHALL ofrecer, en ambas plataformas y solo cuan
 
 Sin hogar, el campo NO SHALL mostrarse (ni el chip de compartidos de la barra).
 
-Mientras Actividad = Compartida, debajo SHALL aparecer **«Pagó»**, con el mismo tipo de selector, más chico: **Todos** (por defecto), **Yo** y **{nombre del otro miembro}**. «Yo» deja los compartidos que cargó la persona; el nombre del otro miembro, los que cargó él o ella. Cambiar Actividad a otro valor SHALL quitar «Pagó».
+Mientras Actividad = Compartida, debajo SHALL aparecer **«Pagó»**, con el mismo tipo de selector y del mismo alto que los de arriba, con la etiqueta «Pagó» al costado en vez de encima: **Todos** (por defecto), **Yo** y **{nombre del otro miembro}**. «Yo» deja los compartidos que cargó la persona; el nombre del otro miembro, los que cargó él o ella. Cambiar Actividad a otro valor SHALL quitar «Pagó».
 
 Los dos son filtros de contenido: cuentan en el contador, se resuelven en la consulta paginada y nunca descartan filas ya recibidas. Combinar Compartida con una categoría SHALL usar la lectura general (la misma que con cuenta, tipo, monto o búsqueda), no la lista devengada del desglose.
 
@@ -1152,8 +1163,7 @@ El panel SHALL tener, en este orden, en web y en nativo:
 2. **Tipo**: desplegable.
 3. **Categoría**: con entrada a subcategorías (ver «El filtro de subcategoría se renderea solo cuando hay categoría seleccionada»). Los reintegros se filtran por Tipo.
 4. **Pagado con**: un solo desplegable de selección múltiple, con dos secciones, «Cuentas» y «Tarjetas». Cada sección tiene un texto verde «Marcar todas», que pasa a «Quitar todas» cuando la sección está completa. Cada fila lleva el avatar con iniciales de la cuenta y, a la derecha, un círculo que se llena de verde con un tilde al marcarla. Cerrado, el campo dice:
-   - «Todas», sin nada marcado (equivale a no filtrar);
-   - «Todo», con todas las cuentas y todas las tarjetas marcadas;
+   - «Todas», sin nada marcado o con todas las cuentas y todas las tarjetas marcadas: las dos cosas equivalen a no filtrar, y aplicar el panel con todo marcado deja «Pagado con» sin filtro (sin chip y sin sumar al contador);
    - «Todas las tarjetas» o «Todas las cuentas», con una sección completa y la otra vacía;
    - con una sección completa y algo marcado en la otra, la sección completa nombrada una vez, primero, y después los nombres marcados de la otra («Todas las cuentas, Visa Galicia y Amex»), con el badge;
    - si no, los nombres marcados («Billetera, Visa Galicia y Amex»), cortados con «…» si no entran, y un badge tinta con la cantidad.
@@ -1221,10 +1231,11 @@ Un día deshabilitado SHALL verse y NO SHALL poder elegirse. Como consecuencia a
 - **WHEN** la persona toca «Marcar todas» en la sección Tarjetas
 - **THEN** quedan marcadas todas sus tarjetas, el texto pasa a «Quitar todas» y el campo dice «Todas las tarjetas»
 
-#### Scenario: Marcar todo
+#### Scenario: Marcar todo es no filtrar
 
-- **WHEN** la persona toca «Marcar todas» en Cuentas y en Tarjetas
-- **THEN** el campo dice «Todo», sin listar nombres
+- **WHEN** la persona toca «Marcar todas» en Cuentas y en Tarjetas y aplica el panel
+- **THEN** el campo dice «Todas», sin listar nombres
+- **AND** la lista no queda filtrada por cuenta: no aparece el chip de «Pagado con» y el contador del botón de filtros no lo cuenta
 
 #### Scenario: Una sección completa y parte de la otra
 

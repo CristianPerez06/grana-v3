@@ -10,7 +10,6 @@ import {
   getRecurrences as getRecurrencesImpl,
   getRecurrenceDetail as getRecurrenceDetailImpl,
   getPendingRecurrenceInstances as getPendingRecurrenceInstancesImpl,
-  getRecurrenceLinkedTransactionIds as getRecurrenceLinkedTransactionIdsImpl,
   getTopRecurrenceSuggestion as getTopRecurrenceSuggestionImpl,
   type DuplicateCandidate,
   type DuplicateMatch,
@@ -61,10 +60,4 @@ export async function getTopRecurrenceSuggestion() {
 // Mirror of web's `checkDuplicateRecurrences` action.
 export async function getDuplicateRules(candidate: DuplicateCandidate): Promise<DuplicateMatch[]> {
   return getDuplicateRulesFor(db, candidate)
-}
-
-// Which of these movements confirmed an occurrence of a recurring rule: the
-// rows draw the ↻ mark (spec `activity`). Asked per loaded page, like web.
-export async function getRecurrenceLinkedTransactionIds(ids: string[]): Promise<Set<string>> {
-  return getRecurrenceLinkedTransactionIdsImpl(db, ids)
 }

@@ -14,6 +14,7 @@
   "dependencies": {
     "@grana/money-logic": "workspace:*",
     "@grana/backend": "workspace:*",
+    "@grana/transactions": "workspace:*",
     "@grana/transactions-mutations": "workspace:*",
     "@grana/validation": "workspace:*"
   },

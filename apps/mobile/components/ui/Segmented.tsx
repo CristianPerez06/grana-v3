@@ -15,13 +15,18 @@ export function Segmented({
   activeTone = 'neutral',
   neutralValue,
   allowDeselect = false,
+  shape = 'default',
 }: SegmentedProps) {
   const sm = size === 'sm'
+  // Same corners as web: `soft` is the filter panel's (16/12, 12/10 at `sm`).
+  const soft = shape === 'soft'
+  const groupRadius = soft ? (sm ? 'rounded-xl' : 'rounded-2xl') : 'rounded-xl'
+  const optionRadius = soft ? (sm ? 'rounded-[10px]' : 'rounded-xl') : sm ? 'rounded-md' : 'rounded-lg'
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={ariaLabel}
-      className={`flex-row items-center rounded-xl bg-border-soft ${sm ? 'gap-0.5 p-0.5' : 'gap-1 p-1'}`}
+      className={`flex-row items-center ${groupRadius} bg-border-soft ${sm ? 'gap-0.5 p-0.5' : 'gap-1 p-1'}`}
     >
       {options.map((option) => {
         const active = option.value === value
@@ -42,7 +47,7 @@ export function Segmented({
             }}
             accessibilityRole="radio"
             accessibilityState={{ selected: active, disabled: option.disabled }}
-            className={`flex-1 items-center ${sm ? 'rounded-md px-2.5 py-0.5' : 'rounded-lg px-3 py-1.5'} ${slate ? 'bg-slate' : active ? 'bg-card' : ''} ${option.disabled ? 'opacity-40' : ''}`}
+            className={`flex-1 items-center ${optionRadius} ${sm ? 'px-2.5 py-0.5' : 'px-3 py-1.5'} ${slate ? 'bg-slate' : active ? 'bg-card' : ''} ${option.disabled ? 'opacity-40' : ''}`}
           >
             <Text className={`${sm ? 'text-xs font-semibold' : 'text-sm font-bold'} ${slate ? 'text-white' : active ? 'text-text' : 'text-text-muted'}`}>
               {option.label}

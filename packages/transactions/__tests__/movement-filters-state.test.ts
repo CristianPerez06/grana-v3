@@ -18,6 +18,7 @@ import {
   movementMatchesFilters,
   offersPaidWith,
   paidWithSummary,
+  collapsePaidWith,
   quickChips,
   toggleQuickChip,
   movesTheQuery,
@@ -369,10 +370,10 @@ describe('movementMatchesFilters', () => {
   })
 
   it('Solo recurrentes keeps the movements confirmed from a recurrence', () => {
-    const m = toFinancialMovement(tx({}))
     const on = state({ recurringOnly: true })
-    expect(movementMatchesFilters(m, on, ctx)).toBe(false)
-    expect(movementMatchesFilters(m, on, { ...ctx, recurringIds: new Set(['tx-1']) })).toBe(true)
+    expect(movementMatchesFilters(toFinancialMovement(tx({})), on, ctx)).toBe(false)
+    const recurring = toFinancialMovement(tx({ recurrence_instance: [{ id: 'ri-1' }] } as Partial<TransactionWithDetails>))
+    expect(movementMatchesFilters(recurring, on, ctx)).toBe(true)
   })
 
   it('Actividad: Solo mía drops shared rows, Compartida keeps only them', () => {
@@ -492,10 +493,13 @@ describe('«Pagado con»', () => {
     expect(joinNames(['Billetera'], 'y')).toBe('Billetera')
   })
 
-  it('says «Todo» with every account and every card marked', () => {
-    expect(paidWithSummary(state({ accountIds: ['wallet', 'bank', 'visa', 'amex'] }), options)).toEqual({
-      kind: 'everything',
-    })
+  it('says «Todas» with every account and every card marked, and applies it as no filter', () => {
+    const everything = state({ accountIds: ['wallet', 'bank', 'visa', 'amex'] })
+    expect(paidWithSummary(everything, options)).toEqual({ kind: 'all' })
+    expect(collapsePaidWith(everything, options).accountIds).toEqual([])
+    // Anything less than everything is kept as chosen.
+    const partial = state({ accountIds: ['wallet', 'bank', 'visa'] })
+    expect(collapsePaidWith(partial, options)).toBe(partial)
   })
 
   it('names a complete section once and lists only the other section\'s marks', () => {

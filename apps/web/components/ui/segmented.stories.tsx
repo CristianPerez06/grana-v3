@@ -54,6 +54,7 @@ export const FilterSlate: Story = {
         <Segmented
           value={scope}
           activeTone="slate"
+          shape="soft"
           neutralValue="all"
           options={[
             { value: 'all', label: 'Toda' },
@@ -66,6 +67,7 @@ export const FilterSlate: Story = {
         <Segmented
           value={currency}
           activeTone="slate"
+          shape="soft"
           allowDeselect
           options={[
             { value: 'ARS', label: 'ARS' },
