@@ -13,7 +13,7 @@ export default function RecoveryVerifyScreen() {
   if (!email) {
     return (
       <MissingEmailFallback
-        buttonTitle="Volver a recuperar contraseña"
+        buttonTitle={t('auth.verify.no_email_back_recovery')}
         onPress={() => router.replace('/(auth)/forgot-password')}
       />
     )
@@ -25,8 +25,8 @@ export default function RecoveryVerifyScreen() {
 
   return (
     <AuthShell
-      title="Verificá que sos vos"
-      subtitle={`Ingresá el código de 6 dígitos que te enviamos a ${email}.`}
+      title={t('auth.verify.recovery_title')}
+      subtitle={t('auth.verify.recovery_description', { email })}
     >
       <OtpVerifyForm email={email} type="recovery" onVerified={handleVerified} />
       <Text className="mt-4 text-center text-sm text-text-muted">

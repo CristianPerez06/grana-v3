@@ -20,7 +20,7 @@ const SignupVerifyPage = async ({
     return (
       <AuthShell title={t('no_email_title')} subtitle={t('no_email_body')}>
         <Button asChild className="w-full">
-          <Link href="/signup">{t('no_email_title')}</Link>
+          <Link href="/signup">{t('no_email_back_signup')}</Link>
         </Button>
       </AuthShell>
     )

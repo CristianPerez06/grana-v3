@@ -70,6 +70,8 @@
       "submit": "Verificar",
       "no_email_title": "Falta tu email",
       "no_email_body": "Volvé a empezar para que podamos enviarte un código nuevo.",
+      "no_email_back_signup": "Volver a crear cuenta",
+      "no_email_back_recovery": "Volver a recuperar contraseña",
       "signup_existing_account": "Si este email ya tiene una cuenta, no te va a llegar ningún código: iniciá sesión o recuperá tu contraseña.",
       "back_to_login": "Volver a iniciar sesión",
       "not_arrived": "Si en un par de minutos no te llegó, revisá la carpeta de spam o pedí otro código."
