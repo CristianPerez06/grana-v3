@@ -5,8 +5,6 @@ import {
   archiveAccount as archiveAccountMutation,
   reactivateAccount as reactivateAccountMutation,
   deleteAccount as deleteAccountMutation,
-  addCurrencyToAccount as addCurrencyMutation,
-  deactivateCurrencyFromAccount as deactivateCurrencyMutation,
   type AccountMutationResult,
   type Institution,
 } from '@grana/accounts'
@@ -115,32 +113,6 @@ export async function deleteAccount(
   const userId = await requireUserId()
   const result = mapResult(await deleteAccountMutation({ supabase: db, userId, id }))
   if (result.ok) invalidateAfterAccountMutation(queryClient)
-  return result
-}
-
-export async function addCurrencyToAccount(
-  queryClient: QueryClient,
-  accountId: string,
-  input: unknown,
-): Promise<ActionResult> {
-  const userId = await requireUserId()
-  const result = mapResult(
-    await addCurrencyMutation({ supabase: db, userId, accountId, input, today: getTodayAR() }),
-  )
-  if (result.ok) invalidateAfterAccountMutation(queryClient, accountId)
-  return result
-}
-
-export async function deactivateCurrencyFromAccount(
-  queryClient: QueryClient,
-  accountId: string,
-  currencyCode: 'ARS' | 'USD',
-): Promise<ActionResult> {
-  const userId = await requireUserId()
-  const result = mapResult(
-    await deactivateCurrencyMutation({ supabase: db, userId, accountId, currencyCode }),
-  )
-  if (result.ok) invalidateAfterAccountMutation(queryClient, accountId)
   return result
 }
 

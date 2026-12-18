@@ -24,6 +24,8 @@ type Props = {
   onOpenPeriods?: () => void
   /** Navigate to a movement's detail on tap in the movements pane. */
   onPressMovement?: (movement: FinancialMovement) => void
+  /** Open the card's edit screen: «Cargar límite» on the limit panel. */
+  onEditCard: () => void
 }
 
 /**
@@ -40,6 +42,7 @@ export const CardDetailView = ({
   onPayApagar,
   onOpenPeriods,
   onPressMovement,
+  onEditCard,
 }: Props) => {
   const t = useT()
   const showCents = useShowCents()
@@ -117,6 +120,7 @@ export const CardDetailView = ({
         committedARS={vm.committedARS}
         accent={vm.accent}
         showCents={showCents}
+        onLoadLimit={onEditCard}
       />
 
       <Segmented

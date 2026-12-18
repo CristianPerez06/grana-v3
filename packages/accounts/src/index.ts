@@ -16,8 +16,6 @@ export {
   archiveAccount,
   reactivateAccount,
   deleteAccount,
-  addCurrencyToAccount,
-  deactivateCurrencyFromAccount,
   type AccountMutationResult,
 } from './mutations'
 

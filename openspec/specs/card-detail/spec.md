@@ -262,7 +262,7 @@ El sistema SHALL renderizar el detalle de una tarjeta (`/cards/[id]`) organizado
    - **Mini "Próximo"**: fila con borde punteado "PRÓXIMO · cierra X · ya comprometido en cuotas" + monto + chevron, clickeable. Solo en web `md+`: en **celular** (web bajo `md` y app nativa) NO SHALL renderizarse, porque el paso "Próximo" del timeline compacto, a la vista justo arriba, ya da la fecha de cierre y lleva a ese resumen con un toque.
 5. **Panel de límite (opcional)**:
    - Si `credit_limit` está cargado: "Límite usado $X de $Y" + "%" + barra (teñida con acento) + "Disponible $Z". El cálculo es ARS-only (Bimoneda + `I-CRED-9`).
-   - Si `credit_limit` es `null`: un CTA "Cargá el límite para ver cuánto te queda disponible." + botón "Cargar límite" → `/cards/[id]/edit`.
+   - Si `credit_limit` es `null`: un CTA "Cargá el límite para ver cuánto te queda disponible." + botón "Cargar límite", que abre la edición de la tarjeta: en la web, el panel de edición sobre el detalle; en la app nativa, la pantalla de edición.
 
 El **período por defecto** al entrar SHALL ser "A pagar" si existe; si no, "En curso" (consistente con el requirement de priorización de deuda). El termómetro de tres columnas de la versión anterior se reemplaza por esta organización por ciclo de vida.
 
@@ -302,7 +302,7 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 #### Scenario: Panel de límite sin límite cargado muestra CTA "Cargar límite"
 
 - **WHEN** la tarjeta tiene `credit_limit=null`
-- **THEN** el panel de límite muestra "Cargá el límite para ver cuánto te queda disponible." con un botón "Cargar límite" hacia `/cards/[id]/edit`
+- **THEN** el panel de límite muestra "Cargá el límite para ver cuánto te queda disponible." con un botón "Cargar límite" que abre la edición de la tarjeta (en la web, el panel sobre el detalle, sin cambiar de dirección; en la app, la pantalla de edición)
 - **AND** no se renderiza barra de uso ni "Disponible $Z"
 
 #### Scenario: Panel de límite cargado muestra usado, % y disponible

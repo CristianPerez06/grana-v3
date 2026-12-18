@@ -37,6 +37,7 @@ import { ReceiptScanButton } from './ReceiptScanButton'
 import { receiptScanConfig } from '../../lib/receipt-scan/client'
 import type { ScanField, ScanOutcome } from '@grana/receipt-scan'
 import { Button } from '../ui/Button'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 
 // Tabs: only Gasto/Ingreso are primary; the rest live behind "Otros" (design
 // D1). `PRIMARY_TABS` comes from the hook; `form.secondaryTabs` are the ones
@@ -134,8 +135,18 @@ export function MovementForm({
     translate: (key, values) =>
       values ? t(`transactions.${key}`, values) : t(`transactions.${key}`),
     onMutationSuccess: () => invalidateAfterMovementMutation(queryClient),
-    onSuccess: onDone,
+    // A save leaves without asking: there is nothing left to lose. Called only
+    // after a submit, by when `allowLeave` below exists.
+    onSuccess: () => {
+      allowLeave()
+      onDone()
+    },
   })
+
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`). `isDirty` is the hook's own: what differs from what the
+  // form opened with.
+  const { allowLeave } = useScreenDiscardGuard(form.isDirty)
 
   // "Otras" keeps the stepper open even when the typed value lands on a preset.
   const [customInstallments, setCustomInstallments] = useState(false)

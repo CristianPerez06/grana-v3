@@ -98,7 +98,7 @@ El sistema SHALL exponer un componente web `<GuideCard>` que renderiza una suger
   guidanceId="accounts.discovery"
   title="¿Dónde está tu plata?"
   description="Si además de CUÁNTA plata tenés, querés saber DÓNDE está..."
-  primaryCta={{ label: "+ Crear cuenta", onClick: () => navigate('/accounts/new') }}
+  primaryCta={{ label: "+ Crear cuenta", onClick: () => navigate('/accounts?nuevaCuenta=1') }}
   secondaryCta={{ label: "No ahora", onClick: () => mark('accounts.discovery', 'dismissed') }}
 />
 ```

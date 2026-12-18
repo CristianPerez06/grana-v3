@@ -79,6 +79,14 @@ export const RecurrenceDetail = ({ rule, back }: Props) => {
   const tTx = useTranslations('transactions')
   const tRoot = useTranslations()
   const [editOpen, setEditOpen] = useState(false)
+  // Remount the edit drawer on each open, so it starts from the rule as it is
+  // now: kept mounted, it reopened showing edits that were discarded, or the
+  // values from before the last save.
+  const [editInstance, setEditInstance] = useState(0)
+  const openEdit = () => {
+    setEditInstance((n) => n + 1)
+    setEditOpen(true)
+  }
 
   const fmt = (amount: number) =>
     rule.currency_code === 'ARS'
@@ -245,7 +253,7 @@ export const RecurrenceDetail = ({ rule, back }: Props) => {
       <DetailTopbar
         backHref={back.href}
         backLabel={back.label}
-        actions={<RecurrenceActions rule={rule} onEdit={() => setEditOpen(true)} />}
+        actions={<RecurrenceActions rule={rule} onEdit={openEdit} />}
       />
 
     <div className="flex flex-col gap-4">
@@ -338,7 +346,12 @@ export const RecurrenceDetail = ({ rule, back }: Props) => {
         />
       )}
 
-      <RecurrenceEditDrawer rule={rule} open={editOpen} onClose={() => setEditOpen(false)} />
+      <RecurrenceEditDrawer
+        key={editInstance}
+        rule={rule}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+      />
     </div>
     </div>
   )

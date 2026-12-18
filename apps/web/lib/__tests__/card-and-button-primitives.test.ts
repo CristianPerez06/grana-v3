@@ -35,7 +35,7 @@ const PRIMITIVES = join('components', 'ui') + sep
 type Kind = 'card' | 'action'
 
 const KNOWN: Record<string, Partial<Record<Kind, number>> & { why: string }> = {
-  [join('app', '(app)', 'activity', '_components', 'discard-changes-dialog.tsx')]: {
+  [join('components', 'layout', 'discard-changes-dialog.tsx')]: {
     card: 1,
     why: "the dialog's own panel, which floats with its own shadow",
   },

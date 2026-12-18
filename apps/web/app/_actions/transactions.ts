@@ -230,42 +230,6 @@ export async function updateAdjustment(
   return finishUpdate(await updateAdjustmentImpl(supabase, userId, id, input))
 }
 
-// ── deleteTransfer ────────────────────────────────────────────────────────────
-
-export async function deleteTransfer(id: string): Promise<ActionResult<never>> {
-  const userId = await getAuthenticatedUserId()
-  const supabase = await createClient()
-
-  const { error } = await supabase
-    .from('transactions')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', userId)
-
-  if (error) return { ok: false, formError: await translatePostgresError(error.code, 'transaction') }
-
-  revalidateAfterMovementMutation()
-  return { ok: true }
-}
-
-// ── deleteAdjustment ──────────────────────────────────────────────────────────
-
-export async function deleteAdjustment(id: string): Promise<ActionResult<never>> {
-  const userId = await getAuthenticatedUserId()
-  const supabase = await createClient()
-
-  const { error } = await supabase
-    .from('transactions')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', userId)
-
-  if (error) return { ok: false, formError: await translatePostgresError(error.code, 'transaction') }
-
-  revalidateAfterMovementMutation()
-  return { ok: true }
-}
-
 // ── createExchange ────────────────────────────────────────────────────────────
 
 export async function createExchange(
@@ -287,22 +251,4 @@ export async function updateExchange(
   const userId = await getAuthenticatedUserId()
   const supabase = await createClient()
   return finishUpdate(await updateExchangeImpl(supabase, userId, id, input))
-}
-
-// ── deleteExchange ────────────────────────────────────────────────────────────
-
-export async function deleteExchange(id: string): Promise<ActionResult<never>> {
-  const userId = await getAuthenticatedUserId()
-  const supabase = await createClient()
-
-  const { error } = await supabase
-    .from('transactions')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', userId)
-
-  if (error) return { ok: false, formError: await translatePostgresError(error.code, 'transaction') }
-
-  revalidateAfterMovementMutation()
-  return { ok: true }
 }

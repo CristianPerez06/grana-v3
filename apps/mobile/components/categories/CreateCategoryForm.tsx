@@ -10,6 +10,7 @@ import { invalidateAfterCategoryMutation } from '../../lib/categories-invalidate
 import { getHousehold } from '../../lib/shared/queries'
 import { useT } from '../../lib/locale-context'
 import { HouseholdScopeRow } from './HouseholdScopeRow'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 
 const TYPE_OPTIONS: CategoryType[] = ['expense', 'income', 'both']
 
@@ -31,6 +32,12 @@ export function CreateCategoryForm({ onSuccess }: Props = {}) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`); saving leaves without asking.
+  const dirty =
+    name !== '' || type !== 'expense' || icon !== '' || color !== '' || household
+  const { allowLeave } = useScreenDiscardGuard(dirty)
 
   // Gates the "Es del hogar" row: without a household there is nothing to put
   // the category into. Same key the dashboard uses for the household read.
@@ -55,6 +62,7 @@ export function CreateCategoryForm({ onSuccess }: Props = {}) {
     setSubmitting(false)
     if (result.ok) {
       invalidateAfterCategoryMutation(queryClient)
+      allowLeave()
       if (onSuccess) onSuccess()
       else router.back()
       return

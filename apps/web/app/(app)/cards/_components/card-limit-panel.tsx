@@ -1,14 +1,15 @@
-import Link from 'next/link'
+'use client'
+
 import { useTranslations } from 'next-intl'
 import { BarChart3 } from 'lucide-react'
 import { formatARS } from '@grana/i18n-messages'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { subtractMoneyValues } from '@/lib/cards/utils'
+import { useEditCardDrawer } from '../[id]/_components/edit-card-drawer'
 import { CardLimitBar } from './card-limit-bar'
 
 type Props = {
-  cardId: string
   creditLimit: number | null
   /** Committed ARS across the visible statements (ARS-only, Bimoneda + I-CRED-9). */
   committedARS: number
@@ -18,11 +19,13 @@ type Props = {
 
 /**
  * Optional credit-limit panel. When the limit is loaded, shows used/total/%
- * and the available remainder. When it is null, shows the "Cargar límite" CTA
- * linking to the card editor — the limit is not always known.
+ * and the available remainder. When it is null, shows the "Cargar límite" CTA,
+ * which opens the card's edit panel over the detail (spec `web-app-shell`: no
+ * page of its own) — the limit is not always known.
  */
-export const CardLimitPanel = ({ cardId, creditLimit, committedARS, accent, showCents = false }: Props) => {
+export const CardLimitPanel = ({ creditLimit, committedARS, accent, showCents = false }: Props) => {
   const t = useTranslations('cards')
+  const editCard = useEditCardDrawer()
 
   if (creditLimit === null || creditLimit <= 0) {
     return (
@@ -34,8 +37,14 @@ export const CardLimitPanel = ({ cardId, creditLimit, committedARS, accent, show
           <span className="font-semibold">{t('detail.limit_cta_title')}</span>{' '}
           <span className="text-text-muted">{t('detail.limit_cta_body')}</span>
         </p>
-        <Button asChild size="sm" variant="secondary" className="w-auto shrink-0">
-          <Link href={`/cards/${cardId}/edit`}>{t('detail.limit_cta_button')}</Link>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="w-auto shrink-0"
+          disabled={editCard == null}
+          onPress={editCard?.openEdit}
+        >
+          {t('detail.limit_cta_button')}
         </Button>
       </Card>
     )

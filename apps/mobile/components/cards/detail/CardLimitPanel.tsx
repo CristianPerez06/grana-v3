@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 import { Card } from '../../ui/Card'
+import { Button } from '../../ui/Button'
 import { BarChart3 } from 'lucide-react-native'
 import { formatARS } from '@grana/i18n-messages'
 import { subtractMoneyValues } from '../../../lib/cards/utils'
@@ -12,14 +13,23 @@ type Props = {
   committedARS: number
   accent: string
   showCents?: boolean
+  /** «Cargar límite»: opens the card's edit screen, where the limit is loaded. */
+  onLoadLimit: () => void
 }
 
 /**
  * Optional credit-limit panel. When the limit is loaded, shows used/total/% and
- * the available remainder. When it is null, shows an informational hint — read-only
- * v1 omits the web "Cargar límite" CTA (editing the card is a follow-up change).
+ * the available remainder. When it is null, shows the "Cargar límite" CTA, which
+ * opens the card's edit screen — the limit is not always known. Mirror of the web
+ * `CardLimitPanel`.
  */
-export const CardLimitPanel = ({ creditLimit, committedARS, accent, showCents = false }: Props) => {
+export const CardLimitPanel = ({
+  creditLimit,
+  committedARS,
+  accent,
+  showCents = false,
+  onLoadLimit,
+}: Props) => {
   const t = useT()
 
   if (creditLimit === null || creditLimit <= 0) {
@@ -32,6 +42,9 @@ export const CardLimitPanel = ({ creditLimit, committedARS, accent, showCents = 
           <Text className="font-semibold text-text">{t('cards.detail.limit_cta_title')}</Text>{' '}
           {t('cards.detail.limit_cta_body')}
         </Text>
+        <Button size="sm" variant="secondary" className="w-auto shrink-0" onPress={onLoadLimit}>
+          {t('cards.detail.limit_cta_button')}
+        </Button>
       </Card>
     )
   }

@@ -8,8 +8,8 @@ import { CreateCategoryButton } from './create-category-button'
 /**
  * Chrome del root de /settings/categories. El layout monta este componente en
  * toda ruta bajo /settings/categories/**; solo se renderiza en el root
- * (`/settings/categories`) para evitar el doble-header con los layouts propios
- * de cada sub-ruta (/new, /[id]/edit, /[id]/subcategories, /[id]/subcategories/new).
+ * (`/settings/categories`) para evitar el doble-header con el layout propio de
+ * `/[id]/subcategories`.
  */
 export const CategoriesHeader = () => {
   const t = useTranslations('settings')

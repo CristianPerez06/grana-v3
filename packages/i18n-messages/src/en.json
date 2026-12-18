@@ -390,6 +390,12 @@
     "required_short": "Required.",
     "today": "Today",
     "pick_date": "Pick a date",
+    "discard_changes": {
+      "title": "Discard your changes?",
+      "body": "You have unsaved changes. If you close now, they're lost.",
+      "discard": "Discard",
+      "keep_editing": "Keep editing"
+    },
     "calculator": {
       "open": "Open calculator",
       "title": "Calculator",
@@ -513,7 +519,6 @@
       "institution": "Institution",
       "initialBalance": "Opening balance",
       "currency": "Currency",
-      "currencies": "Currencies",
       "balance": "Balance",
       "ars": "Pesos",
       "usd": "Dollars",
@@ -537,8 +542,6 @@
       "archive": "Archive",
       "reactivate": "Reactivate",
       "delete": "Delete",
-      "addCurrency": "Add currency",
-      "deactivateCurrency": "Deactivate currency",
       "add_transaction": "Add"
     },
     "menu": {
@@ -552,9 +555,7 @@
       "archive_body": "The account will become inactive. You can reactivate it at any time.",
       "delete_title": "Delete this account?",
       "delete_body": "This action cannot be undone.",
-      "delete_body_no_transactions": "This account has no transactions. Delete it? This action cannot be undone.",
-      "deactivateCurrency_title": "Deactivate {currency} on this account?",
-      "deactivateCurrency_body": "Historical {currency} transactions will be preserved."
+      "delete_body_no_transactions": "This account has no transactions. Delete it? This action cannot be undone."
     },
     "errors": {
       "duplicate": "An account with that name already exists.",
@@ -567,10 +568,7 @@
       "currency_unsupported": "Unsupported currency.",
       "balance_invalid": "Enter a valid amount.",
       "delete_has_transactions": "This account has transactions. Archive it to preserve the history.",
-      "deactivate_non_zero_balance": "Cannot deactivate a currency with a non-zero balance.",
-      "deactivate_last_currency": "At least one currency must remain active.",
       "account_not_found": "Account not found.",
-      "currency_not_found": "Currency not found in this account.",
       "pending_debt": "You can't archive a card with pending debt. Pay the statement first.",
       "create_failed": "Failed to create the account.",
       "archive_failed": "Failed to archive.",
@@ -610,10 +608,6 @@
     },
     "movements_empty": "No transactions on this account yet.",
     "defaultCashName": "Wallet",
-    "currency_options": {
-      "ars": "Pesos (ARS)",
-      "usd": "Dollars (USD)"
-    },
     "readonly": {
       "type": "Account type cannot be changed.",
       "initialBalance": "Opening balance cannot be modified. Record an adjustment once the transactions module is available."
@@ -633,7 +627,6 @@
     "hints": {
       "initialBalance": "This is the balance the account starts with today. It adjusts with your movements afterward."
     },
-    "discard_confirm": "You have unsaved changes. Discard them?",
     "route": {
       "active_loading": "Loading your accounts…",
       "active_error": "We couldn't load your accounts.",
@@ -684,8 +677,7 @@
       "archive_sub": "It leaves your wallet; all history is kept. You can reactivate it anytime.",
       "delete_title": "Delete card",
       "delete_sub_blocked": "Only cards with no movements can be deleted. This one already has purchases — archive it instead.",
-      "delete_sub_ok": "This card has no movements yet, so you can delete it permanently.",
-      "discard_confirm": "You have unsaved changes. Do you want to discard them?"
+      "delete_sub_ok": "This card has no movements yet, so you can delete it permanently."
     },
     "labels": {
       "limit": "Limit",
@@ -1145,7 +1137,7 @@
         "card_paid_installment": "This installment is already included in the {periodo} statement you paid.",
         "card_payment": "With this payment, the {periodo} period's charges moved to paid.",
         "reimbursement_pending": "You're expecting this refund. When it lands, mark it as received and it'll add to your available balance.",
-        "reimbursement_cancelled": "You marked this reimbursement as cancelled. If it does come in, you can reopen it."
+        "reimbursement_cancelled": "You marked this reimbursement as cancelled, so it doesn't count toward your balances."
       },
       "payment_sub": {
         "cash": "Wallet",
@@ -1313,7 +1305,7 @@
         "cancelled_success": "Reimbursement cancelled.",
         "close_notice": "Close notice",
         "cancel_confirm_title": "Cancel reimbursement",
-        "cancel_confirm_message": "It will stop showing as expected. If it does arrive, you can declare it again.",
+        "cancel_confirm_message": "It will stop showing as expected. This can't be undone.",
         "cancel_confirm_cta": "Yes, cancel"
       },
       "errors": {
@@ -1532,10 +1524,6 @@
       "delete_title": "Delete this transaction?",
       "delete_body": "This action cannot be undone.",
       "delete_transfer_body": "The transfer will be deleted and balances of both accounts will be updated.",
-      "delete_transfer_inline": "Delete this transfer? Balances of both accounts will be updated.",
-      "delete_adjustment_inline": "Delete this adjustment? This action cannot be undone.",
-      "delete_movement_inline": "Delete this transaction? This action cannot be undone.",
-      "delete_installment_parent_inline": "Delete this installment purchase? All of its installments will be removed. This is only possible if none of them have been paid.",
       "delete_adjustment_body": "The adjustment will be deleted and the account balance will be updated."
     },
     "readonly": {
@@ -1679,12 +1667,6 @@
       "unlink": "Keep the rule",
       "unlink_hint": "The rule stays active and is detached from this movement.",
       "cancel": "Cancel"
-    },
-    "discard_changes": {
-      "title": "Discard your changes?",
-      "body": "You edited this movement and haven't saved yet. Closing now loses the changes.",
-      "discard": "Discard",
-      "keep_editing": "Keep editing"
     },
     "delete_errors": {
       "installment_child": "To delete an installment, delete the whole purchase from the parent movement.",

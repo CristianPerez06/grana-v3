@@ -108,7 +108,7 @@ Un usuario SHALL poder editar el `name`, `icon`, y `color` de sus propias catego
 
 ### Requirement: La selección de ícono y color de una categoría es por picker (web)
 
-En los formularios web de alta (`/settings/categories/new`) y edición (`/settings/categories/[id]/edit`) de categorías propias, el `icon` y el `color` SHALL elegirse mediante controles de selección, no por entrada de texto libre:
+En los paneles web de alta y edición de categorías propias, el `icon` y el `color` SHALL elegirse mediante controles de selección, no por entrada de texto libre:
 
 - El `icon` SHALL elegirse desde una grilla curada de emojis (en un `Popover`), con una opción para dejarlo vacío ("Sin ícono"). El valor almacenado sigue siendo un string emoji.
 - El `color` SHALL elegirse desde una paleta preset de swatches (cada uno con forma `#RRGGBB`, válida contra el schema) más un selector de color nativo para un color personalizado, con una opción para dejarlo vacío ("Sin color").
@@ -129,8 +129,6 @@ La selección NO SHALL cambiar el contrato de datos: `icon` se persiste como str
 
 - **WHEN** el usuario usa "Sin ícono" o "Sin color"
 - **THEN** el campo correspondiente queda vacío y la categoría se guarda con `icon`/`color` en `null`
-
----
 
 ### Requirement: El usuario puede archivar sus categorías propias
 
@@ -254,7 +252,7 @@ Para categorías propias del usuario (sin entrada en i18n), el sistema SHALL mos
 
 ---
 
-### Requirement: Visualización de categorías en Configuración
+### Requirement: Las categorías se ven y se gestionan desde Configuración
 
 El sistema SHALL mostrar una pantalla de gestión de categorías en la sección Configuración. La pantalla lista todas las categorías activas agrupadas en **Del sistema**, **Del hogar** (solo cuando el usuario pertenece a un hogar activo) y **Mías**, con acciones contextuales según el tipo.
 
@@ -264,9 +262,9 @@ El formulario de crear y de editar una categoría propia SHALL ofrecer, solo a q
 
 Las mutaciones de alta y edición SHALL ocurrir en un **drawer modal** disparado desde el listado/fila, sin cambiar de URL, alineadas con el patrón de `accounts` y `cards`:
 
-- En `apps/web`, la acción `Agregar` del header del listado (`/settings/categories`) SHALL abrir un drawer que monta el form de crear categoría (`variant="drawer"`), en vez de navegar a `/settings/categories/new`.
-- La acción `Editar` de una fila de categoría **propia o del hogar** SHALL abrir un drawer con el form de editar preseteado (`variant="drawer"`), en vez de navegar a `/settings/categories/[id]/edit`. Las filas de categoría del sistema NO ofrecen acción de editar.
-- Las pages `/settings/categories/new` y `/settings/categories/[id]/edit` SHALL conservarse como fallback no-JS / deep-link, renderizando el mismo form en `variant="page"` con su comportamiento actual (navegación al listado al éxito).
+- En `apps/web`, la acción `Agregar` del header del listado (`/settings/categories`) SHALL abrir un drawer que monta el form de crear categoría, sin navegar.
+- La acción `Editar` de una fila de categoría **propia o del hogar** SHALL abrir un drawer con el form de editar preseteado, sin navegar. Las filas de categoría del sistema NO ofrecen acción de editar.
+- No existen páginas de alta ni de edición de categoría (spec `web-app-shell`).
 - Las acciones `Ver subcategorías`, `Archivar` y `Eliminar` y sus confirmaciones existentes NO cambian.
 
 El estado abierto/cerrado del drawer SHALL ser estado local del componente y NO SHALL representarse en la URL.
@@ -294,12 +292,12 @@ El estado abierto/cerrado del drawer SHALL ser estado local del componente y NO 
 
 - **WHEN** un usuario pulsa `Agregar` en `/settings/categories`
 - **THEN** se abre un drawer modal con el form de crear categoría sobre el listado, sin navegar a otra URL
-- **AND** el form expone los mismos campos (`name`, `type`, `icon`, `color`, y `Es del hogar` cuando corresponde), validaciones, field errors, form error y estado de submitting que la page actual
+- **AND** el form expone los mismos campos (`name`, `type`, `icon`, `color`, y `Es del hogar` cuando corresponde), con sus validaciones, field errors, form error y estado de submitting
 
 #### Scenario: Editar categoría propia abre un drawer desde la fila (web)
 
 - **WHEN** un usuario pulsa `Editar` en una fila de categoría propia o del hogar
-- **THEN** se abre un drawer con el form de edición preseteado (`name`, `icon`, `color`, `Es del hogar`) sin navegar a `/settings/categories/[id]/edit`
+- **THEN** se abre un drawer con el form de edición preseteado (`name`, `icon`, `color`, `Es del hogar`) sin cambiar de dirección
 - **AND** en filas de categoría del sistema no se ofrece la acción `Editar`
 
 #### Scenario: Guardar cierra el drawer y refresca el listado (web)
@@ -310,15 +308,10 @@ El estado abierto/cerrado del drawer SHALL ser estado local del componente y NO 
 
 #### Scenario: Cancelar o cerrar el drawer no muta datos
 
-- **WHEN** un usuario cierra el drawer por scrim, `Esc`, o el botón de cancelar, con o sin cambios en el form
+- **WHEN** un usuario cierra el drawer por scrim, `Esc`, o el botón de cancelar
 - **THEN** no se invoca la mutation
 - **AND** el listado permanece sin cambios
-- **AND** no se muestra ningún aviso de cambios sin guardar
-
-#### Scenario: La page dedicada sigue como fallback no-JS
-
-- **WHEN** un usuario abre directamente `/settings/categories/new` o `/settings/categories/[id]/edit` (deep-link o sin JS)
-- **THEN** la page monta el form en `variant="page"` con su comportamiento actual (al éxito navega de vuelta al listado)
+- **AND** si había cambiado algo en el form, antes de cerrar se le pregunta si descarta los cambios (spec `unsaved-changes`); sin cambios, el drawer se cierra sin preguntar
 
 ### Requirement: Visualización y administración de categorías en mobile (mobile)
 
@@ -405,9 +398,9 @@ Misma divergencia deliberada respecto de web que en el alta de categoría.
 - **THEN** la operación es rechazada por RLS
 - **AND** el cliente muestra un error genérico no bloqueante
 
-### Requirement: Creación de subcategoría en drawer desde Configuración (web)
+### Requirement: Creación de subcategoría en un panel desde Configuración (web)
 
-`apps/web` SHALL ofrecer la creación de subcategorías desde el listado de subcategorías (`/settings/categories/[id]/subcategories`) en un drawer modal disparado por la acción `Agregar`, sin navegar a `/settings/categories/[id]/subcategories/new`. El drawer monta el form de crear subcategoría (`variant="drawer"`) con el `category_id` tomado del path. La page `/settings/categories/[id]/subcategories/new` SHALL conservarse como fallback no-JS / deep-link, montando el form en `variant="page"`.
+`apps/web` SHALL ofrecer la creación de subcategorías desde el listado de subcategorías (`/settings/categories/[id]/subcategories`) en un drawer modal disparado por la acción `Agregar`, sin navegar. El drawer monta el form de crear subcategoría con el `category_id` tomado del path. No existe una página de alta de subcategoría (spec `web-app-shell`).
 
 La creación de subcategoría SHALL permitirse bajo categorías propias y categorías del sistema, y NO bajo categorías de otro usuario, conservando las reglas de ownership existentes. Este requirement NO agrega edición de subcategoría: no existe hoy en web y no se introduce.
 
@@ -415,7 +408,7 @@ La creación de subcategoría SHALL permitirse bajo categorías propias y catego
 
 - **WHEN** un usuario pulsa `Agregar` en `/settings/categories/[id]/subcategories`
 - **THEN** se abre un drawer con el form de crear subcategoría sobre el listado, con `category_id` = `[id]` del path, sin navegar a otra URL
-- **AND** el form conserva los mismos campos (`name`), validaciones, field/form errors y estado de submitting que la page actual
+- **AND** el form conserva los mismos campos (`name`), con sus validaciones, field/form errors y estado de submitting
 
 #### Scenario: Guardar cierra el drawer y refresca la lista de subcategorías
 
@@ -428,11 +421,6 @@ La creación de subcategoría SHALL permitirse bajo categorías propias y catego
 - **WHEN** un usuario abre el drawer de crear subcategoría bajo una categoría propia o del sistema
 - **THEN** la creación se permite con `user_id = public.current_user_id()` y `category_id` de la categoría
 - **AND** bajo una categoría de otro usuario la acción de agregar no está disponible
-
-#### Scenario: La page dedicada de subcategoría sigue como fallback
-
-- **WHEN** un usuario abre directamente `/settings/categories/[id]/subcategories/new` (deep-link o sin JS)
-- **THEN** la page monta el form de crear subcategoría en `variant="page"` con su comportamiento actual
 
 ### Requirement: Crear categoría propia en mobile (mobile)
 

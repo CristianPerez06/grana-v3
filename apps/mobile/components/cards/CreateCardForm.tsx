@@ -6,6 +6,7 @@ import { parseMoneyInput } from '@grana/validation'
 import type { Institution } from '@grana/accounts'
 import type { CardNetwork } from '../../lib/cards/queries'
 import { createCreditCard } from '../../lib/cards/mutations'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 import { useT } from '../../lib/locale-context'
 import { Button } from '../ui/Button'
 import { FormError } from '../ui/FormError'
@@ -48,6 +49,17 @@ export function CreateCardForm({ institutions, networks }: Props) {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`); saving leaves without asking.
+  const dirty =
+    institutionId !== null ||
+    network !== null ||
+    !!name ||
+    !!creditLimit ||
+    !!currentEnd ||
+    !!currentDue
+  const { allowLeave } = useScreenDiscardGuard(dirty)
+
   const parsedLimit = creditLimit ? parseMoneyInput(creditLimit) : null
   const networkValid =
     network?.type === 'catalog' || (network?.type === 'other' && network.name.trim().length > 0)
@@ -85,6 +97,7 @@ export function CreateCardForm({ institutions, networks }: Props) {
     })
     setSubmitting(false)
     if (result.ok) {
+      allowLeave()
       router.back()
       return
     }

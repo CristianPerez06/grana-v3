@@ -16,7 +16,7 @@ type Props = {
  * The drawer loader sits above the content so the content's `useEditAccountDrawer`
  * consumers see the provider as soon as it mounts (account + institutions
  * resolved). Until then it renders children directly and consumers see null
- * (the header treats that as "fall back to the /edit page link").
+ * (the header keeps its pencil disabled).
  */
 export function AccountDetailShell({ accountId }: Props) {
   return (

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { act } from 'react'
 
 /**
@@ -407,5 +407,71 @@ describe('a rule with a custom frequency', () => {
     renderCustom()
     await setField('start_date', '2026-06-11')
     expect(offered()).toEqual(['2026-09-12', '2026-09-15'])
+  })
+})
+
+/**
+ * Unsaved changes (spec `unsaved-changes`). The drawer used to close on
+ * «Cancelar», Esc or the scrim without a word, and — kept mounted by its host —
+ * reopened still holding what was supposedly discarded.
+ */
+describe('closing with unsaved changes', () => {
+  const onClose = vi.fn()
+  const renderWithClose = () =>
+    render(<RecurrenceEditDrawer rule={rule} open onClose={onClose} />)
+  const amount = () => document.getElementById('amount') as HTMLInputElement
+  const cancel = () => fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }))
+  const question = () => screen.queryByRole('alertdialog')
+
+  beforeEach(() => onClose.mockReset())
+
+  it('closes straight away when nothing changed', () => {
+    renderWithClose()
+    cancel()
+    expect(question()).toBeNull()
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks once the amount changed, and «Seguir editando» keeps it', () => {
+    renderWithClose()
+    fireEvent.change(amount(), { target: { value: '120000' } })
+    cancel()
+    expect(question()).not.toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByText('common.discard_changes.keep_editing'))
+    expect(question()).toBeNull()
+    // Digits only: the input shows thousands separators, its own format.
+    expect(amount().value.replace(/\D/g, '')).toBe('120000')
+  })
+
+  it('does not count the amount put back as a change', () => {
+    renderWithClose()
+    fireEvent.change(amount(), { target: { value: '120000' } })
+    fireEvent.change(amount(), { target: { value: '100000' } })
+    cancel()
+    expect(question()).toBeNull()
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('«Descartar» closes', () => {
+    renderWithClose()
+    fireEvent.change(amount(), { target: { value: '120000' } })
+    cancel()
+    fireEvent.click(screen.getByText('common.discard_changes.discard'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('saving closes without asking', async () => {
+    const { container } = renderWithClose()
+    fireEvent.change(amount(), { target: { value: '120000' } })
+    await act(async () => {
+      container.querySelector('form')!.dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      )
+    })
+    expect(updateRecurrence).toHaveBeenCalledTimes(1)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(question()).toBeNull()
   })
 })

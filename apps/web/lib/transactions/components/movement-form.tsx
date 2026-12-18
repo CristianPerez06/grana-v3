@@ -91,15 +91,8 @@ const todayStr = (): string => formatDateISO(getTodayAR())
 
 export type MovementFormAccount = PackageMovementFormAccount
 
-/**
- * Edit context built by the server page from an existing transaction. Wraps
- * the cross-platform `MovementEditContext` with web-specific `returnHref` —
- * the navigation target used after a successful save from the edit *page*
- * (the edit drawer ignores it and uses `onSuccess` to close itself).
- */
-export type MovementEditContext = PackageMovementEditContext & {
-  returnHref: string
-}
+/** Edit context the server builds for the movement detail's edit drawer. */
+export type MovementEditContext = PackageMovementEditContext
 
 type Props = {
   accounts: MovementFormAccount[]
@@ -116,29 +109,25 @@ type Props = {
    */
   initialScanFile?: File
   /**
-   * When provided, the form is hosted in a drawer: after a successful save it
-   * refreshes the route and calls `onSuccess` (to close the drawer) instead of
-   * navigating to `edit.returnHref`. Required in create mode (the drawer is
-   * the only host for creates); optional in edit mode (provided by the edit
-   * drawer, omitted by the standalone `/edit` route which keeps navigating).
+   * After a successful save the form refreshes the route and calls this, so the
+   * drawer that hosts it closes. The form only ever renders in a drawer: on the
+   * web there is no create or edit page (spec `web-app-shell`).
    */
-  onSuccess?: () => void
-  /**
-   * Presentation chrome. `'drawer'` renders the hi-fi shell (fixed header with
-   * eyebrow/title/close + scroll body + fixed footer CTA). `'page'` (default)
-   * renders the same body inline for the standalone `/activity/[txId]/edit`
-   * route, where the page already provides its own header. The `'page'`
-   * variant is edit-only — the create flow always renders inside the drawer.
-   */
-  variant?: 'page' | 'drawer'
-  /** Drawer chrome: close handler for the header ✕ and footer cancel paths. */
-  onClose?: () => void
+  onSuccess: () => void
+  /** Close handler for the header ✕: the host's guard. */
+  onClose: () => void
   /**
    * Reports whether the form has unsaved changes. The host wires its own close
    * handler (which Radix also calls for Esc and scrim clicks) through a confirm
    * when this is true — see `useDiscardGuard`.
    */
-  onDirtyChange?: (dirty: boolean) => void
+  onDirtyChange: (dirty: boolean) => void
+  /**
+   * Leaves the panel for another screen («Agregar nueva cuenta», «Agregar nueva
+   * categoría»): the host closes the panel and then runs `then`, after asking
+   * first when there are unsaved changes. The host's `guard.requestLeave`.
+   */
+  onLeave: (then: () => void) => void
   /** The user's household when it has two members — enables the "Compartir" toggle. */
   household?: Household | null
   /**
@@ -281,9 +270,9 @@ export const MovementForm = ({
   preselectAccountId,
   initialScanFile,
   onSuccess,
-  variant = 'page',
   onClose,
   onDirtyChange,
+  onLeave,
   household,
   appStartDate = null,
   showFirstMovementGuidance = false,
@@ -308,7 +297,6 @@ export const MovementForm = ({
   }
   // UI-only state owned by the form (popover open, drill, refs, autofocus).
   // All form domain state + cascades + submit dispatcher live in the hook.
-  const isDrawer = variant === 'drawer'
   // Mobile-web layout gate. Desktop keeps the current rendering untouched
   // (`isMobile ? <mobile> : <desktop>`); only the phone viewport gets the
   // redesign. Behavior gating (e.g. category drill) needs this JS flag — CSS
@@ -330,20 +318,6 @@ export const MovementForm = ({
   // First-movement guided tour (spotlight). Only the drawer create flow for a
   // user with no prior movements; persists completion/skip so it shows once.
   const tour = useGuidance(GUIDANCE_IDS.FIRST_MOVEMENT_TOUR)
-
-  // Edit-only: where the form navigates after a successful page-mode save.
-  // Drawer mode never reads this (uses `onSuccess` instead).
-  const returnHref = edit?.returnHref ?? '/activity'
-
-  // Strip the web-only `returnHref` before handing the edit context to the hook
-  // (the hook is cross-platform and routing belongs to the caller).
-  const editForHook = edit
-    ? ((): PackageMovementEditContext => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { returnHref: _ignored, ...rest } = edit
-        return rest
-      })()
-    : undefined
 
   // Mutator bindings: server actions are directly assignable to the hook's
   // `Mutators` interface — same shape (input → ActionResult<T>).
@@ -371,7 +345,7 @@ export const MovementForm = ({
     accounts,
     categories,
     frequentClassifications,
-    edit: editForHook,
+    edit,
     preselectAccountId,
     household,
     today: getTodayAR(),
@@ -381,10 +355,7 @@ export const MovementForm = ({
       invalidateAfterMovementMutation(queryClient)
       router.refresh()
     },
-    onSuccess: () => {
-      if (onSuccess) onSuccess()
-      else router.push(returnHref)
-    },
+    onSuccess,
   })
 
   const {
@@ -547,7 +518,7 @@ export const MovementForm = ({
   // Esc and scrim clicks to the same handler — so it is the host that guards the
   // close. It only needs to know whether there is anything to lose.
   useEffect(() => {
-    onDirtyChange?.(isDirty)
+    onDirtyChange(isDirty)
   }, [isDirty, onDirtyChange])
 
   // Categories are projected locally to keep the rich web type (icon, color,
@@ -583,11 +554,10 @@ export const MovementForm = ({
   }
 
   // Autofocus the amount after the drawer slide-in settles (≈360ms), matching
-  // the prototype. On the page variant focus lands immediately.
+  // the prototype.
   useEffect(() => {
     if (amount !== '' && edit !== undefined) return
-    const delay = isDrawer ? 360 : 0
-    const id = setTimeout(() => amountRef.current?.focus(), delay)
+    const id = setTimeout(() => amountRef.current?.focus(), 360)
     return () => clearTimeout(id)
     // Run once per mount (the drawer remounts the form on each open via `key`).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -826,10 +796,7 @@ export const MovementForm = ({
       })}
       <button
         type="button"
-        onClick={() => {
-          onClose?.()
-          router.push('/accounts?nuevaCuenta=1')
-        }}
+        onClick={() => onLeave(() => router.push('/accounts?nuevaCuenta=1'))}
         className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-state-hover"
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald/10">
@@ -879,10 +846,7 @@ export const MovementForm = ({
       footer={
         <button
           type="button"
-          onClick={() => {
-            onClose?.()
-            router.push('/settings/categories?nuevaCategoria=1')
-          }}
+          onClick={() => onLeave(() => router.push('/settings/categories?nuevaCategoria=1'))}
           className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-state-hover"
         >
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald/10">
@@ -952,7 +916,7 @@ export const MovementForm = ({
         })}
         {secondaryTabs.length > 0 && (
           <Popover
-            modal={isDrawer}
+            modal
             open={activePopover === 'otros'}
             onOpenChange={(o) => setActivePopover(o ? 'otros' : null)}
             trigger={
@@ -1206,7 +1170,7 @@ export const MovementForm = ({
   // ── Field group (clickable rows → popovers) ─────────────────────────────────
   const categoryRow = (
     <Popover
-      modal={isDrawer}
+      modal
       open={activePopover === 'category'}
       onOpenChange={(o) => {
         // Closing unmounts the list, which forgets its drill.
@@ -1254,7 +1218,7 @@ export const MovementForm = ({
         value={date}
         onChange={setDate}
         min={appStartDate ?? undefined}
-        modal={isDrawer}
+        modal
         trigger={
           <button type="button" className="flex min-w-0 items-center gap-3 text-left">
             <span
@@ -1297,7 +1261,7 @@ export const MovementForm = ({
       value={date}
       onChange={setDate}
       min={appStartDate ?? undefined}
-      modal={isDrawer}
+      modal
       trigger={
         <FieldRow icon={<Calendar className="size-[18px]" />} label={t('labels.date')} value={formatDateValue(date)} />
       }
@@ -1310,7 +1274,7 @@ export const MovementForm = ({
   const accountRow = (
     <div className="relative" data-tour="account">
       <Popover
-        modal={isDrawer}
+        modal
         open={activePopover === 'account'}
         onOpenChange={(o) => setActivePopover(o ? 'account' : null)}
         trigger={
@@ -1343,7 +1307,7 @@ export const MovementForm = ({
   const destinationRow =
     tab === 'transfer' || tab === 'exchange' ? (
       <Popover
-        modal={isDrawer}
+        modal
         open={activePopover === 'destination'}
         onOpenChange={(o) => setActivePopover(o ? 'destination' : null)}
         trigger={
@@ -1435,7 +1399,7 @@ export const MovementForm = ({
       {familyList.length > 5 ? (
         // Many accounts in the family: a compact dropdown instead of a long list.
         <Popover
-          modal={isDrawer}
+          modal
           open={activePopover === 'account'}
           onOpenChange={(o) => setActivePopover(o ? 'account' : null)}
           trigger={
@@ -1679,7 +1643,7 @@ export const MovementForm = ({
           {editable?.account && (
             <div className="relative">
               <Popover
-                modal={isDrawer}
+                modal
                 open={activePopover === 'account'}
                 onOpenChange={(o) => setActivePopover(o ? 'account' : null)}
                 trigger={
@@ -2133,7 +2097,7 @@ export const MovementForm = ({
                         {t('reimbursement.target.statement_short')}
                       </button>
                       <Popover
-                        modal={isDrawer}
+                        modal
                         open={activePopover === 'reimbAccount'}
                         onOpenChange={(o) => {
                           setActivePopover(o ? 'reimbAccount' : null)
@@ -2166,7 +2130,7 @@ export const MovementForm = ({
                     </div>
                   ) : cashBank.length > 1 ? (
                     <Popover
-                      modal={isDrawer}
+                      modal
                       open={activePopover === 'reimbAccount'}
                       onOpenChange={(o) => setActivePopover(o ? 'reimbAccount' : null)}
                       trigger={
@@ -2846,7 +2810,6 @@ export const MovementForm = ({
   // expense/income tab. The other tabs don't share these fields, so it hides.
   const showTour =
     showFirstMovementGuidance &&
-    isDrawer &&
     !isEdit &&
     !tour.loading &&
     tour.isVisible &&
@@ -2876,51 +2839,40 @@ export const MovementForm = ({
     />
   ) : null
 
-  // ── Render: drawer shell vs inline page ─────────────────────────────────────
-  if (isDrawer) {
-    return (
-      <form ref={formRef} onSubmit={(e) => { e.preventDefault(); if (!scanning) hookSubmit() }} onKeyDown={handleKeyDown} className="flex min-h-0 flex-1 flex-col">
-        <header className={`shrink-0 border-b border-border bg-card px-5 pt-[22px] sm:px-7 ${isMobile ? 'pb-3' : 'pb-4'}`}>
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              {showEyebrow && (
-                <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-soft">{eyebrow}</p>
-              )}
-              <h2 className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-text sm:text-[25px]">
-                {headerTitle}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t('drawer.close')}
-              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-state-hover"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
-          </div>
-          {typeSelector && <div className="mt-4">{typeSelector}</div>}
-        </header>
-
-        <div className={`min-h-0 flex-1 overflow-y-auto px-5 sm:px-7 ${isMobile ? 'py-3' : 'py-5'}`}>
-          <div className={`flex flex-col ${isMobile ? 'gap-2.5' : 'gap-4'}`}>{body}</div>
-        </div>
-
-        <footer className="shrink-0 border-t border-border bg-card px-5 py-4 sm:px-7">
-          {formError && <p className="mb-3 text-sm text-destructive">{formError}</p>}
-          <div className="flex gap-3">{submitButton}</div>
-        </footer>
-        {tourOverlay}
-      </form>
-    )
-  }
-
+  // ── Render: drawer shell ────────────────────────────────────────────────────
   return (
-    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); if (!scanning) hookSubmit() }} onKeyDown={handleKeyDown} className="flex flex-col gap-4">
-      {typeSelector}
-      {body}
-      {formError && <p className="text-sm text-destructive">{formError}</p>}
-      <div className="flex gap-3">{submitButton}</div>
+    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); if (!scanning) hookSubmit() }} onKeyDown={handleKeyDown} className="flex min-h-0 flex-1 flex-col">
+      <header className={`shrink-0 border-b border-border bg-card px-5 pt-[22px] sm:px-7 ${isMobile ? 'pb-3' : 'pb-4'}`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {showEyebrow && (
+              <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-soft">{eyebrow}</p>
+            )}
+            <h2 className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-text sm:text-[25px]">
+              {headerTitle}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('drawer.close')}
+            className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-state-hover"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+        {typeSelector && <div className="mt-4">{typeSelector}</div>}
+      </header>
+
+      <div className={`min-h-0 flex-1 overflow-y-auto px-5 sm:px-7 ${isMobile ? 'py-3' : 'py-5'}`}>
+        <div className={`flex flex-col ${isMobile ? 'gap-2.5' : 'gap-4'}`}>{body}</div>
+      </div>
+
+      <footer className="shrink-0 border-t border-border bg-card px-5 py-4 sm:px-7">
+        {formError && <p className="mb-3 text-sm text-destructive">{formError}</p>}
+        <div className="flex gap-3">{submitButton}</div>
+      </footer>
+      {tourOverlay}
     </form>
   )
 }

@@ -17,7 +17,6 @@ import {
   updatePeriodDates as updatePeriodDatesMutation,
   updateCreditCard as updateCreditCardMutation,
   updateInstallmentParent as updateInstallmentParentMutation,
-  deleteInstallmentParent as deleteInstallmentParentMutation,
   revertCardPeriodPayment as revertCardPeriodPaymentMutation,
   type CardMutationResult,
   type RevertPaymentSummary,
@@ -253,20 +252,6 @@ export async function updateInstallmentParent(
   const result = await updateInstallmentParentMutation({ supabase, userId, parentId, input })
   if (!result.ok) return toCardActionResult(result)
   if (result.sharedTouched) revalidatePath('/shared')
-  revalidatePath('/activity')
-  revalidatePath('/cards')
-  return { ok: true }
-}
-
-// ── deleteInstallmentParent ───────────────────────────────────────────────────
-
-export async function deleteInstallmentParent(
-  parentId: string,
-): Promise<ActionResult<never>> {
-  const userId = await getAuthenticatedUserId()
-  const supabase = await createClient()
-  const result = await deleteInstallmentParentMutation({ supabase, userId, parentId })
-  if (!result.ok) return toCardActionResult(result)
   revalidatePath('/activity')
   revalidatePath('/cards')
   return { ok: true }

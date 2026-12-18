@@ -390,6 +390,12 @@
     "required_short": "Requerido.",
     "today": "Hoy",
     "pick_date": "Elegí una fecha",
+    "discard_changes": {
+      "title": "¿Descartar los cambios?",
+      "body": "Tenés cambios sin guardar. Si cerrás ahora, se pierden.",
+      "discard": "Descartar",
+      "keep_editing": "Seguir editando"
+    },
     "calculator": {
       "open": "Abrir calculadora",
       "title": "Calculadora",
@@ -513,7 +519,6 @@
       "institution": "Institución",
       "initialBalance": "Saldo inicial",
       "currency": "Moneda",
-      "currencies": "Monedas",
       "balance": "Saldo",
       "ars": "Pesos",
       "usd": "Dólares",
@@ -537,8 +542,6 @@
       "archive": "Archivar",
       "reactivate": "Reactivar",
       "delete": "Eliminar",
-      "addCurrency": "Agregar moneda",
-      "deactivateCurrency": "Desactivar moneda",
       "add_transaction": "Agregar"
     },
     "menu": {
@@ -552,9 +555,7 @@
       "archive_body": "La cuenta quedará inactiva. Podés reactivarla cuando quieras.",
       "delete_title": "¿Eliminar esta cuenta?",
       "delete_body": "Esta acción no se puede deshacer.",
-      "delete_body_no_transactions": "Esta cuenta no tiene movimientos. ¿Eliminarla? Esta acción no se puede deshacer.",
-      "deactivateCurrency_title": "¿Desactivar {currency} en esta cuenta?",
-      "deactivateCurrency_body": "Las transacciones históricas en {currency} se conservarán."
+      "delete_body_no_transactions": "Esta cuenta no tiene movimientos. ¿Eliminarla? Esta acción no se puede deshacer."
     },
     "errors": {
       "duplicate": "Ya existe una cuenta con ese nombre.",
@@ -567,10 +568,7 @@
       "currency_unsupported": "Moneda no compatible.",
       "balance_invalid": "Ingresá un monto válido.",
       "delete_has_transactions": "Esta cuenta tiene movimientos. Archivala para preservar el historial.",
-      "deactivate_non_zero_balance": "No podés desactivar una moneda con saldo distinto de cero.",
-      "deactivate_last_currency": "Debe quedar al menos una moneda activa.",
       "account_not_found": "Cuenta no encontrada.",
-      "currency_not_found": "Moneda no encontrada en la cuenta.",
       "pending_debt": "No podés archivar una tarjeta con deuda pendiente. Pagá el resumen primero.",
       "create_failed": "Error al crear la cuenta.",
       "archive_failed": "Error al archivar.",
@@ -610,10 +608,6 @@
     },
     "movements_empty": "Todavía no hay movimientos en esta cuenta.",
     "defaultCashName": "Billetera",
-    "currency_options": {
-      "ars": "Pesos (ARS)",
-      "usd": "Dólares (USD)"
-    },
     "readonly": {
       "type": "El tipo de cuenta no se puede cambiar.",
       "initialBalance": "El saldo inicial no se puede modificar. Registrá un ajuste cuando exista el módulo de transacciones."
@@ -633,7 +627,6 @@
     "hints": {
       "initialBalance": "Es el saldo con el que arranca la cuenta hoy. Después se ajusta con tus movimientos."
     },
-    "discard_confirm": "Tenés cambios sin guardar. ¿Descartarlos?",
     "route": {
       "active_loading": "Cargando tus cuentas…",
       "active_error": "No pudimos cargar tus cuentas.",
@@ -684,8 +677,7 @@
       "archive_sub": "Sale de tu billetera; se conserva todo el historial. Podés reactivarla cuando quieras.",
       "delete_title": "Eliminar tarjeta",
       "delete_sub_blocked": "Solo se pueden eliminar tarjetas sin movimientos. Esta ya tiene consumos registrados — archivala.",
-      "delete_sub_ok": "Esta tarjeta todavía no tiene movimientos, así que podés eliminarla definitivamente.",
-      "discard_confirm": "Tenés cambios sin guardar. ¿Querés descartarlos?"
+      "delete_sub_ok": "Esta tarjeta todavía no tiene movimientos, así que podés eliminarla definitivamente."
     },
     "labels": {
       "limit": "Límite",
@@ -1145,7 +1137,7 @@
         "card_paid_installment": "Esta cuota ya está incluida en el resumen del {periodo} que pagaste.",
         "card_payment": "Con este pago, los consumos del período {periodo} quedaron en estado pagado.",
         "reimbursement_pending": "Esperás que te lo devuelvan. Cuando llegue, marcalo como recibido y se va a sumar a tu disponible.",
-        "reimbursement_cancelled": "Marcaste este reintegro como cancelado. Si finalmente lo recibís, podés reabrirlo."
+        "reimbursement_cancelled": "Marcaste este reintegro como cancelado, así que no cuenta en tus saldos."
       },
       "payment_sub": {
         "cash": "Billetera",
@@ -1313,7 +1305,7 @@
         "cancelled_success": "Reintegro cancelado.",
         "close_notice": "Cerrar aviso",
         "cancel_confirm_title": "Cancelar reintegro",
-        "cancel_confirm_message": "Va a dejar de figurar como esperado. Si finalmente llega, podés volver a declararlo.",
+        "cancel_confirm_message": "Va a dejar de figurar como esperado. No se puede deshacer.",
         "cancel_confirm_cta": "Sí, cancelar"
       },
       "errors": {
@@ -1532,10 +1524,6 @@
       "delete_title": "¿Eliminar este movimiento?",
       "delete_body": "Esta acción no se puede deshacer.",
       "delete_transfer_body": "Se eliminará la transferencia y los saldos de ambas cuentas se actualizarán.",
-      "delete_transfer_inline": "¿Eliminar esta transferencia? Se actualizarán los saldos de ambas cuentas.",
-      "delete_adjustment_inline": "¿Eliminar este ajuste? Esta acción no se puede deshacer.",
-      "delete_movement_inline": "¿Eliminar este movimiento? Esta acción no se puede deshacer.",
-      "delete_installment_parent_inline": "¿Eliminar esta compra en cuotas? Se borran todas sus cuotas. Solo es posible si ninguna fue pagada.",
       "delete_adjustment_body": "Se eliminará el ajuste y el saldo de la cuenta se actualizará."
     },
     "readonly": {
@@ -1679,12 +1667,6 @@
       "unlink": "Conservar la regla",
       "unlink_hint": "La regla sigue activa y se desvincula de este movimiento.",
       "cancel": "Cancelar"
-    },
-    "discard_changes": {
-      "title": "¿Descartar los cambios?",
-      "body": "Editaste el movimiento y todavía no guardaste. Si cerrás ahora, los cambios se pierden.",
-      "discard": "Descartar",
-      "keep_editing": "Seguir editando"
     },
     "delete_errors": {
       "installment_child": "Para eliminar una cuota, eliminá la compra completa desde el movimiento padre.",

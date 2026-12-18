@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { X } from 'lucide-react-native'
@@ -42,7 +42,12 @@ const PRESETS: RecurrenceFrequency[] = ['weekly', 'biweekly', 'monthly', 'annual
 
 type Props = {
   rule: RecurrenceDetail
+  /** The ✕. The host routes it through its discard guard. */
   onClose: () => void
+  /** After a successful save: closes without asking, there is nothing to lose. */
+  onSuccess: () => void
+  /** Reports unsaved changes, so the host can ask before discarding them. */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 /**
@@ -62,7 +67,7 @@ const ANSWER_LABEL_KEY: Record<RecurrenceEndAnswer, string> = {
   'after-count': 'recurrences.create.end_after_count',
 }
 
-export function RecurrenceEditForm({ rule, onClose }: Props) {
+export function RecurrenceEditForm({ rule, onClose, onSuccess, onDirtyChange }: Props) {
   const t = useT()
   const locale = useLocale()
   const queryClient = useQueryClient()
@@ -107,6 +112,21 @@ export function RecurrenceEditForm({ rule, onClose }: Props) {
   const removed = endConditionTouched
     ? endConditionsRemovedBy(rule, endCondition.answer)
     : []
+
+  // What saving would change on the rule (spec `unsaved-changes`) — the twin of
+  // the web drawer's check. The amount is compared as a number, so «1500.5»
+  // retyped as «1500,50» is not a change; the end condition by the columns it
+  // would send, so touching it and putting it back is not one either.
+  const dirty =
+    parseMoneyInput(amount) !== parseMoneyInput(String(rule.amount)) ||
+    frequency !== rule.frequency ||
+    anchorMoved ||
+    endColumns.end_date !== rule.end_date ||
+    endColumns.max_occurrences !== rule.max_occurrences ||
+    description !== (rule.description ?? '')
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+  }, [dirty, onDirtyChange])
   // ONLY when the rule carries BOTH. That is the situation the question cannot
   // express: whichever answer is chosen, a condition the user never addressed
   // goes away. Choosing «sin límite» on a rule with ONE condition is not that —
@@ -226,7 +246,7 @@ export function RecurrenceEditForm({ rule, onClose }: Props) {
       return
     }
     invalidateAfterRecurrenceMutation(queryClient)
-    onClose()
+    onSuccess()
   }
 
   return (

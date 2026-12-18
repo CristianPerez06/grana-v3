@@ -53,8 +53,6 @@ const GlobalTransactionDetailPage = async ({ params, searchParams }: Props) => {
   const reimbursementExpenseId =
     transaction.type === 'expense' ? (transaction.parent_id ?? transaction.id) : null
 
-  const detailHref = `/activity/${txId}${from ? `?from=${encodeURIComponent(from)}` : ''}`
-
   const [installmentFamily, recurrenceLink, reimbursements, editData] =
     await Promise.all([
       transaction.is_parent
@@ -66,7 +64,7 @@ const GlobalTransactionDetailPage = async ({ params, searchParams }: Props) => {
       reimbursementExpenseId
         ? getReimbursementsForExpense(supabase, reimbursementExpenseId)
         : Promise.resolve([]),
-      buildMovementEditContext(txId, detailHref),
+      buildMovementEditContext(txId),
     ])
   const movement = toFinancialMovement(transaction)
   const sharedInfo = transaction.is_shared

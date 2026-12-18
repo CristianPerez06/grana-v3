@@ -53,6 +53,7 @@ export const AccountsHeader = () => {
         <CreateAccountButton
           institutions={institutions ?? []}
           disabled={institutions == null}
+          opensFromLink
         />
       }
     />

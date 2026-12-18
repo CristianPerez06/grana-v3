@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react-native'
 import type { MovementKind } from '@grana/money-logic'
 import type { SeededRecurrenceInfo } from '@grana/transactions-mutations'
+import { isEditableWithMovementForm } from '@grana/movement-form'
 import {
   getRecurrenceLinkForTransaction,
   occurrenceAfterDelete,
@@ -116,8 +117,15 @@ export default function MovementDetailScreen() {
   const isInstallmentChild = tx ? !tx.is_parent && tx.parent_id != null : false
   // A `paid` card consumption stays EDITABLE (category/description; the amount
   // and date are locked by `getEditableFields` and rejected by the mutator).
-  // Deleting it stays blocked. Mirror of web's detail.
-  const canEdit = !!data?.canManage && actionAccountId != null && !isInstallmentChild
+  // Deleting it stays blocked. Mirror of web's detail. A reimbursement or a
+  // debt settlement has no form to open (spec `movement-detail`), so it never
+  // shows «Editar».
+  const canEdit =
+    !!data?.canManage &&
+    actionAccountId != null &&
+    !isInstallmentChild &&
+    tx != null &&
+    isEditableWithMovementForm(tx.type)
   const canDelete =
     !!data?.canManage && actionAccountId != null && !tx?.parent_id && tx?.status !== 'paid'
 

@@ -7,6 +7,7 @@ import { getEditableFields } from '@grana/money-logic'
 // the root entry re-exports `useMovementForm` (a `useState` consumer), which
 // Next refuses to pull into an RSC graph.
 import { archivedTaxonomyFrom } from '@grana/movement-form/archived-taxonomy'
+import { isEditableWithMovementForm } from '@grana/movement-form/editable'
 import { toFormAccounts } from '@/lib/accounts/form-accounts'
 import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import type { Household } from '@grana/shared'
@@ -36,16 +37,13 @@ async function buildFormAccounts(
 }
 
 /**
- * Builds the edit context + category tree for a transaction, shared by the
- * `/activity/[txId]/edit` page and the in-context edit drawer opened from
- * the movement detail. Returns null when the movement can't be edited through
- * this form (missing, reimbursement, or a parent without resolvable account) —
- * the caller decides whether to 404 or hide the affordance.
+ * Builds the edit context + category tree for the edit drawer opened from the
+ * movement detail — the only place a movement is edited on the web (spec
+ * `web-app-shell`). Returns null when the movement can't be edited through
+ * this form (missing, reimbursement, settlement, or a parent without resolvable
+ * account): the detail then hides «Editar».
  */
-export async function buildMovementEditContext(
-  txId: string,
-  returnHref: string,
-): Promise<MovementEditData | null> {
+export async function buildMovementEditContext(txId: string): Promise<MovementEditData | null> {
   const supabase = await createClient()
   const userId = await supabase.getUserId()
   if (!userId) return null
@@ -66,10 +64,9 @@ export async function buildMovementEditContext(
   const isParent = transaction.is_parent === true
   const isInstallmentChild = !isParent && transaction.parent_id != null
   if (!isParent && !transaction.account_id) return null
-  // Reimbursements are not edited through this form — they use confirm/cancel.
   // Reimbursements and debt settlements are not edited via the movement form;
   // they are managed from their own flows (reintegros / Compartido).
-  if (transaction.type === 'reimbursement' || transaction.type === 'settlement') return null
+  if (!isEditableWithMovementForm(transaction.type)) return null
 
   // Installment parent (madre): account_id is NULL; resolve a child's card
   // account and whether any child is paid (locks the amount).
@@ -189,10 +186,9 @@ export async function buildMovementEditContext(
     availableBalance,
     shared,
     reimbursement,
-    returnHref,
   }
 
   // `household` is sourced client-side (the app-wide movement drawer) for the
-  // edit drawer; the no-JS `/edit` page falls back to no share toggle.
+  // edit drawer.
   return { edit, categories, household: null, accounts }
 }

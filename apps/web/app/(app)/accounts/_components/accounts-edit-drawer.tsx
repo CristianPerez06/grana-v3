@@ -3,14 +3,16 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Drawer } from '@/components/ui/drawer'
-import { EditAccountForm } from '../[id]/edit/_components/edit-account-form'
+import { useDiscardGuard } from '@/components/layout/use-discard-guard'
+import { DiscardChangesDialog } from '@/components/layout/discard-changes-dialog'
+import { EditAccountForm } from './edit-account-form'
 import type { AccountWithDetails, Institution } from '@/lib/accounts/types'
 
 type AccountsEditDrawerContextValue = { openEdit: (account: AccountWithDetails) => void }
 
 const AccountsEditDrawerContext = createContext<AccountsEditDrawerContextValue | null>(null)
 
-/** Opens the "Editar cuenta" drawer from a list row. Null outside the provider so rows fall back to the /edit route. */
+/** Opens the "Editar cuenta" drawer from a list row. Null outside the provider, where «Editar» stays disabled. */
 export const useAccountsEditDrawer = (): AccountsEditDrawerContextValue | null =>
   useContext(AccountsEditDrawerContext)
 
@@ -21,15 +23,18 @@ type Props = {
 
 /**
  * Hosts a single edit-account drawer over the accounts list so every row's
- * "Editar" opens the same drawer the detail page uses — no full-page nav to
- * `/accounts/[id]/edit`. The row passes its own account into `openEdit`; the
- * `/edit` route stays as the no-JS / deep-link fallback. The form remounts on
- * each open (`key`) so it re-prefills cleanly for whichever account is edited.
+ * "Editar" opens the same drawer the detail page uses — there is no edit page
+ * (spec `web-app-shell`). The row passes its own account into `openEdit`. The
+ * form remounts on each open (`key`) so it re-prefills cleanly for whichever
+ * account is edited.
  */
 export function AccountsEditDrawerProvider({ institutions, children }: Props) {
   const t = useTranslations('accounts')
   const [editing, setEditing] = useState<AccountWithDetails | null>(null)
   const [formInstance, setFormInstance] = useState(0)
+  // Closing with unsaved changes — ✕, «Cancelar», Esc or the scrim, all routed
+  // here — asks first (spec `unsaved-changes`). Saving closes straight away.
+  const guard = useDiscardGuard(useCallback(() => setEditing(null), []))
 
   const openEdit = useCallback((account: AccountWithDetails) => {
     setFormInstance((n) => n + 1)
@@ -41,7 +46,7 @@ export function AccountsEditDrawerProvider({ institutions, children }: Props) {
       {children}
       <Drawer
         open={editing !== null}
-        onClose={() => setEditing(null)}
+        onClose={guard.requestClose}
         widthPx={540}
         ariaLabel={t('edit_title')}
       >
@@ -50,11 +55,16 @@ export function AccountsEditDrawerProvider({ institutions, children }: Props) {
             key={formInstance}
             account={editing}
             institutions={institutions}
-            variant="drawer"
-            onClose={() => setEditing(null)}
+            onClose={guard.requestClose}
+            onDirtyChange={guard.setDirty}
             onSuccess={() => setEditing(null)}
           />
         )}
+        <DiscardChangesDialog
+          open={guard.asking}
+          onDiscard={guard.discard}
+          onKeepEditing={guard.keepEditing}
+        />
       </Drawer>
     </AccountsEditDrawerContext.Provider>
   )

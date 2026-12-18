@@ -11,7 +11,7 @@ El sistema SHALL exponer una pantalla de detalle `/activity/[txId]` para cada mo
 
 La **presentación visual** SHALL seguir una **anatomía fija** que se adapta al tipo, con tres bloques:
 
-- **TOPBAR**: una sola fila; a la izquierda el «Volver» (chevron + label «Actividad») que resuelve al destino del back; a la derecha las acciones disponibles. En este alcance las acciones son **dos íconos**: **Eliminar** (tacho, borde neutro, hover en tono peligro) y **Editar** (lápiz, fondo navy), sin menú. Editar abre el drawer de edición en contexto cuando está disponible, o navega a `[txId]/edit`; Eliminar abre un diálogo de confirmación con copy contextual. Bajo `sm` la fila es sticky; las acciones son las mismas en todos los anchos.
+- **TOPBAR**: una sola fila; a la izquierda el «Volver» (chevron + label «Actividad») que resuelve al destino del back; a la derecha las acciones disponibles. En este alcance las acciones son **dos íconos**: **Eliminar** (tacho, borde neutro, hover en tono peligro) y **Editar** (lápiz, fondo navy), sin menú. Editar abre el panel de edición en contexto (no existe una página de edición en la web); Eliminar abre un diálogo de confirmación con copy contextual. Bajo `sm` la fila es sticky; las acciones son las mismas en todos los anchos.
 - **HERO**: una tarjeta con banda superior tintada por el tono del tipo (`radial-gradient` con `--tone-soft`). Contiene el **ícono de categoría** en un cuadro redondeado tintado (88px desktop / 72px mobile), un **título** (descripción o categoría del movimiento), el **monto grande** tonal (60px desktop / 46px mobile) con el currency symbol más chico y opaco y los decimales según `showCents`, una **línea de contexto** (ej. "Gasto · pago único en efectivo"), y una fila de **chips**: `fecha` · `medio de pago` · `categoría` · `subcategoría`. Para transferencias el hero lleva además un eyebrow "Transferencia interna" sobre el título.
 - **GRILLA "de un vistazo"**: tiles en cards blancos (radius ~20px) en **2 columnas desktop / 1 columna mobile** que **cambian por tipo**. El tile **"Peso en el mes"** SHALL ir **siempre al final** (primero el detalle del movimiento, después el contexto del mes).
 
@@ -60,6 +60,12 @@ La lógica de qué campos mostrar por kind, el manejo de cuotas hermanas, los re
 - **WHEN** el usuario abre el detalle de un gasto con uno o más reintegros recibidos
 - **THEN** un tile "Resultado neto" muestra `pagaste` + `reintegro` = `costo neto`
 - **AND** lista el/los movimiento(s) de reintegro vinculado(s), clickeable(s) hacia su propio detalle
+
+#### Scenario: Un gasto con su reintegro cancelado no lo muestra como esperado
+
+- **WHEN** el usuario abre, en web o en la app nativa, el detalle de un gasto cuyo único reintegro fue cancelado
+- **THEN** el estado del gasto dice «Reintegro cancelado», no «Reintegro esperado»
+- **AND** con un reintegro recibido el estado dice *Reintegrado*, y sin ninguno recibido pero alguno pendiente dice «Reintegro esperado»
 
 #### Scenario: Gasto compartido muestra las partes sin estado por persona
 
@@ -131,7 +137,7 @@ A diferencia del hero anterior, el nuevo hero **SÍ** lleva chips de contexto (f
 
 El sistema SHALL exponer las acciones del detalle en la **topbar** de la pantalla, no en un kebab, no en un menú "···" y no como botones al pie. **Eliminar** y **Editar** SHALL ser dos icon buttons contiguos a la derecha de la topbar —Eliminar con hover en tono peligro, Editar en sólido navy—, **con la misma disposición en todos los viewports y en las tres superficies** (web escritorio, web en viewport angosto y app nativa). En viewport angosto la topbar es sticky, de modo que las dos acciones quedan a la vista durante todo el scroll. Cada plataforma SHALL adaptar el tratamiento visual a su propio header (la app nativa dibuja los iconos en blanco sobre el `PageHeader` navy); lo que NO SHALL divergir es la disposición: dos iconos, juntos, en la topbar.
 
-Las acciones disponibles dependen de los permisos del usuario y del editable-state del movimiento (igual que hoy): **Editar** abre el drawer de edición en contexto cuando está disponible, o navega a `[txId]/edit`; **Eliminar** abre el `AlertDialog` con copy contextual (parent / card payment / default). Cuando el movimiento no permite ninguna acción, la topbar deja el slot de acciones vacío.
+Las acciones disponibles dependen de los permisos del usuario y del editable-state del movimiento (igual que hoy): **Editar** abre la edición —en la web, el drawer de edición en contexto; en la app nativa, la pantalla de edición— y SHALL mostrarse solo cuando el movimiento se edita con el formulario: no en una cuota hija (ver el requirement de cuotas), ni en un reintegro (se edita desde su gasto, spec `reimbursements`), ni en una saldada de deuda; **Eliminar** abre el `AlertDialog` con copy contextual (parent / card payment / default). Cuando el movimiento no permite ninguna acción, la topbar deja el slot de acciones vacío.
 
 #### Scenario: Editar y Eliminar están en la topbar, en cualquier viewport
 
@@ -148,8 +154,14 @@ Las acciones disponibles dependen de los permisos del usuario y del editable-sta
 
 #### Scenario: Editar abre el drawer de edición en contexto
 
-- **WHEN** el usuario toca "Editar" en un movimiento con drawer de edición disponible
-- **THEN** se abre el drawer de edición en contexto (sin navegar a `[txId]/edit`)
+- **WHEN** el usuario toca "Editar" en el detalle de un movimiento, en la web
+- **THEN** se abre el drawer de edición en contexto, sin cambiar de dirección
+
+#### Scenario: Un reintegro o una saldada no muestran Editar
+
+- **WHEN** se renderiza el detalle de un reintegro o de una saldada de deuda del hogar, en la web o en la app
+- **THEN** la topbar no muestra «Editar»
+- **AND** un reintegro se sigue editando desde la edición de su gasto
 
 ### Requirement: Una cuota individual es inmutable; el monto de una compra en cuotas se edita solo desde la madre
 
@@ -238,7 +250,7 @@ Variantes obligatorias:
 - **Cuota hija ya pagada** (status=`paid`): texto similar a "Esta cuota ya está incluida en el resumen del `{período}` que pagaste." Se omite cuando la cuota es la primera o única.
 - **Pago de resumen de tarjeta** (`card_payment`): texto similar a "Con este pago, las cuotas del período `{período}` quedaron en estado pagado." Aclara la conexión entre el pago cash y las cuotas tarjeta.
 - **Reintegro pendiente** (`type='reimbursement'` con `received_at IS NULL` y `cancelled_at IS NULL`): texto similar a "Esperás que te lo devuelvan. Cuando llegue, marcalo como recibido y se va a sumar a tu disponible." Aclara que el monto no entra a balance hasta confirmar.
-- **Reintegro cancelado** (`cancelled_at IS NOT NULL`): texto similar a "Marcaste este reintegro como cancelado. Si finalmente lo recibís, podés reabrirlo." Aclara que el estado es revertible.
+- **Reintegro cancelado** (`cancelled_at IS NOT NULL`): texto similar a "Marcaste este reintegro como cancelado, así que no cuenta en tus saldos." Aclara que ya no impacta ningún número. NO SHALL prometer que se puede reabrir: cancelar es definitivo (spec `reimbursements`).
 
 Los otros kinds (income cash, expense cash, transfer, exchange, adjustment, reimbursement recibido) NO requieren copy in-context — su impacto contable es directo y no necesita explicación.
 
@@ -256,6 +268,12 @@ Razón: ninguna de las apps relevadas (YNAB, Mobills, Mint, Spendee, Copilot Mon
 
 - **WHEN** el usuario abre el detalle de un reintegro con `received_at IS NULL`
 - **THEN** debajo del `TxHero` aparece un párrafo corto editorial: "Esperás que te lo devuelvan. Cuando llegue, marcalo como recibido y se va a sumar a tu disponible."
+
+#### Scenario: Un reintegro cancelado no promete reabrirse
+
+- **WHEN** el usuario abre el detalle de un reintegro cancelado
+- **THEN** debajo del `TxHero` aparece un párrafo corto que dice que está cancelado y que no cuenta en sus saldos
+- **AND** el párrafo no ofrece reabrirlo ni volver a declararlo
 
 #### Scenario: Un income cash no muestra copy contextual
 
@@ -303,7 +321,7 @@ El **hero** SHALL mostrar: banda tintada por el **tono del tipo** (gasto → ter
 
 Los **tiles core por tipo** SHALL incluir: **medio de pago** (nombre + tipo de cuenta, NUNCA número de tarjeta), **progreso de cuotas** (barra pagadas/restantes + próxima/fin) para compras en cuotas, **flujo de transferencia/cambio** (origen → destino) con el callout "no cuenta como gasto ni ingreso", **reintegro-neto** (pagaste + reintegro = costo neto, con el gasto vinculado **tappable** a su detalle), **reparto compartido** ("Te toca pagar" + "Dividido entre", sin badge de liquidación) y **descripción**. El detalle SHALL mostrar un estado sólo cuando informa algo real (*Reintegrado* / *Completada* / *Acreditado*).
 
-El detalle SHALL exponer las afordancias de **editar** y **borrar** el movimiento, gateadas por permiso: SHALL calcular `canManage` (= el usuario actual es el dueño/pagador), `canEdit` (`canManage` && cuenta resoluble && no es cuota hija — un consumo con `status='paid'` **SÍ** es editable: conserva categoría y descripción, ver el requirement "El usuario puede editar una transacción") y `canDelete` (`canManage` && cuenta resoluble && sin `parent_id` && `status !== 'paid'`), con las mismas reglas que el detalle web. Un movimiento compartido pagado por el **otro** miembro SHALL ser legible pero NO editable ni borrable (las acciones se ocultan). La acción **Editar** SHALL navegar a `/activity/[txId]/edit`; la acción **Borrar** SHALL confirmar de forma destructiva antes de ejecutar (ver el requirement de edición/borrado).
+El detalle SHALL exponer las afordancias de **editar** y **borrar** el movimiento, gateadas por permiso: SHALL calcular `canManage` (= el usuario actual es el dueño/pagador), `canEdit` (`canManage` && cuenta resoluble && no es cuota hija && no es un reintegro ni una saldada de deuda, que no se editan con el formulario — un consumo con `status='paid'` **SÍ** es editable: conserva categoría y descripción, ver el requirement "El usuario puede editar una transacción") y `canDelete` (`canManage` && cuenta resoluble && sin `parent_id` && `status !== 'paid'`), con las mismas reglas que el detalle web. Un movimiento compartido pagado por el **otro** miembro SHALL ser legible pero NO editable ni borrable (las acciones se ocultan). La acción **Editar** SHALL navegar a `/activity/[txId]/edit`; la acción **Borrar** SHALL confirmar de forma destructiva antes de ejecutar (ver el requirement de edición/borrado).
 
 Los tiles de **contexto** que requieren reads adicionales — **"Peso en el mes"** (breakdown del mes), **recurrencia** (tile + historial + banner) y **composición de pago de resumen** — quedan **fuera de este alcance**; la pantalla SHALL omitirlos sin romper para esos kinds.
 

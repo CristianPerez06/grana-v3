@@ -8,6 +8,7 @@ import { FormError } from '../ui/FormError'
 import { createSubcategory } from '../../lib/categories'
 import { invalidateAfterCategoryMutation } from '../../lib/categories-invalidate'
 import { useT } from '../../lib/locale-context'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 
 type Props = {
   categoryId: string
@@ -24,6 +25,10 @@ export function CreateSubcategoryForm({ categoryId, onSuccess }: Props) {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`); saving leaves without asking.
+  const { allowLeave } = useScreenDiscardGuard(name !== '')
+
   const handleSubmit = async () => {
     setFormError(null)
     setFieldErrors({})
@@ -32,6 +37,7 @@ export function CreateSubcategoryForm({ categoryId, onSuccess }: Props) {
     setSubmitting(false)
     if (result.ok) {
       invalidateAfterCategoryMutation(queryClient)
+      allowLeave()
       if (onSuccess) onSuccess()
       else router.back()
       return

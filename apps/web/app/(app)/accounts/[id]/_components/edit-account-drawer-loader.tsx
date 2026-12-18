@@ -19,8 +19,8 @@ type Props = {
  * the rest of the shell paints without blocking on the drawer.
  *
  * Until the provider mounts, `useEditAccountDrawer()` consumers return null,
- * which the header reads as "fall back to the /edit page link". Same UX as
- * the no-JS / degraded-mode fallback that already existed in the component.
+ * which the header reads as "keep the pencil disabled": there is no edit page
+ * to fall back to (spec `web-app-shell`).
  */
 export function EditAccountDrawerLoader({ accountId, children }: Props) {
   const [accountQ, institutionsQ] = useQueries({

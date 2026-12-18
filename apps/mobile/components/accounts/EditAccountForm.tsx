@@ -14,6 +14,7 @@ import { FormError } from '../ui/FormError'
 import { Label } from '../ui/Label'
 import { Input } from '../ui/Input'
 import { BankSelector } from './BankSelector'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 
 type Props = {
   account: AccountWithBalances
@@ -34,6 +35,13 @@ export function EditAccountForm({ account, institutions }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`); saving leaves without asking.
+  const dirty =
+    name.trim() !== account.name.trim() ||
+    (institutionId ?? null) !== (account.institution_id ?? null)
+  const { allowLeave } = useScreenDiscardGuard(dirty)
 
   const arsCurrency = account.currencies.find((c) => c.currency_code === 'ARS' && c.is_active)
   const usdCurrency = account.currencies.find((c) => c.currency_code === 'USD' && c.is_active)
@@ -57,6 +65,7 @@ export function EditAccountForm({ account, institutions }: Props) {
     })
     setSubmitting(false)
     if (result.ok) {
+      allowLeave()
       router.back()
       return
     }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -10,6 +10,7 @@ import { Card } from '../../../../../components/ui/Card'
 import { RecurrenceInstancesList } from '../../../../../components/recurrences/RecurrenceInstancesList'
 import { ResolveAheadActions } from '../../../../../components/recurrences/ResolveAheadActions'
 import { RecurrenceEditForm } from '../../../../../components/recurrences/RecurrenceEditForm'
+import { useDiscardGuard } from '../../../../../components/layout/use-discard-guard'
 import {
   amountSign,
   amountToneClass,
@@ -59,6 +60,10 @@ export default function RecurrenceDetailScreen() {
   const queryClient = useQueryClient()
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>()
   const [editOpen, setEditOpen] = useState(false)
+  // Closing the edit panel with unsaved changes — its ✕, the scrim or
+  // Android's back — asks first (spec `unsaved-changes`). Saving closes
+  // straight away.
+  const editGuard = useDiscardGuard(useCallback(() => setEditOpen(false), []))
 
   const query = useQuery({
     queryKey: ['recurrences', 'detail', id] as const,
@@ -331,8 +336,13 @@ export default function RecurrenceDetailScreen() {
       </ScrollView>
 
       {rule && (
-        <Drawer open={editOpen} onClose={() => setEditOpen(false)} ariaLabel={t('recurrences.edit_title')}>
-          <RecurrenceEditForm rule={rule} onClose={() => setEditOpen(false)} />
+        <Drawer open={editOpen} onClose={editGuard.requestClose} ariaLabel={t('recurrences.edit_title')}>
+          <RecurrenceEditForm
+            rule={rule}
+            onClose={editGuard.requestClose}
+            onSuccess={() => setEditOpen(false)}
+            onDirtyChange={editGuard.setDirty}
+          />
         </Drawer>
       )}
     </View>

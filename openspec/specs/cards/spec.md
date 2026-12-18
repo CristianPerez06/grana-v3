@@ -370,9 +370,9 @@ El sistema SHALL permitir reactivar una tarjeta con `is_active=false` (set `is_a
 
 ---
 
-### Requirement: El usuario puede editar campos mutables de una tarjeta
+### Requirement: El usuario puede editar campos mutables de una tarjeta desde un panel (web)
 
-El sistema SHALL presentar la edición de una tarjeta en un **drawer lateral derecho** que se desliza sobre el detalle de la tarjeta, con el mismo patrón de presentación que el drawer de movimientos (header fijo con eyebrow + nombre + cerrar, body scrolleable, footer fijo con Cancelar + Guardar cambios). El trigger "Editar" del detalle SHALL abrir el drawer en desktop. La ruta `/cards/[id]/edit` SHALL seguir resolviendo y renderizando el mismo formulario para deep-link y clientes sin JS.
+El sistema SHALL presentar la edición de una tarjeta en un **drawer lateral derecho** que se desliza sobre el detalle de la tarjeta, con el mismo patrón de presentación que el drawer de movimientos (header fijo con eyebrow + nombre + cerrar, body scrolleable, footer fijo con Cancelar + Guardar cambios). El trigger "Editar" del detalle SHALL abrir el drawer en desktop. La web no tiene página de edición de tarjeta (spec `web-app-shell`).
 
 Desde el drawer, el sistema SHALL permitir editar: **nombre**, **institución** (banco), **`credit_limit`**, y las **fechas del ciclo** (cierre/vencimiento del resumen actual y del próximo resumen). La edición de las fechas del ciclo SHALL delegar en la edición de fechas de período (cascada del borde y bloqueos de período pagado ya especificados), persistiendo **primero el período actual** y luego el próximo, y solo las fechas que cambiaron.
 
@@ -385,11 +385,6 @@ El drawer SHALL mostrar una **vista previa en vivo** que refleja nombre, inicial
 - **WHEN** el usuario activa "Editar" en el detalle de una tarjeta activa
 - **THEN** el drawer entra desde la derecha sobre el detalle
 - **AND** el formulario aparece precargado con los datos reales de la tarjeta
-
-#### Scenario: La ruta directa sigue funcionando como fallback
-
-- **WHEN** el usuario navega directamente a `/cards/[id]/edit`
-- **THEN** el formulario se renderiza en página con la misma lógica que el drawer
 
 #### Scenario: Cambiar nombre de tarjeta
 
@@ -418,8 +413,6 @@ El drawer SHALL mostrar una **vista previa en vivo** que refleja nombre, inicial
 - **WHEN** la tarjeta tiene/tuvo movimientos
 - **THEN** el botón Eliminar queda deshabilitado con copy explicativo
 - **AND** Archivar queda disponible como acción recomendada
-
----
 
 ### Requirement: El sistema garantiza que el nombre de tarjeta autogenerado se compone de red y banco
 

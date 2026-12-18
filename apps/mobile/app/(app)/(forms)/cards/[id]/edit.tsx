@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { Alert, Text } from 'react-native'
+import { Text } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { getInstitutions } from '@grana/accounts'
@@ -16,13 +15,12 @@ import { Card } from '../../../../../components/ui/Card'
 /**
  * Pushed edit screen for a credit card. Loads the card detail + institutions +
  * networks, then renders <EditCardForm> (the write logic). Header chrome is
- * visible from first paint; the back gesture confirms discard when the form has
- * unsaved changes.
+ * visible from first paint. Leaving with unsaved changes asks first — the form
+ * guards every way out itself (`useScreenDiscardGuard`).
  */
 export default function EditCardScreen() {
   const t = useT()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const dirtyRef = useRef(false)
 
   // Distinct key from the detail screen's `['cards','detail',id]`, which caches a
   // different shape (`{ cardDetail, periods, installments }`) — sharing the key
@@ -45,22 +43,12 @@ export default function EditCardScreen() {
   const notFound = cardQ.isError || (cardQ.isSuccess && (!card || card.type !== 'credit'))
 
   const { backLink, close } = useFormExit('/(app)/cards')
-  const goBack = () => {
-    if (dirtyRef.current) {
-      Alert.alert(t('cards.edit.discard_confirm'), undefined, [
-        { text: t('common.back'), style: 'cancel' },
-        { text: t('common.close'), style: 'destructive', onPress: close },
-      ])
-      return
-    }
-    close()
-  }
 
   return (
     <FormScreen
       title={t('cards.edit.title')}
       backLink={backLink}
-      onBackPress={goBack}
+      onBackPress={close}
     >
       {notFound ? (
         <Card className="p-8">
@@ -80,9 +68,6 @@ export default function EditCardScreen() {
           institutions={institutionsQ.data}
           networks={networksQ.data}
           todayISO={formatDateISO(getTodayAR())}
-          onDirtyChange={(d) => {
-            dirtyRef.current = d
-          }}
         />
       )}
     </FormScreen>

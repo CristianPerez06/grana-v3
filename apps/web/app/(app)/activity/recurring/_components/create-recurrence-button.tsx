@@ -29,6 +29,11 @@ const activeCodes = (
 // see route-loading-and-errors spec).
 export const CreateRecurrenceButton = () => {
   const [open, setOpen] = useState(false)
+  // Remount the panel on each open, like the other create panels. Mounted once,
+  // it would compute its starting values before the catalogs arrive — an empty
+  // account, the fallback currency — and then compare the loaded ones against
+  // them, asking to discard changes nobody made.
+  const [instance, setInstance] = useState(0)
   const tRec = useTranslations('recurrences')
 
   const queries = useQueries({
@@ -73,13 +78,17 @@ export const CreateRecurrenceButton = () => {
       <Button
         variant="primary"
         className="inline-flex w-auto"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setInstance((n) => n + 1)
+          setOpen(true)
+        }}
         disabled={disabled}
       >
         <Plus className="size-4" aria-hidden />
         {tRec('actions.create')}
       </Button>
       <CreateRecurrenceModal
+        key={instance}
         open={open}
         onClose={() => setOpen(false)}
         accounts={accounts}

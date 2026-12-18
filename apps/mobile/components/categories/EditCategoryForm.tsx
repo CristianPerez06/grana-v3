@@ -11,6 +11,7 @@ import { invalidateAfterCategoryMutation } from '../../lib/categories-invalidate
 import { getHousehold } from '../../lib/shared/queries'
 import { useT } from '../../lib/locale-context'
 import { HouseholdScopeRow } from './HouseholdScopeRow'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 
 type Props = {
   category: Category
@@ -41,6 +42,15 @@ export function EditCategoryForm({ category, onSuccess }: Props) {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`); saving leaves without asking.
+  const dirty =
+    name !== category.name ||
+    icon !== (category.icon ?? '') ||
+    color !== (category.color ?? '') ||
+    household !== isHousehold
+  const { allowLeave } = useScreenDiscardGuard(dirty)
+
   if (isSystem) {
     return (
       <Alert variant="warning">
@@ -62,6 +72,7 @@ export function EditCategoryForm({ category, onSuccess }: Props) {
     setSubmitting(false)
     if (result.ok) {
       invalidateAfterCategoryMutation(queryClient)
+      allowLeave()
       if (onSuccess) onSuccess()
       else router.back()
       return

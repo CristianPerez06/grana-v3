@@ -4,6 +4,7 @@
 
 Define la estrategia de internacionalización de Grana: catálogos JSON compartidos en `@grana/i18n-messages`, motor `next-intl` en web con resolución de locale por cookie `NEXT_LOCALE` (sin segmento `[locale]` en la URL), language switcher visible en el footer en toda ruta, y un set mínimo de mensajes localizados para auth, validación, errores comunes, placeholders del dashboard y footer. Mobile consume los mismos catálogos vía un helper propio adaptado a React Native.
 ## Requirements
+
 ### Requirement: Soporte multi-idioma con next-intl
 
 El sistema SHALL usar `next-intl` para internacionalización. El conjunto de locales soportados SHALL ser `['es', 'en']` con `es` como default. Los locales SHALL declararse una sola vez en `lib/i18n/config.ts` y consumirse desde `lib/i18n/request.ts` (el entry point `getRequestConfig`).
@@ -148,7 +149,7 @@ Excepciones permitidas (no se consideran "strings hardcoded"):
 
 #### Scenario: Cambiar a inglés traduce la página de movimientos
 
-- **WHEN** un usuario autenticado tiene `NEXT_LOCALE=en` y navega a `/activity`, `/activity/new` o `/activity/<id>`
+- **WHEN** un usuario autenticado tiene `NEXT_LOCALE=en` y navega a `/activity` o `/activity/<id>`, o abre el panel de alta de movimiento
 - **THEN** la página renderiza encabezados, labels, filtros y CTAs en inglés
 - **AND** los componentes compartidos consumidos por la ruta (`MovementFilters`, `GlobalMovementList`, `PendingRecurrencesBlock`, `RecurrenceSuggestionBanner`) también renderean en inglés
 
@@ -197,4 +198,3 @@ Errores de aplicación que NO provienen de Postgres pero que llegan al cliente (
 - **WHEN** se inspecciona `apps/web/app/_actions/`
 - **THEN** existe un único helper (módulo compartido `apps/web/app/_actions/_lib/translate-error.ts`) que centraliza el mapeo Postgres → i18n
 - **AND** los archivos de server actions (`accounts.ts`, `credit-cards.ts`, `recurrences.ts`, `transactions.ts`, `categories.ts`) importan ese helper en lugar de redefinir su propia versión inline
-

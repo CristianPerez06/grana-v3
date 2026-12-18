@@ -2,19 +2,13 @@
 
 import { createClient } from '@/lib/backend/server'
 import { getTodayAR } from '@/lib/date'
-import type {
-  CreateAccountInput,
-  UpdateAccountInput,
-  AddCurrencyInput,
-} from '@grana/validation'
+import type { CreateAccountInput, UpdateAccountInput } from '@grana/validation'
 import {
   createAccount as createAccountImpl,
   updateAccount as updateAccountImpl,
   archiveAccount as archiveAccountImpl,
   reactivateAccount as reactivateAccountImpl,
   deleteAccount as deleteAccountImpl,
-  addCurrencyToAccount as addCurrencyToAccountImpl,
-  deactivateCurrencyFromAccount as deactivateCurrencyFromAccountImpl,
   type AccountMutationResult,
 } from '@grana/accounts'
 import { getTranslations } from 'next-intl/server'
@@ -96,26 +90,4 @@ export async function deleteAccount(id: string): Promise<ActionResult<never>> {
   const userId = await getAuthenticatedUserId()
   const supabase = await createClient()
   return finish(await deleteAccountImpl({ supabase, userId, id }))
-}
-
-// ── addCurrencyToAccount ──────────────────────────────────────────────────────
-
-export async function addCurrencyToAccount(
-  accountId: string,
-  input: unknown,
-): Promise<ActionResult<AddCurrencyInput>> {
-  const userId = await getAuthenticatedUserId()
-  const supabase = await createClient()
-  return finish(await addCurrencyToAccountImpl({ supabase, userId, accountId, input, today: getTodayAR() }))
-}
-
-// ── deactivateCurrencyFromAccount ─────────────────────────────────────────────
-
-export async function deactivateCurrencyFromAccount(
-  accountId: string,
-  currencyCode: 'ARS' | 'USD',
-): Promise<ActionResult<never>> {
-  const userId = await getAuthenticatedUserId()
-  const supabase = await createClient()
-  return finish(await deactivateCurrencyFromAccountImpl({ supabase, userId, accountId, currencyCode }))
 }

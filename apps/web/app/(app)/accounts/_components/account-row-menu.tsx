@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
@@ -26,26 +25,19 @@ type Props = {
  * Kebab menu on each row that owns every mutation for an account: Edit (drawer),
  * Archive / Delete (confirm dialog), Reactivate (direct). The item set is
  * derived from (is_active, has_transactions) per the accounts spec.
- *
- * Edit falls back to the /edit page link when `useAccountsEditDrawer()` returns
- * null (route shell mounted without the provider, e.g. degraded JS).
  */
 export function AccountRowMenu({ account }: Props) {
   const t = useTranslations('accounts')
-  const router = useRouter()
   const qc = useQueryClient()
   const editDrawer = useAccountsEditDrawer()
   const [confirmAction, setConfirmAction] = useState<'archive' | 'delete' | null>(null)
   const [reactivating, startReactivate] = useTransition()
   const [inlineError, setInlineError] = useState<string | null>(null)
 
-  const handleEdit = () => {
-    if (editDrawer) {
-      editDrawer.openEdit(account)
-    } else {
-      router.push(`/accounts/${account.id}/edit`)
-    }
-  }
+  // «Editar» only shows on active rows, which the list wraps in the edit
+  // drawer's provider; there is no edit page to fall back to (spec
+  // `web-app-shell`).
+  const handleEdit = () => editDrawer?.openEdit(account)
 
   const handleReactivate = () => {
     startReactivate(async () => {
@@ -78,7 +70,7 @@ export function AccountRowMenu({ account }: Props) {
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             {isActive && (
-              <DropdownMenuItem onSelect={handleEdit}>
+              <DropdownMenuItem onSelect={handleEdit} disabled={editDrawer == null}>
                 <Pencil className="size-4" aria-hidden />
                 {t('actions.edit')}
               </DropdownMenuItem>

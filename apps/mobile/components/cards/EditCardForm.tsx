@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Text, View } from 'react-native'
 import { Card } from '../ui/Card'
 import { useRouter } from 'expo-router'
@@ -7,6 +7,7 @@ import { Lock } from 'lucide-react-native'
 import { parseMoneyInput } from '@grana/validation'
 import type { Institution } from '@grana/accounts'
 import { orderCycleDateWrites, resolveEditCycle } from '@grana/cards'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 import type { CreditCardDetail, CardNetwork } from '../../lib/cards/queries'
 import {
   archiveCard,
@@ -30,8 +31,6 @@ type Props = {
   institutions: Institution[]
   networks: CardNetwork[]
   todayISO: string
-  /** Reports the dirty state up so the screen can guard the back gesture. */
-  onDirtyChange?: (dirty: boolean) => void
 }
 
 type PickerKey = 'currentEnd' | 'currentDue' | 'nextEnd' | 'nextDue' | null
@@ -47,7 +46,6 @@ export function EditCardForm({
   institutions,
   networks,
   todayISO,
-  onDirtyChange,
 }: Props) {
   const t = useT()
   const router = useRouter()
@@ -93,9 +91,9 @@ export function EditCardForm({
     (creditLimit ? parseMoneyInput(creditLimit) : null) !== initialLimit ||
     cycleDirty
 
-  useEffect(() => {
-    onDirtyChange?.(dirty)
-  }, [dirty, onDirtyChange])
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`); saving, archiving or deleting leaves without asking.
+  const { allowLeave } = useScreenDiscardGuard(dirty)
 
   const pickerProps = (key: Exclude<PickerKey, null>) => ({
     open: openPicker === key,
@@ -158,6 +156,7 @@ export function EditCardForm({
         }
       }
 
+      allowLeave()
       router.back()
     } finally {
       setSubmitting(false)
@@ -174,6 +173,7 @@ export function EditCardForm({
           const result = await archiveCard(queryClient, cardId)
           setBusy(false)
           if (result.ok) {
+            allowLeave()
             router.back()
             return
           }
@@ -203,7 +203,10 @@ export function EditCardForm({
           setBusy(false)
           // Close the modal AND the deleted card's detail under it, back to the
           // list: `dismissTo` pops to it instead of stacking a second list.
-          if (result.ok) router.dismissTo('/(app)/cards')
+          if (result.ok) {
+            allowLeave()
+            router.dismissTo('/(app)/cards')
+          }
           else Alert.alert(t(result.errorKey))
         },
       },

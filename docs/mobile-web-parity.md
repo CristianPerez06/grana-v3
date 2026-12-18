@@ -39,8 +39,8 @@ are built differently. Surfaced by a second-pass review; easy to miss in a route
 - **Accounts** — effectively at parity (only minor UX polish gaps, see §5).
 - **Settings home** (cents toggle, language, categories link) — at parity.
 - **Cards list** — at parity (filters, grouping, archived section, month hero all present).
-- Mobile has a dedicated `/accounts/[id]/currency` route and an eye-mask balance toggle that web
-  folds elsewhere — structural differences, not gaps.
+- Mobile has an eye-mask balance toggle that web folds elsewhere — a structural difference, not a
+  gap.
 
 ---
 
@@ -115,19 +115,19 @@ Mobile has **no `/shared` route**. The "Hogar" tab in the bottom bar is a disabl
 ## 2. Cards — ✅ _write flows shipped (`mobile-cards-write`, 2026-07-20)_
 
 Card write flows shipped in `mobile-cards-write` (2026-07-20): edit, archive/reactivate/delete,
-register-first-purchase, the periods list, statement detail, and the pay-statement flow. Only two
-minor detail affordances remain (unchecked below).
+register-first-purchase, the periods list, statement detail, and the pay-statement flow. Only one
+minor detail affordance remains (unchecked below).
 
 ### Card detail (`/cards/[id]`)
 > The card-detail header now carries an **Editar** action, and the pay-hero a **Pagar resumen** CTA.
-> Remaining: the inline edit-limit CTA on the limit panel (the limit is editable via the edit screen)
-> and a persistent inactive-card banner on an archived card that still has history.
+> The limit panel's **Cargar límite** opens the edit screen (`web-forms-only-in-panels`).
+> Remaining: a persistent inactive-card banner on an archived card that still has history.
 - [x] Edit card (name, institution, credit limit, billing-cycle dates) · `write`
 - [x] Archive / delete card (header actions) · `write`
 - [x] Reactivate archived card (banner + button) · `write`
 - [x] Register first purchase CTA (empty state) · `write`
 - [x] "Pagar / Registrar pago" CTA on the pay-hero (currently display-only) · `nav`
-- [ ] Edit-limit CTA on the credit-limit panel (currently read-only) · `write`
+- [x] Edit-limit CTA on the credit-limit panel · `write`
 - [x] "View all periods" link → periods list · `nav`
 - [ ] Inactive-card banner when archived · `read`
 

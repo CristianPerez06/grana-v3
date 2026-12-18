@@ -14,7 +14,7 @@ Acá también vive el tipo `Money` (branded, backed por `decimal.js`) y sus pars
 |---|---|
 | `money.ts` | El tipo branded `Money`, `parseMoneyInput`, `normalizeMoneyAmount`. Base de todo cálculo monetario. |
 | `auth.ts` | `signupSchema`, `loginSchema`, `forgotSchema`, `resetSchema`, `otpCodeSchema` (+ tipos). |
-| `accounts.ts` | `createAccountSchema`, `updateAccountSchema`, `addCurrencySchema`. |
+| `accounts.ts` | `createAccountSchema`, `updateAccountSchema`. |
 | `transactions.ts` | Esquemas de ingreso, gasto, transferencia, ajuste y cambio (`exchange`). |
 | `categories.ts` | Esquemas de categorías y subcategorías propias. |
 | `credit-cards.ts` | Alta experto/novato, consumo, cuotas, pago de resumen, fechas de período. |
