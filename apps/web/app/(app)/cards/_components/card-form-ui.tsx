@@ -8,6 +8,7 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { useDrawerContainer } from '@/components/ui/drawer'
 import { filterInstitutions } from '@grana/accounts'
 import type { Institution } from '@/lib/accounts/types'
+import { useComboboxKeys } from '@/lib/use-combobox-keys'
 
 /**
  * Card-specific drawer form pieces (Alta + Editar). The neutral primitives
@@ -90,6 +91,20 @@ export const BankSelectorField = ({
   const filtered = filterInstitutions(institutions, search)
   const showDropdown = focused && !institutionId
 
+  const pick = (inst: Institution) => {
+    onSelect(inst)
+    setFocused(false)
+  }
+
+  // ↓/↑ walk the banks, Enter picks: the list is usable without a mouse
+  // (#301, finding 6).
+  const combobox = useComboboxKeys({
+    items: filtered,
+    open: showDropdown,
+    onOpen: () => setFocused(true),
+    onPick: pick,
+  })
+
   return (
     // Radix Popover (Anchor + portal'd Content) gives the dropdown flip, an adaptive
     // max-height and escape from the drawer's `overflow-hidden` — the absolute list
@@ -110,6 +125,7 @@ export const BankSelectorField = ({
               onBlur={() => setTimeout(() => setFocused(false), 150)}
               placeholder={placeholder}
               aria-label={label}
+              {...combobox.inputProps}
               className="w-full border-none bg-transparent p-0 text-[15px] font-semibold tracking-[-0.01em] text-text outline-none placeholder:font-medium placeholder:text-text-soft"
             />
           </div>
@@ -124,17 +140,16 @@ export const BankSelectorField = ({
           onInteractOutside={(e) => e.preventDefault()}
           style={{ width: 'var(--radix-popover-trigger-width)' }}
           className="z-50 max-h-[min(11rem,var(--radix-popover-content-available-height))] overflow-y-auto rounded-md border border-border bg-card shadow-md"
+          {...combobox.listProps}
         >
-          {filtered.map((inst) => (
+          {filtered.map((inst, index) => (
             <button
               key={inst.id}
               type="button"
+              {...combobox.optionProps(index)}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                onSelect(inst)
-                setFocused(false)
-              }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-state-hover"
+              onClick={() => pick(inst)}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors aria-selected:bg-state-hover"
             >
               <span
                 className="inline-flex size-6 shrink-0 items-center justify-center rounded text-[10px] font-semibold text-white"

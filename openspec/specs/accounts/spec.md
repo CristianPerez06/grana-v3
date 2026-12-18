@@ -152,6 +152,21 @@ El motivo es de producto, no de prolijidad: una institución del catálogo que n
 
 ---
 
+### Requirement: El buscador de instituciones se usa con el teclado (web)
+
+En la web, el buscador de instituciones de los paneles de cuenta y de tarjeta SHALL poder usarse sin mouse, siguiendo el patrón de combobox: con el foco en el campo, la flecha abajo abre la lista y recorre las opciones, la flecha arriba vuelve, y Enter elige la opción marcada. El foco SHALL quedarse en el campo mientras se recorre la lista, y Enter con la lista abierta NO SHALL enviar el formulario. Escape cierra la lista sin cerrar el panel. En el panel de cuenta, «+ Agregar institución» es la última opción de la lista. La app nativa no tiene teclado físico en este flujo y no cambia.
+
+#### Scenario: Elegir un banco con el teclado
+
+- **WHEN** el usuario escribe en el buscador de bancos, baja con la flecha hasta «Galicia» y aprieta Enter
+- **THEN** «Galicia» queda elegido
+- **AND** el foco nunca salió del campo
+
+#### Scenario: Enter con la lista abierta no guarda el panel
+
+- **WHEN** la lista de instituciones está abierta y el usuario aprieta Enter
+- **THEN** el formulario del panel no se envía
+
 ### Requirement: Una cuenta puede tener saldos en múltiples monedas
 
 El sistema SHALL modelar el saldo de cada cuenta como una colección de filas `account_currencies` (una por moneda). Cada fila representa un sub-saldo independiente para una moneda. Las únicas monedas soportadas son `ARS` y `USD` (enforced por `chk_account_currencies_supported`). El par `(account_id, currency_code)` es único.
