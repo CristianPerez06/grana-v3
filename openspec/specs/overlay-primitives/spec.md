@@ -137,6 +137,8 @@ El Dialog SHALL componerse de sub-componentes coordinados:
 
 El Dialog NO SHALL imponer variantes "alert" / "info" / "destructive" — la semántica destructive se expresa vía `<Button variant="destructive">` en el footer, lo cual mantiene el primitivo agnóstico de uso. El Dialog SHALL soportar un estado en el que su CTA primario quede en `loading` (disabled + indicador visual) sin cerrar el panel — el caller controla cuándo cerrar el Dialog en función del resultado del action.
 
+Toda ventana de confirmación de la web (borrar un movimiento o una regla recurrente, archivar o eliminar una tarjeta, deshacer el pago de un resumen, …) SHALL componer este primitivo. Ninguna pantalla SHALL armar su ventana directamente con la librería de diálogos (`@radix-ui/react-dialog`, `@radix-ui/react-alert-dialog`): solo los primitivos de `components/ui/` la usan, para que todas las confirmaciones tengan el mismo oscurecido, la misma forma y la misma fila de botones. Mientras la acción corre, el caller NO SHALL cerrar el Dialog por `Esc` ni por un click afuera.
+
 #### Scenario: Abrir y cerrar el Dialog
 
 - **WHEN** el host setea `open=true`
@@ -166,6 +168,12 @@ El Dialog NO SHALL imponer variantes "alert" / "info" / "destructive" — la sem
 - **AND** el Dialog NO se cierra automáticamente
 - **WHEN** el caller pasa `open=false` después de un resultado exitoso
 - **THEN** el Dialog se cierra
+
+#### Scenario: Las confirmaciones se ven todas iguales
+
+- **WHEN** la persona confirma el borrado de un movimiento, el archivado de una tarjeta o la reversión del pago de un resumen
+- **THEN** la ventana es el `Dialog` de siempre: centrada en pantallas anchas, como hoja inferior en el teléfono, con el título arriba y los botones en la fila del pie
+- **AND** una prueba falla si una pantalla vuelve a importar la librería de diálogos
 
 #### Scenario: Error tipado renderizado en el cuerpo
 

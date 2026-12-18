@@ -2,13 +2,13 @@
 
 import { useState, useTransition } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { Undo2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { describeRevertedCharges } from '@grana/cards'
 import { revertCardPeriodPayment } from '@/app/_actions/credit-cards'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogBody, DialogFooter, DialogHeader } from '@/components/ui/dialog'
 
 type Props = {
   periodId: string
@@ -87,73 +87,61 @@ export const RevertPaymentAction = ({
         {t('actions.revert_payment')}
       </button>
 
-      <AlertDialog.Root open={open} onOpenChange={setOpen}>
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-40 bg-navy/40" />
-          <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[90vw] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-border bg-card p-6 shadow-xl">
-            <AlertDialog.Title className="text-[16px] font-bold text-text">
-              {t('revert.title')}
-            </AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 text-[13.5px] leading-relaxed text-text-muted">
-              {t('revert.intro')}
-            </AlertDialog.Description>
+      <Dialog
+        open={open}
+        onClose={() => {
+          if (!isPending) setOpen(false)
+        }}
+        ariaLabel={t('revert.title')}
+      >
+        <DialogHeader>{t('revert.title')}</DialogHeader>
+        <DialogBody>
+        <p>{t('revert.intro')}</p>
 
-            <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-[13.5px] leading-relaxed text-text-muted">
-              {/* Una línea por débito, cada una en SU moneda: nunca se suman. */}
-              {debits.map((d) => {
-                const amount =
-                  d.currencyCode === 'USD'
-                    ? formatUSD(d.amount, showCents)
-                    : formatARS(d.amount, showCents)
-                return (
-                  <li key={`${d.currencyCode}-${d.accountName ?? ''}-${d.amount}`}>
-                    {d.accountName
-                      ? t('revert.effect_amount_to_account', { amount, account: d.accountName })
-                      : t('revert.effect_amount', { amount })}
-                  </li>
-                )
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          {/* Una línea por débito, cada una en SU moneda: nunca se suman. */}
+          {debits.map((d) => {
+            const amount =
+              d.currencyCode === 'USD'
+                ? formatUSD(d.amount, showCents)
+                : formatARS(d.amount, showCents)
+            return (
+              <li key={`${d.currencyCode}-${d.accountName ?? ''}-${d.amount}`}>
+                {d.accountName
+                  ? t('revert.effect_amount_to_account', { amount, account: d.accountName })
+                  : t('revert.effect_amount', { amount })}
+              </li>
+            )
+          })}
+          <li>{t('revert.effect_movements', { count: movementCount })}</li>
+          {chargesEffect?.messageKey === 'revert.effect_stamp_tax' && (
+            <li>{t('revert.effect_stamp_tax')}</li>
+          )}
+          {chargesEffect?.messageKey === 'revert.effect_charge_single' && (
+            <li>
+              {t('revert.effect_charge_single', {
+                tax: t(chargesEffect.taxLabelKey as 'payment.tax_stamp_usd'),
               })}
-              <li>{t('revert.effect_movements', { count: movementCount })}</li>
-              {chargesEffect?.messageKey === 'revert.effect_stamp_tax' && (
-                <li>{t('revert.effect_stamp_tax')}</li>
-              )}
-              {chargesEffect?.messageKey === 'revert.effect_charge_single' && (
-                <li>
-                  {t('revert.effect_charge_single', {
-                    tax: t(chargesEffect.taxLabelKey as 'payment.tax_stamp_usd'),
-                  })}
-                </li>
-              )}
-              {chargesEffect?.messageKey === 'revert.effect_charges' && (
-                <li>{t('revert.effect_charges', { count: chargesEffect.count })}</li>
-              )}
-            </ul>
+            </li>
+          )}
+          {chargesEffect?.messageKey === 'revert.effect_charges' && (
+            <li>{t('revert.effect_charges', { count: chargesEffect.count })}</li>
+          )}
+        </ul>
 
-            <p className="mt-3 text-[12.5px] leading-relaxed text-text-muted">
-              {t('revert.dates_kept')}
-            </p>
+        <p className="text-[12.5px]">{t('revert.dates_kept')}</p>
 
-            {error && <p className="mt-3 text-[13px] text-expense">{error}</p>}
-
-            <div className="mt-5 flex justify-end gap-2">
-              <AlertDialog.Cancel asChild>
-                <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
-                  {tCommon('cancel')}
-                </Button>
-              </AlertDialog.Cancel>
-              <Button
-                type="button"
-                variant="destructive"
-                onPress={handleRevert}
-                disabled={isPending}
-                className="w-auto"
-              >
-                {t('revert.confirm')}
-              </Button>
-            </div>
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+        {error && <p className="text-sm font-medium text-negative">{error}</p>}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onPress={() => setOpen(false)} disabled={isPending}>
+            {tCommon('cancel')}
+          </Button>
+          <Button variant="destructive" onPress={handleRevert} loading={isPending}>
+            {t('revert.confirm')}
+          </Button>
+        </DialogFooter>
+      </Dialog>
     </>
   )
 }

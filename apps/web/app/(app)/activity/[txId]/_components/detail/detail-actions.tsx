@@ -4,7 +4,6 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react'
-import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useTranslations } from 'next-intl'
 import {
   deleteTransaction,
@@ -17,6 +16,7 @@ import {
   invalidateAfterRecurrenceInstanceMutation,
 } from '@/lib/transactions/invalidation'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogBody, DialogFooter, DialogHeader } from '@/components/ui/dialog'
 
 // Acciones del detalle en la topbar: "Eliminar" (icon button) + "Editar" (icon
 // button navy), iguales en todos los viewports. En mobile la topbar es sticky,
@@ -75,6 +75,15 @@ export const DetailActions = ({
     : isParent
       ? t('delete_warning_parent')
       : t('delete_warning_default')
+
+  // Every way out of the confirmation (Cancelar, Esc, a click outside) forgets
+  // what the last attempt said, so it reopens clean. Not while it is working.
+  const closeDelete = () => {
+    if (isPending) return
+    setDeleteOpen(false)
+    setSeeded(null)
+    setError(null)
+  }
 
   const finishDeleted = () => {
     // A movement that resolved an occurrence reopens it (0075), so the review
@@ -151,108 +160,85 @@ export const DetailActions = ({
         )}
       </div>
 
-      <AlertDialog.Root
+      <Dialog
         open={deleteOpen}
-        onOpenChange={(open) => {
-          setDeleteOpen(open)
-          if (!open) {
-            setSeeded(null)
-            setError(null)
-          }
-        }}
+        onClose={closeDelete}
+        ariaLabel={seeded ? tSeed('title') : t('delete')}
       >
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-40 bg-navy/40" />
-          <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[90vw] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-border bg-card p-6 shadow-xl">
-            <AlertDialog.Title className="text-[16px] font-bold text-text">
-              {seeded ? tSeed('title') : t('delete')}
-            </AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 text-[13.5px] leading-relaxed text-text-muted">
-              {seeded
-                ? seeded.description
-                  ? tSeed('body', { rule: seeded.description })
-                  : tSeed('body_untitled')
-                : deleteWarning}
-            </AlertDialog.Description>
+        <DialogHeader>{seeded ? tSeed('title') : t('delete')}</DialogHeader>
+        <DialogBody>
+          <p>
+            {seeded
+              ? seeded.description
+                ? tSeed('body', { rule: seeded.description })
+                : tSeed('body_untitled')
+              : deleteWarning}
+          </p>
 
-            {!seeded && !isCardPayment && occurrenceNotice && (
-              <p className="mt-2 text-[13px] font-semibold leading-relaxed text-text">
-                {occurrenceNotice}
-              </p>
-            )}
+          {!seeded && !isCardPayment && occurrenceNotice && (
+            <p className="text-[13px] font-semibold leading-relaxed text-text">{occurrenceNotice}</p>
+          )}
 
-            {seeded?.next_occurrence && (
-              <p className="mt-2 text-[12.5px] font-semibold text-text-soft">
-                {tSeed('next_occurrence', { date: formatNext(seeded.next_occurrence) })}
-              </p>
-            )}
+          {seeded?.next_occurrence && (
+            <p className="text-[12.5px] font-semibold text-text-soft">
+              {tSeed('next_occurrence', { date: formatNext(seeded.next_occurrence) })}
+            </p>
+          )}
 
-            {error && <p className="mt-3 text-[13px] text-expense">{error}</p>}
+          {error && <p className="text-sm font-medium text-negative">{error}</p>}
 
-            {seeded ? (
-              // Las dos salidas son igual de válidas, así que van apiladas y con
-              // su explicación, no como un par de botones sin contexto.
-              <div className="mt-5 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleResolveSeeded('unlink')}
-                  disabled={isPending}
-                  className="flex flex-col items-start gap-0.5 rounded-[12px] border border-border bg-card px-4 py-3 text-left transition-colors enabled:hover:border-navy/40 disabled:opacity-50"
-                >
-                  <span className="text-[13.5px] font-semibold text-text">{tSeed('unlink')}</span>
-                  <span className="text-[12px] leading-snug text-text-muted">
-                    {tSeed('unlink_hint')}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleResolveSeeded('delete_rule')}
-                  disabled={isPending}
-                  className="flex flex-col items-start gap-0.5 rounded-[12px] border border-[#EBC9C0] bg-error-soft px-4 py-3 text-left transition-opacity enabled:hover:opacity-90 disabled:opacity-50"
-                >
-                  <span className="text-[13.5px] font-semibold text-terracotta-deep">
-                    {tSeed('delete_rule')}
-                  </span>
-                  <span className="text-[12px] leading-snug text-text-muted">
-                    {tSeed('delete_rule_hint')}
-                  </span>
-                </button>
-                <AlertDialog.Cancel asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="mt-1 w-auto self-end"
-                    disabled={isPending}
-                  >
-                    {tSeed('cancel')}
-                  </Button>
-                </AlertDialog.Cancel>
-              </div>
-            ) : (
-              <div className="mt-5 flex justify-end gap-2">
-                <AlertDialog.Cancel asChild>
-                  <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
-                    {isCardPayment ? t('got_it') : t('cancel')}
-                  </Button>
-                </AlertDialog.Cancel>
-                {/* Sin confirmación destructiva para un pago de resumen: el diálogo
-                    informa dónde se deshace, no ofrece borrarlo. */}
-                {!isCardPayment && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onPress={handleDelete}
-                    disabled={isPending}
-                    className="w-auto"
-                  >
-                    {t('delete_confirm')}
-                  </Button>
-                )}
-              </div>
-            )}
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+          {seeded && (
+            // Las dos salidas son igual de válidas, así que van apiladas y con
+            // su explicación, no como un par de botones sin contexto.
+            <div className="mt-1 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => handleResolveSeeded('unlink')}
+                disabled={isPending}
+                className="flex flex-col items-start gap-0.5 rounded-[12px] border border-border bg-card px-4 py-3 text-left transition-colors enabled:hover:border-navy/40 disabled:opacity-50"
+              >
+                <span className="text-[13.5px] font-semibold text-text">{tSeed('unlink')}</span>
+                <span className="text-[12px] leading-snug text-text-muted">
+                  {tSeed('unlink_hint')}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleResolveSeeded('delete_rule')}
+                disabled={isPending}
+                className="flex flex-col items-start gap-0.5 rounded-[12px] border border-[#EBC9C0] bg-error-soft px-4 py-3 text-left transition-opacity enabled:hover:opacity-90 disabled:opacity-50"
+              >
+                <span className="text-[13.5px] font-semibold text-terracotta-deep">
+                  {tSeed('delete_rule')}
+                </span>
+                <span className="text-[12px] leading-snug text-text-muted">
+                  {tSeed('delete_rule_hint')}
+                </span>
+              </button>
+            </div>
+          )}
+        </DialogBody>
+        <DialogFooter>
+          {seeded ? (
+            <Button variant="ghost" onPress={closeDelete} disabled={isPending}>
+              {tSeed('cancel')}
+            </Button>
+          ) : (
+            <>
+              <Button variant="secondary" onPress={closeDelete} disabled={isPending}>
+                {isCardPayment ? t('got_it') : t('cancel')}
+              </Button>
+              {/* Sin confirmación destructiva para un pago de resumen: el diálogo
+                  informa dónde se deshace, no ofrece borrarlo. */}
+              {!isCardPayment && (
+                <Button variant="destructive" onPress={handleDelete} loading={isPending}>
+                  {t('delete_confirm')}
+                </Button>
+              )}
+            </>
+          )}
+        </DialogFooter>
+      </Dialog>
     </>
   )
 }
