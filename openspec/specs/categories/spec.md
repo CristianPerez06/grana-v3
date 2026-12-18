@@ -3,7 +3,9 @@
 ## Purpose
 
 Define el catálogo de categorías (y subcategorías) del sistema y las categorías propias del usuario que clasifican transacciones de ingreso, gasto o ambos. Cubre el seed de 18 categorías + 71 subcategorías sistema (enfocado en Argentina) visibles a todos los usuarios, enriquecido de forma aditiva mediante migraciones incrementales; las reglas de `canonical_name` único e inmutable, las operaciones del usuario sobre sus propias categorías (crear, editar, archivar, eliminar) con las salvaguardas correspondientes, y la traducción i18n de los nombres del sistema. Desde 0063 admite además categorías **del hogar**: creadas por un miembro, legibles y editables por todos los del hogar, obligatorias para clasificar movimientos compartidos, y copiadas como propias para quien sale del hogar. Sirve de base para `transactions`, `cards`, `recurring-movements` y `shared`.
+
 ## Requirements
+
 ### Requirement: Catálogo de categorías del sistema
 
 El sistema SHALL proveer 18 categorías padre pre-cargadas: 13 de tipo `expense` y 5 de tipo `income`. Cada categoría del sistema tiene subcategorías pre-cargadas (71 en total), con la excepción de `Reintegros/Cashback`, que se provee sin subcategorías. Las categorías del sistema tienen `user_id = NULL` y son visibles para todos los usuarios autenticados.
@@ -69,7 +71,7 @@ Una categoría propia tiene: nombre (1–60 caracteres), tipo, ícono opcional, 
 #### Scenario: Creación exitosa de categoría propia
 
 - **WHEN** un usuario envía nombre "Mascotas", tipo "expense", sin ícono ni color
-- **THEN** el sistema crea la categoría con `user_id = auth.uid()`, `canonical_name = "mascotas"`, `is_active = true`
+- **THEN** el sistema crea la categoría con `user_id = public.current_user_id()`, `canonical_name = "mascotas"`, `is_active = true`
 - **AND** la categoría aparece en el catálogo del usuario junto a las del sistema
 
 #### Scenario: Nombre de categoría vacío o inválido
@@ -186,14 +188,14 @@ Una categoría sin ninguna referencia directa ni a través de sus subcategorías
 
 ### Requirement: El usuario puede crear subcategorías
 
-Un usuario SHALL poder crear subcategorías bajo cualquier categoría activa (del sistema o propia). Las subcategorías propias tienen `user_id = auth.uid()`. Las subcategorías del sistema tienen `user_id = NULL`.
+Un usuario SHALL poder crear subcategorías bajo cualquier categoría activa (del sistema o propia). Las subcategorías propias tienen `user_id = public.current_user_id()`. Las subcategorías del sistema tienen `user_id = NULL`.
 
 Una subcategoría siempre pertenece a exactamente una categoría padre. No hay subcategorías anidadas.
 
 #### Scenario: Creación de subcategoría bajo categoría del sistema
 
 - **WHEN** un usuario crea la subcategoría "Verdulería" bajo la categoría del sistema "Comida"
-- **THEN** el sistema crea la subcategoría con `user_id = auth.uid()`, `category_id = <comida_id>`
+- **THEN** el sistema crea la subcategoría con `user_id = public.current_user_id()`, `category_id = <comida_id>`
 - **AND** la subcategoría aparece disponible al seleccionar "Comida"
 
 #### Scenario: canonical_name de subcategoría único dentro de su categoría
@@ -368,7 +370,7 @@ Misma divergencia deliberada respecto de web que en el alta: web conserva el dra
 
 ### Requirement: Alta de subcategoría propia en mobile (mobile)
 
-`apps/mobile` SHALL permitir crear una subcategoría propia bajo una categoría existente (sistema o propia) desde la **pantalla pusheada** `/(app)/settings/categories/[id]/subcategories/new`, navegada desde la acción "Agregar" del header del listado de subcategorías. El insert SHALL setear `user_id = auth.uid()` y `category_id = [id]`. La validación SHALL usar `createSubcategorySchema` de `@grana/validation`.
+`apps/mobile` SHALL permitir crear una subcategoría propia bajo una categoría existente (sistema o propia) desde la **pantalla pusheada** `/(app)/settings/categories/[id]/subcategories/new`, navegada desde la acción "Agregar" del header del listado de subcategorías. El insert SHALL setear `user_id = public.current_user_id()` y `category_id = [id]`. La validación SHALL usar `createSubcategorySchema` de `@grana/validation`.
 
 La pantalla SHALL usar `FormScreen`, con el mismo chrome que el resto de los formularios mobile. El back físico de Android y el gesto de back de iOS SHALL popear la pantalla sin guardar. No existe edición de subcategoría y este change NO la agrega.
 
@@ -377,7 +379,7 @@ Misma divergencia deliberada respecto de web que en el alta de categoría.
 #### Scenario: Subcategoría bajo categoría sistema desde mobile
 
 - **WHEN** un usuario navega a la pantalla de crear subcategoría desde la lista de subcategorías de la categoría sistema "Comida" y crea "Verdulería"
-- **THEN** el insert tiene `user_id = auth.uid()`, `category_id = <comida_id>`
+- **THEN** el insert tiene `user_id = public.current_user_id()`, `category_id = <comida_id>`
 - **AND** la pantalla se popea y la subcategoría aparece en la lista de subcategorías de "Comida"
 
 #### Scenario: Colisión de subcategoría desde mobile
@@ -424,7 +426,7 @@ La creación de subcategoría SHALL permitirse bajo categorías propias y catego
 #### Scenario: Ownership de creación de subcategoría preservado
 
 - **WHEN** un usuario abre el drawer de crear subcategoría bajo una categoría propia o del sistema
-- **THEN** la creación se permite con `user_id = auth.uid()` y `category_id` de la categoría
+- **THEN** la creación se permite con `user_id = public.current_user_id()` y `category_id` de la categoría
 - **AND** bajo una categoría de otro usuario la acción de agregar no está disponible
 
 #### Scenario: La page dedicada de subcategoría sigue como fallback
@@ -445,7 +447,7 @@ La pantalla SHALL usar el shell de formulario del app shell (`FormScreen`, ver c
 #### Scenario: Creación exitosa desde mobile
 
 - **WHEN** un usuario navega a la pantalla de crear categoría desde la lista y la envía con nombre "Mascotas", tipo "expense"
-- **THEN** el cliente de datos mobile inserta la categoría con `user_id = auth.uid()`, `canonical_name = "mascotas"`, `is_active = true`
+- **THEN** el cliente de datos mobile inserta la categoría con `user_id = public.current_user_id()`, `canonical_name = "mascotas"`, `is_active = true`
 - **AND** la pantalla se popea y la nueva categoría aparece en la lista
 
 #### Scenario: Colisión de nombre desde mobile
@@ -474,7 +476,7 @@ La pantalla SHALL usar el shell de formulario del app shell (`FormScreen`, ver c
 
 ### Requirement: Una categoría puede pertenecer al hogar
 
-Además de las categorías del sistema (`user_id IS NULL`) y las propias (`user_id = auth.uid()`), el sistema SHALL admitir categorías **del hogar**: una categoría con `household_id` apuntando a un hogar activo del que su creador es miembro. Una categoría del hogar conserva `user_id` (quién la creó) y SHALL ser **visible, seleccionable y editable por todos los miembros** de ese hogar, tanto para movimientos compartidos como para movimientos propios de cada miembro.
+Además de las categorías del sistema (`user_id IS NULL`) y las propias (`user_id = public.current_user_id()`), el sistema SHALL admitir categorías **del hogar**: una categoría con `household_id` apuntando a un hogar activo del que su creador es miembro. Una categoría del hogar conserva `user_id` (quién la creó) y SHALL ser **visible, seleccionable y editable por todos los miembros** de ese hogar, tanto para movimientos compartidos como para movimientos propios de cada miembro.
 
 Las tres formas de propiedad son excluyentes y SHALL estar garantizadas en la base: del sistema (`user_id IS NULL`, `household_id IS NULL`), propia (`user_id` presente, `household_id IS NULL`) o del hogar (`user_id` presente, `household_id` presente). Una categoría del hogar NO SHALL tener `user_id IS NULL`, porque "del sistema" se reconoce por esa columna y sus nombres se traducen por `canonical_name`.
 
@@ -541,4 +543,3 @@ La app nativa SHALL ofrecer las mismas capacidades sobre categorías del hogar q
 
 - **WHEN** un miembro abre el selector de categoría de un movimiento en la app nativa
 - **THEN** las categorías del hogar aparecen con la marca "Hogar", igual que en la web
-

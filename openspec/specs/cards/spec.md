@@ -439,7 +439,7 @@ Cuando el usuario crea una tarjeta sin especificar `name` (campo opcional), el s
 
 ### Requirement: Solo el dueño puede leer y modificar sus card_periods y period_payments
 
-El sistema SHALL aplicar Row Level Security sobre `card_periods` y `period_payments`. Para ambas tablas, la RLS SHALL exigir que `EXISTS (SELECT 1 FROM accounts WHERE id = card_periods.account_id AND user_id = auth.uid())`. La pertenencia se hereda vía join con la cuenta padre.
+El sistema SHALL aplicar Row Level Security sobre `card_periods` y `period_payments`. Para ambas tablas, la RLS SHALL exigir que `EXISTS (SELECT 1 FROM accounts WHERE id = card_periods.account_id AND user_id = public.current_user_id())`. La pertenencia se hereda vía join con la cuenta padre.
 
 #### Scenario: RLS bloquea acceso a card_periods de otro usuario
 

@@ -22,7 +22,7 @@ El sistema SHALL mantener una tabla `public.profiles` con una fila por cada cuen
 
 ### Requirement: Row Level Security sobre profiles
 
-El sistema SHALL habilitar RLS en `public.profiles`. Las policies sobre la tabla SHALL restringir el acceso a las filas donde `auth.uid() = id`: una de select y una de update. El sistema SHALL NOT definir policy de insert (las escrituras pasan por el trigger) ni policy de delete (los deletes cascadean desde `auth.users`).
+El sistema SHALL habilitar RLS en `public.profiles`. Las policies sobre la tabla SHALL restringir el acceso a las filas donde `public.current_user_id() = id`: una de select y una de update. El sistema SHALL NOT definir policy de insert (las escrituras pasan por el trigger) ni policy de delete (los deletes cascadean desde `auth.users`).
 
 El sistema SHALL NOT definir sobre la tabla ninguna policy adicional que ensanche el select a filas de otros usuarios. La lectura del profile de un conviviente — necesaria para que la UI del módulo Compartido pueda decir "Juan te debe …" — SHALL resolverse mediante un RPC con allowlist de columnas (ver el requirement siguiente), no mediante una policy sobre `profiles`. El motivo es que RLS no tiene granularidad de columna: una policy que habilite leer la fila del conviviente habilita leerla **entera**, incluidas las columnas que `profiles` tenga en el futuro.
 
@@ -82,7 +82,7 @@ El sistema SHALL incluir los campos (`financial_timezone`, `onboarding_completed
 
 ### Requirement: La lectura de profiles de convivientes expone solo las columnas del allowlist
 
-El sistema SHALL exponer un RPC `SECURITY DEFINER` que devuelva los profiles de los miembros del hogar del invocante — incluido el propio invocante — restringido a las columnas `(id, full_name)`. El RPC SHALL resolver la pertenencia al hogar con `auth.uid()` internamente — no SHALL aceptar el id del otro usuario como parámetro de confianza — y SHALL tener `REVOKE EXECUTE ... FROM public` + `GRANT EXECUTE ... TO authenticated`.
+El sistema SHALL exponer un RPC `SECURITY DEFINER` que devuelva los profiles de los miembros del hogar del invocante — incluido el propio invocante — restringido a las columnas `(id, full_name)`. El RPC SHALL resolver la pertenencia al hogar con `public.current_user_id()` internamente — no SHALL aceptar el id del otro usuario como parámetro de confianza — y SHALL tener `REVOKE EXECUTE ... FROM public` + `GRANT EXECUTE ... TO authenticated`.
 
 Que incluya al propio invocante es deliberado: el consumidor principal (`getHousehold`) necesita los nombres de **todos** los miembros, y devolver solo a los otros lo obligaría a unir dos fuentes para reconstruir la lista.
 
