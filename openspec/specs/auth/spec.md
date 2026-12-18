@@ -344,6 +344,13 @@ El sistema SHALL hacer que el guardián de rutas de `apps/web`, además de prote
 - Si la request va dirigida a `/onboarding/*` y el usuario está autenticado, el guardián SHALL dejar pasar la request independientemente del valor de `onboarding_completed_at` (un usuario que ya completó el onboarding puede revisitar `/done` o `/welcome` sin ser redirigido).
 - Si la request va dirigida a `/onboarding/*` y el usuario NO está autenticado, el guardián SHALL emitir un redirect a `/login` (las rutas de onboarding requieren sesión).
 - Si la request va dirigida al grupo `(auth)/` (`/login`, `/signup`, etc.), a las rutas del propio sitio que atienden el sign-in (`/api/auth/*`), o a rutas públicas, el guardián NO SHALL aplicar el redirect de onboarding, independientemente del estado del usuario.
+- Si la lectura del perfil falla (la base sigue rechazando el pedido después de los reintentos, la red, el pase que no llega) o no devuelve fila, el guardián NO SHALL redirigir al wizard: deja pasar la request, y las lecturas de la pantalla deciden qué se muestra. Solo un perfil leído que dice `onboarding_completed_at IS NULL` manda al wizard.
+
+#### Scenario: Una lectura fallida del perfil no manda al wizard (web)
+
+- **WHEN** un usuario autenticado que completó el onboarding navega a `/dashboard`
+- **AND** la lectura de `profiles` falla o vuelve sin fila
+- **THEN** el guardián deja pasar la request sin redirigir a `/onboarding/welcome`
 
 #### Scenario: Usuario autenticado sin onboarding accede al dashboard (web)
 
@@ -380,6 +387,14 @@ El sistema SHALL implementar en mobile (`apps/mobile/`) un mecanismo equivalente
 - **Al iniciar sesión** (`app/_layout.tsx`): cuando la app se entera de que alguien inició sesión, SHALL consultar `onboarding_completed_at` antes de elegir destino para minimizar el flash de pantalla equivocada — si NULL, redirige directamente a `(onboarding)/welcome`; si NOT NULL, a `(app)/dashboard`.
 
 Recuperar el password no crea ninguna sesión, así que ninguno de los tres puntos distingue una "sesión de recovery": no existe.
+
+Los tres puntos SHALL decidir con la misma regla (`apps/mobile/lib/landing.ts`), y esa regla SHALL mandar al wizard solo cuando el perfil se leyó y dice `onboarding_completed_at IS NULL`. Si la lectura falla (la base sigue rechazando el pedido después de los reintentos, la red, la sesión que todavía no está lista al arrancar) o vuelve sin fila, el destino SHALL ser `(app)/dashboard`, igual que en web: una lectura fallida no dice nada del onboarding, y tratarla como "sin terminar" mandaba al wizard a personas que ya lo habían completado (#297).
+
+#### Scenario: Una lectura fallida del perfil no manda al wizard (mobile)
+
+- **WHEN** un usuario que completó el onboarding abre la app con una sesión guardada
+- **AND** la lectura de `profiles.onboarding_completed_at` falla o vuelve sin fila
+- **THEN** la app lo lleva a `(app)/dashboard`, no a `(onboarding)/welcome`
 
 #### Scenario: Arranque en frío con sesión y onboarding incompleto (mobile)
 
