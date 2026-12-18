@@ -14,6 +14,7 @@ import { FieldIcon, FieldLabel } from '@/components/ui/form-primitives'
 import { useDrawerContainer } from '@/components/ui/drawer'
 import { createCustomInstitution } from '@/app/_actions/institutions'
 import type { Institution } from '@/lib/accounts/types'
+import { Button } from '@/components/ui/button'
 
 /**
  * Institution selector for the account drawers. Visual model of the "Alta de
@@ -136,7 +137,7 @@ export const BankSelector = ({
                 onSelect(inst)
                 setFocused(false)
               }}
-              className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-page ${
+              className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:veil-hover ${
                 inst.id === institutionId ? 'bg-page font-semibold' : ''
               }`}
             >
@@ -159,7 +160,7 @@ export const BankSelector = ({
             className={`flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-sm transition-colors ${
               noMatches
                 ? 'bg-emerald-soft font-medium text-emerald-deep hover:bg-emerald-bg'
-                : 'text-text-muted hover:bg-page hover:text-text'
+                : 'text-text-muted hover:bg-state-hover hover:text-text'
             }`}
           >
             {noMatches
@@ -262,21 +263,12 @@ const CustomInstitutionInlineForm = ({
       {formError && <p className="text-xs text-destructive">{formError}</p>}
 
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 rounded-[10px] border border-border bg-card px-3 py-1.5 text-xs font-bold text-text transition-colors hover:bg-border-soft"
-        >
+        <Button type="button" variant="secondary" size="xs" onPress={onCancel} className="flex-1">
           {t('cancel')}
-        </button>
-        <button
-          type="button"
-          onClick={submit}
-          disabled={submitting}
-          className="flex-1 rounded-[10px] bg-navy px-3 py-1.5 text-xs font-bold text-white transition-colors hover:brightness-110 disabled:opacity-50"
-        >
+        </Button>
+        <Button type="button" size="xs" onPress={submit} disabled={submitting} className="flex-1">
           {t('create')}
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -283,7 +283,7 @@ export const DebtSection = async () => {
             triggerClassName="flex-1 justify-center px-4"
           />
         )}
-        <Button asChild className="flex-1 justify-center px-4 !bg-[#C2705C] text-white hover:opacity-90">
+        <Button asChild className="flex-1 justify-center px-4 !bg-[#C2705C] text-white hover:opacity-90 not-disabled:hover:shadow-button-primary">
           <Link href="/shared/current-account">🧾 {t('dashboard.current_account_action')}</Link>
         </Button>
       </div>

@@ -32,7 +32,7 @@ export function CategoryDrillPicker({
     onPick(catId, subId)
   }
 
-  const rowCls = 'flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page'
+  const rowCls = 'flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-state-hover'
   const check = <Check className="size-4 shrink-0 text-emerald" aria-hidden />
 
   if (drill) {
@@ -41,7 +41,7 @@ export function CategoryDrillPicker({
         <button
           type="button"
           onClick={() => setDrillId(null)}
-          className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-text-muted transition-colors hover:bg-page"
+          className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-text-muted transition-colors hover:bg-state-hover"
         >
           <ChevronLeft className="size-4" aria-hidden />
           {drill.leading}
@@ -77,7 +77,7 @@ export function CategoryDrillPicker({
         )
         if (drillable && splitDrill) {
           return (
-            <div key={c.id} className="flex items-center gap-1 rounded-[10px] pr-1 transition-colors hover:bg-page">
+            <div key={c.id} className="flex items-center gap-1 rounded-[10px] pr-1 transition-colors hover:bg-state-hover">
               <button
                 type="button"
                 onClick={() => pick(c.id, null)}
@@ -90,7 +90,7 @@ export function CategoryDrillPicker({
                 type="button"
                 onClick={() => setDrillId(c.id)}
                 aria-label={drillLabel(c.label)}
-                className="shrink-0 rounded-md p-1.5 text-text-soft transition-colors hover:bg-border-soft"
+                className="shrink-0 rounded-md p-1.5 text-text-soft transition-colors hover:bg-state-hover"
               >
                 <ChevronRight className="size-4" aria-hidden />
               </button>

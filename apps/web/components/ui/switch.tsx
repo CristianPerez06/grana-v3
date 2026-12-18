@@ -22,9 +22,9 @@ export function Switch({
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(
-        'relative inline-flex h-[23px] w-10 shrink-0 cursor-pointer items-center rounded-full bg-border-soft transition-colors duration-[var(--duration-fast)] outline-none',
+        'relative inline-flex h-[23px] w-10 shrink-0 items-center rounded-full bg-border-soft transition-colors duration-[var(--duration-fast)] outline-none',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        'data-[state=checked]:bg-emerald disabled:cursor-not-allowed disabled:opacity-50',
+        'data-[state=checked]:bg-emerald disabled:opacity-50',
         className,
       )}
     >

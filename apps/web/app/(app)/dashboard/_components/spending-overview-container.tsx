@@ -27,6 +27,7 @@ import {
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { translateCategoryLabel } from '@/lib/categories/display'
 import { useDashboardMonth } from './dashboard-month-context'
+import { Card } from '@/components/ui/card'
 
 /**
  * «¿En qué se fue?» on the dashboard (change `movements-become-activity`; spec
@@ -131,9 +132,11 @@ export function SpendingOverviewContainer() {
 
   if (activeQ.isError) {
     return (
-      <section className="rounded-2xl border border-border bg-card px-5 py-6 text-center sm:px-7">
-        <p className="text-sm font-semibold text-text-soft">{t('spending.load_error')}</p>
-      </section>
+      <Card asChild className="px-5 py-6 text-center sm:px-7">
+        <section>
+          <p className="text-sm font-semibold text-text-soft">{t('spending.load_error')}</p>
+        </section>
+      </Card>
     )
   }
   if (!breakdown || !donutBreakdown || usdQ.data === undefined) {
@@ -202,61 +205,62 @@ export function CategorySpendingOverviewSkeleton({ mode }: { mode: 'egresos' | '
   const ingresos = mode === 'ingresos'
 
   return (
-    <section
-      aria-busy="true"
-      aria-label={t('spending.loading')}
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card px-5 py-6 sm:px-7"
-    >
-      {/* Header row 1: title + subtitle (no month control on the dashboard). */}
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <span
-          className="text-xl font-extrabold tracking-tight"
-          style={{ color: MODE_ACCENT[mode] }}
-        >
-          {ingresos ? t('spending.income_eyebrow') : t('spending.eyebrow')}
-        </span>
-        <p className="text-sm font-medium text-text-soft">
-          {ingresos ? t('spending.income_subtitle') : t('spending.subtitle_egresos')}
-        </p>
-      </div>
-
-      {/* Header row 2: the real mode tabs, inert and dimmed until the data
-          arrives — the same treatment the native skeleton gives them. */}
-      <div
-        className="inline-flex w-fit gap-1 rounded-xl p-1 opacity-60 pointer-events-none"
-        style={{ backgroundColor: '#EEF1F5' }}
+    <Card asChild className="flex flex-col gap-5 px-5 py-6 sm:px-7">
+      <section
+        aria-busy="true"
+        aria-label={t('spending.loading')}
       >
-        {(['egresos', 'ingresos'] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            disabled
-            className="rounded-lg px-4 py-1.5 text-sm font-bold"
-            style={
-              mode === key
-                ? { backgroundColor: MODE_ACCENT[key], color: '#fff' }
-                : { color: '#6B7683' }
-            }
+        {/* Header row 1: title + subtitle (no month control on the dashboard). */}
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span
+            className="text-xl font-extrabold tracking-tight"
+            style={{ color: MODE_ACCENT[mode] }}
           >
-            {key === 'egresos' ? t('spending.mode_egresos') : t('spending.mode_ingresos')}
-          </button>
-        ))}
-      </div>
+            {ingresos ? t('spending.income_eyebrow') : t('spending.eyebrow')}
+          </span>
+          <p className="text-sm font-medium text-text-soft">
+            {ingresos ? t('spending.income_subtitle') : t('spending.subtitle_egresos')}
+          </p>
+        </div>
 
-      {/* Body: donut + ranking */}
-      <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
-        <div className="size-[200px] shrink-0 rounded-full bg-muted animate-pulse" />
-        <ul className="flex flex-1 min-w-0 w-full flex-col gap-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <li key={i} className="flex items-center gap-3 min-w-0">
-              <div className="size-2.5 shrink-0 rounded-full bg-muted animate-pulse" />
-              <div className="h-3.5 flex-1 rounded bg-muted animate-pulse" />
-              <div className="h-3 w-10 shrink-0 rounded bg-muted/70 animate-pulse" />
-              <div className="h-3.5 w-20 shrink-0 rounded bg-muted animate-pulse" />
-            </li>
+        {/* Header row 2: the real mode tabs, inert and dimmed until the data
+            arrives — the same treatment the native skeleton gives them. */}
+        <div
+          className="inline-flex w-fit gap-1 rounded-xl p-1 opacity-60 pointer-events-none"
+          style={{ backgroundColor: '#EEF1F5' }}
+        >
+          {(['egresos', 'ingresos'] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              disabled
+              className="rounded-lg px-4 py-1.5 text-sm font-bold"
+              style={
+                mode === key
+                  ? { backgroundColor: MODE_ACCENT[key], color: '#fff' }
+                  : { color: '#6B7683' }
+              }
+            >
+              {key === 'egresos' ? t('spending.mode_egresos') : t('spending.mode_ingresos')}
+            </button>
           ))}
-        </ul>
-      </div>
-    </section>
+        </div>
+
+        {/* Body: donut + ranking */}
+        <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
+          <div className="size-[200px] shrink-0 rounded-full bg-muted animate-pulse" />
+          <ul className="flex flex-1 min-w-0 w-full flex-col gap-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <li key={i} className="flex items-center gap-3 min-w-0">
+                <div className="size-2.5 shrink-0 rounded-full bg-muted animate-pulse" />
+                <div className="h-3.5 flex-1 rounded bg-muted animate-pulse" />
+                <div className="h-3 w-10 shrink-0 rounded bg-muted/70 animate-pulse" />
+                <div className="h-3.5 w-20 shrink-0 rounded bg-muted animate-pulse" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </Card>
   )
 }

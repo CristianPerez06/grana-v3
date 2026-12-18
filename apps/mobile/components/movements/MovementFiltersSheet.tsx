@@ -34,6 +34,7 @@ import { SelectSheet } from '../ui/SelectSheet'
 import { FormSheetBody } from '../layout/FormSheetBody'
 import { CategoryDrillPicker } from '../transactions/CategoryDrillPicker'
 import { CategoryGlyph, toGlyphCategory } from '../transactions/CategoryGlyph'
+import { Button } from '../ui/Button'
 
 type Props = {
   visible: boolean
@@ -488,27 +489,17 @@ export function MovementFiltersSheet({
             className="flex-row items-center gap-2 border-t border-border-soft px-5 pt-3"
             style={{ paddingBottom: insets.bottom + BOTTOM_SPACING }}
           >
-            <Pressable
-              onPress={clearAll}
-              accessibilityRole="button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-border bg-card"
-            >
-              <Text className="text-base font-semibold text-text">
-                {t('transactions.filters.clear_all')}
-              </Text>
-            </Pressable>
-            <Pressable
+            <Button variant="secondary" size="sm" onPress={clearAll} className="flex-1 text-base">
+              {t('transactions.filters.clear_all')}
+            </Button>
+            <Button
+              size="sm"
               onPress={apply}
               disabled={draftCount === 0}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: draftCount === 0 }}
-              className={`h-11 items-center justify-center rounded-xl bg-emerald ${
-                draftCount === 0 ? 'opacity-50' : ''
-              }`}
-              style={{ flex: 1.4 }}
+              className="flex-[1.4] text-base"
             >
-              <Text className="text-base font-semibold text-white">{buttonLabel}</Text>
-            </Pressable>
+              {buttonLabel}
+            </Button>
           </View>
         </View>
       </View>

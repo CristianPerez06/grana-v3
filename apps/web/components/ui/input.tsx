@@ -15,7 +15,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         'flex h-11 w-full rounded-[var(--radius-md)] border bg-card px-3 py-2 text-sm text-text transition-colors duration-[var(--duration-fast)]',
         'placeholder:text-text-soft',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'disabled:opacity-50',
         invalid
           ? 'border-error focus-visible:ring-error'
           : 'border-border',

@@ -4,6 +4,7 @@ import { ChevronRight, Repeat } from 'lucide-react'
 import { createClient } from '@/lib/backend/server'
 import { countPendingSharedRecurrenceInstances } from '@/lib/recurrences/queries'
 import { formatDateISO, getTodayAR } from '@/lib/date'
+import { Card } from '@/components/ui/card'
 
 // Non-actionable teaser: flags shared recurrences pending confirmation and links
 // to the hub. Counts only what has already arrived (a pending dated after today
@@ -16,25 +17,26 @@ export const TeaserSection = async () => {
   if (count <= 0) return null
 
   return (
-    <Link
-      href="/activity/recurring"
-      className="flex items-center gap-3.5 rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:bg-muted/40"
-    >
-      <span
-        className="grid size-10 shrink-0 place-items-center rounded-xl"
-        style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning)' }}
+    <Card asChild className="flex items-center gap-3.5 px-5 py-4 transition-colors hover:bg-card-hover">
+      <Link
+        href="/activity/recurring"
       >
-        <Repeat className="size-5" aria-hidden />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-extrabold leading-tight text-text">
-          {t('dashboard.recurrence_teaser_title', { count })}
-        </p>
-        <p className="mt-0.5 text-[12px] font-medium text-text-muted">
-          {t('dashboard.recurrence_teaser_hint')}
-        </p>
-      </div>
-      <ChevronRight className="size-5 shrink-0 text-text-soft" aria-hidden />
-    </Link>
+        <span
+          className="grid size-10 shrink-0 place-items-center rounded-xl"
+          style={{ backgroundColor: 'var(--warning-bg)', color: 'var(--warning)' }}
+        >
+          <Repeat className="size-5" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-extrabold leading-tight text-text">
+            {t('dashboard.recurrence_teaser_title', { count })}
+          </p>
+          <p className="mt-0.5 text-[12px] font-medium text-text-muted">
+            {t('dashboard.recurrence_teaser_hint')}
+          </p>
+        </div>
+        <ChevronRight className="size-5 shrink-0 text-text-soft" aria-hidden />
+      </Link>
+    </Card>
   )
 }

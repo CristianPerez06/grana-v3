@@ -42,6 +42,7 @@ import {
 import type { DuplicateMatch } from '@grana/recurrences'
 import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import { getCategoryName, getSubcategoryName } from '@/lib/categories/display'
+import { Button } from '@/components/ui/button'
 
 export type RecurrenceAccount = {
   id: string
@@ -97,7 +98,7 @@ const FieldRow = forwardRef<
   <button
     ref={ref}
     type="button"
-    className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FBFCFD]"
+    className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-state-hover"
     {...rest}
   >
     <span
@@ -418,7 +419,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
           key={a.id}
           type="button"
           onClick={() => onPick(a.id)}
-          className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
+          className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-state-hover"
         >
           <AccountAvatar {...avatarOf(a)} size="sm" />
           <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-text">
@@ -445,7 +446,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
       <button
         type="button"
         onClick={() => setCatDrill(null)}
-        className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-text-muted transition-colors hover:bg-page"
+        className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-text-muted transition-colors hover:bg-state-hover"
       >
         <ChevronLeft className="size-4" aria-hidden />
         <span>{drillCategory.icon ? `${drillCategory.icon} ` : ''}{getCategoryName(drillCategory, tRoot)}</span>
@@ -453,7 +454,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
       <button
         type="button"
         onClick={() => pickCategory(drillCategory.id, '')}
-        className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
+        className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-state-hover"
       >
         <span className="flex-1 text-sm font-medium text-text">{tRec('create.placeholders.whole_category')}</span>
         {categoryId === drillCategory.id && !subcategoryId && <Check className="size-4 text-emerald" aria-hidden />}
@@ -463,7 +464,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
           key={s.id}
           type="button"
           onClick={() => pickCategory(drillCategory.id, s.id)}
-          className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
+          className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-state-hover"
         >
           <span className="flex-1 truncate text-sm text-text">{getSubcategoryName(s, tRoot)}</span>
           {subcategoryId === s.id && <Check className="size-4 text-emerald" aria-hidden />}
@@ -479,7 +480,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
             key={c.id}
             type="button"
             onClick={() => (drillable ? setCatDrill(c.id) : pickCategory(c.id, ''))}
-            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
+            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-state-hover"
           >
             <span className="flex-1 truncate text-sm font-medium text-text">
               {c.icon ? `${c.icon} ` : ''}{getCategoryName(c, tRoot)}
@@ -527,7 +528,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
               type="button"
               onClick={close}
               aria-label={tCommon('cancel')}
-              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-border-soft"
+              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-state-hover"
             >
               <X className="size-4" aria-hidden />
             </button>
@@ -812,7 +813,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
                   trigger={
                     <button
                       type="button"
-                      className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FBFCFD]"
+                      className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-state-hover"
                     >
                       <span
                         className="flex size-9 shrink-0 items-center justify-center rounded-[11px] text-text-muted"
@@ -889,13 +890,15 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
             </div>
           )}
           {formError && <p className="mb-3 text-sm text-destructive">{formError}</p>}
-          <button
+          {/* Same CTA as the movement form's footer: the library primary at
+              the drawer's 52px, so both create flows end on the same button. */}
+          <Button
             type="submit"
             disabled={isPending}
-            className="flex h-[52px] w-full items-center justify-center rounded-[14px] bg-emerald text-[15px] font-bold text-white shadow-[0_10px_26px_-4px_rgba(16,185,129,0.4)] transition-opacity disabled:opacity-50"
+            className="h-[52px] rounded-[14px] text-[15px] font-bold"
           >
             {isPending ? tCommon('saving') : tRec('actions.create')}
-          </button>
+          </Button>
         </footer>
       </form>
     </Drawer>

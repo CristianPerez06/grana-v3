@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+import { Card } from '@/components/ui/card'
 type SubcategoryWithName = Subcategory & { displayName: string }
 
 type Props = {
@@ -34,11 +35,11 @@ export const SubcategoryList = ({ subcategories }: Props) => {
   }
 
   return (
-    <div className="overflow-hidden rounded-[18px] border border-border bg-card">
+    <Card className="overflow-hidden">
       {subcategories.map((sub) => (
         <SubcategoryRow key={sub.id} subcategory={sub} displayName={sub.displayName} />
       ))}
-    </div>
+    </Card>
   )
 }
 
@@ -119,7 +120,7 @@ const SubcategoryRow = ({ subcategory, displayName }: RowProps) => {
                   variant="ghost"
                   size="icon"
                   aria-label={t('actions.more')}
-                  className="size-9 rounded-[12px] border border-border bg-card text-text-muted hover:bg-border-soft"
+                  className="size-9 rounded-[12px] border border-border bg-card text-text-muted not-disabled:hover:bg-card-hover"
                 >
                   <MoreHorizontal className="size-4" aria-hidden />
                 </Button>

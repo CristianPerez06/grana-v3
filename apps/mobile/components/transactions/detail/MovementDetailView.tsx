@@ -332,7 +332,7 @@ export function MovementDetailView({ data }: { data: MovementDetailData }) {
   return (
     <View className="flex-col gap-3.5">
       {/* Hero */}
-      <View className="overflow-hidden rounded-3xl border border-border bg-card">
+      <Card className="overflow-hidden rounded-3xl">
         <View className={`items-center px-6 pb-7 pt-8 ${toneCls.softBg}`}>
           <View className={`mb-3.5 h-[72px] w-[72px] items-center justify-center rounded-[22px] ${toneCls.softBg}`}>
             {hasEmoji ? (
@@ -393,7 +393,7 @@ export function MovementDetailView({ data }: { data: MovementDetailData }) {
             </>
           )}
         </View>
-      </View>
+      </Card>
 
       {/* Nota de cuota hija → compra original */}
       {installmentParentId != null && (

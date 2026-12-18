@@ -34,10 +34,10 @@ export const LanguageSwitcher = ({
               onSelect(locale)
             }}
             className={cn(
-              'min-h-8 rounded-[10px] px-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+              'min-h-8 rounded-[10px] px-3 text-sm font-bold transition-colors disabled:opacity-50',
               active
                 ? 'bg-card text-text shadow-[0_1px_3px_rgba(11,26,43,0.08)]'
-                : 'cursor-pointer text-text-muted',
+                : 'text-text-muted',
             )}
           >
             {renderLabel(locale)}

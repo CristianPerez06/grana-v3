@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { Button } from '@/components/ui/button'
 
 /**
  * "Discard your changes?" confirmation for a form inside a drawer.
@@ -52,21 +53,12 @@ export const DiscardChangesDialog = ({ open, onDiscard, onKeepEditing }: Props) 
         <p className="text-[16px] font-bold text-text">{t('title')}</p>
         <p className="mt-2 text-[13.5px] leading-relaxed text-text-muted">{t('body')}</p>
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={onKeepEditing}
-            className="h-10 rounded-[12px] border border-border bg-card px-4 text-[13px] font-medium text-text-muted transition-colors hover:text-text"
-          >
+          <Button type="button" variant="secondary" autoFocus onPress={onKeepEditing} className="w-auto">
             {t('keep_editing')}
-          </button>
-          <button
-            type="button"
-            onClick={onDiscard}
-            className="h-10 rounded-[12px] bg-expense px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
-          >
+          </Button>
+          <Button type="button" variant="destructive" onPress={onDiscard} className="w-auto">
             {t('discard')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

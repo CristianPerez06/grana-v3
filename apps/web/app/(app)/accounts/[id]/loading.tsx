@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card'
+
 // Segment-level loading fallback for /accounts/[id]. The back-link in
 // layout.tsx is never replaced; this file renders below it. Mirrors the
 // peer-card layout (navy hero + ledger card) so the page does not jolt
@@ -27,7 +29,7 @@ const HeroCardSkeleton = () => (
 )
 
 const LedgerCardSkeleton = () => (
-  <div className="overflow-hidden rounded-3xl border border-border bg-card" aria-busy>
+  <Card className="overflow-hidden rounded-3xl" aria-busy>
     <div className="flex items-center justify-between gap-4 border-b border-border-soft px-5 py-4">
       <span className="h-4 w-32 rounded bg-muted animate-pulse" />
       <span className="h-9 w-32 rounded-lg bg-muted animate-pulse" />
@@ -50,7 +52,7 @@ const LedgerCardSkeleton = () => (
         ))}
       </div>
     </div>
-  </div>
+  </Card>
 )
 
 const AccountDetailLoading = () => (

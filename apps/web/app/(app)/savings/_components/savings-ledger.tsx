@@ -114,7 +114,7 @@ export const SavingsLedger = ({
 /** 44px de alto en el resumen, que es lo mínimo para abrirlo con el pulgar. */
 const Fold = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <details className="group">
-    <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 px-1 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-text-soft">
+    <summary className="flex min-h-[44px] list-none items-center gap-1.5 px-1 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-text-soft">
       <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden />
       {label}
     </summary>

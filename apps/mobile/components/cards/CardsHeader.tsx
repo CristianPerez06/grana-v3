@@ -1,4 +1,3 @@
-import { Pressable, Text } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Plus } from 'lucide-react-native'
 import { useQuery } from '@tanstack/react-query'
@@ -6,6 +5,7 @@ import { PageHeader } from '../ui/PageHeader'
 import { db } from '../../lib/backend'
 import { getTodayAR } from '../../lib/date'
 import { useLocale, useT } from '../../lib/locale-context'
+import { Button } from '../ui/Button'
 
 export const CardsHeader = () => {
   const t = useT()
@@ -54,14 +54,10 @@ export const CardsHeader = () => {
 const AddCardButton = ({ label }: { label: string }) => {
   const router = useRouter()
   return (
-    <Pressable
-      onPress={() => router.push('/(app)/cards/new')}
-      accessibilityRole="button"
-      className="flex-row items-center gap-1.5 rounded-xl bg-emerald px-3 py-2"
-    >
+    <Button onPress={() => router.push('/(app)/cards/new')} className="w-auto">
       <Plus size={16} color="white" strokeWidth={3} />
-      <Text className="text-sm font-semibold text-white">{label}</Text>
-    </Pressable>
+      {label}
+    </Button>
   )
 }
 

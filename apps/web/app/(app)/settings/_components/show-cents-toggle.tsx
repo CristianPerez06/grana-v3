@@ -15,7 +15,7 @@ export const ShowCentsToggle = ({
   }
 
   return (
-    <label className="flex min-h-[68px] cursor-pointer items-center justify-between gap-[18px] px-[18px] py-4">
+    <label className="flex min-h-[68px] items-center justify-between gap-[18px] px-[18px] py-4">
       <div className="min-w-0">
         <p className="text-[15px] font-extrabold text-text">{label}</p>
         {description && (
@@ -28,7 +28,7 @@ export const ShowCentsToggle = ({
         aria-checked={value}
         onClick={handleClick}
         disabled={disabled}
-        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${
+        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 ${
           value ? 'bg-emerald' : 'bg-input'
         }`}
       >

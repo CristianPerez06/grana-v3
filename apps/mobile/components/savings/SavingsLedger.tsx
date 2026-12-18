@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
+import { Card } from '../ui/Card'
 import { RESERVE_HISTORY_LIMIT } from '@grana/savings'
 import type { AvailableSums, ReserveEntry } from '@grana/savings'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
@@ -54,7 +55,7 @@ export const SavingsLedger = ({
   })
 
   return (
-    <View className="rounded-3xl border border-border-soft bg-card px-4 py-3.5">
+    <Card className="rounded-3xl px-4 py-3.5">
       <Pressable
         accessibilityRole="button"
         onPress={() => setBankOpen((v) => !v)}
@@ -162,7 +163,7 @@ export const SavingsLedger = ({
           )}
         </View>
       )}
-    </View>
+    </Card>
   )
 }
 

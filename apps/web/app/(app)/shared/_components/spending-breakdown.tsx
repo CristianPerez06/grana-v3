@@ -89,7 +89,7 @@ export function SpendingBreakdown({
               const movs = movements.filter((m) => m.key === s.key && m.currency === currency)
               return (
                 <details key={s.key} className="group">
-                  <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/5">
+                  <summary className="-mx-2 flex list-none items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/5">
                     <span
                       className="size-2.5 shrink-0 rounded-[3px]"
                       style={{ backgroundColor: s.color }}

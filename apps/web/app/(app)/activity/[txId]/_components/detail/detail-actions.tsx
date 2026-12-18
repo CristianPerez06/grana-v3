@@ -16,6 +16,7 @@ import {
   invalidateAfterMovementMutation,
   invalidateAfterRecurrenceInstanceMutation,
 } from '@/lib/transactions/invalidation'
+import { Button } from '@/components/ui/button'
 
 // Acciones del detalle en la topbar: "Eliminar" (icon button) + "Editar" (icon
 // button navy), iguales en todos los viewports. En mobile la topbar es sticky,
@@ -217,37 +218,35 @@ export const DetailActions = ({
                   </span>
                 </button>
                 <AlertDialog.Cancel asChild>
-                  <button
+                  <Button
                     type="button"
-                    className="mt-1 h-10 self-end rounded-[12px] px-4 text-[13px] font-medium text-text-muted transition-colors hover:text-text"
+                    variant="ghost"
+                    className="mt-1 w-auto self-end"
                     disabled={isPending}
                   >
                     {tSeed('cancel')}
-                  </button>
+                  </Button>
                 </AlertDialog.Cancel>
               </div>
             ) : (
               <div className="mt-5 flex justify-end gap-2">
                 <AlertDialog.Cancel asChild>
-                  <button
-                    type="button"
-                    className="h-10 rounded-[12px] border border-border bg-card px-4 text-[13px] font-medium text-text-muted transition-colors hover:text-text"
-                    disabled={isPending}
-                  >
+                  <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
                     {isCardPayment ? t('got_it') : t('cancel')}
-                  </button>
+                  </Button>
                 </AlertDialog.Cancel>
                 {/* Sin confirmación destructiva para un pago de resumen: el diálogo
                     informa dónde se deshace, no ofrece borrarlo. */}
                 {!isCardPayment && (
-                  <button
+                  <Button
                     type="button"
-                    onClick={handleDelete}
+                    variant="destructive"
+                    onPress={handleDelete}
                     disabled={isPending}
-                    className="h-10 rounded-[12px] bg-expense px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="w-auto"
                   >
                     {t('delete_confirm')}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}

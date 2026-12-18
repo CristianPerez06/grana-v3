@@ -25,6 +25,7 @@ import { MoneyAmountInput } from '@/components/ui/money-amount-input'
 import { MoneyCalculatorPopover } from '@/components/ui/money-calculator-popover'
 import { DatePicker } from '@/components/ui/date-picker'
 import type { RecurrenceDetail } from '@/lib/recurrences/types'
+import { Button } from '@/components/ui/button'
 
 // `custom` is one of them: the spec admits a rule every N days, which no preset
 // describes. It is offered as a value the select can HOLD, never as one the user
@@ -401,21 +402,19 @@ export const RecurrenceEditDrawer = ({ rule, open, onClose }: Props) => {
         </div>
 
         <div className="mt-1 flex justify-end gap-2">
-          <button
+          <Button
             type="button"
-            onClick={onClose}
+            variant="secondary"
+            size="sm"
+            onPress={onClose}
             disabled={isPending}
-            className="h-[44px] rounded-[12px] border border-border bg-card px-4 text-[14px] font-medium text-text-muted transition-colors hover:text-text disabled:opacity-50"
+            className="w-auto px-4"
           >
             {tCommon('cancel')}
-          </button>
-          <button
-            type="submit"
-            disabled={isPending}
-            className="inline-flex h-[44px] items-center justify-center rounded-[12px] bg-emerald px-5 text-[14px] font-bold text-white shadow-[0_8px_20px_-4px_rgba(16,185,129,0.35)] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
+          </Button>
+          <Button type="submit" size="sm" disabled={isPending} className="w-auto px-5">
             {isPending ? tCommon('saving') : t('actions.save_changes')}
-          </button>
+          </Button>
         </div>
       </form>
     </Drawer>

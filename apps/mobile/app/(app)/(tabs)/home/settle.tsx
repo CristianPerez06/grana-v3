@@ -20,9 +20,8 @@ import { Alert } from '../../../../components/ui/Alert'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
 import { useT } from '../../../../lib/locale-context'
 import { fmtMoney } from '../../../../components/shared/money'
-import { CARD } from '../../../../components/shared/ui'
-import { MoneyCalculator } from '../../../../components/ui/MoneyCalculator'
 import { Card } from '../../../../components/ui/Card'
+import { MoneyCalculator } from '../../../../components/ui/MoneyCalculator'
 import { colors } from '../../../../lib/colors'
 
 const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
@@ -161,15 +160,15 @@ export default function SettleScreen() {
     >
         {loading ? (
           <View className="flex-col gap-4">
-            <View className={`${CARD} p-5`}>
+            <Card className="p-5">
               <SkeletonBlock className="h-4 w-24 rounded" />
               <View className="mt-3">
                 <SkeletonBlock className="h-10 w-40 rounded" />
               </View>
-            </View>
-            <View className={`${CARD} p-5`}>
+            </Card>
+            <Card className="p-5">
               <SkeletonBlock className="h-5 w-full rounded" />
-            </View>
+            </Card>
           </View>
         ) : currencies.length === 0 ? (
           <Card className="p-5">

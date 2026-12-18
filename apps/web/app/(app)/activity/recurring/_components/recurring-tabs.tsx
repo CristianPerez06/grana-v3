@@ -10,6 +10,7 @@ import { getCategoryName, getSubcategoryName } from '@/lib/categories/display'
 import type { RecurrenceSummary } from '@/lib/recurrences/types'
 import { formatDateISO, getTodayAR } from '@/lib/date'
 
+import { Card } from '@/components/ui/card'
 type Tab = 'active' | 'paused' | 'finished'
 
 type Props = {
@@ -100,11 +101,11 @@ export const RecurringTabs = ({ active, paused, finished }: Props) => {
 
       {/* List */}
       {rules.length === 0 ? (
-        <div className="rounded-[18px] border border-border bg-card p-6">
+        <Card className="p-6">
           <p className="text-center text-sm text-text-muted">{emptyMessage}</p>
-        </div>
+        </Card>
       ) : (
-        <div className="overflow-hidden rounded-[18px] border border-border bg-card p-1.5 [&>a+a]:border-t [&>a+a]:border-[#EEF1F4]">
+        <Card className="overflow-hidden p-1.5 [&>a+a]:border-t [&>a+a]:border-[#EEF1F4]">
           {rules.map((rule) => {
             const movementLabel = getMovementLabel(rule.movement_type)
             const freqLabel = getFrequencyLabel(rule.frequency)
@@ -170,7 +171,7 @@ export const RecurringTabs = ({ active, paused, finished }: Props) => {
               <Link
                 key={rule.id}
                 href={`/activity/recurring/${rule.id}`}
-                className="flex items-center gap-3 rounded-[14px] px-3.5 py-3.5 transition-colors hover:bg-page sm:gap-4"
+                className="flex items-center gap-3 rounded-[14px] px-3.5 py-3.5 transition-colors hover:bg-state-hover sm:gap-4"
               >
                 <span
                   className={`flex size-[46px] shrink-0 items-center justify-center rounded-[13px] text-[22px] ${
@@ -233,7 +234,7 @@ export const RecurringTabs = ({ active, paused, finished }: Props) => {
               </Link>
             )
           })}
-        </div>
+        </Card>
       )}
     </div>
   )

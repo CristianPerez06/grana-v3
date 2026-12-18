@@ -12,6 +12,7 @@ import { invalidateAfterRecurrenceMutation } from '../../lib/recurrences/invalid
 import { useT } from '../../lib/locale-context'
 import { useShowCents } from '../../lib/preferences-context'
 import { categoryName, movementLabel } from './format'
+import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 
 type Suggestion = NonNullable<Awaited<ReturnType<typeof getTopRecurrenceSuggestion>>>
@@ -129,15 +130,9 @@ export function RecurrenceSuggestionCard({
             {busy ? t('recurrences.suggestion.processing') : t('recurrences.suggestion.create_rule')}
           </Text>
         </Pressable>
-        <Pressable
-          onPress={onDismiss}
-          disabled={busy}
-          className="items-center justify-center rounded-xl border border-border px-4 py-3 active:bg-page disabled:opacity-60"
-        >
-          <Text className="text-sm font-semibold text-text-muted">
-            {t('recurrences.suggestion.dismiss')}
-          </Text>
-        </Pressable>
+        <Button variant="secondary" className="w-auto" onPress={onDismiss} disabled={busy}>
+          {t('recurrences.suggestion.dismiss')}
+        </Button>
       </View>
     </Card>
   )

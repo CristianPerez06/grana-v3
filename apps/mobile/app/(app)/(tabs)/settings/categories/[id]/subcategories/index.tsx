@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { PageHeader } from '../../../../../../../components/ui/PageHeader'
 import { SubcategoryListSkeleton } from '../../../../../../../components/categories/SubcategoryListSkeleton'
@@ -16,6 +16,7 @@ import {
 } from '../../../../../../../lib/categories'
 import { useT } from '../../../../../../../lib/locale-context'
 import { TabBarSpacer } from '../../../../../../../components/layout/TabBar'
+import { Button } from '../../../../../../../components/ui/Button'
 
 export default function SubcategoriesScreen() {
   const t = useT()
@@ -63,15 +64,12 @@ export default function SubcategoriesScreen() {
         }}
         actions={
           id ? (
-            <Pressable
+            <Button
               onPress={() => router.push(`/(app)/settings/categories/${id}/subcategories/new`)}
-              className="rounded-xl bg-emerald px-4 py-2"
-              accessibilityRole="button"
+              className="w-auto"
             >
-              <Text className="text-sm font-semibold text-white">
-                {t('settings.categories.actions.add_subcategory')}
-              </Text>
-            </Pressable>
+              {t('settings.categories.actions.add_subcategory')}
+            </Button>
           ) : null
         }
       />

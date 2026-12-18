@@ -222,7 +222,7 @@ export const SpentTile = ({
         className={cn(
           'absolute inset-0 rounded-2xl transition-transform duration-500 ease-[cubic-bezier(.4,.1,.2,1)] [transform-style:preserve-3d] motion-reduce:transition-none',
           flippable &&
-            'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         )}
         style={{ transform: flipped ? 'rotateY(180deg)' : undefined }}
       >

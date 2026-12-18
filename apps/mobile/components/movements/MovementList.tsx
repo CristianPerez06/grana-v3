@@ -1,10 +1,11 @@
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import type { BalanceCurrency, MovementPerspective } from '@grana/money-logic'
 import type { FinancialMovement } from '@grana/transactions'
 import { useLocale, useT } from '../../lib/locale-context'
 import type { Locale } from '../../lib/locale'
 import { Card } from '../ui/Card'
 import { MovementRow } from './MovementRow'
+import { Button } from '../ui/Button'
 
 /** Date arithmetic on an ISO day string (`todayISO` is injected, no tz "today"). */
 const addDaysISO = (iso: string, days: number): string => {
@@ -109,13 +110,9 @@ export function MovementList({
         <Text className="text-center text-sm font-semibold text-text">{emptyState.title}</Text>
         <Text className="mt-1 text-center text-sm text-text-muted">{emptyState.body}</Text>
         {emptyState.action && (
-          <Pressable
-            onPress={emptyState.action.onPress}
-            accessibilityRole="button"
-            className="mt-4 items-center self-center rounded-xl bg-emerald px-4 py-2.5"
-          >
-            <Text className="text-sm font-semibold text-white">{emptyState.action.label}</Text>
-          </Pressable>
+          <Button onPress={emptyState.action.onPress} className="mt-4 w-auto self-center">
+            {emptyState.action.label}
+          </Button>
         )}
       </View>
     )

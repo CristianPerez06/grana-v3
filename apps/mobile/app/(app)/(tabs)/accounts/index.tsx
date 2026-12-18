@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { Button } from '../../../../components/ui/Button'
@@ -44,19 +44,9 @@ export default function AccountsScreen() {
         title={t('accounts.title')}
         backLink={{ href: '/(app)/dashboard', label: t('nav.dashboard') }}
         actions={
-          <Pressable
-            onPress={goCreate}
-            disabled={!institutionsQ.isSuccess}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !institutionsQ.isSuccess }}
-            className={`rounded-xl bg-emerald px-4 py-2 ${
-              institutionsQ.isSuccess ? '' : 'opacity-50'
-            }`}
-          >
-            <Text className="text-sm font-semibold text-white">
-              {t('accounts.actions.create')}
-            </Text>
-          </Pressable>
+          <Button onPress={goCreate} disabled={!institutionsQ.isSuccess} className="w-auto">
+            {t('accounts.actions.create')}
+          </Button>
         }
       />
 

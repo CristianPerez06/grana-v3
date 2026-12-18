@@ -134,7 +134,7 @@ export const BankSelectorField = ({
                 onSelect(inst)
                 setFocused(false)
               }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-page"
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-state-hover"
             >
               <span
                 className="inline-flex size-6 shrink-0 items-center justify-center rounded text-[10px] font-semibold text-white"

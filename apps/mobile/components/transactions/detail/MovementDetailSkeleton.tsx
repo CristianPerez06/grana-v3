@@ -36,7 +36,7 @@ export const MovementDetailSkeleton = () => {
       className="flex-col gap-3.5"
     >
       {/* Hero card */}
-      <View className="overflow-hidden rounded-3xl border border-border bg-card">
+      <Card className="overflow-hidden rounded-3xl">
         <View className="items-center px-6 pb-7 pt-8">
           <SkeletonBlock className="mb-3.5 h-[72px] w-[72px] rounded-[22px]" />
           <SkeletonBlock className="h-5 w-44 rounded" />
@@ -49,7 +49,7 @@ export const MovementDetailSkeleton = () => {
           <SkeletonBlock className="h-6 w-16 rounded-full" />
           <SkeletonBlock className="h-6 w-20 rounded-full" />
         </View>
-      </View>
+      </Card>
 
       {/* Tiles */}
       <TileSkeleton rows={2} />

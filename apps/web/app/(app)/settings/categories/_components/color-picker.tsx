@@ -43,7 +43,7 @@ export const ColorPicker = ({ value, onChange }: Props) => {
         {/* Custom color via native picker */}
         <label
           className={cn(
-            'relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-dashed border-input text-xs text-muted-foreground transition-colors hover:bg-muted',
+            'relative flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-input text-xs text-muted-foreground transition-colors hover:bg-state-hover',
             isCustom && 'ring-2 ring-ring ring-offset-2 ring-offset-background',
           )}
           title={t('color_custom')}
@@ -54,7 +54,7 @@ export const ColorPicker = ({ value, onChange }: Props) => {
             type="color"
             value={value && /^#[0-9A-Fa-f]{6}$/.test(value) ? value : '#3B82F6'}
             onChange={(e) => onChange(e.target.value.toUpperCase())}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            className="absolute inset-0 h-full w-full opacity-0"
           />
         </label>
 

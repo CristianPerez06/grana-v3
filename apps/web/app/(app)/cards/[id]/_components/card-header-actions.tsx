@@ -89,7 +89,7 @@ export const CardHeaderActions = ({ cardId, showAdd = true, hasMovements = false
           onClick={editDrawer.openEdit}
           aria-label={t('actions.edit')}
           title={t('actions.edit')}
-          className="inline-flex size-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-border-soft hover:text-text"
+          className="inline-flex size-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-state-hover hover:text-text"
         >
           <Pencil className="size-[17px]" aria-hidden />
         </button>
@@ -104,7 +104,7 @@ export const CardHeaderActions = ({ cardId, showAdd = true, hasMovements = false
         title={dangerLabel}
         className={
           hasMovements
-            ? 'inline-flex size-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-border-soft hover:text-text'
+            ? 'inline-flex size-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-state-hover hover:text-text'
             : 'inline-flex size-9 items-center justify-center rounded-lg text-expense transition-colors hover:bg-expense/10'
         }
       >
@@ -122,26 +122,21 @@ export const CardHeaderActions = ({ cardId, showAdd = true, hasMovements = false
             {error && <p className="mt-3 text-[13px] text-expense">{error}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <AlertDialog.Cancel asChild>
-                <button
-                  type="button"
-                  disabled={isPending}
-                  className="h-10 rounded-[12px] border border-border bg-card px-4 text-[13px] font-medium text-text-muted transition-colors hover:text-text"
-                >
+                <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
                   {tCommon('cancel')}
-                </button>
+                </Button>
               </AlertDialog.Cancel>
-              <button
+              {/* Archiving and deleting confirm the same way: the soft red of
+                  `account-confirm-dialog`. */}
+              <Button
                 type="button"
-                onClick={handleConfirm}
+                variant="destructive"
+                onPress={handleConfirm}
                 disabled={isPending}
-                className={
-                  hasMovements
-                    ? 'h-10 rounded-[12px] bg-navy px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50'
-                    : 'h-10 rounded-[12px] bg-expense px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50'
-                }
+                className="w-auto"
               >
                 {dangerLabel}
-              </button>
+              </Button>
             </div>
           </AlertDialog.Content>
         </AlertDialog.Portal>

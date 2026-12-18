@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { Card } from '@/components/ui/card'
 
 const SectionSkeleton = ({ rowCount }: { rowCount: number }) => (
   <section className="flex flex-col gap-3">
@@ -6,7 +7,7 @@ const SectionSkeleton = ({ rowCount }: { rowCount: number }) => (
       <span className="h-3 w-20 rounded bg-muted animate-pulse" />
       <span className="h-3 w-6 rounded bg-muted/70 animate-pulse" />
     </div>
-    <div className="flex flex-col divide-y divide-border-soft rounded-2xl border border-border-soft bg-card">
+    <Card className="flex flex-col divide-y divide-border-soft">
       {Array.from({ length: rowCount }).map((_, i) => (
         <div key={i} className="flex min-h-[78px] items-center gap-4 px-5 py-4">
           <span className="size-10 shrink-0 rounded-full bg-muted animate-pulse" />
@@ -21,7 +22,7 @@ const SectionSkeleton = ({ rowCount }: { rowCount: number }) => (
           <span className="size-9 shrink-0 rounded-lg bg-muted/70 animate-pulse" />
         </div>
       ))}
-    </div>
+    </Card>
   </section>
 )
 

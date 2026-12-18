@@ -48,14 +48,14 @@ export function Segmented({
           value={option.value}
           disabled={option.disabled}
           className={cn(
-            'flex flex-1 cursor-pointer items-center justify-center gap-[9px] text-text-muted transition-colors duration-[var(--duration-fast)]',
+            'flex flex-1 items-center justify-center gap-[9px] text-text-muted transition-colors duration-[var(--duration-fast)]',
             sm
               ? cn('whitespace-nowrap px-2.5 py-0.5 text-xs font-semibold', soft ? 'rounded-[10px]' : 'rounded-[8px]')
               : cn('px-3 py-1.5 text-sm font-bold', soft ? 'rounded-[12px]' : 'rounded-[10px]'),
             slate(option.value)
               ? 'data-[state=on]:bg-slate data-[state=on]:text-white'
               : 'data-[state=on]:bg-card data-[state=on]:text-text data-[state=on]:shadow-[0_1px_3px_rgba(11,26,43,0.10),0_0_0_0.5px_rgba(11,26,43,0.04)]',
-            'disabled:cursor-not-allowed disabled:opacity-40',
+            'disabled:opacity-40',
           )}
         >
           {option.label}

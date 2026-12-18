@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 export type CoachmarkStep = {
   /** Valor del atributo `data-tour` del elemento a iluminar */
@@ -209,21 +210,13 @@ export function CoachmarkTour({ steps, containerRef, labels, onFinish, onSkip }:
           </button>
           <div className="flex items-center gap-2">
             {index > 0 && (
-              <button
-                type="button"
-                onClick={goBack}
-                className="rounded-[11px] border border-border px-3.5 py-2 text-[14px] font-semibold text-text transition-colors hover:bg-border-soft"
-              >
+              <Button type="button" variant="secondary" onPress={goBack} className="w-auto">
                 {labels.back}
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={goNext}
-              className="rounded-[11px] bg-navy px-4 py-2 text-[14px] font-bold text-white shadow-[0_8px_20px_-4px_rgba(11,26,43,0.30)] transition-opacity hover:opacity-90"
-            >
+            <Button type="button" onPress={goNext} className="w-auto">
               {isLast ? labels.finish : labels.next}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

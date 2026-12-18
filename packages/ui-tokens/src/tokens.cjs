@@ -72,12 +72,16 @@ module.exports = {
       "DEFAULT": "#FFFFFF"
     },
     "page": {
-      "DEFAULT": "#F6F7F9",
+      "DEFAULT": "#F1F3F6",
       "dark": "#0B1A2B"
     },
     "card": {
       "DEFAULT": "#FFFFFF",
       "dark": "#142539"
+    },
+    "card-hover": {
+      "DEFAULT": "#F7F8FA",
+      "dark": "#1B2C40"
     },
     "border": {
       "DEFAULT": "#E6EAEF",
@@ -85,6 +89,18 @@ module.exports = {
     },
     "border-soft": {
       "DEFAULT": "#EEF1F4",
+      "dark": "rgba(255, 255, 255, 0.08)"
+    },
+    "state-hover": {
+      "DEFAULT": "rgba(11, 26, 43, 0.05)",
+      "dark": "rgba(255, 255, 255, 0.06)"
+    },
+    "state-pressed": {
+      "DEFAULT": "rgba(11, 26, 43, 0.075)",
+      "dark": "rgba(255, 255, 255, 0.10)"
+    },
+    "fill-muted": {
+      "DEFAULT": "rgba(11, 26, 43, 0.07)",
       "dark": "rgba(255, 255, 255, 0.08)"
     },
     "text": {
@@ -259,8 +275,8 @@ module.exports = {
       "dark": "var(--text)"
     },
     "muted": {
-      "DEFAULT": "var(--border-soft)",
-      "dark": "var(--border-soft)"
+      "DEFAULT": "var(--fill-muted)",
+      "dark": "var(--fill-muted)"
     },
     "muted-foreground": {
       "DEFAULT": "var(--text-muted)",
@@ -324,5 +340,15 @@ module.exports = {
     "3xl": "20px",
     "4xl": "24px",
     "full": "9999px"
+  },
+  "boxShadow": {
+    "sm": "0 1px 2px rgba(11, 26, 43, 0.04), 0 1px 6px rgba(11, 26, 43, 0.05)",
+    "md": "0 2px 8px rgba(26, 23, 20, 0.08), 0 1px 2px rgba(26, 23, 20, 0.04)",
+    "lg": "0 4px 16px rgba(26, 23, 20, 0.10), 0 2px 4px rgba(26, 23, 20, 0.05)",
+    "xl": "0 8px 32px rgba(26, 23, 20, 0.12), 0 4px 8px rgba(26, 23, 20, 0.06)",
+    "button-primary": "0 1px 2px rgba(11, 26, 43, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18)",
+    "button-primary-hover": "0 2px 6px rgba(16, 185, 129, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18)",
+    "button-secondary": "0 1px 2px rgba(11, 26, 43, 0.06)",
+    "button-secondary-hover": "0 1px 3px rgba(11, 26, 43, 0.10)"
   }
 };

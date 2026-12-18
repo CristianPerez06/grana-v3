@@ -211,7 +211,7 @@ const PayAheadForm = ({
             <button
               type="button"
               aria-label={tRec('labels.account')}
-              className="flex w-full items-center gap-2.5 rounded-md border border-input bg-background px-2 py-1.5 text-left text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center gap-2.5 rounded-md border border-input bg-background px-2 py-1.5 text-left text-sm transition-colors hover:veil-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {selectedAccount ? (
                 <>
@@ -248,7 +248,7 @@ const PayAheadForm = ({
                     setAccountId(account.id)
                     setAccountPickerOpen(false)
                   }}
-                  className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
+                  className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-state-hover"
                 >
                   {account.avatar && <AccountAvatar {...account.avatar} size="sm" />}
                   <span className="flex min-w-0 flex-1 flex-col">

@@ -305,7 +305,7 @@ export const RecurrenceDetail = ({ rule, back }: Props) => {
 
           if (row.href) {
             return (
-              <Link key={row.key} href={row.href} className={`${rowClass} transition-colors hover:bg-page`}>
+              <Link key={row.key} href={row.href} className={`${rowClass} transition-colors hover:bg-state-hover`}>
                 {label}
                 <ChevronRight className="size-4 shrink-0 text-text-soft/50" aria-hidden />
               </Link>

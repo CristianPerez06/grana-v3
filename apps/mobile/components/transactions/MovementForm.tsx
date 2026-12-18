@@ -22,7 +22,6 @@ import { EndConditionField } from '../recurrences/EndConditionField'
 import { DateField } from '../ui/DateField'
 import { Segmented } from '../ui/Segmented'
 import { FormError } from '../ui/FormError'
-import { Spinner } from '../ui/Spinner'
 import { Alert } from '../ui/Alert'
 import { AccountSelectField, AccountFamilySelect, CategorySelectField } from './form-pickers'
 import { SelectSheet } from '../ui/SelectSheet'
@@ -37,6 +36,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ReceiptScanButton } from './ReceiptScanButton'
 import { receiptScanConfig } from '../../lib/receipt-scan/client'
 import type { ScanField, ScanOutcome } from '@grana/receipt-scan'
+import { Button } from '../ui/Button'
 
 // Tabs: only Gasto/Ingreso are primary; the rest live behind "Otros" (design
 // D1). `PRIMARY_TABS` comes from the hook; `form.secondaryTabs` are the ones
@@ -1465,30 +1465,21 @@ export function MovementForm({
       {/* Submit. In edit the CTA stays disabled until something actually changed:
           "Guardar cambios" with nothing to save is a no-op that still fires the
           mutation, invalidates the cache and closes as if it had done something. */}
-      <Pressable
+      <Button
         onPress={form.onSubmit}
         disabled={submitDisabled}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: submitDisabled }}
-        className={`mt-1 h-14 flex-row items-center justify-center rounded-2xl bg-emerald ${
-          submitDisabled ? 'opacity-60' : ''
-        }`}
+        loading={form.isSubmitting}
+        size="lg"
+        className="mt-1 h-14 rounded-2xl text-base font-bold"
       >
-        {form.isSubmitting ? (
-          <View className="flex-row items-center gap-2">
-            <Spinner size="sm" color={colors.white} />
-            <Text className="text-base font-bold text-white">{t('common.saving')}</Text>
-          </View>
-        ) : (
-          <Text className="text-base font-bold text-white">
-            {isEdit
-              ? t('common.save_changes')
-              : form.isInstallments
-                ? t('transactions.actions.register_installments', { count: installmentsNum })
-                : t('transactions.form.submit')}
-          </Text>
-        )}
-      </Pressable>
+        {form.isSubmitting
+          ? t('common.saving')
+          : isEdit
+            ? t('common.save_changes')
+            : form.isInstallments
+              ? t('transactions.actions.register_installments', { count: installmentsNum })
+              : t('transactions.form.submit')}
+      </Button>
     </View>
   )
 }

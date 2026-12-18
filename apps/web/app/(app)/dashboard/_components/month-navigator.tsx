@@ -33,11 +33,11 @@ type Props = {
 }
 
 const buttonClass = cn(
-  'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[10px] text-text-muted transition-colors',
-  'hover:bg-border-soft hover:text-text',
+  'inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-text-muted transition-colors',
+  'hover:bg-state-hover hover:text-text',
 )
 
-const disabledClass = 'opacity-30 cursor-not-allowed pointer-events-none'
+const disabledClass = 'opacity-30 pointer-events-none'
 
 // Header month selector ("monthsel" in the design handoff): a white bordered
 // pill containing the two arrows and a bold capitalized label.

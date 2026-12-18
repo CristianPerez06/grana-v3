@@ -298,7 +298,7 @@ export function PurposeAllocate({
                   "relative flex items-center gap-1.5 rounded-full border px-3 py-2 text-[13px] font-semibold transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']",
                   chosen?.id === option.id
                     ? 'border-emerald-deep bg-emerald-deep/5 text-text'
-                    : 'border-border-soft bg-card text-text hover:bg-surface-sunken',
+                    : 'border-border-soft bg-card text-text hover:bg-card-hover',
                 )}
               >
                 <span aria-hidden>{option.icon ?? '🫙'}</span>
@@ -321,7 +321,7 @@ export function PurposeAllocate({
                     if (created) setChosen(created)
                     setCreating(false)
                   }}
-                  className="relative flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-2 text-[13px] font-semibold text-text-muted transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-surface-sunken disabled:opacity-50"
+                  className="relative flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-2 text-[13px] font-semibold text-text-muted transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-state-hover disabled:opacity-50"
                 >
                   <span aria-hidden>{seed.icon}</span>
                   {t(`purposes.seeds.${seed.key}`)}

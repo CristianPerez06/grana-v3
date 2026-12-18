@@ -141,7 +141,7 @@ const MenuTab = ({
     type="button"
     onClick={onPress}
     aria-haspopup="dialog"
-    className={`${tabClass(active)} cursor-pointer`}
+    className={tabClass(active)}
   >
     <TabBody icon={Menu} label={label} active={active} />
   </button>

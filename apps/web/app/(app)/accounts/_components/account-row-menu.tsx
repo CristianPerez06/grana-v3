@@ -70,7 +70,7 @@ export function AccountRowMenu({ account }: Props) {
             <button
               type="button"
               aria-label={t('menu.label')}
-              className="inline-flex size-11 items-center justify-center rounded-lg text-text-soft transition-colors hover:bg-border-soft hover:text-text cursor-pointer disabled:opacity-50 sm:size-9"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-text-soft transition-colors hover:bg-state-hover hover:text-text disabled:opacity-50 sm:size-9"
               disabled={reactivating}
             >
               <MoreVertical className="size-[17px]" aria-hidden />

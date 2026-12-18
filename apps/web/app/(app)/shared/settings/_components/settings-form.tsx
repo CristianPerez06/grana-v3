@@ -10,6 +10,7 @@ import { InviteCard } from '../../_components/invite-card'
 import { DefaultSplitEditDrawer } from './default-split-edit-drawer'
 import { LeaveHouseholdDialog } from './leave-household-dialog'
 import { NameEditDrawer } from './name-edit-drawer'
+import { Card } from '@/components/ui/card'
 
 // Up-to-two-letter initials from a member's full name (visual only — derived
 // from the existing `fullName`, no new data).
@@ -80,7 +81,7 @@ export function SettingsForm({ household }: { household: Household }) {
       {/* Name */}
       <section className="flex flex-col gap-2.5">
         <SectionTitle>{t('settings.name_label')}</SectionTitle>
-        <div className="rounded-2xl border border-border bg-card p-4">
+        <Card className="p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-xs text-text-muted">{t('setup.name_label')}</span>
@@ -96,37 +97,39 @@ export function SettingsForm({ household }: { household: Household }) {
               {t('settings.edit_action')}
             </Button>
           </div>
-        </div>
+        </Card>
       </section>
 
       {/* Members */}
       <section className="flex flex-col gap-2.5">
         <SectionTitle>{t('settings.members_title')}</SectionTitle>
-        <ul className="overflow-hidden rounded-2xl border border-border bg-card">
-          {household.members.map((m) => (
-            <li
-              key={m.userId}
-              className="flex min-h-16 items-center justify-between gap-3 border-t border-border-soft p-4 first:border-t-0"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-border-soft text-xs font-extrabold text-navy"
-                  aria-hidden
-                >
-                  {initialsOf(m.fullName)}
-                </span>
-                <span className="truncate text-sm font-semibold text-text">{m.fullName}</span>
-              </div>
-              <span
-                className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  m.isCreator ? 'bg-navy/10 text-navy' : 'bg-border-soft text-text-muted'
-                }`}
+        <Card asChild className="overflow-hidden">
+          <ul>
+            {household.members.map((m) => (
+              <li
+                key={m.userId}
+                className="flex min-h-16 items-center justify-between gap-3 border-t border-border-soft p-4 first:border-t-0"
               >
-                {m.isCreator ? t('settings.creator_badge') : t('settings.member_badge')}
-              </span>
-            </li>
-          ))}
-        </ul>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className="grid size-10 shrink-0 place-items-center rounded-xl bg-border-soft text-xs font-extrabold text-navy"
+                    aria-hidden
+                  >
+                    {initialsOf(m.fullName)}
+                  </span>
+                  <span className="truncate text-sm font-semibold text-text">{m.fullName}</span>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    m.isCreator ? 'bg-navy/10 text-navy' : 'bg-border-soft text-text-muted'
+                  }`}
+                >
+                  {m.isCreator ? t('settings.creator_badge') : t('settings.member_badge')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </section>
 
       {/* Default split */}
@@ -134,7 +137,7 @@ export function SettingsForm({ household }: { household: Household }) {
         <section className="flex flex-col gap-2.5">
           <SectionTitle>{t('settings.default_split_title')}</SectionTitle>
           <p className="-mt-1 text-xs text-text-muted">{t('settings.default_split_hint')}</p>
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <Card className="p-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <div className="flex min-w-0 items-baseline gap-2">
@@ -164,7 +167,7 @@ export function SettingsForm({ household }: { household: Household }) {
                 {t('settings.edit_action')}
               </Button>
             </div>
-          </div>
+          </Card>
         </section>
       )}
 
@@ -172,9 +175,9 @@ export function SettingsForm({ household }: { household: Household }) {
       {!twoMembers && (
         <section className="flex flex-col gap-2.5">
           <SectionTitle>{t('invite.title')}</SectionTitle>
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <Card className="p-4">
             <InviteCard />
-          </div>
+          </Card>
         </section>
       )}
 

@@ -79,7 +79,7 @@ export const PayHeroCard = ({
         <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
           <Button
             asChild
-            className="w-auto bg-terracotta px-7 hover:bg-terracotta/90 active:bg-terracotta/90"
+            className="w-auto bg-terracotta px-7 not-disabled:hover:bg-terracotta/90 not-disabled:hover:shadow-button-primary not-disabled:active:bg-terracotta/90"
           >
             <Link
               href={`/cards/${cardId}/periods/${period.id}/pay?from=card`}

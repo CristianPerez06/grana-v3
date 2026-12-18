@@ -733,7 +733,7 @@ export function PayCardPeriodForm({
               setUsdAccountId(a.id)
               setUsdAccountSheet(false)
             }}
-            className="flex-row items-center justify-between gap-3 rounded-xl px-3 py-3 active:bg-border-soft"
+            className="flex-row items-center justify-between gap-3 rounded-xl px-3 py-3 active:bg-state-pressed"
           >
             <View className="flex-1">
               <Text className="text-sm font-medium text-text">{a.name}</Text>
@@ -758,7 +758,7 @@ export function PayCardPeriodForm({
               setPaymentAccountId(a.id)
               setAccountSheet(false)
             }}
-            className="flex-row items-center justify-between gap-3 rounded-xl px-3 py-3 active:bg-border-soft"
+            className="flex-row items-center justify-between gap-3 rounded-xl px-3 py-3 active:bg-state-pressed"
           >
             <View className="flex-1">
               <Text className="text-sm font-medium text-text">{a.name}</Text>

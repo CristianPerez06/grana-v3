@@ -135,13 +135,13 @@ function SubcategoryRow({
           <View className="px-2 pb-1 pt-2">
             <Pressable
               onPress={() => runFromMenu(handleArchive)}
-              className="rounded-[10px] px-3 py-3 active:bg-border-soft"
+              className="rounded-[10px] px-3 py-3 active:bg-state-pressed"
             >
               <Text className="text-sm text-text">{t('settings.categories.actions.archive')}</Text>
             </Pressable>
             <Pressable
               onPress={() => runFromMenu(handleDelete)}
-              className="rounded-[10px] px-3 py-3 active:bg-border-soft"
+              className="rounded-[10px] px-3 py-3 active:bg-state-pressed"
             >
               <Text className="text-sm text-negative">{t('settings.categories.actions.delete')}</Text>
             </Pressable>

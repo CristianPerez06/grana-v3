@@ -44,6 +44,7 @@ import { PurposePicker } from './purpose-picker'
 import { PurposeForm } from './purpose-form'
 import { PurposeDelete } from './purpose-delete'
 import { PurposeAllocate } from './purpose-allocate'
+import { Card } from '@/components/ui/card'
 
 type Currency = 'ARS' | 'USD'
 type Mode = 'save' | 'release'
@@ -667,7 +668,7 @@ const GroupBlock = ({
                 type="button"
                 onClick={onEdit}
                 aria-label={t('purposes.edit')}
-                className="flex size-11 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-border-soft hover:text-text"
+                className="flex size-11 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-state-hover hover:text-text"
               >
                 <Pencil className="size-4" aria-hidden />
               </button>
@@ -683,128 +684,130 @@ const GroupBlock = ({
         }
       />
 
-      <section className="mt-4 rounded-2xl border border-border-soft bg-card p-4">
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-text-soft">
-          {t('purposes.totals')}
-        </p>
-        {/* Las dos monedas, una debajo de la otra y SIN un total que las sume.
-            "Tengo tanto para Japón" en un solo número exigiría convertir, y
-            Grana no convierte: son dos plata distintas. La que está en grande es
-            la de la moneda en la que se está operando; la otra acompaña, para
-            que la pregunta "¿cuánto tengo para esto?" no obligue a cambiar de
-            pantalla y recordar el número. */}
-        <p className="mt-2 text-[26px] font-extrabold leading-none tracking-[-0.04em] text-text">
-          {money(reserved, currency)}
-        </p>
-        {amounts
-          .filter((a) => a.currency !== currency && a.reserved !== 0)
-          .map((a) => (
-            <p key={a.currency} className="mt-1.5 text-[15px] font-bold text-text-muted">
-              {money(a.reserved, a.currency)}
-            </p>
-          ))}
-
-        <>
-            <p className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.12em] text-text-soft">
-              {t('history')}
-            </p>
-            {history.entries.length === 0 ? (
-              <p className="mt-2 text-[13px] text-text-soft">{t('purposes.empty_allocations')}</p>
-            ) : (
-              <ul className="mt-2 flex flex-col divide-y divide-border-soft">
-                {shownEntries.map((entry) => (
-                  <li key={entry.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <span className="text-[14px] font-semibold text-text">
-                      {entry.amount >= 0
-                        ? t('purposes.entry_allocated')
-                        : t('purposes.entry_unallocated')}
-                      <span className="ml-2 text-[12px] font-medium text-text-soft">
-                        {shortDate(entry.date)}
-                      </span>
-                    </span>
-                    <span
-                      className={cn(
-                        'text-[14px] font-extrabold tabular-nums',
-                        entry.amount >= 0 ? 'text-emerald-deep' : 'text-text-muted',
-                      )}
-                    >
-                      {entry.amount >= 0 ? '+' : '−'}
-                      {money(Math.abs(entry.amount), currency)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {/* Se muestran unos pocos y el resto se despliega acá. Con veinte
-                repartos, la lista completa empujaba las dos acciones —que son
-                para lo que se entró— abajo de todo, y el drawer se volvía un
-                scroll largo para leer algo que se consulta de vez en cuando.
-
-                No cambia de pantalla y no hay «ver todos» que navegue: la
-                consulta ya trajo estos, así que expandir es gratis. */}
-            {moreEntries > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAllHistory(true)}
-                className="relative mt-2 inline-block text-[12.5px] font-bold text-emerald-deep transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:text-text"
-              >
-                {t('history_more', { count: moreEntries })}
-              </button>
-            )}
-            {history.hasMore && showAllHistory && (
-              <p className="mt-2 text-[12px] text-text-soft">
-                {t('history_truncated', { count: RESERVE_HISTORY_LIMIT })}
-              </p>
-            )}
-        </>
-
-        {/* Los BOTONES son lo que se le hace a ESTE propósito: sumarle y
-            sacarle. Los dos mueven su reparto y ninguno mueve el total guardado.
-
-            «Guardar» no está, y es separación de niveles: cambia el TOTAL, así
-            que vive un nivel arriba, donde el total está a la vista (D18).
-            «Volver a usar» tampoco está acá abajo por la misma razón — también
-            cambia el total— y bajó a enlace. Tenerlo como botón hacía que esta
-            pantalla se contradijera: excluía a Guardar por cambiar el total e
-            incluía, con el mismo peso, otra que también lo cambia. */}
-        <div className="mt-4 flex gap-2">
-          <Button className="flex-1" onClick={onAllocate}>
-            {t('purposes.allocate_more')}
-          </Button>
-          <Button
-            variant="secondary"
-            className="flex-1"
-            onClick={onUnallocate}
-            disabled={reserved <= 0}
-          >
-            {t('purposes.unallocate')}
-          </Button>
-        </div>
-
-        {/* «Volver a usar», como enlace y no como botón.
-
-            Es la única salida de acá que vuelve la plata GASTABLE, y por eso no
-            comparte peso con las dos de arriba, que no tocan el total. Pero
-            tampoco se va de la pantalla: parado en Viaje, querer usar esos pesos
-            es un caso real, y mandarlo a Ahorro le cobraría dos taps y
-            re-elegir un propósito que ya tenía delante.
-
-            Separado por un divisor y no pegado a los botones: lo que lo
-            distingue no es la forma, es que hace otra cosa. */}
-        <div className="mt-4 border-t border-border-soft pt-3">
-          <p className="text-[12.5px] leading-[1.45] text-text-muted">
-            {t('purposes.unallocate_note')}
+      <Card asChild className="mt-4 p-4">
+        <section>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-text-soft">
+            {t('purposes.totals')}
           </p>
-          <button
-            type="button"
-            onClick={onRelease}
-            disabled={reserved <= 0}
-            className="relative mt-2 inline-block text-[13px] font-bold leading-[1.45] text-emerald-deep underline decoration-emerald-deep/35 underline-offset-[5px] transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:decoration-emerald-deep disabled:opacity-40 disabled:no-underline"
-          >
-            {t('release')}
-          </button>
-        </div>
-      </section>
+          {/* Las dos monedas, una debajo de la otra y SIN un total que las sume.
+              "Tengo tanto para Japón" en un solo número exigiría convertir, y
+              Grana no convierte: son dos plata distintas. La que está en grande es
+              la de la moneda en la que se está operando; la otra acompaña, para
+              que la pregunta "¿cuánto tengo para esto?" no obligue a cambiar de
+              pantalla y recordar el número. */}
+          <p className="mt-2 text-[26px] font-extrabold leading-none tracking-[-0.04em] text-text">
+            {money(reserved, currency)}
+          </p>
+          {amounts
+            .filter((a) => a.currency !== currency && a.reserved !== 0)
+            .map((a) => (
+              <p key={a.currency} className="mt-1.5 text-[15px] font-bold text-text-muted">
+                {money(a.reserved, a.currency)}
+              </p>
+            ))}
+
+          <>
+              <p className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.12em] text-text-soft">
+                {t('history')}
+              </p>
+              {history.entries.length === 0 ? (
+                <p className="mt-2 text-[13px] text-text-soft">{t('purposes.empty_allocations')}</p>
+              ) : (
+                <ul className="mt-2 flex flex-col divide-y divide-border-soft">
+                  {shownEntries.map((entry) => (
+                    <li key={entry.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="text-[14px] font-semibold text-text">
+                        {entry.amount >= 0
+                          ? t('purposes.entry_allocated')
+                          : t('purposes.entry_unallocated')}
+                        <span className="ml-2 text-[12px] font-medium text-text-soft">
+                          {shortDate(entry.date)}
+                        </span>
+                      </span>
+                      <span
+                        className={cn(
+                          'text-[14px] font-extrabold tabular-nums',
+                          entry.amount >= 0 ? 'text-emerald-deep' : 'text-text-muted',
+                        )}
+                      >
+                        {entry.amount >= 0 ? '+' : '−'}
+                        {money(Math.abs(entry.amount), currency)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {/* Se muestran unos pocos y el resto se despliega acá. Con veinte
+                  repartos, la lista completa empujaba las dos acciones —que son
+                  para lo que se entró— abajo de todo, y el drawer se volvía un
+                  scroll largo para leer algo que se consulta de vez en cuando.
+
+                  No cambia de pantalla y no hay «ver todos» que navegue: la
+                  consulta ya trajo estos, así que expandir es gratis. */}
+              {moreEntries > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllHistory(true)}
+                  className="relative mt-2 inline-block text-[12.5px] font-bold text-emerald-deep transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:text-text"
+                >
+                  {t('history_more', { count: moreEntries })}
+                </button>
+              )}
+              {history.hasMore && showAllHistory && (
+                <p className="mt-2 text-[12px] text-text-soft">
+                  {t('history_truncated', { count: RESERVE_HISTORY_LIMIT })}
+                </p>
+              )}
+          </>
+
+          {/* Los BOTONES son lo que se le hace a ESTE propósito: sumarle y
+              sacarle. Los dos mueven su reparto y ninguno mueve el total guardado.
+
+              «Guardar» no está, y es separación de niveles: cambia el TOTAL, así
+              que vive un nivel arriba, donde el total está a la vista (D18).
+              «Volver a usar» tampoco está acá abajo por la misma razón — también
+              cambia el total— y bajó a enlace. Tenerlo como botón hacía que esta
+              pantalla se contradijera: excluía a Guardar por cambiar el total e
+              incluía, con el mismo peso, otra que también lo cambia. */}
+          <div className="mt-4 flex gap-2">
+            <Button className="flex-1" onClick={onAllocate}>
+              {t('purposes.allocate_more')}
+            </Button>
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={onUnallocate}
+              disabled={reserved <= 0}
+            >
+              {t('purposes.unallocate')}
+            </Button>
+          </div>
+
+          {/* «Volver a usar», como enlace y no como botón.
+
+              Es la única salida de acá que vuelve la plata GASTABLE, y por eso no
+              comparte peso con las dos de arriba, que no tocan el total. Pero
+              tampoco se va de la pantalla: parado en Viaje, querer usar esos pesos
+              es un caso real, y mandarlo a Ahorro le cobraría dos taps y
+              re-elegir un propósito que ya tenía delante.
+
+              Separado por un divisor y no pegado a los botones: lo que lo
+              distingue no es la forma, es que hace otra cosa. */}
+          <div className="mt-4 border-t border-border-soft pt-3">
+            <p className="text-[12.5px] leading-[1.45] text-text-muted">
+              {t('purposes.unallocate_note')}
+            </p>
+            <button
+              type="button"
+              onClick={onRelease}
+              disabled={reserved <= 0}
+              className="relative mt-2 inline-block text-[13px] font-bold leading-[1.45] text-emerald-deep underline decoration-emerald-deep/35 underline-offset-[5px] transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:decoration-emerald-deep disabled:opacity-40 disabled:no-underline"
+            >
+              {t('release')}
+            </button>
+          </div>
+        </section>
+      </Card>
     </div>
   )
 }
@@ -1173,7 +1176,7 @@ const SavingsForm = ({
                 key={step}
                 type="button"
                 onClick={() => setAmount(String(value + step))}
-                className="min-h-11 rounded-full border border-border-soft bg-card px-3.5 text-[13px] font-bold text-text transition-colors hover:bg-surface-sunken"
+                className="min-h-11 rounded-full border border-border-soft bg-card px-3.5 text-[13px] font-bold text-text transition-colors hover:bg-card-hover"
               >
                 +{money(step, currency)}
               </button>
@@ -1181,7 +1184,7 @@ const SavingsForm = ({
           <button
             type="button"
             onClick={() => setAmount(String(limit))}
-            className="min-h-11 rounded-full border border-border-soft bg-card px-3.5 text-[13px] font-bold text-text transition-colors hover:bg-surface-sunken"
+            className="min-h-11 rounded-full border border-border-soft bg-card px-3.5 text-[13px] font-bold text-text transition-colors hover:bg-card-hover"
           >
             {t('shortcut_all')}
           </button>
@@ -1238,7 +1241,7 @@ const SavingsForm = ({
                 'rounded-[8px] border px-2.5 py-1.5 text-xs font-bold transition-colors',
                 date === option.value
                   ? 'border-emerald-deep bg-emerald-deep/5 text-text'
-                  : 'border-border text-text-muted hover:bg-surface-sunken',
+                  : 'border-border text-text-muted hover:bg-state-hover',
               )}
             >
               {option.label}
@@ -1328,7 +1331,7 @@ const SavingsForm = ({
                     'relative flex items-center gap-1.5 rounded-full border px-3 py-2 text-[13px] font-semibold transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[\'\']',
                     purposeId === id
                       ? 'border-emerald-deep bg-emerald-deep/5 text-text'
-                      : 'border-border-soft bg-card text-text hover:bg-surface-sunken',
+                      : 'border-border-soft bg-card text-text hover:bg-card-hover',
                   )}
                 >
                   <span aria-hidden>{option?.icon ?? '🫙'}</span>

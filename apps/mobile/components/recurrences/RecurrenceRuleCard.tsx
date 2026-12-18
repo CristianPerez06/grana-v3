@@ -95,7 +95,7 @@ export function RecurrenceRuleCard({
     <View>
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-2xl px-3.5 py-3.5 active:bg-page"
+      className="flex-row items-center gap-3 rounded-2xl px-3.5 py-3.5 active:bg-state-pressed"
     >
       <View
         className={`h-[46px] w-[46px] items-center justify-center rounded-[13px] ${

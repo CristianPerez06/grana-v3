@@ -1,4 +1,5 @@
 import type { SettingsSectionProps } from '@grana/ui-contracts'
+import { Card } from '@/components/ui/card'
 
 export const SettingsSection = ({
   title,
@@ -10,9 +11,9 @@ export const SettingsSection = ({
       <h2 className="text-xs font-extrabold uppercase tracking-[0.08em] text-text-muted">
         {title}
       </h2>
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <Card className="overflow-hidden">
         {children}
-      </div>
+      </Card>
     </section>
   )
 }

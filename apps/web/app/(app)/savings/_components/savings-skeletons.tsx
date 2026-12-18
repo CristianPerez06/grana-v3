@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { Card } from '@/components/ui/card'
 
 /**
  * Shape-matched: la card oscura con su zócalo de acciones.
@@ -61,14 +62,14 @@ export const SavingsBreakdownSkeleton = async () => {
         <span className="h-4 w-40 animate-pulse rounded bg-muted" />
         <div className="grid grid-cols-1 gap-[9px] sm:grid-cols-[repeat(auto-fill,minmax(290px,1fr))] sm:gap-[11px]">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div
+            <Card
               key={i}
-              className="flex min-h-[72px] items-center gap-[13px] rounded-2xl border border-border-soft bg-card px-3.5"
+              className="flex min-h-[72px] items-center gap-[13px] px-3.5"
             >
               <span className="size-[42px] shrink-0 animate-pulse rounded-xl bg-muted" />
               <span className="h-3.5 flex-1 animate-pulse rounded bg-muted" />
               <span className="h-3.5 w-20 shrink-0 animate-pulse rounded bg-muted" />
-            </div>
+            </Card>
           ))}
           {/* La card punteada de crear va también acá: es la única que SIEMPRE
               está, así que si faltara, la grilla se movería al resolver. */}

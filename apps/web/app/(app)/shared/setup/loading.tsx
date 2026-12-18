@@ -1,6 +1,8 @@
+import { Card } from '@/components/ui/card'
+
 const SharedSetupLoading = () => (
-  <div
-    className="flex flex-col gap-5 rounded-2xl border border-border-soft bg-card p-6"
+  <Card
+    className="flex flex-col gap-5 p-6"
     aria-busy="true"
   >
     <div className="flex flex-col gap-2">
@@ -12,7 +14,7 @@ const SharedSetupLoading = () => (
       <span className="h-10 w-full rounded-lg bg-muted animate-pulse" />
     </div>
     <span className="h-10 w-32 rounded-lg bg-muted animate-pulse" />
-  </div>
+  </Card>
 )
 
 export default SharedSetupLoading

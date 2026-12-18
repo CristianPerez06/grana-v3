@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
+import { Card } from '@/components/ui/card'
 
 const STORAGE_KEY = 'grana.accountsHintDismissed'
 
@@ -31,7 +32,7 @@ export const AccountsHint = () => {
   if (dismissed) return null
 
   return (
-    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-border-soft bg-card p-4 sm:flex-row sm:items-start sm:gap-4">
+    <Card className="flex flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:items-start sm:gap-4">
       <div className="min-w-0">
         <p className="text-sm font-semibold text-text">{t('title')}</p>
         <p className="mt-1 text-sm text-text-soft">{t('description')}</p>
@@ -39,10 +40,10 @@ export const AccountsHint = () => {
       <button
         type="button"
         onClick={dismiss}
-        className="shrink-0 self-start text-sm font-semibold text-positive transition-opacity hover:opacity-80 cursor-pointer"
+        className="shrink-0 self-start text-sm font-semibold text-positive transition-opacity hover:opacity-80"
       >
         {t('dismiss')}
       </button>
-    </div>
+    </Card>
   )
 }

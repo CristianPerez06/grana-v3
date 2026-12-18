@@ -206,8 +206,8 @@ export const MovementRow = ({
   //   • Without running balance (/activity, generic list): 2 cols, the
   //     amount column sized to its content.
   const gridCls = hasRunningBalance
-    ? 'grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-muted/40 transition-colors'
-    : 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-muted/40 transition-colors'
+    ? 'grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-state-hover transition-colors'
+    : 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-state-hover transition-colors'
 
   const amountTone = toneToClass(
     rowTone(movement.kind, view.sign, isPendingReimbursement, isFuture),

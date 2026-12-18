@@ -71,7 +71,7 @@ export const TransactionActions = ({ transaction, returnHref, editHref }: Props)
       <div className="flex items-center gap-3">
         <Link
           href={editHref}
-          className="inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
+          className="inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-state-hover transition-colors"
         >
           {t('actions.edit')}
         </Link>

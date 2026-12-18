@@ -20,7 +20,7 @@ export const ArchivedCardsSection = ({ cards }: Props) => {
   return (
     <Card asChild>
     <details>
-      <summary className="cursor-pointer list-none px-5 py-4 text-sm font-semibold text-text-muted transition-colors hover:text-text [&::-webkit-details-marker]:hidden">
+      <summary className="list-none px-5 py-4 text-sm font-semibold text-text-muted transition-colors hover:text-text [&::-webkit-details-marker]:hidden">
         {t('status.archived')} ({cards.length})
       </summary>
       <ul className="flex flex-col border-t border-border">
@@ -30,7 +30,7 @@ export const ArchivedCardsSection = ({ cards }: Props) => {
             <li key={card.id} className="border-b border-border last:border-b-0">
               <Link
                 href={`/cards/${card.id}`}
-                className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-border-soft/50"
+                className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-state-hover"
               >
                 <span
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-extrabold text-white opacity-60"

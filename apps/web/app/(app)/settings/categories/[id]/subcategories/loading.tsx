@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card'
+
 const SubcategoryRowSkeleton = () => (
   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border-soft px-[18px] py-[15px] first:border-t-0">
     <span className="h-3.5 w-40 rounded bg-muted animate-pulse" />
@@ -6,11 +8,11 @@ const SubcategoryRowSkeleton = () => (
 )
 
 const SubcategoriesLoading = () => (
-  <div className="overflow-hidden rounded-[18px] border border-border bg-card" aria-busy="true">
+  <Card className="overflow-hidden" aria-busy="true">
     {Array.from({ length: 5 }).map((_, i) => (
       <SubcategoryRowSkeleton key={i} />
     ))}
-  </div>
+  </Card>
 )
 
 export default SubcategoriesLoading

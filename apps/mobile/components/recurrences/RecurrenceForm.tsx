@@ -25,14 +25,13 @@ import { Switch } from '../ui/Switch'
 import { FormError } from '../ui/FormError'
 import { Alert } from '../ui/Alert'
 import { EndConditionField } from './EndConditionField'
-import { Spinner } from '../ui/Spinner'
 import { Card } from '../ui/Card'
 import { AccountSelectField, CategorySelectField } from '../transactions/form-pickers'
-import { colors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
 import { createRecurrence } from '../../lib/recurrences/mutators'
 import { getDuplicateRules, type DuplicateMatch } from '../../lib/recurrences/queries'
 import { invalidateAfterRecurrenceMutation } from '../../lib/recurrences/invalidate'
+import { Button } from '../ui/Button'
 
 type MovementType = 'income' | 'expense' | 'transfer'
 
@@ -446,24 +445,14 @@ export function RecurrenceForm({ accounts, categories, household, onDone }: Prop
       {formError && <FormError message={formError} />}
 
       {/* Submit */}
-      <Pressable
+      <Button
         onPress={submit}
-        disabled={submitting}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: submitting }}
-        className={`mt-1 h-14 flex-row items-center justify-center rounded-2xl bg-emerald ${
-          submitting ? 'opacity-60' : ''
-        }`}
+        loading={submitting}
+        size="lg"
+        className="mt-1 h-14 rounded-2xl text-base font-bold"
       >
-        {submitting ? (
-          <View className="flex-row items-center gap-2">
-            <Spinner size="sm" color={colors.white} />
-            <Text className="text-base font-bold text-white">{t('common.saving')}</Text>
-          </View>
-        ) : (
-          <Text className="text-base font-bold text-white">{t('recurrences.actions.create')}</Text>
-        )}
-      </Pressable>
+        {submitting ? t('common.saving') : t('recurrences.actions.create')}
+      </Button>
     </View>
   )
 }

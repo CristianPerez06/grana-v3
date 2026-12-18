@@ -34,7 +34,7 @@ export const AccountList: Story = {
               setSelected(item)
               setOpen(false)
             }}
-            className="flex w-full items-center rounded-[10px] px-3 py-2.5 text-left text-sm text-text hover:bg-[#FBFCFD]"
+            className="flex w-full items-center rounded-[10px] px-3 py-2.5 text-left text-sm text-text hover:bg-state-hover"
           >
             {item}
           </button>

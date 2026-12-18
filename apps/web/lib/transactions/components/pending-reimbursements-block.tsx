@@ -37,7 +37,7 @@ export const PendingReimbursementsBlock = ({ pending, todayISO }: Props) => {
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
-        className="flex w-full items-center gap-3 px-4 pb-3.5 pt-4 text-left transition-colors hover:bg-page/40 sm:gap-3.5 sm:px-6 sm:pb-4 sm:pt-5"
+        className="flex w-full items-center gap-3 px-4 pb-3.5 pt-4 text-left transition-colors hover:bg-state-hover sm:gap-3.5 sm:px-6 sm:pb-4 sm:pt-5"
       >
         <span
           className="flex size-10 shrink-0 items-center justify-center rounded-[13px] sm:size-11"

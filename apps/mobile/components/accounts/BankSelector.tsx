@@ -20,6 +20,7 @@ import { createCustomInstitution } from '../../lib/accounts/mutations'
 import { useT } from '../../lib/locale-context'
 import { accountColors, colors } from '../../lib/colors'
 import { BottomSheet } from '../ui/BottomSheet'
+import { Button } from '../ui/Button'
 
 // Fixed slot for the results, sized to leave room for the keyboard when
 // searching. It is a height and not a maxHeight on purpose: with a cap the list
@@ -299,27 +300,12 @@ function CustomInstitutionForm({
       {error && <Text className="text-sm text-error">{error}</Text>}
 
       <View className="flex-row items-center gap-3 pt-2">
-        <Pressable
-          onPress={onCancel}
-          accessibilityRole="button"
-          className="rounded-xl bg-border-soft px-4 py-2.5"
-        >
-          <Text className="text-sm font-semibold text-text">
-            {t('accounts.customInstitution.cancel')}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={submit}
-          disabled={submitting}
-          accessibilityRole="button"
-          className={`flex-1 items-center rounded-xl bg-emerald px-4 py-2.5 ${
-            submitting ? 'opacity-50' : ''
-          }`}
-        >
-          <Text className="text-sm font-semibold text-white">
-            {t('accounts.customInstitution.create')}
-          </Text>
-        </Pressable>
+        <Button variant="secondary" onPress={onCancel} className="w-auto">
+          {t('accounts.customInstitution.cancel')}
+        </Button>
+        <Button onPress={submit} disabled={submitting} className="flex-1">
+          {t('accounts.customInstitution.create')}
+        </Button>
       </View>
     </View>
   )

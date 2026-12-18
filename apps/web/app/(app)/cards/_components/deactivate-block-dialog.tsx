@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { Button } from '@/components/ui/button'
 
 type Props = {
   open: boolean
@@ -18,12 +19,9 @@ export const DeactivateBlockDialog = ({ open, onClose }: Props) => {
         <p className="text-sm text-muted-foreground">
           {t('deactivate_block.description')}
         </p>
-        <button
-          onClick={onClose}
-          className="self-end inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-        >
+        <Button type="button" onPress={onClose} className="w-auto self-end">
           {t('actions.got_it')}
-        </button>
+        </Button>
       </div>
     </div>
   )

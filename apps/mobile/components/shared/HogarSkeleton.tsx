@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { SkeletonBlock } from '../ui/SkeletonBlock'
-import { CARD } from './ui'
+import { Card } from '../ui/Card'
 
 // Hero-shaped skeleton on the navy surface (the light block reads as translucent
 // white over navy, matching the dashboard's HeroSkeleton).
@@ -60,7 +60,7 @@ export function HeroSkeleton() {
 // A generic list card skeleton (header + rows), for the recents / ledger.
 export function ListCardSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <View className={CARD}>
+    <Card>
       <View className="border-b border-border-soft px-4 py-3.5">
         <SkeletonBlock className="h-4 w-40 rounded" />
       </View>
@@ -77,7 +77,7 @@ export function ListCardSkeleton({ rows = 4 }: { rows?: number }) {
           <SkeletonBlock className="h-3.5 w-16 rounded" />
         </View>
       ))}
-    </View>
+    </Card>
   )
 }
 

@@ -68,7 +68,7 @@ export const MonthSheet = ({
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
                       ? 'border-navy bg-navy text-white'
-                      : 'border-border bg-page text-text hover:bg-border-soft',
+                      : 'border-border bg-page text-text hover:veil-hover',
                     // Disabled, not absent — and `pointer-events-none` so the
                     // hover state never suggests otherwise.
                     !month.reachable && 'pointer-events-none opacity-30',
