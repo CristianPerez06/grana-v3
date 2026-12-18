@@ -10,14 +10,14 @@ import { getToken } from '@/lib/backend/client'
 import { dataApiUrl } from '@/lib/backend/config'
 
 /**
- * The reader service's address, or '' when this build has none. Public on
+ * grana-server's address, or '' when this build has none. Public on
  * purpose: the browser calls the service itself, with the person's session,
  * the same way the native app does (spec `receipt-scan`). It is not a secret —
  * the session is what the service checks. Read as a literal
  * `process.env.NEXT_PUBLIC_*` access, which is what Next inlines.
  */
 function receiptScanUrl(): string {
-  return process.env.NEXT_PUBLIC_RECEIPT_SCAN_URL?.trim().replace(/\/+$/, '') ?? ''
+  return process.env.NEXT_PUBLIC_GRANA_SERVER_URL?.trim().replace(/\/+$/, '') ?? ''
 }
 
 /** Whether this build can scan; drives whether the button shows. */

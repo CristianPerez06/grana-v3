@@ -11,7 +11,7 @@ export type ReceiptScanConfig = { url: string }
  * inlines into the bundle.
  */
 export function receiptScanConfig(): ReceiptScanConfig | null {
-  const url = process.env.EXPO_PUBLIC_RECEIPT_SCAN_URL?.trim().replace(/\/+$/, '') ?? ''
+  const url = process.env.EXPO_PUBLIC_GRANA_SERVER_URL?.trim().replace(/\/+$/, '') ?? ''
   return url !== '' ? { url } : null
 }
 
