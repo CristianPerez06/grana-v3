@@ -2,7 +2,7 @@
 
 ### Requirement: Cada grupo de la cuenta despliega los movimientos que lo forman
 
-En "¿De dónde sale?" y en "Meses anteriores", las filas **Pagaste vos**, **Pagó {name}** y **Reintegros** SHALL poder desplegarse. El texto de la cantidad ("la parte de Ana (11)", "tu parte (7)", "de gastos compartidos (2)") SHALL verse como tocable, con una flecha que indica si la lista está abierta o cerrada, y tocar la fila SHALL abrir debajo de ella, dentro de la misma fila, la lista de los movimientos que la forman. Tocarla de nuevo SHALL plegarla.
+En "¿De dónde sale?" y en "Meses anteriores", las filas **Pagaste vos**, **Pagó {name}** y **Reintegros** SHALL poder desplegarse. El texto de la cantidad ("de Ana (11)", "tu parte (7)", "2 movimientos") SHALL verse como tocable, con una flecha que indica si la lista está abierta o cerrada, y tocar la fila SHALL abrir debajo de ella, dentro de la misma fila, la lista de los movimientos que la forman. Tocarla de nuevo SHALL plegarla.
 
 La lista SHALL salir del **mismo cálculo** que la fila: tiene exactamente tantas líneas como dice el paréntesis, y sus montos suman exactamente el monto de la fila. Cada línea SHALL mostrar:
 
@@ -11,7 +11,7 @@ La lista SHALL salir del **mismo cálculo** que la fila: tiene exactamente tanta
 - para una cuota, "cuota {n} de {total}";
 - el **monto que cuenta en la deuda**: la parte del otro o la propia de ese movimiento, y para una cuota, la de esa cuota sola. En "Pagaste vos" y "Pagó {name}" el monto va sin signo, porque la fila ya lo lleva; en "Reintegros" cada línea lleva su signo y su color, porque un reintegro puede mover la cuenta para cualquiera de los dos lados.
 
-Las líneas SHALL ordenarse por esa fecha, de la más vieja a la más nueva. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro. «Volver» desde ese detalle SHALL regresar a la pantalla de la que salió («Las cuentas entre ustedes» o «Meses anteriores»), no a Actividad.
+Las líneas SHALL ordenarse por esa fecha, de la más vieja a la más nueva. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro. «Volver» desde ese detalle SHALL regresar a la pantalla de la que salió («Las cuentas entre ustedes» o «Meses anteriores»), no a Actividad, y la SHALL mostrar como la dejó: en la misma moneda, con el mismo mes abierto en "Meses anteriores" y con la misma lista desplegada. Entrar a la pantalla de cualquier otra forma la abre con las listas plegadas.
 
 SHALL haber una sola lista abierta por vez en la pantalla: abrir otra pliega la anterior. Al cambiar de moneda, o al plegar un mes en "Meses anteriores", las listas SHALL quedar plegadas. La lista SHALL mostrarse al instante, sin una espera de carga propia. La fila de arranque, las filas de pago y la fila "=" NO SHALL desplegarse.
 
@@ -19,7 +19,7 @@ El comportamiento SHALL ser el mismo en la web en computadora, en la web en el t
 
 #### Scenario: La lista suma lo mismo que la fila
 
-- **WHEN** la fila dice "Pagaste vos · la parte de Ana (11)" `+ $91.900` y el usuario toca "la parte de Ana (11)"
+- **WHEN** la fila dice "Pagaste vos · de Ana (11)" `+ $91.900` y el usuario toca "de Ana (11)"
 - **THEN** debajo de la fila aparecen 11 líneas
 - **AND** sus montos suman `$91.900`
 
@@ -45,6 +45,11 @@ El comportamiento SHALL ser el mismo en la web en computadora, en la web en el t
 - **THEN** se abre el detalle de ese movimiento
 - **AND** «Volver» lo devuelve a «Las cuentas entre ustedes»
 
+#### Scenario: Volver encuentra la lista abierta
+
+- **WHEN** el usuario, en dólares, despliega "tu parte (7)", toca una línea y desde el detalle toca «Volver»
+- **THEN** vuelve a «Las cuentas entre ustedes» en dólares, con la lista de "tu parte (7)" desplegada
+
 #### Scenario: Las filas de pago no se despliegan
 
 - **WHEN** el usuario toca una fila "Ana te pagó"
@@ -57,9 +62,9 @@ El comportamiento SHALL ser el mismo en la web en computadora, en la web en el t
 La sección "¿De dónde sale?" SHALL presentar, por moneda, la cuenta del **mes en curso hasta hoy** como una lista corta de filas, cada una con su monto **firmado desde el punto de vista del usuario** (+ lo que lo favorece, − lo que va en su contra), y una fila final **"="** igual al saldo de hoy. Las filas SHALL ser:
 
 - **Saldo al 1 de {mes}**: el saldo con el que abrió el mes. La fila SHALL encabezarse con la dirección del saldo ("Arrancaste a favor" / "Arrancaste debiendo"), en el color de su dirección y con fondo del mismo tono, como las demás filas; la fecha va debajo. SHALL mostrarse **solo si ese saldo no es cero**.
-- **Pagaste vos**: la suma de la parte del otro miembro en los gastos compartidos que pagó el usuario e impactan en el mes, con la cantidad de gastos entre paréntesis ("la parte de Ana (11)"). Fondo y monto en verde (`emerald`). SHALL omitirse si no hay ninguno.
+- **Pagaste vos**: la suma de la parte del otro miembro en los gastos compartidos que pagó el usuario e impactan en el mes, con la cantidad de gastos entre paréntesis ("de Ana (11)"). Fondo y monto en verde (`emerald`). SHALL omitirse si no hay ninguno.
 - **Pagó {name}**: la suma de la parte del usuario en los gastos compartidos que pagó el otro, con la cantidad entre paréntesis ("tu parte (7)"). Fondo y monto en terracota. SHALL omitirse si no hay ninguno.
-- **Reintegros**: la suma del efecto de los reintegros recibidos sobre gastos compartidos que impactan en el mes, con la cantidad entre paréntesis, con el signo y color de su efecto. SHALL omitirse si no hay ninguno.
+- **Reintegros**: la suma del efecto de los reintegros recibidos sobre gastos compartidos que impactan en el mes, con la cantidad de reintegros ("2 movimientos"; que son de gastos compartidos se sobreentiende en la pantalla), con el signo y color de su efecto. SHALL omitirse si no hay ninguno.
 - **Un pago por fila**, en orden de fecha, con las caras de quien paga y quien cobra ("{name} te pagó" / "Le pagaste a {name}") y su fecha, en gris (`navy` sobre `border-soft`).
 
 Un gasto o reintegro SHALL entrar en el mes de su **mes de impacto** (el del vencimiento del período de tarjeta cuando lo hay; si no, el de su fecha) y un pago en el mes de **su propia fecha**, con la misma regla que la descomposición de apertura y movimiento del mes. La identidad `al 1 del mes + filas del mes = saldo de hoy` SHALL valer por construcción, y el "Al 1 del mes" SHALL coincidir con la apertura de la card de deuda del Hogar. Las cuotas y gastos con impacto en un mes futuro NO SHALL aparecer.
@@ -80,7 +85,7 @@ Las filas de gastos y de reintegros SHALL desplegar los movimientos que las form
 #### Scenario: La cantidad va entre paréntesis
 
 - **WHEN** el usuario pagó 11 gastos compartidos en el mes
-- **THEN** la fila "Pagaste vos" dice "la parte de Ana (11)" y muestra un solo monto: la suma de las partes
+- **THEN** la fila "Pagaste vos" dice "de Ana (11)" y muestra un solo monto: la suma de las partes
 
 #### Scenario: Una cuota futura no entra
 

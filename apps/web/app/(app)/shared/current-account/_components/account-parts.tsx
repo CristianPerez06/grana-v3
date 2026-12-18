@@ -11,6 +11,8 @@ import {
   directionOf,
   monthEndShortOf,
   monthNameOf,
+  rememberAccountReturn,
+  type AccountList,
   type BalanceDirection,
 } from '@grana/shared'
 import { deleteSettlement } from '@/app/_actions/shared'
@@ -137,11 +139,14 @@ const Breakdown = ({
   currency,
   signed,
   from,
+  onLeave,
 }: {
   items: MonthlyItem[]
   currency: BalanceCurrency
   signed: boolean
   from: AccountFrom
+  /** Remembers the open list, so «Volver» finds it as it was left. */
+  onLeave: () => void
 }) => {
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
@@ -151,6 +156,7 @@ const Breakdown = ({
         <li key={it.id} className={cn(i > 0 && 'border-t border-border-soft')}>
           <Link
             href={`/activity/${it.id}?from=${from}`}
+            onClick={onLeave}
             className="flex min-h-11 items-center gap-2.5 pr-2.5 pl-3 transition-colors hover:bg-page"
           >
             <span className="w-10 shrink-0 text-[12px] font-semibold tabular-nums text-text-muted md:w-[52px]">
@@ -341,22 +347,27 @@ export const MonthRows = ({
   currency,
   people,
   isCurrent,
+  initialOpen = null,
 }: {
   month: MonthlyAccount
   currency: BalanceCurrency
   people: People
   isCurrent: boolean
+  /** The list that was open when a line was opened, back from its detail. */
+  initialOpen?: AccountList | null
 }) => {
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
   // One list open at a time. Lives here: a folded month unmounts its rows, and
   // the screen remounts them on a currency change, so both fold the list.
-  const [open, setOpen] = useState<'you' | 'they' | 'reimb' | null>(null)
-  const expand = (key: 'you' | 'they' | 'reimb'): Expand => ({
+  const [open, setOpen] = useState<AccountList | null>(initialOpen)
+  const expand = (key: AccountList): Expand => ({
     open: open === key,
     onToggle: () => setOpen(open === key ? null : key),
   })
   const from: AccountFrom = isCurrent ? 'shared' : 'shared-months'
+  const leave = (list: AccountList) => () =>
+    rememberAccountReturn({ screen: isCurrent ? 'current' : 'months', currency, month: month.month, list })
   const openDir = directionOf(month.openingForA)
   const closeDir = directionOf(month.closingForA)
   const name = people.partnerName
@@ -403,7 +414,7 @@ export const MonthRows = ({
           amountClass="text-emerald-deep"
           expand={expand('you')}
         >
-          {open === 'you' && <Breakdown items={month.youPaid.items} currency={currency} signed={false} from={from} />}
+          {open === 'you' && <Breakdown items={month.youPaid.items} currency={currency} signed={false} from={from} onLeave={leave('you')} />}
         </Row>
       )}
       {month.theyPaid.count > 0 && (
@@ -417,7 +428,7 @@ export const MonthRows = ({
           amountClass="text-terracotta-deep"
           expand={expand('they')}
         >
-          {open === 'they' && <Breakdown items={month.theyPaid.items} currency={currency} signed={false} from={from} />}
+          {open === 'they' && <Breakdown items={month.theyPaid.items} currency={currency} signed={false} from={from} onLeave={leave('they')} />}
         </Row>
       )}
       {month.reimbursements.count > 0 && (
@@ -431,7 +442,7 @@ export const MonthRows = ({
           expand={expand('reimb')}
         >
           {open === 'reimb' && (
-            <Breakdown items={month.reimbursements.items} currency={currency} signed from={from} />
+            <Breakdown items={month.reimbursements.items} currency={currency} signed from={from} onLeave={leave('reimb')} />
           )}
         </Row>
       )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { CalendarDays, ChevronRight, Clock } from 'lucide-react'
@@ -10,6 +10,9 @@ import {
   firstNameOf,
   initialOf,
   monthNameOf,
+  clearAccountReturn,
+  peekAccountReturn,
+  type AccountList,
   type BalanceDirection,
   type CurrentAccountData,
 } from '@grana/shared'
@@ -251,10 +254,12 @@ const WhereFrom = ({
   data,
   currency,
   people,
+  initialOpen,
 }: {
   data: CurrentAccountData
   currency: BalanceCurrency
   people: People
+  initialOpen: AccountList | null
 }) => {
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
@@ -283,7 +288,7 @@ const WhereFrom = ({
           </Link>
         )}
       </div>
-      <MonthRows month={month} currency={currency} people={people} isCurrent />
+      <MonthRows month={month} currency={currency} people={people} isCurrent initialOpen={initialOpen} />
 
     </Card>
   )
@@ -293,18 +298,31 @@ const WhereFrom = ({
 
 export function CurrentAccountView({ data, settle }: { data: CurrentAccountData; settle: SettleProps }) {
   const t = useTranslations('shared')
-  const [currency, setCurrency] = useState<BalanceCurrency>(data.initialCurrency)
+  // Back from a movement opened in an unfolded list: same currency, same list.
+  const [restore, setRestore] = useState(() => peekAccountReturn('current'))
+  useEffect(() => clearAccountReturn(), [])
+  const [currency, setCurrency] = useState<BalanceCurrency>(restore?.currency ?? data.initialCurrency)
   const people = peopleOf(data, t('cuenta_corriente.you'))
+  const pickCurrency = (c: BalanceCurrency) => {
+    setCurrency(c)
+    setRestore(null)
+  }
 
   return (
     <div className="flex flex-col gap-2.5 md:gap-3">
       <PageHeader
         title={t('cuenta_corriente.title')}
         backLink={{ href: '/shared', label: t('title') }}
-        actions={<CurrencyToggle value={currency} onChange={setCurrency} />}
+        actions={<CurrencyToggle value={currency} onChange={pickCurrency} />}
       />
       <BalanceHero data={data} currency={currency} people={people} settle={settle} />
-      <WhereFrom key={currency} data={data} currency={currency} people={people} />
+      <WhereFrom
+        key={currency}
+        data={data}
+        currency={currency}
+        people={people}
+        initialOpen={restore?.month === data.months[currency][0]?.month ? restore.list : null}
+      />
     </div>
   )
 }

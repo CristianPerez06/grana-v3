@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays, ChevronRight, Clock } from 'lucide-react-native'
 import type { BalanceCurrency } from '@grana/money-logic'
-import { directionOf, monthNameOf, type BalanceDirection } from '@grana/shared'
+import { clearAccountReturn, directionOf, peekAccountReturn, monthNameOf, type AccountList, type BalanceDirection } from '@grana/shared'
 import type { CurrentAccountData } from '../../../../lib/shared/queries'
 import { getCurrentAccount } from '../../../../lib/shared/queries'
 import { PageHeader } from '../../../../components/ui/PageHeader'
@@ -37,15 +37,22 @@ const SLATE = '#3A6B8A'
 export default function CuentaCorrienteScreen() {
   const t = useT()
   const query = useQuery({ queryKey: currentAccountQueryKey, queryFn: getCurrentAccount })
-  const [picked, setPicked] = useState<BalanceCurrency | null>(null)
+  // Back from a movement opened in an unfolded list: same currency, same list.
+  const [restore, setRestore] = useState(() => peekAccountReturn('current'))
+  useEffect(() => clearAccountReturn(), [])
+  const [picked, setPicked] = useState<BalanceCurrency | null>(restore?.currency ?? null)
   const currency = picked ?? query.data?.initialCurrency ?? 'ARS'
+  const pickCurrency = (c: BalanceCurrency) => {
+    setPicked(c)
+    setRestore(null)
+  }
 
   return (
     <View className="flex-1 bg-page">
       <PageHeader
         title={t('shared.cuenta_corriente.title')}
         backLink={{ href: '/home', label: t('common.back') }}
-        actions={query.data ? <CurrencyToggle value={currency} onChange={setPicked} /> : undefined}
+        actions={query.data ? <CurrencyToggle value={currency} onChange={pickCurrency} /> : undefined}
       />
       <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
         {query.isPending ? (
@@ -57,7 +64,11 @@ export default function CuentaCorrienteScreen() {
             <ListCardSkeleton rows={5} />
           </View>
         ) : query.data ? (
-          <Account data={query.data} currency={currency} />
+          <Account
+            data={query.data}
+            currency={currency}
+            initialOpen={restore?.month === query.data.months[currency][0]?.month ? restore.list : null}
+          />
         ) : (
           <Card className="p-5">
             <Text className="text-sm text-text-muted">{t('shared.dashboard.settled')}</Text>
@@ -118,7 +129,15 @@ function Note({ icon, text }: { icon: React.ReactNode; text: string }) {
   )
 }
 
-function Account({ data, currency }: { data: CurrentAccountData; currency: BalanceCurrency }) {
+function Account({
+  data,
+  currency,
+  initialOpen,
+}: {
+  data: CurrentAccountData
+  currency: BalanceCurrency
+  initialOpen: AccountList | null
+}) {
   const t = useT()
   const locale = useLocale()
   const router = useRouter()
@@ -197,7 +216,7 @@ function Account({ data, currency }: { data: CurrentAccountData; currency: Balan
               </Pressable>
             )}
           </View>
-          <MonthRows key={currency} month={current} currency={currency} people={people} isCurrent />
+          <MonthRows key={currency} month={current} currency={currency} people={people} isCurrent initialOpen={initialOpen} />
         </Card>
       )}
     </>
