@@ -11,7 +11,7 @@ El sistema SHALL exponer una pantalla de detalle `/activity/[txId]` para cada mo
 
 La **presentación visual** SHALL seguir una **anatomía fija** que se adapta al tipo, con tres bloques:
 
-- **TOPBAR**: a la izquierda un botón "Volver" (ícono `←` + label "Actividad") que resuelve al destino del back; a la derecha las acciones disponibles. En este alcance las acciones son **Editar** (botón sólido navy) y **Eliminar** (icon button, hover en tono peligro), reusando los handlers existentes (`TxActionsMenu`: Editar abre el drawer de edición en contexto cuando está disponible, o navega a `[txId]/edit`; Eliminar abre el `AlertDialog` con copy contextual). En **mobile** la topbar es sticky, las acciones secundarias colapsan en un menú "···" y **Editar** pasa a una **barra fija inferior** full-width (thumb-reach).
+- **TOPBAR**: una sola fila; a la izquierda el «Volver» (chevron + label «Actividad») que resuelve al destino del back; a la derecha las acciones disponibles. En este alcance las acciones son **dos íconos**: **Eliminar** (tacho, borde neutro, hover en tono peligro) y **Editar** (lápiz, fondo navy), sin menú. Editar abre el drawer de edición en contexto cuando está disponible, o navega a `[txId]/edit`; Eliminar abre un diálogo de confirmación con copy contextual. Bajo `sm` la fila es sticky; las acciones son las mismas en todos los anchos.
 - **HERO**: una tarjeta con banda superior tintada por el tono del tipo (`radial-gradient` con `--tone-soft`). Contiene el **ícono de categoría** en un cuadro redondeado tintado (88px desktop / 72px mobile), un **título** (descripción o categoría del movimiento), el **monto grande** tonal (60px desktop / 46px mobile) con el currency symbol más chico y opaco y los decimales según `showCents`, una **línea de contexto** (ej. "Gasto · pago único en efectivo"), y una fila de **chips**: `fecha` · `medio de pago` · `categoría` · `subcategoría`. Para transferencias el hero lleva además un eyebrow "Transferencia interna" sobre el título.
 - **GRILLA "de un vistazo"**: tiles en cards blancos (radius ~20px) en **2 columnas desktop / 1 columna mobile** que **cambian por tipo**. El tile **"Peso en el mes"** SHALL ir **siempre al final** (primero el detalle del movimiento, después el contexto del mes).
 
@@ -77,6 +77,8 @@ La lógica de qué campos mostrar por kind, el manejo de cuotas hermanas, los re
 
 - **WHEN** el usuario abre `/activity/[txId]?from=account:abc-123` y hace click en "Volver"
 - **THEN** el sistema navega a `/accounts/abc-123`
+- **AND** cuando `?from=card:xyz`, navega a `/cards/xyz`
+- **AND** cuando no hay `?from=`, navega a `/activity`
 
 #### Scenario: El AlertDialog de eliminar tiene copy contextual
 
@@ -225,25 +227,6 @@ Una hija navegable: al hacer click en una fila de cuota (que no es la actual), e
 
 - **WHEN** el usuario está en el detalle de la madre y hace click en la fila de la cuota 2
 - **THEN** el sistema navega a `/activity/[txId-de-la-cuota-2]` preservando el `from` si corresponde
-
-### Requirement: El back del detalle se renderea como ícono solo, sin label de texto
-
-El sistema SHALL renderizar el back del `TxHeader` del detalle como un **ícono `←` (`ArrowLeft` 20px de lucide) en un botón cuadrado 36×36**, sin label de texto al lado. El destino del back se sigue resolviendo por `?from=` query param (account:<id>, card:<id>, o `/activity` por defecto).
-
-Razón: el label de texto ("← Visa Galicia", "← Actividad", "← Cuenta") consume real estate sin agregar info crítica — el back del browser cumple el mismo rol semántico, y el ícono solo es el patrón estándar de banking/finance apps (v2, Mobills, Splid).
-
-#### Scenario: El back muestra solo el ícono
-
-- **WHEN** el sistema renderiza el `TxHeader` del detalle
-- **THEN** a la izquierda aparece un botón con `ArrowLeft` y `aria-label="Volver"`
-- **AND** NO aparece texto al lado del ícono
-
-#### Scenario: El back lleva al destino del `from` query param
-
-- **WHEN** la URL es `/activity/[txId]?from=account:abc` y el usuario hace click en el `←`
-- **THEN** el sistema navega a `/accounts/abc`
-- **AND** cuando `?from=card:xyz`, navega a `/cards/xyz`
-- **AND** cuando no hay `?from=`, navega a `/activity`
 
 ### Requirement: El detalle ofrece pedagogía in-context sobre off-ledger y reintegros pendientes
 
