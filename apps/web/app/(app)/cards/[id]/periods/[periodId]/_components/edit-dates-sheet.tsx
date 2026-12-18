@@ -85,7 +85,7 @@ export const EditDatesSheet = ({
                 </label>
                 <DatePicker id="end_date" value={endDate} onChange={setEndDate} label={t('edit_dates.close_label')} />
                 {isExtending && newNextStart && !blockedByPaidNext && (
-                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 mt-1">
+                  <p className="mt-1 rounded-md border border-warning-border bg-warning-bg px-2 py-1.5 text-xs text-warning-deep">
                     {t('edit_dates.info_extending', {
                       newStart: formatDMY(newNextStart),
                       oldStart: formatDMY(nextPeriodStart!),
@@ -94,7 +94,7 @@ export const EditDatesSheet = ({
                   </p>
                 )}
                 {isShrinking && newNextStart && !blockedByPaidNext && (
-                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 mt-1">
+                  <p className="mt-1 rounded-md border border-warning-border bg-warning-bg px-2 py-1.5 text-xs text-warning-deep">
                     {t('edit_dates.info_shrinking', {
                       newStart: formatDMY(newNextStart),
                       oldStart: formatDMY(nextPeriodStart!),

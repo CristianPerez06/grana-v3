@@ -22,7 +22,7 @@ import { amountSign } from './format'
 const STATUS_TONE: Record<RecurrenceInstanceStatus, string> = {
   confirmed: 'text-emerald-deep',
   skipped: 'text-text-soft',
-  pending: 'text-amber-700',
+  pending: 'text-warning-deep',
 }
 
 // The generated-instance history under the rule detail (pending/confirmed/skipped),

@@ -181,7 +181,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
         {shell(
           <>
             <Card className="flex items-start gap-3 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-600">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-deep">
                 <Clock size={20} />
               </span>
               <div className="min-w-0">

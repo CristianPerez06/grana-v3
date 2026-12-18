@@ -93,6 +93,12 @@ Donde la app nativa necesita el **valor** de un color y no una clase (la prop `c
 - **THEN** sabe que `text-muted` apunta al alias `muted` (`var(--border-soft)`, un color de borde) y que el token de texto es `text-text-muted`
 - **AND** elige la clase compilando la config o consultando `tokens.cjs`, no por el nombre
 
+#### Scenario: Un aviso o un estado usa los tonos de la paleta
+
+- **WHEN** una pantalla de cualquiera de las dos apps pinta un aviso (tarjeta archivada, saldo que queda negativo, fechas de un resumen) o un estado (los de un resumen, una ocurrencia pendiente)
+- **THEN** usa los tokens de la paleta: `warning-*` para lo que pide atención, `terracotta` para lo vencido, `emerald-*` para lo pagado o confirmado, `slate-*` para lo que está en curso
+- **AND** NO usa las familias propias de Tailwind que la paleta no define (`amber-700`, `red-50`, `green-600`, `blue-50`, …); una prueba falla si vuelven
+
 ### Requirement: Las superficies tipo tarjeta componen el primitivo `Card`, no recrean su shell
 
 Cuando una superficie de UI necesita la apariencia de tarjeta (un contenedor con borde, fondo, radio y sombra), SHALL **componer el primitivo `Card`** (y sus sub-partes `CardHeader`/`CardContent`/`CardFooter` cuando aplique) en lugar de re-tipear las clases del shell (`rounded-* border bg-card shadow-sm …`) inline en una `section`/`div`. El shell canónico —radio, borde, fondo y sombra— SHALL vivir en una sola fuente: el primitivo `Card` en `apps/web/components/ui/card.tsx` (y su contraparte mobile en `apps/mobile/components/ui/Card.tsx`).

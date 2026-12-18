@@ -71,7 +71,7 @@ export function PendingSettlementCard({ settlement, accounts }: Props) {
     <div className="flex flex-col gap-4 rounded-2xl border border-warning/30 bg-warning-soft p-4 shadow-sm">
       {/* header — quién pagó + qué hacer */}
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-deep">
           <ClipboardCheck size={20} />
         </span>
         <div className="min-w-0">
