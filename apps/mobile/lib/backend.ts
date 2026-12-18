@@ -23,6 +23,7 @@ export const {
   storedAccount,
   onAccountChange,
   endSessionHere,
+  getToken,
 } = backend
 
 registerSessionWatch(AppState, {

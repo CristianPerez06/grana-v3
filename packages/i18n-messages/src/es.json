@@ -1705,6 +1705,7 @@
       "reading": "Leyendo el ticket…",
       "not_receipt": "No parece un ticket. Probá con otra foto o completalo a mano.",
       "failed": "No pude leerlo, completalo a mano.",
+      "limit_reached": "Ya usaste las 5 lecturas de hoy. Mañana podés escanear de nuevo; mientras tanto, cargá el gasto a mano.",
       "review": "Revisá los datos antes de guardar. Los campos marcados merecen una mirada."
     },
     "shared_row": {

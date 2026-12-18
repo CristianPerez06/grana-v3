@@ -6,15 +6,23 @@ import {
   type ScanResponse,
 } from '@grana/receipt-scan'
 
-// Grana's own route, which adds the key server-side (spec `receipt-scan`).
-const ENDPOINT = '/api/receipt-scan'
+import { getToken } from '@/lib/backend/client'
+import { dataApiUrl } from '@/lib/backend/config'
 
-/** Whether the server is configured to scan; drives whether the button shows. */
-export async function fetchReceiptScanEnabled(): Promise<boolean> {
-  const response = await fetch(ENDPOINT)
-  if (!response.ok) return false
-  const json: unknown = await response.json()
-  return typeof json === 'object' && json !== null && (json as { enabled?: unknown }).enabled === true
+/**
+ * The reader service's address, or '' when this build has none. Public on
+ * purpose: the browser calls the service itself, with the person's session,
+ * the same way the native app does (spec `receipt-scan`). It is not a secret —
+ * the session is what the service checks. Read as a literal
+ * `process.env.NEXT_PUBLIC_*` access, which is what Next inlines.
+ */
+function receiptScanUrl(): string {
+  return process.env.NEXT_PUBLIC_RECEIPT_SCAN_URL?.trim().replace(/\/+$/, '') ?? ''
+}
+
+/** Whether this build can scan; drives whether the button shows. */
+export function receiptScanEnabled(): boolean {
+  return receiptScanUrl() !== ''
 }
 
 /**
@@ -52,18 +60,24 @@ type ScanRequest = {
   catalog: ScanCatalogEntry[]
 }
 
-/** Web side of the request: to Grana's server, which holds the key. */
+/** Web side of the request: straight from the browser to the service, with the session. */
 export function scanReceipt({ photo, today, catalog }: ScanRequest): Promise<ScanResponse> {
   const body = new FormData()
   body.append('image', photo, 'receipt.jpg')
   body.append('today', today)
   body.append('categories', JSON.stringify(catalog))
-  return postScan({ endpoint: ENDPOINT, body, onFailure: warnScanFailure })
+  return postScan({
+    serviceUrl: receiptScanUrl(),
+    dataApiUrl: dataApiUrl(),
+    getToken,
+    body,
+    onFailure: warnScanFailure,
+  })
 }
 
 /**
- * Development-only: why a read failed, in the browser console, so a bad key, a
- * rejected request and a timeout can be told apart. Carries no photo and no draft.
+ * Development-only: why a read failed, in the browser console, so a rejected
+ * session, the daily cap and a timeout can be told apart. Carries no photo and no draft.
  */
 export function warnScanFailure(reason: string): void {
   if (process.env.NODE_ENV !== 'production') console.warn(`[receipt-scan] ${reason}`)

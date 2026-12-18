@@ -10,6 +10,5 @@ declare const process: {
     EXPO_PUBLIC_NEON_DATA_API_URL?: string
     EXPO_PUBLIC_WEB_ORIGIN?: string
     EXPO_PUBLIC_RECEIPT_SCAN_URL?: string
-    EXPO_PUBLIC_RECEIPT_SCAN_KEY?: string
   }
 }

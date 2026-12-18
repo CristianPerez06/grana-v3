@@ -132,5 +132,6 @@ describe('draftToPrefill', () => {
     expect(draftToPrefill({ status: 'not_receipt' }, context)).toEqual({ kind: 'not_receipt' })
     expect(draftToPrefill(ok({ is_receipt: false }), context)).toEqual({ kind: 'not_receipt' })
     expect(draftToPrefill({ status: 'failed' }, context)).toEqual({ kind: 'failed' })
+    expect(draftToPrefill({ status: 'limit_reached' }, context)).toEqual({ kind: 'limit_reached' })
   })
 })

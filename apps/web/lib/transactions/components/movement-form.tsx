@@ -2,7 +2,7 @@
 
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { invalidateAfterMovementMutation } from '@/lib/transactions/invalidation'
 import { CoachmarkTour, type CoachmarkStep } from '@/components/ui/coachmark-tour'
@@ -84,7 +84,7 @@ import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import { getCategoryName, getSubcategoryName } from '@/lib/categories/display'
 import type { Household } from '@grana/shared'
 import type { ScanField, ScanOutcome } from '@grana/receipt-scan'
-import { fetchReceiptScanEnabled } from '@/lib/receipt-scan/client'
+import { receiptScanEnabled } from '@/lib/receipt-scan/client'
 import { ReceiptScanButton } from '@/lib/transactions/components/receipt-scan-button'
 
 const todayStr = (): string => formatDateISO(getTodayAR())
@@ -473,16 +473,11 @@ export const MovementForm = ({
   const cashBank = cashBankAccounts
 
   // ── Receipt scan (PoC — spec `receipt-scan`) ────────────────────────────────
-  // Mirror of the native form. Offered on a fresh expense when Grana's server is
-  // configured to reach the reader (it holds the key; the browser never does).
-  const scanEnabledQ = useQuery({
-    queryKey: ['receiptScanEnabled'],
-    queryFn: fetchReceiptScanEnabled,
-    staleTime: Infinity,
-  })
-  const showScan = !isEdit && tab === 'expense' && scanEnabledQ.data === true
+  // Mirror of the native form. Offered on a fresh expense when this build knows
+  // the reader's address; the browser calls it with the person's session.
+  const showScan = !isEdit && tab === 'expense' && receiptScanEnabled()
   const [scanning, setScanning] = useState(false)
-  const [scanNotice, setScanNotice] = useState<'not_receipt' | 'failed' | null>(null)
+  const [scanNotice, setScanNotice] = useState<'not_receipt' | 'limit_reached' | 'failed' | null>(null)
   const [scanNote, setScanNote] = useState<string | null>(null)
   const [scanLoaded, setScanLoaded] = useState(false)
   // Highlighted fields, each with the value the scan left in it: a highlight
@@ -510,7 +505,7 @@ export const MovementForm = ({
   const flagged = (field: ScanField): boolean => scanFlags[field] !== undefined
   const onScanOutcome = (outcome: ScanOutcome): void => {
     if (outcome.kind !== 'draft') {
-      // Not a receipt / couldn't read it: the form stays exactly as it was.
+      // Not a receipt / today's cap / couldn't read it: the form stays exactly as it was.
       setScanNotice(outcome.kind)
       return
     }

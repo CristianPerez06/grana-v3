@@ -1705,6 +1705,7 @@
       "reading": "Reading the receipt…",
       "not_receipt": "This doesn't look like a receipt. Try another photo or fill it in by hand.",
       "failed": "I couldn't read it. Fill it in by hand.",
+      "limit_reached": "You've used today's 5 scans. You can scan again tomorrow; for now, enter the expense by hand.",
       "review": "Check the details before saving. The highlighted fields deserve a look."
     },
     "shared_row": {

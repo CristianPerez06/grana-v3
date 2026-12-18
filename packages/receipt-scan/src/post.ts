@@ -4,38 +4,58 @@ import type { ReceiptDraft, ReceiptIssue, ScanResponse } from './types'
 export const SCAN_TIMEOUT_MS = 100_000
 
 type PostScan = {
-  /** The service's `/receipts/extract` (native) or Grana's own proxy route (web). */
-  endpoint: string
-  headers?: Record<string, string>
+  /** The reader service's address, without a trailing slash. */
+  serviceUrl: string
+  /**
+   * The app's own Data API. The service checks the pass against it, so it
+   * must be the branch the pass was issued for.
+   */
+  dataApiUrl: string
+  /** The person's Grana pass — the same function the app's Data API client uses. */
+  getToken: () => Promise<string | null>
   /** `image`, `today` and `categories`, already assembled by the platform. */
   body: FormData
   fetchImpl?: typeof fetch
   timeoutMs?: number
   /**
    * Told why a read failed — an HTTP status with the service's error message,
-   * or an error's name and message. Never the photo or the draft. The apps
-   * wire it to a development-only warning, to tell a bad key from a timeout.
+   * or an error's name and message. Never the photo, the draft or the pass.
+   * The apps wire it to a development-only warning.
    */
   onFailure?: (reason: string) => void
 }
 
 /**
- * Sends one scan request and returns the service's answer. Anything other than
- * a well-formed 200 — network error, timeout, 401, 4xx/5xx, a body that doesn't
- * parse — comes back as `failed`, so the form has one "fill it in by hand"
- * path. Logs nothing: the photo and the draft carry personal data.
+ * Sends one scan straight to the service, from the person's device, with
+ * their session — the same request on web and native (spec `receipt-scan`).
+ * Returns the service's answer. A 429 is `limit_reached`; anything else other
+ * than a well-formed 200 — no pass, network error, timeout, 401, 4xx/5xx, a
+ * body that doesn't parse — is `failed`, so the form has one "fill it in by
+ * hand" path. Logs nothing: the photo and the draft carry personal data.
  */
 export async function postScan(request: PostScan): Promise<ScanResponse> {
   const fetchImpl = request.fetchImpl ?? fetch
+  let token: string | null
+  try {
+    token = await request.getToken()
+  } catch {
+    token = null
+  }
+  if (!token) {
+    request.onFailure?.('no session pass to send')
+    return { status: 'failed' }
+  }
+
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), request.timeoutMs ?? SCAN_TIMEOUT_MS)
   try {
-    const response = await fetchImpl(request.endpoint, {
+    const response = await fetchImpl(`${request.serviceUrl}/receipts/extract`, {
       method: 'POST',
-      headers: request.headers,
+      headers: { authorization: `Bearer ${token}`, 'x-grana-data-api': request.dataApiUrl },
       body: request.body,
       signal: controller.signal,
     })
+    if (response.status === 429) return { status: 'limit_reached' }
     if (response.status !== 200) {
       request.onFailure?.(`HTTP ${response.status}: ${await errorMessage(response)}`)
       return { status: 'failed' }
@@ -84,7 +104,7 @@ export function parseScanResponse(json: unknown): ScanResponse {
   return { status: 'ok', draft, issues }
 }
 
-/** The `message` of an error body (Nest and Grana's route send one); never a draft. */
+/** The `message` of an error body (Nest sends one); never a draft. */
 async function errorMessage(response: Response): Promise<string> {
   try {
     const json: unknown = await response.json()

@@ -5,7 +5,9 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { formatDateISO, getTodayAR } from '@grana/money-logic'
 import { Button } from '../ui/Button'
 import { Spinner } from '../ui/Spinner'
+import { getToken } from '../../lib/backend'
 import { colors } from '../../lib/colors'
+import { config as appConfig } from '../../lib/config'
 import { useT } from '../../lib/locale-context'
 import {
   JPEG_QUALITY,
@@ -35,7 +37,8 @@ type Props = {
 }
 
 /**
- * «Escanear ticket»: camera or library → downsized JPEG → receipt service →
+ * «Escanear ticket»: camera or library → downsized JPEG → receipt service (with
+ * the person's session) →
  * an outcome for the form. Nothing is kept: the picker's and the resizer's
  * files live in the OS cache, and the answer only reaches the form's fields.
  */
@@ -67,6 +70,8 @@ export function ReceiptScanButton({
     try {
       const response = await scanReceipt({
         config,
+        dataApiUrl: appConfig.neon.dataApiUrl,
+        getToken,
         imageBase64: photo,
         today: formatDateISO(getTodayAR()),
         catalog: toCatalog(categories),

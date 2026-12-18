@@ -27,6 +27,8 @@ export type ReceiptDraft = {
 export type ScanResponse =
   | { status: 'ok'; draft: ReceiptDraft; issues: ReceiptIssue[] }
   | { status: 'not_receipt' }
+  /** The person already used today's reads (the service answered 429). */
+  | { status: 'limit_reached' }
   | { status: 'failed' }
 
 /** One entry of the `categories` field: the user's catalog, keyed by `canonical_name`. */

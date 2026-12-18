@@ -51,7 +51,11 @@ async function ask(into: PassStore): Promise<string | null> {
   return token
 }
 
-function getToken(): Promise<string | null> {
+/**
+ * The person's pass, as the Data API client sends it. Also what the receipt
+ * reader checks (spec `receipt-scan`), so it is exported for that request.
+ */
+export function getToken(): Promise<string | null> {
   const current = store
   if (current.held && current.held.expiresAt - MARGIN_MS > Date.now()) {
     return Promise.resolve(current.held.token)
