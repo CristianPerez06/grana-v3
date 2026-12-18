@@ -54,7 +54,7 @@ export const PayHeroCard = ({
         onClick={onSelect}
         aria-pressed={selected}
         aria-labelledby={`${eyebrowId} ${amountId}`}
-        className="absolute inset-0 rounded-[20px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="absolute inset-0 rounded-[20px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
       <div className="pointer-events-none relative flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
