@@ -1170,6 +1170,7 @@ const FREQUENCY_RANGES: Record<RecurrenceFrequency, [number, number]> = {
   annual: [355, 375],
 }
 
+// Tie-break order when two frequencies keep the same number of appearances.
 const FREQUENCY_PRIORITY: RecurrenceFrequency[] = [
   'monthly',
   'biweekly',
@@ -1177,26 +1178,56 @@ const FREQUENCY_PRIORITY: RecurrenceFrequency[] = [
   'annual',
 ]
 
-function streamKey(movement: SuggestionMovement): string {
-  const second =
-    movement.type === 'transfer'
-      ? `dest:${movement.destination_account_id ?? ''}`
-      : `cat:${movement.category_id ?? ''}`
-  return `${movement.type}|${movement.account_id}|${second}|${movement.currency_code}`
+/**
+ * How far a movement's amount may sit from the pattern's usual amount (its
+ * median) and still count as evidence. Wide on purpose: a fixed payment climbs
+ * with inflation from one month to the next. Also the margin a rule's amount is
+ * compared with to decide whether that rule already covers a pattern.
+ */
+const AMOUNT_TOLERANCE = 0.2
+
+/** Dismissals written from this change on start with this tag and carry no frequency. */
+const FINGERPRINT_VERSION = 'v2'
+
+/**
+ * The description as the pattern compares it: case, accents and extra spaces do
+ * not make two payments different. Fewer than two characters says nothing about
+ * what was paid, so such a movement is not evidence of any pattern.
+ */
+function normalizeSuggestionDescription(description: string | null): string | null {
+  if (description == null) return null
+  const normalized = description
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+  return normalized.length >= 2 ? normalized : null
 }
 
-function ruleKeyForExistingRule(rule: {
-  movement_type: 'income' | 'expense' | 'transfer'
+/** type | account | category-or-destination | currency — what a rule and a pattern share. */
+function categoryKey(input: {
+  type: 'income' | 'expense' | 'transfer'
   account_id: string
   destination_account_id: string | null
   category_id: string | null
   currency_code: string
 }): string {
   const second =
-    rule.movement_type === 'transfer'
-      ? `dest:${rule.destination_account_id ?? ''}`
-      : `cat:${rule.category_id ?? ''}`
-  return `${rule.movement_type}|${rule.account_id}|${second}|${rule.currency_code}`
+    input.type === 'transfer'
+      ? `dest:${input.destination_account_id ?? ''}`
+      : `cat:${input.category_id ?? ''}`
+  return `${input.type}|${input.account_id}|${second}|${input.currency_code}`
+}
+
+export type ExistingRuleStream = {
+  movement_type: 'income' | 'expense' | 'transfer'
+  account_id: string
+  destination_account_id: string | null
+  category_id: string | null
+  currency_code: string
+  description: string | null
+  amount: number
 }
 
 function daysBetween(isoA: string, isoB: string): number {
@@ -1205,38 +1236,6 @@ function daysBetween(isoA: string, isoB: string): number {
   const a = Date.UTC(yA, mA - 1, dA)
   const b = Date.UTC(yB, mB - 1, dB)
   return Math.round((b - a) / (1000 * 60 * 60 * 24))
-}
-
-function detectFrequency(gaps: number[]): RecurrenceFrequency | null {
-  if (gaps.length < 2) return null
-
-  const matches: Record<RecurrenceFrequency, number> = {
-    weekly: 0,
-    biweekly: 0,
-    monthly: 0,
-    annual: 0,
-  }
-
-  for (const gap of gaps) {
-    for (const freq of FREQUENCY_PRIORITY) {
-      const [min, max] = FREQUENCY_RANGES[freq]
-      if (gap >= min && gap <= max) {
-        matches[freq] += 1
-        break
-      }
-    }
-  }
-
-  let best: { freq: RecurrenceFrequency | null; count: number } = {
-    freq: null,
-    count: 0,
-  }
-  for (const freq of FREQUENCY_PRIORITY) {
-    if (matches[freq] > best.count) {
-      best = { freq, count: matches[freq] }
-    }
-  }
-  return best.count >= 2 ? best.freq : null
 }
 
 function median(values: number[]): number {
@@ -1249,72 +1248,141 @@ function median(values: number[]): number {
   return sorted[mid]
 }
 
-function buildFingerprint(
-  suggestion: Omit<
-    RecurrenceSuggestion,
-    'fingerprint' | 'amount' | 'start_date' | 'description' | 'occurrence_count' | 'last_seen_date'
-  >,
-): string {
-  const second =
-    suggestion.movement_type === 'transfer'
-      ? `dest:${suggestion.destination_account_id ?? ''}`
-      : `cat:${suggestion.category_id ?? ''}`
-  return `${suggestion.movement_type}|${suggestion.account_id}|${second}|${suggestion.currency_code}|${suggestion.frequency}`
+function withinTolerance(amount: number, usual: number): boolean {
+  return Math.abs(amount - usual) <= usual * AMOUNT_TOLERANCE
 }
 
-export type ExistingRuleStream = Parameters<typeof ruleKeyForExistingRule>[0]
+/**
+ * The appearances of one pattern under one frequency: walking by date, a
+ * movement closer than the frequency's minimum to the last one kept falls in the
+ * same period and does not count again. The frequency holds only if at least
+ * three appearances remain and at least two gaps between them fall in its range.
+ */
+function appearancesFor(
+  sorted: SuggestionMovement[],
+  frequency: RecurrenceFrequency,
+): SuggestionMovement[] | null {
+  const [min, max] = FREQUENCY_RANGES[frequency]
+  const kept: SuggestionMovement[] = []
+  for (const movement of sorted) {
+    const last = kept[kept.length - 1]
+    if (last == null || daysBetween(last.date, movement.date) >= min) kept.push(movement)
+  }
+  if (kept.length < 3) return null
+  let gapsInRange = 0
+  for (let i = 1; i < kept.length; i++) {
+    const gap = daysBetween(kept[i - 1].date, kept[i].date)
+    if (gap >= min && gap <= max) gapsInRange += 1
+  }
+  return gapsInRange >= 2 ? kept : null
+}
+
+/**
+ * The frequency that explains the most appearances wins; ties go by
+ * FREQUENCY_PRIORITY. Keeping the most evidence is what stops a weekly habit
+ * from being read as monthly by skipping three weeks out of four.
+ */
+function detectFrequency(
+  sorted: SuggestionMovement[],
+): { frequency: RecurrenceFrequency; appearances: SuggestionMovement[] } | null {
+  let best: { frequency: RecurrenceFrequency; appearances: SuggestionMovement[] } | null = null
+  for (const frequency of FREQUENCY_PRIORITY) {
+    const appearances = appearancesFor(sorted, frequency)
+    if (appearances && (best == null || appearances.length > best.appearances.length)) {
+      best = { frequency, appearances }
+    }
+  }
+  return best
+}
+
+/**
+ * Splits stored dismissals. A `v2|…` fingerprint silences one pattern in every
+ * frequency. Anything else was written before patterns carried a description
+ * (`type|account|cat|currency|frequency`): it silences every pattern of that
+ * category key, whatever its description or frequency — what was dismissed
+ * stays dismissed.
+ */
+function readDismissals(fingerprints: Set<string>): {
+  patterns: Set<string>
+  legacyCategoryKeys: Set<string>
+} {
+  const patterns = new Set<string>()
+  const legacyCategoryKeys = new Set<string>()
+  for (const fingerprint of fingerprints) {
+    if (fingerprint.startsWith(`${FINGERPRINT_VERSION}|`)) {
+      patterns.add(fingerprint)
+      continue
+    }
+    const parts = fingerprint.split('|')
+    if (parts.length >= 4) legacyCategoryKeys.add(parts.slice(0, 4).join('|'))
+  }
+  return { patterns, legacyCategoryKeys }
+}
 
 export function detectRecurrenceSuggestions(
   movements: SuggestionMovement[],
   dismissedFingerprints: Set<string>,
   existingRules: ExistingRuleStream[],
 ): RecurrenceSuggestion[] {
-  const existingStreamKeys = new Set(existingRules.map(ruleKeyForExistingRule))
+  const dismissals = readDismissals(dismissedFingerprints)
 
-  const streams = new Map<string, SuggestionMovement[]>()
+  const rulesByCategoryKey = new Map<string, ExistingRuleStream[]>()
+  for (const rule of existingRules) {
+    const key = categoryKey({ ...rule, type: rule.movement_type })
+    const bucket = rulesByCategoryKey.get(key) ?? []
+    bucket.push(rule)
+    rulesByCategoryKey.set(key, bucket)
+  }
+
+  // One pattern per category key + normalized description.
+  const patterns = new Map<
+    string,
+    { categoryKey: string; description: string; movements: SuggestionMovement[] }
+  >()
   for (const movement of movements) {
-    if (movement.type === 'transfer' && !movement.destination_account_id) {
-      continue
-    }
-    if (movement.type !== 'transfer' && !movement.category_id) {
-      continue
-    }
-    const key = streamKey(movement)
-    if (existingStreamKeys.has(key)) continue
-    const bucket = streams.get(key) ?? []
-    bucket.push(movement)
-    streams.set(key, bucket)
+    if (movement.type === 'transfer' && !movement.destination_account_id) continue
+    if (movement.type !== 'transfer' && !movement.category_id) continue
+    const description = normalizeSuggestionDescription(movement.description)
+    if (description == null) continue
+    const key = categoryKey(movement)
+    if (dismissals.legacyCategoryKeys.has(key)) continue
+    const patternKey = `${key}|desc:${description}`
+    const pattern = patterns.get(patternKey) ?? { categoryKey: key, description, movements: [] }
+    pattern.movements.push(movement)
+    patterns.set(patternKey, pattern)
   }
 
   const suggestions: RecurrenceSuggestion[] = []
 
-  for (const bucket of streams.values()) {
-    if (bucket.length < 3) continue
+  for (const [patternKey, pattern] of patterns) {
+    if (pattern.movements.length < 3) continue
 
-    const sorted = [...bucket].sort((a, b) => a.date.localeCompare(b.date))
+    const fingerprint = `${FINGERPRINT_VERSION}|${patternKey}`
+    if (dismissals.patterns.has(fingerprint)) continue
 
-    const gaps: number[] = []
-    for (let i = 1; i < sorted.length; i++) {
-      gaps.push(daysBetween(sorted[i - 1].date, sorted[i].date))
-    }
+    // A movement far from the usual amount is not evidence of this payment.
+    const usualAmount = median(pattern.movements.map((m) => m.amount))
+    const evidence = pattern.movements
+      .filter((m) => withinTolerance(m.amount, usualAmount))
+      .sort((a, b) => a.date.localeCompare(b.date))
 
-    const frequency = detectFrequency(gaps)
-    if (!frequency) continue
+    const detected = detectFrequency(evidence)
+    if (!detected) continue
 
-    const sample = sorted[0]
-    const amountValue = median(sorted.map((m) => m.amount))
-    const latest = sorted[sorted.length - 1]
+    const { frequency, appearances } = detected
+    const amountValue = median(appearances.map((m) => m.amount))
 
-    const fingerprintBase = {
-      movement_type: sample.type,
-      account_id: sample.account_id,
-      destination_account_id: sample.destination_account_id,
-      category_id: sample.category_id,
-      currency_code: sample.currency_code,
-      frequency,
-    }
-    const fingerprint = buildFingerprint(fingerprintBase)
-    if (dismissedFingerprints.has(fingerprint)) continue
+    // A rule covers this pattern only if it is the same payment: same
+    // description, or an amount within the tolerance.
+    const coveringRule = (rulesByCategoryKey.get(pattern.categoryKey) ?? []).some(
+      (rule) =>
+        normalizeSuggestionDescription(rule.description) === pattern.description ||
+        withinTolerance(rule.amount, amountValue),
+    )
+    if (coveringRule) continue
+
+    const sample = appearances[0]
+    const latest = appearances[appearances.length - 1]
 
     suggestions.push({
       fingerprint,
@@ -1327,7 +1395,7 @@ export function detectRecurrenceSuggestions(
       frequency,
       start_date: latest.date,
       description: latest.description,
-      occurrence_count: sorted.length,
+      occurrence_count: appearances.length,
       last_seen_date: latest.date,
     })
   }
