@@ -221,9 +221,9 @@ Hoy son cuatro, todas con prefijo `EXPO_PUBLIC_`. Tres son de Neon (ver `apps/mo
 | `EXPO_PUBLIC_NEON_AUTH_URL` | Dirección del sign-in de la rama de Neon, termina en `/auth`. |
 | `EXPO_PUBLIC_NEON_DATA_API_URL` | Dirección de la API de datos de la rama, termina en `/rest/v1`. Sin un pase de una persona logueada no devuelve nada. |
 | `EXPO_PUBLIC_WEB_ORIGIN` | La dirección del sitio web. El sign-in solo responde a direcciones de confianza y el teléfono no tiene una propia: manda esta. En `production`, el sitio real. |
-| `EXPO_PUBLIC_RECEIPT_SCAN_URL` | Dirección del servicio que lee tickets (`https://grana-receipt-reader.vercel.app`, sin barra final). Sin ella, el botón «Escanear ticket» no aparece. |
+| `EXPO_PUBLIC_GRANA_SERVER_URL` | Dirección de `grana-server`, el servicio que lee tickets (`https://grana-server.vercel.app`, sin barra final). Sin ella, el botón «Escanear ticket» no aparece. |
 
-> **Sobre el escaneo de tickets**: la app no lleva ninguna clave del servicio. Cada lectura viaja con el pase de la persona logueada y el nombre de su Data API; el servicio le pide a esa Data API que descuente una de las 5 lecturas del día, y la Data API rechaza un pase falso, vencido o de otra rama. Por eso el servicio tiene que tener la Data API de `production` en su `GRANA_DATA_API_URLS`. Si alguna variable `EXPO_PUBLIC_RECEIPT_SCAN_KEY` quedó cargada en EAS de antes, se borra: el código ya no la lee.
+> **Sobre el escaneo de tickets**: la app no lleva ninguna clave del servicio. Cada lectura viaja con el pase de la persona logueada y el nombre de su Data API; el servicio le pide a esa Data API que descuente una de las 5 lecturas del día, y la Data API rechaza un pase falso, vencido o de otra rama. Por eso el servicio tiene que tener la Data API de `production` en su `GRANA_DATA_API_URLS`. Si alguna variable `EXPO_PUBLIC_RECEIPT_SCAN_KEY` o `EXPO_PUBLIC_RECEIPT_SCAN_URL` quedó cargada en EAS de antes, se borra: el código ya no las lee (la dirección ahora va en `EXPO_PUBLIC_GRANA_SERVER_URL`).
 
 > **Sobre el prefijo `EXPO_PUBLIC_`**: Expo inlinea estas variables en el bundle JS que se shipea al dispositivo. Cualquiera con la app puede extraerlas. Por eso `--visibility plaintext` es correcto en EAS — no hay nada que ocultar a nivel del CI/dashboard que no sea ya visible en el cliente. La seguridad real vive en la base: cada pedido lleva el pase de la persona logueada y las reglas de acceso (RLS) de cada tabla deciden qué ve. Las direcciones de Neon no son secretas.
 
@@ -285,7 +285,7 @@ Flags relevantes:
 pnpm --filter mobile exec eas env:list --environment production --format short
 ```
 
-Tiene que listar las tres de Neon (`EXPO_PUBLIC_NEON_AUTH_URL`, `EXPO_PUBLIC_NEON_DATA_API_URL`, `EXPO_PUBLIC_WEB_ORIGIN`) y la del escaneo (`EXPO_PUBLIC_RECEIPT_SCAN_URL`). Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
+Tiene que listar las tres de Neon (`EXPO_PUBLIC_NEON_AUTH_URL`, `EXPO_PUBLIC_NEON_DATA_API_URL`, `EXPO_PUBLIC_WEB_ORIGIN`) y la del escaneo (`EXPO_PUBLIC_GRANA_SERVER_URL`). Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
 
 ### 4.5 Cuándo (re)crear estas vars
 

@@ -1,6 +1,6 @@
 /**
- * The receipt-reader service's contract, as published at
- * `POST /receipts/extract` (repo `grana-receipt-reader`). Mirrored by hand:
+ * grana-server's receipt contract, as published at
+ * `POST /receipts/extract` (repo `grana-server`). Mirrored by hand:
  * the service lives outside the monorepo while the proof of concept runs.
  */
 

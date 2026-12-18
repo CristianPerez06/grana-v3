@@ -31,9 +31,9 @@ describe('receiptScanConfig', () => {
   afterEach(() => vi.unstubAllEnvs())
 
   it('needs only the address; no key exists any more', () => {
-    vi.stubEnv('EXPO_PUBLIC_RECEIPT_SCAN_URL', '')
+    vi.stubEnv('EXPO_PUBLIC_GRANA_SERVER_URL', '')
     expect(receiptScanConfig()).toBeNull()
-    vi.stubEnv('EXPO_PUBLIC_RECEIPT_SCAN_URL', 'https://reader.test/')
+    vi.stubEnv('EXPO_PUBLIC_GRANA_SERVER_URL', 'https://reader.test/')
     expect(receiptScanConfig()).toEqual({ url: 'https://reader.test' })
   })
 })

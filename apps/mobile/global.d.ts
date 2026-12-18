@@ -9,6 +9,6 @@ declare const process: {
     EXPO_PUBLIC_NEON_AUTH_URL?: string
     EXPO_PUBLIC_NEON_DATA_API_URL?: string
     EXPO_PUBLIC_WEB_ORIGIN?: string
-    EXPO_PUBLIC_RECEIPT_SCAN_URL?: string
+    EXPO_PUBLIC_GRANA_SERVER_URL?: string
   }
 }
