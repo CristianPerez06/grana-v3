@@ -39,7 +39,7 @@ export function MultiSelect({
         className="min-h-[48px] flex-row items-center gap-2 rounded-xl border border-border bg-card px-3 py-2"
       >
         <Text
-          className={`flex-1 text-base font-semibold ${value.length ? 'text-text' : 'text-text-soft'}`}
+          className={`flex-1 text-base ${value.length ? 'font-semibold text-text' : 'text-text-soft'}`}
           numberOfLines={1}
         >
           {summary}

@@ -128,7 +128,13 @@ export function DatePicker({
       )}
     >
       {filterField && <Calendar className="size-4 shrink-0 text-text-soft" aria-hidden />}
-      <span className={cn('flex-1 truncate whitespace-nowrap', !selected && 'text-text-muted')}>
+      <span
+        className={cn(
+          'flex-1 truncate whitespace-nowrap',
+          // A filter field's placeholder reads like the panel's other empty fields.
+          !selected && (filterField ? 'font-normal text-text-soft' : 'text-text-muted'),
+        )}
+      >
         {selected
           ? filterField
             ? filterFmt(selected)

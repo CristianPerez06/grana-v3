@@ -43,7 +43,7 @@ export function MultiSelect({
             className,
           )}
         >
-          <span className={cn('min-w-0 flex-1 truncate font-semibold', value.length ? 'text-text' : 'text-text-soft')}>
+          <span className={cn('min-w-0 flex-1 truncate', value.length ? 'font-semibold text-text' : 'text-text-soft')}>
             {summary}
           </span>
           {badge != null && badge > 0 && (

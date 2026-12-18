@@ -58,12 +58,22 @@ export function paidWithText(
   switch (summary.kind) {
     case 'all':
       return { text: t('transactions.filters.paid_with_all') }
+    case 'everything':
+      return { text: t('transactions.filters.paid_with_everything') }
     case 'allCards':
       return { text: t('transactions.filters.paid_with_all_cards') }
     case 'allAccounts':
       return { text: t('transactions.filters.paid_with_all_accounts') }
-    case 'names':
-      return { text: joinNames(summary.names, t('transactions.filters.and')), badge: summary.count }
+    case 'names': {
+      // A complete section is named once, first: «Todas las cuentas, Visa y Amex».
+      const whole =
+        summary.whole === 'accounts'
+          ? [t('transactions.filters.paid_with_all_accounts')]
+          : summary.whole === 'cards'
+            ? [t('transactions.filters.paid_with_all_cards')]
+            : []
+      return { text: joinNames([...whole, ...summary.names], t('transactions.filters.and')), badge: summary.count }
+    }
   }
 }
 

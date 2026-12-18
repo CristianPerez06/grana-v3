@@ -413,14 +413,19 @@ type PaidWithOption = { id: string; name: string; type: 'cash' | 'bank' | 'credi
  * What the closed «Pagado con» field says. The words are each app's; this
  * decides which case applies:
  *   - `all`: nothing marked (no filter);
+ *   - `everything`: every account and every card marked («Todo»);
  *   - `allCards` / `allAccounts`: one section complete and the other empty;
- *   - `names`: the marked names, in catalog order, and how many.
+ *   - `names`: the marked names, in catalog order, and how many. When one
+ *     section is complete, `whole` names it and `names` carries only the
+ *     other section's marks, so the field reads «Todas las cuentas, Visa y
+ *     Amex» instead of listing every account.
  */
 export type PaidWithSummary =
   | { kind: 'all' }
+  | { kind: 'everything' }
   | { kind: 'allCards' }
   | { kind: 'allAccounts' }
-  | { kind: 'names'; names: string[]; count: number }
+  | { kind: 'names'; whole: 'accounts' | 'cards' | null; names: string[]; count: number }
 
 export function paidWithSummary(
   state: Pick<MovementFiltersState, 'accountIds'>,
@@ -433,13 +438,18 @@ export function paidWithSummary(
   const accounts = options.filter((o) => o.type !== 'credit')
   const pickedCards = picked.filter((o) => o.type === 'credit')
   const pickedAccounts = picked.filter((o) => o.type !== 'credit')
-  if (cards.length > 0 && pickedCards.length === cards.length && pickedAccounts.length === 0) {
-    return { kind: 'allCards' }
+  const allCards = cards.length > 0 && pickedCards.length === cards.length
+  const allAccounts = accounts.length > 0 && pickedAccounts.length === accounts.length
+  if (picked.length === options.length) return { kind: 'everything' }
+  if (allCards && pickedAccounts.length === 0) return { kind: 'allCards' }
+  if (allAccounts && pickedCards.length === 0) return { kind: 'allAccounts' }
+  if (allAccounts) {
+    return { kind: 'names', whole: 'accounts', names: pickedCards.map((o) => o.name), count: picked.length }
   }
-  if (accounts.length > 0 && pickedAccounts.length === accounts.length && pickedCards.length === 0) {
-    return { kind: 'allAccounts' }
+  if (allCards) {
+    return { kind: 'names', whole: 'cards', names: pickedAccounts.map((o) => o.name), count: picked.length }
   }
-  return { kind: 'names', names: picked.map((o) => o.name), count: picked.length }
+  return { kind: 'names', whole: null, names: picked.map((o) => o.name), count: picked.length }
 }
 
 /** «Pagado con» is offered only with two or more accounts and cards in total. */

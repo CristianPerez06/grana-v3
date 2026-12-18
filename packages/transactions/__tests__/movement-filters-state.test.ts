@@ -482,13 +482,35 @@ describe('«Pagado con»', () => {
   })
 
   it('otherwise lists the names, in catalog order, with how many', () => {
-    expect(paidWithSummary(state({ accountIds: ['amex', 'wallet', 'visa'] }), options)).toEqual({
+    expect(paidWithSummary(state({ accountIds: ['visa', 'wallet'] }), options)).toEqual({
       kind: 'names',
-      names: ['Billetera', 'Visa Galicia', 'Amex'],
-      count: 3,
+      whole: null,
+      names: ['Billetera', 'Visa Galicia'],
+      count: 2,
     })
     expect(joinNames(['Billetera', 'Visa Galicia', 'Amex'], 'y')).toBe('Billetera, Visa Galicia y Amex')
     expect(joinNames(['Billetera'], 'y')).toBe('Billetera')
+  })
+
+  it('says «Todo» with every account and every card marked', () => {
+    expect(paidWithSummary(state({ accountIds: ['wallet', 'bank', 'visa', 'amex'] }), options)).toEqual({
+      kind: 'everything',
+    })
+  })
+
+  it('names a complete section once and lists only the other section\'s marks', () => {
+    expect(paidWithSummary(state({ accountIds: ['wallet', 'bank', 'amex'] }), options)).toEqual({
+      kind: 'names',
+      whole: 'accounts',
+      names: ['Amex'],
+      count: 3,
+    })
+    expect(paidWithSummary(state({ accountIds: ['visa', 'amex', 'wallet'] }), options)).toEqual({
+      kind: 'names',
+      whole: 'cards',
+      names: ['Billetera'],
+      count: 3,
+    })
   })
 
   it('is offered only with two or more accounts and cards', () => {

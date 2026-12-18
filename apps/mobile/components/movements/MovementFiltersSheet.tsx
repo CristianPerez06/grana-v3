@@ -88,6 +88,15 @@ function FieldLabel({ children }: { children: string }) {
   return <Text className="text-sm font-bold text-text-muted">{children}</Text>
 }
 
+/** An empty field's text: the value's size (16), regular and soft, like «Desde». */
+function EmptyValue({ children }: { children: string }) {
+  return (
+    <Text numberOfLines={1} className="text-base text-text-soft">
+      {children}
+    </Text>
+  )
+}
+
 /** Money text → number, or null when empty or not a number. */
 const parseAmount = (raw: string): number | null => {
   if (!raw.trim()) return null
@@ -99,7 +108,7 @@ const parseAmount = (raw: string): number | null => {
 // Actividad feed and the account detail; mirror of web's panel through the same
 // rules of `@grana/transactions` (spec `activity`). Holds a local DRAFT: nothing
 // reaches the list until «Ver N movimientos»; closing any other way discards it;
-// «Limpiar todo» clears the list's filters and closes. The search is owned by
+// «Limpiar todo» resets the draft and keeps the sheet open. The search is owned by
 // the toolbar and survives both.
 //
 // The sheet is agnostic about HOW the result is applied: the feed projects it to
@@ -202,12 +211,13 @@ export function MovementFiltersSheet({
     onClose()
   }
 
-  // Clears the LIST's filters (not just the draft) and closes. Where the
-  // currency is the account's lens, the sheet does not offer it and does not
-  // clear it.
+  // Resets the DRAFT and keeps the sheet open: the list changes only with «Ver
+  // N movimientos». Where the currency is the account's lens, the sheet does
+  // not offer it and does not clear it.
   const clearAll = () => {
-    onApply(clearSheetFilters(filters, { currencyIsLens: !showCurrencyFilter }))
-    onClose()
+    setDraft((d) => clearSheetFilters(d, { currencyIsLens: !showCurrencyFilter }))
+    setAmountMin('')
+    setAmountMax('')
   }
 
   const buttonLabel =
@@ -298,7 +308,11 @@ export function MovementFiltersSheet({
                     <Text className="text-base font-semibold text-text">
                       {t(`transactions.movement_kinds.${draft.type}`)}
                     </Text>
-                  ) : undefined
+                  ) : (
+                    // The panel's empty fields read at the value's size (16),
+                    // regular: «Desde», «Todas» and «Mínimo» look the same.
+                    <EmptyValue>{t('transactions.filters.all_masc')}</EmptyValue>
+                  )
                 }
                 onPress={() => setTypeOpen(true)}
               />
@@ -318,7 +332,9 @@ export function MovementFiltersSheet({
                         {categoryText}
                       </Text>
                     </View>
-                  ) : undefined
+                  ) : (
+                    <EmptyValue>{t('transactions.filters.all_fem')}</EmptyValue>
+                  )
                 }
                 onPress={() => setCategoryOpen(true)}
               />
@@ -377,6 +393,7 @@ export function MovementFiltersSheet({
                     value={amountMin}
                     onChangeText={setAmountMin}
                     placeholder={t('transactions.filters.amount_min_short')}
+                    textSize="base"
                     accessibilityLabel={t('transactions.filters.amount_min')}
                   />
                 </View>
@@ -385,6 +402,7 @@ export function MovementFiltersSheet({
                     value={amountMax}
                     onChangeText={setAmountMax}
                     placeholder={t('transactions.filters.amount_max_short')}
+                    textSize="base"
                     accessibilityLabel={t('transactions.filters.amount_max')}
                   />
                 </View>
@@ -449,6 +467,11 @@ export function MovementFiltersSheet({
                 )}
               </View>
             )}
+            {/* Room below the last field, so it does not sit flush against the
+                footer's border. A spacer and not padding on the content
+                container (AGENTS.md: NativeWind maps the content class onto
+                `contentContainerStyle`). */}
+            <View className="h-2" />
           </FormSheetBody>
 
           {/* Footer — outside the scroller, always in view. */}

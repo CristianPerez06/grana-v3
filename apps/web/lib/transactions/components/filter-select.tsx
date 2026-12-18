@@ -53,7 +53,7 @@ export const FilterSelect = ({
         >
           {selected?.leading}
           <span
-            className={`min-w-0 flex-1 truncate font-semibold ${selected ? 'text-text' : 'text-text-soft'}`}
+            className={`min-w-0 flex-1 truncate ${selected ? 'font-semibold text-text' : 'text-text-soft'}`}
           >
             {selected ? selected.label : allLabel}
           </span>

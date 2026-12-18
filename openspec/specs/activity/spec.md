@@ -457,7 +457,7 @@ El panel de filtros SHALL abrirse como **hoja desde la derecha** en web de escri
 - **«Ver N movimientos»** (ver «El panel de filtros dice cuántos movimientos va a dejar») SHALL llevar el borrador a la lista y cerrar el panel;
 - cerrar sin aplicar (tocar afuera, el gesto de cerrar, Escape, la cruz) SHALL descartar el borrador;
 - al volver a abrirlo, el panel SHALL mostrar los filtros vigentes;
-- **«Limpiar todo»** SHALL limpiar los filtros de la lista y cerrar el panel.
+- **«Limpiar todo»** SHALL vaciar el borrador y dejar el panel abierto; la lista NO SHALL cambiar hasta tocar «Ver N movimientos», y cerrar sin aplicar deja los filtros vigentes como estaban.
 
 El panel SHALL titularse «Filtros», sin subtítulo, con la cruz de cerrar a la derecha y el pie con «Limpiar todo» (con borde) y «Ver N movimientos» (verde, el único verde del panel).
 
@@ -501,6 +501,12 @@ El panel SHALL titularse «Filtros», sin subtítulo, con la cruz de cerrar a la
 - **WHEN** la persona elige un filtro en el panel y lo cierra sin aplicar
 - **THEN** la lista y los chips quedan como estaban
 - **AND** al volver a abrir el panel, muestra los filtros vigentes
+
+#### Scenario: «Limpiar todo» vacía el panel sin cerrarlo
+
+- **WHEN** con Moneda = USD aplicada la persona abre el panel y toca «Limpiar todo»
+- **THEN** el panel sigue abierto, con todos los campos vacíos, y la lista no cambia
+- **AND** al tocar «Ver N movimientos» la lista queda sin filtros; si en cambio cierra el panel, sigue filtrada por USD
 
 #### Scenario: En el teléfono el pie del panel queda siempre a la vista
 
@@ -1147,7 +1153,9 @@ El panel SHALL tener, en este orden, en web y en nativo:
 3. **Categoría**: con entrada a subcategorías (ver «El filtro de subcategoría se renderea solo cuando hay categoría seleccionada»). Los reintegros se filtran por Tipo.
 4. **Pagado con**: un solo desplegable de selección múltiple, con dos secciones, «Cuentas» y «Tarjetas». Cada sección tiene un texto verde «Marcar todas», que pasa a «Quitar todas» cuando la sección está completa. Cada fila lleva el avatar con iniciales de la cuenta y, a la derecha, un círculo que se llena de verde con un tilde al marcarla. Cerrado, el campo dice:
    - «Todas», sin nada marcado (equivale a no filtrar);
+   - «Todo», con todas las cuentas y todas las tarjetas marcadas;
    - «Todas las tarjetas» o «Todas las cuentas», con una sección completa y la otra vacía;
+   - con una sección completa y algo marcado en la otra, la sección completa nombrada una vez, primero, y después los nombres marcados de la otra («Todas las cuentas, Visa Galicia y Amex»), con el badge;
    - si no, los nombres marcados («Billetera, Visa Galicia y Amex»), cortados con «…» si no entran, y un badge tinta con la cantidad.
 
    Se ofrece solo cuando la persona tiene dos o más cuentas y tarjetas en total. Un movimiento coincide si alguna de las cuentas marcadas participa como origen, destino, cuenta de pago o tarjeta relacionada según su tipo.
@@ -1212,6 +1220,16 @@ Un día deshabilitado SHALL verse y NO SHALL poder elegirse. Como consecuencia a
 
 - **WHEN** la persona toca «Marcar todas» en la sección Tarjetas
 - **THEN** quedan marcadas todas sus tarjetas, el texto pasa a «Quitar todas» y el campo dice «Todas las tarjetas»
+
+#### Scenario: Marcar todo
+
+- **WHEN** la persona toca «Marcar todas» en Cuentas y en Tarjetas
+- **THEN** el campo dice «Todo», sin listar nombres
+
+#### Scenario: Una sección completa y parte de la otra
+
+- **WHEN** la persona toca «Marcar todas» en Cuentas y marca Visa Galicia y Amex
+- **THEN** el campo dice «Todas las cuentas, Visa Galicia y Amex»
 
 #### Scenario: Filtrar por moneda
 
@@ -1526,12 +1544,17 @@ Actividad (lista, barra y panel de filtros) SHALL usar solo los tamaños de letr
 | Subtítulo de la fila, títulos de día, rótulos de campo del panel, búsqueda, «Pagó» y sus opciones | 14 | 12 |
 | Lo mínimo: cuotas («1/6»), «de $54.200», cartel del mouse, barra inferior | 12 | 12 |
 
-En cada pantalla el título SHALL ser lo más grande, y un rótulo de campo SHALL ser más chico y en negrita respecto de su contenido. Lo elegido SHALL usar un solo grosor (semi-negrita) en desplegables y selectores; la negrita queda para títulos, nombres de fila y montos.
+En cada pantalla el título SHALL ser lo más grande, y un rótulo de campo SHALL ser más chico y en negrita respecto de su contenido. Lo elegido SHALL usar un solo grosor (semi-negrita) en desplegables y selectores; la negrita queda para títulos, nombres de fila y montos. Un campo del panel sin nada elegido («Desde», «Todos», «Todas», «Mínimo») SHALL leerse en el mismo tamaño que lo elegido, en grosor regular y color atenuado, igual en todos los campos.
 
 #### Scenario: El rótulo queda por debajo de su contenido
 
 - **WHEN** la persona abre el panel de filtros en el teléfono con Tipo = Gastos
 - **THEN** «Tipo» se ve en 14 negrita y «Gastos» en 16 semi-negrita
+
+#### Scenario: Los campos vacíos se ven iguales
+
+- **WHEN** la persona abre el panel de filtros en el teléfono sin filtros
+- **THEN** «Desde», «Hasta», el «Todos» de Tipo, el «Todas» de Categoría y de «Pagado con» y «Mínimo» / «Máximo» se ven en 16 regular, sin negrita
 
 #### Scenario: En web la lista es más compacta y el título más grande
 

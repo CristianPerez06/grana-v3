@@ -18,6 +18,7 @@ import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import {
   activeFilterChips,
   activeFilterCount,
+  clearSheetFilters,
   joinNames,
   normalizeFilters,
   offersPaidWith,
@@ -58,7 +59,10 @@ type MovementFiltersProps = {
    * movimientos», with its draft; a chip calls it with its transition.
    */
   onApply: (next: MovementFiltersState) => void
-  /** «Limpiar todo»: clear the list's filters (the host knows what its surface keeps). */
+  /**
+   * «Limpiar todo» of the chips row (account detail): clear the list's filters.
+   * The panel's own «Limpiar todo» only resets its draft.
+   */
   onClearAll: () => void
   /** The search, applied right away (debounced) — it lives outside the panel. */
   onSetQuery: (query: string) => void
@@ -271,9 +275,12 @@ export const MovementFilters = ({
     onApply(pending)
   }
 
+  // «Limpiar todo» of the panel resets the DRAFT and keeps the panel open: the
+  // list changes only with «Ver N movimientos» (spec `activity`).
   const clearAllFromSheet = () => {
-    setSheetOpen(false)
-    onClearAll()
+    setDraft((d) => clearSheetFilters(d, { currencyIsLens }))
+    setAmountMinDraft('')
+    setAmountMaxDraft('')
   }
 
   // Escape closes the panel like a tap outside: discarding — unless a popover
@@ -306,12 +313,22 @@ export const MovementFilters = ({
     switch (summary.kind) {
       case 'all':
         return { text: t('filters.paid_with_all') }
+      case 'everything':
+        return { text: t('filters.paid_with_everything') }
       case 'allCards':
         return { text: t('filters.paid_with_all_cards') }
       case 'allAccounts':
         return { text: t('filters.paid_with_all_accounts') }
-      case 'names':
-        return { text: joinNames(summary.names, t('filters.and')), badge: summary.count }
+      case 'names': {
+        // A complete section is named once, first: «Todas las cuentas, Visa y Amex».
+        const whole =
+          summary.whole === 'accounts'
+            ? [t('filters.paid_with_all_accounts')]
+            : summary.whole === 'cards'
+              ? [t('filters.paid_with_all_cards')]
+              : []
+        return { text: joinNames([...whole, ...summary.names], t('filters.and')), badge: summary.count }
+      }
     }
   }
 
@@ -618,7 +635,7 @@ export const MovementFilters = ({
               </button>
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-2 md:gap-5 md:px-6 md:py-4">
+            <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 pb-6 pt-2 md:gap-5 md:px-6 md:py-4">
               {/* 1. Fecha — two input-like fields, no label of their own. The
                   calendar only offers days that make sense: none after today
                   (AR financial date), Hasta never before Desde and Desde never
@@ -675,7 +692,7 @@ export const MovementFilters = ({
                       className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-input bg-card px-3 text-left transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {draftCategory && <CategoryGlyph category={toGlyphCategory(draftCategory)} size="sm" />}
-                      <span className={`min-w-0 flex-1 truncate ${fieldValueCls} ${draftCategory ? 'text-text' : 'text-text-soft'}`}>
+                      <span className={`min-w-0 flex-1 truncate ${fieldValueCls} ${draftCategory ? 'text-text' : 'font-normal text-text-soft'}`}>
                         {categoryFieldText}
                       </span>
                       <ChevronDown className="size-4 shrink-0 text-text-soft" aria-hidden />

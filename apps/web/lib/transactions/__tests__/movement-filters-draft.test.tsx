@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { emptyFilters, type MovementFiltersState } from '@grana/transactions'
 
 /**
@@ -75,6 +75,19 @@ describe('MovementFilters panel', () => {
 
     openPanel()
     expect(usd().getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('«Limpiar todo» resets the draft and keeps the panel open', () => {
+    const { onApply, openPanel, usd, apply } = setup({ ...emptyFilters(), currency: 'USD' })
+    openPanel()
+    expect(usd().getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'transactions.filters.clear_all' }))
+    expect(onApply).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(usd().getAttribute('aria-checked')).toBe('false')
+
+    fireEvent.click(apply())
+    expect(onApply.mock.calls[0][0]).toEqual(emptyFilters())
   })
 
   it('Escape closes like a tap outside: discarding', () => {
