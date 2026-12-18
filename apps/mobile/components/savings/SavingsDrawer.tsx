@@ -803,7 +803,9 @@ const SavingsForm = ({
             disabled={currencyOptions.length < 2}
             accessibilityRole="button"
             accessibilityLabel={t('savings.currency_label')}
-            className="shrink-0 flex-row items-center gap-1 rounded-[9px] border border-border bg-[#FAFBFC] px-2.5 py-1"
+            className={`shrink-0 flex-row items-center gap-1 rounded-[9px] border border-border bg-[#FAFBFC] px-2.5 py-1 ${
+              currencyOptions.length < 2 ? 'opacity-50' : ''
+            }`}
           >
             <Text className="text-xs font-bold leading-[1.5] text-text">{currency}</Text>
             {currencyOptions.length > 1 && <ChevronDown size={12} color={colors.text} />}

@@ -601,7 +601,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
                   type="button"
                   onClick={cycleCurrency}
                   disabled={activeCurrencies.length < 2}
-                  className="inline-flex items-center gap-1 rounded-[9px] border border-border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100"
+                  className="inline-flex items-center gap-1 rounded-[9px] border border-border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-50"
                   style={{ backgroundColor: FIELD_BG }}
                 >
                   {currencyCode}

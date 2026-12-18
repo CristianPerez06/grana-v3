@@ -324,6 +324,16 @@ En la app nativa no hay cursor y esta regla no aplica.
 - **WHEN** un colaborador escribe el cursor de «prohibido» en el código de la web
 - **THEN** la prueba que recorre el código de la web falla y nombra el archivo
 
+### Requirement: Un control deshabilitado se ve deshabilitado
+
+En las dos plataformas, un control que no se puede usar en ese momento —un botón, un chip, una opción— SHALL verse atenuado (opacidad reducida), y NO SHALL verse igual que cuando se puede usar. En particular, el chip de moneda de un monto (formulario de movimiento, «Nueva recurrencia», Ahorro) cuando hay una sola moneda posible SHALL verse atenuado: tocarlo no cambia nada. NO SHALL anularse la atenuación con una clase que la deje en opacidad plena (`disabled:opacity-100`).
+
+#### Scenario: El chip de moneda con una sola moneda se ve atenuado
+
+- **WHEN** el formulario ofrece una sola moneda para el monto
+- **THEN** el chip de moneda se ve atenuado y sin flecha, en la web y en la app nativa
+- **AND** con dos monedas se ve con opacidad plena y con la flecha
+
 ### Requirement: Al pasar el mouse o al tocar, lo que no tiene relleno propio se cubre con un velo translúcido
 
 `@grana/ui-tokens` SHALL definir dos tokens de estado translúcidos, hechos con el navy de la marca:

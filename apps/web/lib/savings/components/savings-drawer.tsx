@@ -1072,7 +1072,7 @@ const SavingsForm = ({
             onClick={cycleCurrency}
             disabled={currencyOptions.length < 2}
             aria-label={t('currency_label')}
-            className="inline-flex items-center gap-1 rounded-[9px] border border-border bg-[#FAFBFC] px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100"
+            className="inline-flex items-center gap-1 rounded-[9px] border border-border bg-[#FAFBFC] px-2.5 py-1 text-xs font-bold text-text disabled:opacity-50"
           >
             {currency}
             {currencyOptions.length > 1 && <ChevronDown className="size-3" aria-hidden />}

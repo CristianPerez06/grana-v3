@@ -995,7 +995,7 @@ export const MovementForm = ({
               type="button"
               onClick={cycleCurrency}
               disabled={currencyOptions.length < 2}
-              className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100 ${
+              className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-50 ${
                 flagged('currency') ? 'border-warning' : 'border-border'
               }`}
               style={{ backgroundColor: flagged('currency') ? 'var(--warning-soft)' : FIELD_BG }}
@@ -1035,7 +1035,7 @@ export const MovementForm = ({
                 type="button"
                 onClick={cycleCurrency}
                 disabled={currencyOptions.length < 2}
-                className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100 ${
+                className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-50 ${
                   flagged('currency') ? 'border-warning' : 'border-border'
                 }`}
                 style={{ backgroundColor: flagged('currency') ? 'var(--warning-soft)' : FIELD_BG }}
