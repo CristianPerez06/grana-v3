@@ -1,23 +1,25 @@
 import { View } from 'react-native'
 import { Button } from '../ui/Button'
 import { AuthShell } from '../layout/AuthShell'
+import { useT } from '../../lib/locale-context'
 
 type Props = {
-  /** Texto del botón que devuelve al inicio del flujo (p. ej. "Volver a crear cuenta"). */
+  /** Already-translated label of the button that restarts the flow. */
   buttonTitle: string
   onPress: () => void
 }
 
 /**
- * Fallback compartido por las pantallas de verificación OTP (`signup-verify`,
- * `recovery-verify`) cuando llegan sin el parámetro `email` en la URL: invita a
- * reiniciar el flujo para recibir un código nuevo.
+ * Fallback shared by the OTP verify screens (`signup-verify`, `recovery-verify`)
+ * when they arrive without the `email` param: asks the person to restart the
+ * flow so a new code can be sent.
  */
 export function MissingEmailFallback({ buttonTitle, onPress }: Props) {
+  const t = useT()
   return (
     <AuthShell
-      title="Falta tu email"
-      subtitle="Volvé a empezar para que podamos enviarte un código nuevo."
+      title={t('auth.verify.no_email_title')}
+      subtitle={t('auth.verify.no_email_body')}
     >
       <View className="mt-6">
         <Button title={buttonTitle} onPress={onPress} />

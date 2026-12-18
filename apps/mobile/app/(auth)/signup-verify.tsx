@@ -13,7 +13,7 @@ export default function SignupVerifyScreen() {
   if (!email) {
     return (
       <MissingEmailFallback
-        buttonTitle="Volver a crear cuenta"
+        buttonTitle={t('auth.verify.no_email_back_signup')}
         onPress={() => router.replace('/(auth)/signup')}
       />
     )
@@ -30,8 +30,8 @@ export default function SignupVerifyScreen() {
 
   return (
     <AuthShell
-      title="Confirmá tu cuenta"
-      subtitle={`Ingresá el código de 6 dígitos que te enviamos a ${email}.`}
+      title={t('auth.verify.signup_title')}
+      subtitle={t('auth.verify.signup_description', { email })}
     >
       <OtpVerifyForm email={email} type="signup" onVerified={handleVerified} />
       <Text className="mt-4 text-center text-sm text-text-muted">

@@ -70,6 +70,8 @@
       "submit": "Verify",
       "no_email_title": "Email missing",
       "no_email_body": "Start over so we can send you a new code.",
+      "no_email_back_signup": "Back to sign up",
+      "no_email_back_recovery": "Back to password recovery",
       "signup_existing_account": "If this email already has an account, no code will arrive: sign in or reset your password.",
       "back_to_login": "Back to sign in",
       "not_arrived": "If it hasn't arrived in a couple of minutes, check your spam folder or request another code."

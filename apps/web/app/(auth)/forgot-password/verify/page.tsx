@@ -20,7 +20,7 @@ const RecoveryVerifyPage = async ({
     return (
       <AuthShell title={t('no_email_title')} subtitle={t('no_email_body')}>
         <Button asChild className="w-full">
-          <Link href="/forgot-password">{t('no_email_title')}</Link>
+          <Link href="/forgot-password">{t('no_email_back_recovery')}</Link>
         </Button>
       </AuthShell>
     )
