@@ -81,7 +81,7 @@ export const AppMenu = ({
             type="button"
             onClick={onClose}
             aria-label={tNav('close_menu')}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-page text-text-soft transition-colors hover:text-text"
+            className="flex size-7 items-center justify-center rounded-full bg-page text-text-soft transition-colors hover:text-text"
           >
             <X size={14} strokeWidth={2.2} />
           </button>
@@ -117,7 +117,7 @@ export const AppMenu = ({
           <form action={logoutAction}>
             <button
               type="submit"
-              className="flex w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-[13px] text-left text-[14px] font-semibold text-error transition-colors hover:bg-error/8"
+              className="flex w-full items-center gap-3 rounded-2xl px-4 py-[13px] text-left text-[14px] font-semibold text-error transition-colors hover:bg-error/8"
             >
               <LogOut size={20} strokeWidth={1.9} />
               <span className="flex-1">{tNav('logout')}</span>
@@ -143,7 +143,7 @@ const SheetLink = ({
   <Link
     href={href}
     onClick={onNavigate}
-    className="flex items-center gap-3 rounded-2xl px-4 py-[13px] text-[14px] font-semibold text-text transition-colors hover:bg-page"
+    className="flex items-center gap-3 rounded-2xl px-4 py-[13px] text-[14px] font-semibold text-text transition-colors hover:bg-state-hover"
   >
     <Icon size={20} strokeWidth={1.9} />
     <span className="flex-1">{label}</span>

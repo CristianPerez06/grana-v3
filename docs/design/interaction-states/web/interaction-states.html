@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Grana — opciones de hover y fondo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1A2B; --emerald:#10B981; --terracotta:#B56A5A;
+    --text:#0B1A2B; --text-muted:#6B7683; --text-soft:#8A94A3;
+    --card:#fff; --border:#E6EAEF; --border-soft:#EEF1F4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#d9dde3;color:var(--text);padding:28px}
+  h1{font-size:20px;margin:0 0 4px} .lead{color:#4a5563;margin:0 0 24px;font-size:14px;max-width:900px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .opt{border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);background:#fff}
+  .opt header{padding:14px 18px;background:#fff;border-bottom:1px solid #e2e6eb}
+  .opt header b{font-size:15px} .opt header p{margin:4px 0 0;font-size:12.5px;color:#5b6573;line-height:1.45}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+  .tag.now{background:#eef1f4;color:#6b7683} .tag.rec{background:#10B98122;color:#047857}
+
+  /* --- app frame --- */
+  .app{display:flex;min-height:430px;background:var(--page)}
+  .side{width:150px;padding:14px 10px;background:var(--side-bg);border-right:1px solid var(--side-border)}
+  .logo{font-weight:700;font-size:15px;padding:4px 10px 14px}
+  .nav{display:block;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--text-muted);cursor:pointer;margin-bottom:2px}
+  .nav:hover,.nav.h{background:var(--hover);color:var(--text)}
+  .nav.on{background:var(--active);color:var(--text);font-weight:600}
+  .main{flex:1;padding:18px;min-width:0}
+  .ttl{font-size:18px;font-weight:700;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+  .btn{font:inherit;font-size:12.5px;font-weight:600;border-radius:10px;padding:7px 12px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;transition:background .12s}
+  .btn:hover,.btn.h{background:var(--hover)}
+  .btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)} .btn.pri:hover{background:#1c2f45}
+  .btn:disabled{opacity:.5;cursor:default}
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:16px;box-shadow:var(--card-shadow);margin-bottom:14px;overflow:hidden}
+  .card h3{margin:0;padding:12px 14px 6px;font-size:13px;color:var(--text-muted);font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background .12s}
+  .row+.row{border-top:1px solid var(--border-soft)}
+  .row:hover,.row.h{background:var(--hover)}
+  .ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:#fff;flex:none}
+  .row .t{flex:1;font-size:13px;font-weight:600} .row .t small{display:block;font-weight:400;color:var(--text-soft);font-size:11.5px}
+  .amt{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums} .neg{color:var(--terracotta)} .pos{color:var(--emerald)}
+  .chips{display:flex;gap:6px;margin-bottom:12px}
+  .chip{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--border);background:var(--card);cursor:pointer;color:var(--text-muted)}
+  .chip:hover,.chip.h{background:var(--hover);color:var(--text)}
+  .legend{font-size:11px;color:var(--text-soft);margin-top:4px}
+
+  /* --- the four options (only tokens change) --- */
+  .now  { --page:#F6F7F9; --hover:#F6F7F9; --active:#EEF1F4; --side-bg:#fff; --side-border:#E6EAEF;
+          --card-border:#E6EAEF; --card-shadow:0 1px 2px rgba(26,23,20,.05); }
+  .a    { --page:#F6F7F9; --hover:rgba(11,26,43,.055); --active:rgba(11,26,43,.08); --side-bg:#fff; --side-border:#E6EAEF;
+          --card-border:#E6EAEF; --card-shadow:0 1px 2px rgba(26,23,20,.05); }
+  .b    { --page:#EDF0F4; --hover:#F3F5F8; --active:#E9ECF1; --side-bg:#F8F9FB; --side-border:#E1E5EB;
+          --card-border:#E3E7EC; --card-shadow:0 1px 2px rgba(11,26,43,.05),0 2px 8px rgba(11,26,43,.06); }
+  .c    { --page:#F1F3F6; --hover:rgba(11,26,43,.05); --active:rgba(11,26,43,.075); --side-bg:#fff; --side-border:#E6EAEF;
+          --card-border:#E6EAEF; --card-shadow:0 1px 2px rgba(11,26,43,.04),0 1px 6px rgba(11,26,43,.05); }
+</style>
+</head>
+<body>
+<h1>Hover sobre fondo gris — 4 variantes</h1>
+<p class="lead">Las cuatro son la misma pantalla; solo cambian los colores. En cada una, <b>la segunda fila, el chip «Gastos», el ítem «Tarjetas» y el botón «Exportar» se muestran siempre en estado hover</b> para poder comparar sin pasar el mouse. El resto responde al mouse de verdad. El botón «Guardar» está deshabilitado (cursor normal, no la manito).</p>
+
+<h1 style="margin-top:8px">Botones — hoy vs propuesta</h1>
+<p class="lead">Los mismos botones sobre el fondo gris de la app y dentro de una card blanca. Pasá el mouse para ver el hover.</p>
+<style>
+  .bt-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:36px}
+  .bt-panel{border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .bt-panel header{padding:12px 18px;background:#fff;border-bottom:1px solid #e2e6eb;font-size:14px}
+  .bt-panel header p{margin:4px 0 0;font-size:12.5px;color:#5b6573;line-height:1.45}
+  .bt-area{padding:18px}
+  .bt-area .lbl{font-size:11px;font-weight:600;color:#8A94A3;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+  .bt-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .bt-card{background:#fff;border:1px solid #E6EAEF;border-radius:16px;padding:14px;box-shadow:var(--card-shadow)}
+  .b2{font:inherit;font-size:13.5px;font-weight:600;border-radius:12px;padding:9px 16px;cursor:pointer;border:1px solid transparent;transition:background .12s,box-shadow .12s}
+  .b2:disabled{opacity:.5;cursor:default}
+  /* hoy */
+  .old .pri{background:#10B981;color:#fff} .old .pri:hover{background:#059669}
+  .old .sec{background:#EEF1F4;color:#0B1A2B} .old .sec:hover{background:#E6EAEF}
+  .old .gho{background:transparent;color:#6B7683} .old .gho:hover{background:#EEF1F4}
+  .old .des{background:rgba(181,106,90,.1);color:#B56A5A}
+  /* propuesta */
+  .new .pri{background:#10B981;color:#fff;box-shadow:0 1px 2px rgba(11,26,43,.12),inset 0 1px 0 rgba(255,255,255,.18)}
+  .new .pri:hover{background:#059669;box-shadow:0 2px 6px rgba(16,185,129,.30),inset 0 1px 0 rgba(255,255,255,.18)}
+  .new .sec{background:#fff;color:#0B1A2B;border-color:#E1E5EB;box-shadow:0 1px 2px rgba(11,26,43,.06)}
+  .new .sec:hover{background:#F7F8FA;border-color:#D5DAE1;box-shadow:0 1px 3px rgba(11,26,43,.10)}
+  .new .gho{background:transparent;color:#6B7683} .new .gho:hover{background:rgba(11,26,43,.055);color:#0B1A2B}
+  .new .des{background:rgba(181,106,90,.1);color:#B56A5A} .new .des:hover{background:rgba(181,106,90,.17)}
+  .new .b2:disabled{box-shadow:none}
+</style>
+<div class="bt-wrap">
+  <div class="bt-panel old c">
+    <header><b>Hoy</b><span class="tag now">actual</span><p>Sin sombra en ninguno. El secundario es un gris casi igual al fondo: sobre el fondo se pierde.</p></header>
+    <div class="bt-area" style="background:#F6F7F9">
+      <p class="lbl">Sobre el fondo</p>
+      <div class="bt-row"><button class="b2 pri">Guardar</button><button class="b2 sec">Cancelar</button><button class="b2 gho">Ver todo</button><button class="b2 des">Eliminar</button><button class="b2 pri" disabled>Deshabilitado</button></div>
+      <p class="lbl">Dentro de una card</p>
+      <div class="bt-card"><div class="bt-row" style="margin:0"><button class="b2 pri">Guardar</button><button class="b2 sec">Cancelar</button><button class="b2 gho">Ver todo</button><button class="b2 des">Eliminar</button></div></div>
+    </div>
+  </div>
+  <div class="bt-panel new c">
+    <header><b>Propuesta</b><span class="tag rec">recomendada</span><p>Principal con una sombra mínima y un brillo interno arriba (se siente "apretable"). Secundario blanco con borde y sombra suave. El ghost y el de eliminar siguen sin sombra: son acciones de menor peso.</p></header>
+    <div class="bt-area" style="background:#F1F3F6">
+      <p class="lbl">Sobre el fondo</p>
+      <div class="bt-row"><button class="b2 pri">Guardar</button><button class="b2 sec">Cancelar</button><button class="b2 gho">Ver todo</button><button class="b2 des">Eliminar</button><button class="b2 pri" disabled>Deshabilitado</button></div>
+      <p class="lbl">Dentro de una card</p>
+      <div class="bt-card"><div class="bt-row" style="margin:0"><button class="b2 pri">Guardar</button><button class="b2 sec">Cancelar</button><button class="b2 gho">Ver todo</button><button class="b2 des">Eliminar</button></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<template id="tpl">
+  <div class="app">
+    <aside class="side">
+      <div class="logo">grana</div>
+      <span class="nav on">Inicio</span>
+      <span class="nav">Actividad</span>
+      <span class="nav h">Tarjetas</span>
+      <span class="nav">Cuentas</span>
+      <span class="nav">Ahorro</span>
+    </aside>
+    <section class="main">
+      <div class="ttl">Actividad <span><button class="btn h">Exportar</button> <button class="btn pri" disabled>Guardar</button></span></div>
+      <div class="chips"><span class="chip">Todo</span><span class="chip h">Gastos</span><span class="chip">Ingresos</span></div>
+      <div class="card">
+        <h3>Hoy</h3>
+        <div class="row"><span class="ico" style="background:#D9952F">🛒</span><span class="t">Supermercado<small>Billetera</small></span><span class="amt neg">−$ 48.230</span></div>
+        <div class="row h"><span class="ico" style="background:#3A6B8A">⚡</span><span class="t">Edesur<small>Banco Galicia · hover</small></span><span class="amt neg">−$ 21.900</span></div>
+        <div class="row"><span class="ico" style="background:#10B981">↓</span><span class="t">Sueldo<small>Banco Galicia</small></span><span class="amt pos">+$ 1.250.000</span></div>
+      </div>
+      <div class="card">
+        <h3>Ayer</h3>
+        <div class="row"><span class="ico" style="background:#8A6E98">☕</span><span class="t">Café<small>Billetera</small></span><span class="amt neg">−$ 4.500</span></div>
+        <div class="row"><span class="ico" style="background:#C05C84">🎬</span><span class="t">Netflix<small>Visa</small></span><span class="amt neg">−$ 9.990</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+const opts = [
+  ['now','Hoy',false,'Fondo #F6F7F9. El hover de muchas filas es literalmente el mismo color del fondo (<code>hover:bg-page</code>, 41 lugares). Dentro de una card blanca casi no se nota; sobre el fondo, no se nota nada.'],
+  ['a','A · Capa de hover translúcida',false,'El hover deja de ser "un gris" y pasa a ser una capa del navy de marca al ~5%. Oscurece lo que esté abajo, así que se ve igual sobre una card blanca que sobre el fondo gris. Es lo que hacen Material 3, Linear y GitHub. El fondo no cambia.'],
+  ['b','B · Fondo más oscuro + cards con sombra',false,'Se oscurece el fondo general (#EDF0F4) y las cards ganan sombra. Las cards se despegan más, pero el hover sigue siendo un gris fijo: sobre la barra lateral y fuera de las cards vuelve a perderse.'],
+  ['c','C · A + fondo un poco más oscuro + sombra suave',true,'Capa translúcida para todo hover, fondo apenas más oscuro (#F1F3F6) y una sombra un poco más presente en las cards. Hover visible en cualquier superficie y cards que se separan del fondo sin verse pesadas.'],
+];
+const grid=document.getElementById('grid'),tpl=document.getElementById('tpl');
+for(const [cls,title,rec,desc] of opts){
+  const el=document.createElement('div');el.className='opt '+cls;
+  el.innerHTML=`<header><b>${title}</b>${cls==='now'?'<span class="tag now">actual</span>':''}${rec?'<span class="tag rec">recomendada</span>':''}<p>${desc}</p></header>`;
+  el.appendChild(tpl.content.cloneNode(true));grid.appendChild(el);
+}
+</script>
+</body>
+</html>

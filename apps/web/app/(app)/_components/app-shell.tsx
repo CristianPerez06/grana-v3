@@ -194,7 +194,7 @@ const SidebarEdgeToggle = ({
       onClick={onToggle}
       aria-label={label}
       title={label}
-      className="absolute top-6 -right-4 z-10 hidden h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-border-soft bg-card text-text-soft shadow-sm transition-colors hover:bg-page hover:text-text md:flex"
+      className="absolute top-6 -right-4 z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-border-soft bg-card text-text-soft shadow-sm transition-colors hover:bg-card-hover hover:text-text md:flex"
     >
       {collapsed ? (
         <ChevronRight size={16} strokeWidth={2} />
@@ -287,7 +287,7 @@ const SidebarLink = ({
     title={collapsed ? label : undefined}
     className={`flex items-center gap-3 rounded-[var(--radius-xl)] py-[11px] text-[14px] font-semibold transition-colors ${
       collapsed ? "justify-center px-0" : "px-4"
-    } ${active ? "bg-positive/8 text-positive" : "text-text hover:bg-page"}`}
+    } ${active ? "bg-positive/8 text-positive" : "text-text hover:bg-state-hover"}`}
   >
     <Icon size={20} strokeWidth={1.9} />
     {!collapsed && <span>{label}</span>}
@@ -306,7 +306,7 @@ const LogoutButton = ({
       type="submit"
       aria-label={label}
       title={collapsed ? label : undefined}
-      className={`flex w-full cursor-pointer items-center gap-3 rounded-[var(--radius-xl)] py-[11px] text-left text-[14px] font-semibold text-error transition-colors hover:bg-error/8 ${
+      className={`flex w-full items-center gap-3 rounded-[var(--radius-xl)] py-[11px] text-left text-[14px] font-semibold text-error transition-colors hover:bg-error/8 ${
         collapsed ? "justify-center px-0" : "px-4"
       }`}
     >

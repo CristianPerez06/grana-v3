@@ -25,7 +25,7 @@ import {
   HeroSkeleton,
   HogarHomeSkeleton,
 } from '../../../../components/shared/HogarSkeleton'
-import { CARD } from '../../../../components/shared/ui'
+import { Card } from '../../../../components/ui/Card'
 import { useLocale, useT } from '../../../../lib/locale-context'
 import { colors } from '../../../../lib/colors'
 import { TabBarSpacer } from '../../../../components/layout/TabBar'
@@ -73,9 +73,9 @@ export default function HomeScreen() {
         {householdQuery.isPending ? (
           <HogarHomeSkeleton />
         ) : householdQuery.isError ? (
-          <View className={`${CARD} p-5`}>
+          <Card className="p-5">
             <Text className="text-sm text-text-muted">{t('shared.dashboard.empty')}</Text>
-          </View>
+          </Card>
         ) : !household ? (
           <SetupForm />
         ) : !isActive ? (
@@ -98,12 +98,12 @@ function WaitingState() {
   const t = useT()
   return (
     <View className="flex-col gap-4">
-      <View className={`${CARD} flex-col gap-1 p-5`}>
+      <Card className="flex-col gap-1 p-5">
         <Text className="text-lg font-semibold text-text">
           {t('shared.dashboard.waiting_title')}
         </Text>
         <Text className="text-sm text-text-muted">{t('shared.dashboard.waiting_hint')}</Text>
-      </View>
+      </Card>
       <InviteCard />
     </View>
   )

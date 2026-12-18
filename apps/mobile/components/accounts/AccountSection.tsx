@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 import type { AccountWithBalances } from '@grana/accounts'
+import { Card } from '../ui/Card'
 import { AccountRow } from './AccountRow'
 
 type Props = {
@@ -14,6 +15,12 @@ type Props = {
 export function AccountSection({ title, accounts, archived = false }: Props) {
   if (accounts.length === 0) return null
 
+  const rows = accounts.map((account, index) => (
+    <View key={account.id} className={index === 0 ? '' : 'border-t border-border-soft'}>
+      <AccountRow account={account} />
+    </View>
+  ))
+
   return (
     <View className="flex-col gap-2.5">
       <View className="flex-row items-baseline gap-2 px-1">
@@ -22,20 +29,15 @@ export function AccountSection({ title, accounts, archived = false }: Props) {
         </Text>
         <Text className="text-xs font-semibold text-text-soft">· {accounts.length}</Text>
       </View>
-      <View
-        className={`overflow-hidden rounded-[18px] bg-card ${
-          archived ? 'border border-dashed border-border-soft' : 'border border-border'
-        }`}
-      >
-        {accounts.map((account, index) => (
-          <View
-            key={account.id}
-            className={index === 0 ? '' : 'border-t border-border-soft'}
-          >
-            <AccountRow account={account} />
-          </View>
-        ))}
-      </View>
+      {/* The archived list keeps its dashed box, flat: a dashed box is a
+          placeholder, not a card (spec `ui-foundations`). As on the web. */}
+      {archived ? (
+        <View className="overflow-hidden rounded-2xl border border-dashed border-border-soft bg-card">
+          {rows}
+        </View>
+      ) : (
+        <Card className="overflow-hidden">{rows}</Card>
+      )}
     </View>
   )
 }

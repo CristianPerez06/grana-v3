@@ -131,7 +131,7 @@ export function PurposePicker({
                 type="button"
                 onClick={() => create(seed.key)}
                 disabled={pending}
-                className={`flex min-h-[44px] items-center gap-2 rounded-full border border-border-soft bg-card px-3.5 text-[13.5px] font-semibold text-text transition-colors hover:bg-surface-sunken ${
+                className={`flex min-h-[44px] items-center gap-2 rounded-full border border-border-soft bg-card px-3.5 text-[13.5px] font-semibold text-text transition-colors hover:bg-card-hover ${
                   creating === seed.key ? 'opacity-60' : ''
                 } disabled:cursor-default`}
               >
@@ -181,7 +181,7 @@ const PurposeRow = ({
       className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors ${
         selected
           ? 'border-emerald-deep bg-emerald-deep/5'
-          : 'border-border-soft bg-card hover:bg-surface-sunken'
+          : 'border-border-soft bg-card hover:bg-card-hover'
       }`}
     >
       <span aria-hidden className="text-[18px]">

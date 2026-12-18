@@ -181,7 +181,7 @@ const BankGroupCard = ({ group, networkLabel, showCents }: GroupProps) => {
         onClick={() => setCollapsed((c) => !c)}
         aria-expanded={!collapsed}
         aria-controls={bodyId}
-        className="flex w-full items-center gap-3 bg-card px-4 py-3 text-left transition-colors hover:bg-border-soft/40"
+        className="flex w-full items-center gap-3 bg-card px-4 py-3 text-left transition-colors hover:bg-card-hover"
       >
         <ChevronDown
           className={cn('h-4 w-4 shrink-0 text-text-soft transition-transform', collapsed && '-rotate-90')}
@@ -327,7 +327,7 @@ const CompactCardRow = ({ card, networkLabel, showCents }: RowProps) => {
   return (
     <Link
       href={`/cards/${card.id}`}
-      className="flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-border-soft/40"
+      className="flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-state-hover"
     >
       {/* Phone width (mirrors the native row): no network monogram and no pill.
           The bank is already in the group header and the network is usually in

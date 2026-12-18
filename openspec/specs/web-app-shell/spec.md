@@ -61,7 +61,7 @@ El contenido principal (`<main>`) SHALL renderizarse en un contenedor adyacente 
 El sidebar SHALL aplicar la paleta de tokens de `@grana/ui-tokens` para todos sus estados visuales. En particular:
 
 - **Item activo (nav primaria):** color de acento `--positive` (emerald) en texto e ícono. El fondo del item activo SHALL ser una variante translúcida del mismo emerald (`bg-positive/8`). El item activo NO SHALL usar barra lateral izquierda ni ningún otro indicador de borde; el realce es exclusivamente por color de texto + fondo translúcido.
-- **Item inactivo:** texto `text-text`, ícono `text-text`, hover `bg-page`. Sin borde lateral.
+- **Item inactivo:** texto `text-text` e ícono `text-text`, sin borde lateral. Su hover SHALL ser el velo de estado (`--state-hover`, ver capacidad `ui-foundations`). NO SHALL usar el gris de página, que es casi el color del fondo de las pantallas y hace que el ítem parezca un hueco.
 - **Logo:** color `text-navy`.
 - **Logout:** texto `text-error`, hover `bg-error/8` (o variante translúcida equivalente). Sin borde lateral.
 - **Surface del sidebar:** `bg-card`, borde `border-border-soft`.
@@ -75,6 +75,12 @@ Ningún color SHALL estar hardcodeado como hex literal en el sidebar; todos los 
 - **AND** el fondo del item es una variante translúcida del mismo emerald (`bg-positive/8`)
 - **AND** el item NO muestra una barra lateral izquierda ni ningún otro borde de acento
 - **AND** el resto de los items se renderizan en color `text-text`
+
+#### Scenario: El hover de un item inactivo se distingue del fondo
+
+- **WHEN** el mouse pasa sobre un item inactivo del sidebar
+- **THEN** el item se cubre con el velo de estado y se oscurece apenas sobre el blanco del sidebar
+- **AND** el mouse muestra la manito
 
 #### Scenario: El sidebar no contiene literales de color hex
 

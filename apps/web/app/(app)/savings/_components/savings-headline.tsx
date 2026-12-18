@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import { SavingsOverlayProvider, type SavingsOverlay } from './savings-overlay-context'
 import { moneyParts } from './money'
 
+import { Card } from '@/components/ui/card'
 /** `null` mientras el overlay nunca se abrió. Un solo dueño del estado, y es este. */
 type DrawerState = SavingsDrawerInitialView | null
 
@@ -180,7 +181,7 @@ export const SavingsHeadline = ({
       ) : (
         // Sin nada guardado no hay desglose ni de dónde volver a usar: una sola
         // acción y la frase que evita el malentendido.
-        <div className="rounded-3xl border border-border-soft bg-card p-5 text-center sm:p-7">
+        <Card className="rounded-3xl p-5 text-center sm:p-7">
           <h2 className="text-[19px] font-extrabold tracking-[-0.02em] text-text sm:text-[23px]">
             {t('empty_title')}
           </h2>
@@ -194,7 +195,7 @@ export const SavingsHeadline = ({
           >
             {t('empty_cta')}
           </Button>
-        </div>
+        </Card>
       )}
 
       {/* El overlay abre DIRECTO a lo que se pidió. Ya no tiene lectura propia:
@@ -280,7 +281,7 @@ const BarAction = ({
     type="button"
     onClick={onClick}
     className={cn(
-      'relative flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap px-0 text-[11.5px] font-extrabold tracking-[-0.01em] text-text transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[\'\'] hover:bg-surface-sunken sm:min-h-[42px] sm:gap-2 sm:px-2 sm:text-[13px]',
+      'relative flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap px-0 text-[11.5px] font-extrabold tracking-[-0.01em] text-text transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[\'\'] hover:bg-state-hover sm:min-h-[42px] sm:gap-2 sm:px-2 sm:text-[13px]',
       divided && 'border-l border-border-soft',
     )}
   >

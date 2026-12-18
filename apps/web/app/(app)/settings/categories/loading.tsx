@@ -1,7 +1,9 @@
+import { Card } from '@/components/ui/card'
+
 const CategorySectionSkeleton = ({ rowCount }: { rowCount: number }) => (
   <section className="flex flex-col gap-2.5">
     <span className="h-3 w-28 rounded bg-muted/70 animate-pulse" />
-    <div className="overflow-hidden rounded-[18px] border border-border bg-card">
+    <Card className="overflow-hidden">
       {Array.from({ length: rowCount }).map((_, i) => (
         <div
           key={i}
@@ -17,7 +19,7 @@ const CategorySectionSkeleton = ({ rowCount }: { rowCount: number }) => (
           <span className="h-9 w-9 shrink-0 rounded-[12px] bg-muted/70 animate-pulse" />
         </div>
       ))}
-    </div>
+    </Card>
   </section>
 )
 

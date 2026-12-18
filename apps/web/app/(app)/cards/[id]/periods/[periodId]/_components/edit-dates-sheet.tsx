@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { updatePeriodDates } from '@/app/_actions/credit-cards'
 import { DatePicker } from '@/components/ui/date-picker'
+import { Button } from '@/components/ui/button'
 
 type Props = {
   periodId: string
@@ -118,20 +119,17 @@ export const EditDatesSheet = ({
               {error && <p className="text-sm text-destructive">{error}</p>}
 
               <div className="flex gap-2 justify-end">
-                <button
+                <Button
                   type="button"
-                  onClick={() => setOpen(false)}
-                  className="px-4 py-2 text-sm rounded-md border border-border hover:bg-muted transition-colors"
+                  variant="secondary"
+                  onPress={() => setOpen(false)}
+                  className="w-auto"
                 >
                   {tCommon('cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending || blockedByPaidNext}
-                  className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
-                >
+                </Button>
+                <Button type="submit" disabled={isPending || blockedByPaidNext} className="w-auto">
                   {isPending ? tCommon('saving') : t('actions.save')}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

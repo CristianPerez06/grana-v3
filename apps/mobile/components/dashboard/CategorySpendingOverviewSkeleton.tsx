@@ -72,14 +72,14 @@ export const CategorySpendingOverviewSkeleton = ({ mode }: { mode: 'egresos' | '
       <View className="gap-3 px-2">
         {Array.from({ length: 5 }).map((_, i) => (
           <View key={i} className="flex-row items-center gap-3">
-            <SkeletonBlock className="size-2.5 rounded-full bg-border-soft" />
+            <SkeletonBlock className="size-2.5 rounded-full" />
             <View className="flex-1 gap-1.5">
               <View className="flex-row items-center gap-2">
-                <SkeletonBlock className="h-3 flex-1 rounded bg-border-soft" />
-                <SkeletonBlock className="h-2.5 w-8 rounded bg-border-soft" />
-                <SkeletonBlock className="h-3 w-16 rounded bg-border-soft" />
+                <SkeletonBlock className="h-3 flex-1 rounded" />
+                <SkeletonBlock className="h-2.5 w-8 rounded" />
+                <SkeletonBlock className="h-3 w-16 rounded" />
               </View>
-              <SkeletonBlock className="h-1 rounded-full bg-border-soft" />
+              <SkeletonBlock className="h-1 rounded-full" />
             </View>
           </View>
         ))}

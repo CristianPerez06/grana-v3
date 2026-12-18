@@ -1,4 +1,6 @@
 import type { AccountWithBalances } from '@/lib/accounts/types'
+import { Card } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { AccountRow } from './account-row'
 
 type Props = {
@@ -18,15 +20,18 @@ export const AccountSection = ({ title, accounts, archived = false }: Props) => 
         </h2>
         <span className="text-xs font-semibold text-text-soft">· {accounts.length}</span>
       </div>
-      <div
-        className={`flex flex-col divide-y divide-border-soft rounded-2xl bg-card ${
-          archived ? 'border border-dashed border-border-soft' : 'border border-border-soft'
-        }`}
+      {/* The archived list keeps its dashed box, flat: a dashed box is a
+          placeholder, not a card (spec `ui-foundations`). */}
+      <Card
+        className={cn(
+          'flex flex-col divide-y divide-border-soft',
+          archived && 'border-dashed border-border-soft shadow-none',
+        )}
       >
         {accounts.map((account) => (
           <AccountRow key={account.id} account={account} />
         ))}
-      </div>
+      </Card>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { View, Text, type ViewProps, type TextProps } from 'react-native'
+import { boxShadow } from '@grana/ui-tokens/tokens'
 import type {
   CardContentProps,
   CardDescriptionProps,
@@ -11,10 +12,19 @@ import type {
 type ViewCardProps<P> = P & Omit<ViewProps, 'className' | 'children'>
 type TextCardProps<P> = P & Omit<TextProps, 'className' | 'children'>
 
-export function Card({ className, children, ...props }: ViewCardProps<CardProps>) {
+export function Card({ className, children, style, ...props }: ViewCardProps<CardProps>) {
+  // A radius of the caller's replaces the card's own, as on the web, where `cn`
+  // keeps the last one. NativeWind has no such merge: two radii in one class
+  // string would leave the winner to the stylesheet.
+  const ownRadius = /(^|\s)rounded-/.test(className ?? '')
   return (
     <View
-      className={`rounded-2xl border border-border bg-card shadow-sm ${className ?? ''}`}
+      className={`${ownRadius ? '' : 'rounded-2xl'} border border-border bg-card ${className ?? ''}`}
+      // The shadow goes through `style`, never a class: NativeWind keeps only
+      // the first layer of a shadow, and its small shadow is another value. This
+      // is the token's own CSS text, both layers, the same one the web draws
+      // (spec `ui-foundations`). A caller's `style` still wins.
+      style={[{ boxShadow: boxShadow.sm }, style]}
       {...props}
     >
       {children}

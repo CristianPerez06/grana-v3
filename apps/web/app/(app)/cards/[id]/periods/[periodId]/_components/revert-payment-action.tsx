@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { describeRevertedCharges } from '@grana/cards'
 import { revertCardPeriodPayment } from '@/app/_actions/credit-cards'
+import { Button } from '@/components/ui/button'
 
 type Props = {
   periodId: string
@@ -136,22 +137,19 @@ export const RevertPaymentAction = ({
 
             <div className="mt-5 flex justify-end gap-2">
               <AlertDialog.Cancel asChild>
-                <button
-                  type="button"
-                  className="h-10 rounded-[12px] border border-border bg-card px-4 text-[13px] font-medium text-text-muted transition-colors hover:text-text"
-                  disabled={isPending}
-                >
+                <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
                   {tCommon('cancel')}
-                </button>
+                </Button>
               </AlertDialog.Cancel>
-              <button
+              <Button
                 type="button"
-                onClick={handleRevert}
+                variant="destructive"
+                onPress={handleRevert}
                 disabled={isPending}
-                className="h-10 rounded-[12px] bg-expense px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="w-auto"
               >
                 {t('revert.confirm')}
-              </button>
+              </Button>
             </div>
           </AlertDialog.Content>
         </AlertDialog.Portal>

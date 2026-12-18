@@ -1,6 +1,7 @@
 import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import { categoryScope } from '@/lib/categories/types'
 import { getCategoryName } from '@/lib/categories/display'
+import { Card } from '@/components/ui/card'
 import { CategoryRow } from './category-row'
 
 type Props = {
@@ -12,7 +13,6 @@ type Props = {
 
 const sectionTitleClass =
   'text-xs font-extrabold uppercase tracking-[0.08em] text-text-muted'
-const panelClass = 'overflow-hidden rounded-[18px] border border-border bg-card'
 
 // `subcategories` arrives already filtered to active rows by `getAllCategories`
 // — no defensive re-filter here on purpose: if the read ever hands out archived
@@ -29,7 +29,7 @@ export const CategoryList = ({ categories, t, hasHousehold }: Props) => {
           <h2 className={sectionTitleClass}>
             {t('settings.categories.list.system_heading')}
           </h2>
-          <div className={panelClass}>
+          <Card className="overflow-hidden">
             {system.map((category) => (
               <CategoryRow
                 key={category.id}
@@ -40,7 +40,7 @@ export const CategoryList = ({ categories, t, hasHousehold }: Props) => {
                 hasHousehold={hasHousehold}
               />
             ))}
-          </div>
+          </Card>
         </section>
       )}
 
@@ -52,7 +52,7 @@ export const CategoryList = ({ categories, t, hasHousehold }: Props) => {
           <h2 className={sectionTitleClass}>
             {t('settings.categories.list.household_heading')}
           </h2>
-          <div className={panelClass}>
+          <Card className="overflow-hidden">
             {household.map((category) => (
               <CategoryRow
                 key={category.id}
@@ -63,7 +63,7 @@ export const CategoryList = ({ categories, t, hasHousehold }: Props) => {
                 hasHousehold={hasHousehold}
               />
             ))}
-          </div>
+          </Card>
         </section>
       )}
 
@@ -72,7 +72,7 @@ export const CategoryList = ({ categories, t, hasHousehold }: Props) => {
           <h2 className={sectionTitleClass}>
             {t('settings.categories.list.user_heading')}
           </h2>
-          <div className={panelClass}>
+          <Card className="overflow-hidden">
             {user.map((category) => (
               <CategoryRow
                 key={category.id}
@@ -83,7 +83,7 @@ export const CategoryList = ({ categories, t, hasHousehold }: Props) => {
                 hasHousehold={hasHousehold}
               />
             ))}
-          </div>
+          </Card>
         </section>
       )}
 

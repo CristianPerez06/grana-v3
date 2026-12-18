@@ -102,7 +102,7 @@ export const CommittedBody = ({ summary, groups }: Props) => {
               // 85px y le quedaban 89). Padding, gap, ícono y monto ceden un
               // poco cada uno SOLO en angosto; el monto no trunca nunca, pero
               // sí puede bajar un punto de escala.
-              className="flex min-h-11 flex-1 items-center gap-2.5 rounded-2xl border border-border px-3 py-3 text-left transition-colors hover:bg-border-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-3 sm:px-3.5"
+              className="flex min-h-11 flex-1 items-center gap-2.5 rounded-2xl border border-border px-3 py-3 text-left transition-colors hover:bg-state-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-3 sm:px-3.5"
             >
               <span
                 aria-hidden
@@ -156,7 +156,7 @@ export const CommittedBody = ({ summary, groups }: Props) => {
               pendingFocus.current = openKey
               setOpenKey(null)
             }}
-            className="flex min-h-11 shrink-0 items-center gap-2 border-b border-border-soft px-3.5 py-2.5 text-left transition-colors hover:bg-border-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="flex min-h-11 shrink-0 items-center gap-2 border-b border-border-soft px-3.5 py-2.5 text-left transition-colors hover:bg-state-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <ChevronLeft aria-hidden size={16} className="shrink-0 text-text-soft" />
             {/* The chevron alone does not say what the control does, and the

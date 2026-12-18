@@ -16,7 +16,6 @@ import { Alert } from '../../../../components/ui/Alert'
 import { SkeletonBlock } from '../../../../components/ui/SkeletonBlock'
 import { Card } from '../../../../components/ui/Card'
 import { InviteCard } from '../../../../components/shared/InviteCard'
-import { CARD } from '../../../../components/shared/ui'
 import { useT, type TFn } from '../../../../lib/locale-context'
 
 export default function SettingsScreen() {
@@ -32,10 +31,10 @@ export default function SettingsScreen() {
         {householdQuery.isPending ? (
           <View className="flex-col gap-6">
             {Array.from({ length: 3 }).map((_, i) => (
-              <View key={i} className={`${CARD} gap-3 p-5`}>
+              <Card key={i} className="gap-3 p-5">
                 <SkeletonBlock className="h-3 w-20 rounded" />
                 <SkeletonBlock className="h-5 w-40 rounded" />
-              </View>
+              </Card>
             ))}
           </View>
         ) : household ? (

@@ -63,7 +63,7 @@ export const DebitAccountSelect = ({
         <button
           type="button"
           aria-label={label}
-          className={`flex w-full items-center rounded-[10px] border bg-card px-3 text-left ${compact ? '@container gap-2 py-1.5 text-[13px] sm:py-2.5 sm:text-base' : 'gap-3 py-2.5 text-sm'} transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`flex w-full items-center rounded-[10px] border bg-card px-3 text-left ${compact ? '@container gap-2 py-1.5 text-[13px] sm:py-2.5 sm:text-base' : 'gap-3 py-2.5 text-sm'} transition-colors hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             invalid ? 'border-error' : 'border-border'
           }`}
         >
@@ -132,7 +132,7 @@ export const DebitAccountSelect = ({
                   onChange(account.id)
                   setOpen(false)
                 }}
-                className={`flex w-full items-center gap-3 rounded-[8px] px-2.5 py-2 text-left text-sm transition-colors hover:bg-page ${
+                className={`flex w-full items-center gap-3 rounded-[8px] px-2.5 py-2 text-left text-sm transition-colors hover:veil-hover ${
                   isSelected ? 'bg-page' : ''
                 }`}
               >

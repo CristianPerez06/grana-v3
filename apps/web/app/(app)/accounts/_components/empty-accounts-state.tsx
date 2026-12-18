@@ -2,11 +2,12 @@ import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 export const EmptyAccountsState = async () => {
   const t = await getTranslations('accounts')
   return (
-    <div className="grid min-h-[280px] place-items-center rounded-2xl border border-border-soft bg-card px-6 py-12 text-center">
+    <Card className="grid min-h-[280px] place-items-center px-6 py-12 text-center">
       <div className="max-w-sm">
         <p className="text-lg font-semibold text-text">{t('empty.title')}</p>
         <p className="mt-2 text-sm text-text-soft">{t('empty.description')}</p>
@@ -17,6 +18,6 @@ export const EmptyAccountsState = async () => {
           </Link>
         </Button>
       </div>
-    </div>
+    </Card>
   )
 }

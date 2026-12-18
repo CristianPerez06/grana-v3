@@ -7,7 +7,7 @@ const SharedSettleLoading = () => (
       <span className="h-8 w-40 rounded bg-muted animate-pulse" />
     </Card>
 
-    <div className="flex flex-col gap-5 rounded-2xl border border-border-soft bg-card p-6">
+    <Card className="flex flex-col gap-5 p-6">
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="flex flex-col gap-2">
           <span className="h-3 w-28 rounded bg-muted/70 animate-pulse" />
@@ -15,7 +15,7 @@ const SharedSettleLoading = () => (
         </div>
       ))}
       <span className="h-10 w-32 rounded-lg bg-muted animate-pulse" />
-    </div>
+    </Card>
   </>
 )
 

@@ -33,7 +33,7 @@ export function PendingReimbursementsBlock({ items, todayISO }: Props) {
         onPress={() => setIsOpen((open) => !open)}
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
-        className="flex-row items-center gap-3 px-4 pb-3.5 pt-4 active:bg-page"
+        className="flex-row items-center gap-3 px-4 pb-3.5 pt-4 active:bg-state-pressed"
       >
         <View className="h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-slate-soft">
           <Undo2 size={20} color={colors.slate} />

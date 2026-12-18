@@ -8,6 +8,7 @@ import { evaluateMoneyExpression } from '@grana/validation'
 import { useDrawerContainer } from '@/components/ui/drawer'
 import { formatForDisplay } from '@/lib/money-input-format'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 // MoneyCalculatorPopover — a calculator-icon trigger that opens a numeric keypad
 // for building an arithmetic expression, resolving it via the shared
@@ -87,7 +88,7 @@ export const MoneyCalculatorPopover = ({ onResult, seed, allowNegative = false, 
   // Shared key styles. `num` = digits/decimal, `op` = operators, `ctrl` = C/⌫.
   const key =
     'flex h-11 select-none items-center justify-center rounded-[10px] text-[17px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:brightness-95'
-  const num = cn(key, 'bg-page text-text hover:bg-border-soft')
+  const num = cn(key, 'bg-page text-text hover:veil-hover')
   const op = cn(key, 'bg-border-soft text-navy')
   const ctrl = cn(key, 'bg-border-soft text-[14px] font-bold text-text-muted')
 
@@ -108,7 +109,7 @@ export const MoneyCalculatorPopover = ({ onResult, seed, allowNegative = false, 
           type="button"
           aria-label={t('open')}
           className={cn(
-            'flex size-8 items-center justify-center rounded-[9px] text-text-soft transition-colors hover:bg-border-soft hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'flex size-8 items-center justify-center rounded-[9px] text-text-soft transition-colors hover:bg-state-hover hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             className,
           )}
         >
@@ -164,15 +165,18 @@ export const MoneyCalculatorPopover = ({ onResult, seed, allowNegative = false, 
               </button>
             ))}
 
-            <button
+            {/* The library primary at the keys' height and radius, so it closes
+                the grid instead of looking like a key of another keypad. */}
+            <Button
               type="button"
+              size="sm"
               tabIndex={-1}
-              onClick={apply}
+              onPress={apply}
               disabled={!previewValid}
-              className={cn(key, 'col-span-4 bg-navy text-white hover:brightness-110 disabled:opacity-40')}
+              className="col-span-4 rounded-[10px] text-[17px] font-semibold"
             >
               {t('apply')}
-            </button>
+            </Button>
           </div>
         </RadixPopover.Content>
       </RadixPopover.Portal>

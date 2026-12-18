@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
+import { Card } from '@/components/ui/card'
 /**
  * WHAT IS COMING, capped so the page underneath stays reachable.
  *
@@ -37,7 +38,7 @@ export const UpcomingCard = ({ title, rows, emptyLabel }: Props) => {
   const shown = expanded ? rows : rows.slice(0, VISIBLE_ROWS)
 
   return (
-    <div className="overflow-hidden rounded-[18px] border border-border bg-card">
+    <Card className="overflow-hidden">
       {/* Sólo el título. La nota que explicaba que se puede registrar o vincular
           se fue cuando cada fila pasó a tener sus dos botones: con la acción a la
           vista, la frase repite lo que el botón ya dice y le roba la mitad de la
@@ -55,7 +56,7 @@ export const UpcomingCard = ({ title, rows, emptyLabel }: Props) => {
               type="button"
               onClick={() => setExpanded((open) => !open)}
               aria-expanded={expanded}
-              className="w-full border-t border-[var(--border-soft)] px-5 py-3 text-left text-[13px] font-semibold text-text-muted transition-colors hover:bg-page/40 hover:text-text"
+              className="w-full border-t border-[var(--border-soft)] px-5 py-3 text-left text-[13px] font-semibold text-text-muted transition-colors hover:bg-state-hover hover:text-text"
             >
               {/* The count is in the button, so the size of what you are about to
                   open is known before you open it. */}
@@ -64,6 +65,6 @@ export const UpcomingCard = ({ title, rows, emptyLabel }: Props) => {
           )}
         </>
       )}
-    </div>
+    </Card>
   )
 }

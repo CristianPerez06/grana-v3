@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define la base del design system de Grana, transversal a web y mobile: las tres capas de componentes (primitivos, compartidos de feature, compuestos de página) con su ubicación canónica por plataforma, la resolución de los custom properties de `@grana/ui-tokens` en ambos runtimes, y las reglas de composición de los dos primitivos base — `Card` para superficies con shell y `Button` para acciones — que se componen en lugar de re-tipear sus clases inline. Responde la pregunta "¿puedo tipear `rounded-2xl border bg-card` inline, o tengo que componer el primitivo?". No cubre los primitivos de overlay (ver `overlay-primitives`), el componente de encabezado de página (ver `page-header`) ni el carveado del repo (ver `repo-architecture`).
+Define la base del design system de Grana, transversal a web y mobile: las tres capas de componentes (primitivos, compartidos de feature, compuestos de página) con su ubicación canónica por plataforma, la resolución de los custom properties de `@grana/ui-tokens` en ambos runtimes, las reglas de composición de los dos primitivos base — `Card` para superficies con shell y `Button` para acciones — que se componen en lugar de re-tipear sus clases inline, y cómo responde lo que se puede tocar y cómo se despegan las superficies del fondo: el cursor, el velo al pasar el mouse o al tocar, el gris de la página y las sombras de tarjetas y botones. Responde la pregunta "¿puedo tipear `rounded-2xl border bg-card` inline, o tengo que componer el primitivo?". No cubre los primitivos de overlay (ver `overlay-primitives`), el componente de encabezado de página (ver `page-header`) ni el carveado del repo (ver `repo-architecture`).
 
 ## Requirements
 
@@ -86,15 +86,15 @@ Cuando una superficie de UI necesita la apariencia de tarjeta (un contenedor con
 
 El `Card` SHALL seguir el **modelo composable**: el shell NO lleva padding propio; el padding interno proviene de `CardHeader`/`CardContent`/`CardFooter`. Una superficie sin header SHALL reponer el padding superior vía `CardContent` con `pt-6`. Cada superficie SHALL conservar su layout propio (`min-h-*`, dirección flex, `overflow`) vía `className` sobre `Card` o sus hijos, sin re-declarar el shell.
 
-El `Card` web y el `Card` nativo SHALL usar `rounded-2xl` (token `--radius-2xl`, 18px) como radio canónico de tarjeta, de modo que la misma tarjeta tenga las mismas esquinas en la web y en la app nativa. Una superficie que compone `Card` NO SHALL pasarle otro radio por `className` para compensar una diferencia entre plataformas. El `Card` SHALL exponer variantes de superficie vía una prop `variant`: `default` (`border-border bg-card`) y `emerald` (`border-emerald/30 bg-emerald/5`) para superficies de énfasis/promoción. La prop `variant` PUEDE vivir como extensión web-local (intersection sobre `CardProps`) mientras mobile no la necesite; cuando mobile requiera la misma variante, `variant` SHALL promoverse al contrato `@grana/ui-contracts` e implementarse en ambas plataformas.
+El `Card` web y el `Card` nativo SHALL usar `rounded-2xl` (token `--radius-2xl`, 18px) como radio canónico de tarjeta, de modo que la misma tarjeta tenga las mismas esquinas en la web y en la app nativa. Una superficie que compone `Card` NO SHALL pasarle otro radio por `className` para compensar una diferencia entre plataformas. Una tarjeta más redondeada que la canónica, como la del detalle de un movimiento o la de una cuenta, SÍ SHALL componer `Card` y pasarle su radio por `className`, el mismo en las dos plataformas: es una tarjeta, y lleva la sombra de todas. El `Card` SHALL exponer variantes de superficie vía una prop `variant`: `default` (`border-border bg-card`) y `emerald` (`border-emerald/30 bg-emerald/5`) para superficies de énfasis/promoción. La prop `variant` PUEDE vivir como extensión web-local (intersection sobre `CardProps`) mientras mobile no la necesite; cuando mobile requiera la misma variante, `variant` SHALL promoverse al contrato `@grana/ui-contracts` e implementarse en ambas plataformas.
 
 Cuando una superficie tipo tarjeta es **clickeable** (toda la tarjeta navega o dispara una acción — p. ej. una card del wallet que es un `<Link>`, o la card "En curso" que es un `<button>`), SHALL componer `Card` con la prop **`asChild`** (`<Card asChild><Link …>…</Link></Card>` / `<Card asChild><button …>…</button></Card>`), de modo que el elemento interactivo BE el shell de tarjeta sin re-tipear `rounded-* border bg-card shadow-sm` inline. `asChild` (sobre Radix `Slot`) es extensión web-local sobre `CardProps`, igual que `variant`; se promueve al contrato cuando mobile lo requiera. Es el gemelo, para superficies, del `asChild` de `Button`.
 
 Las cinco superficies tipo tarjeta del dashboard web (Hero, "Lo que viene", "Balance del mes", la tarjeta de bienvenida y el teaser "En qué se fue") SHALL componer `Card`; ninguna SHALL retener el shell duplicado inline.
 
-En la app nativa la regla rige igual: ninguna pantalla SHALL armar el recuadro de tarjeta con un `View` (o un `Pressable`) y las clases del shell. El `className` que una pantalla nativa le pasa a `Card` SHALL limitarse a layout y espaciado (padding, `gap`, dirección flex, `overflow`, márgenes, posición) y NO SHALL incluir clases de radio, borde, fondo ni sombra: NativeWind resuelve dos clases que chocan por el orden de su hoja de estilos, no por el orden en el `className`, así que la clase de la pantalla puede ganarle o perder contra la del `Card` sin que el código lo muestre. Por eso, en la app nativa el padding de una tarjeta PUEDE ir en el `className` del propio `Card`. Una superficie que necesita otro tono de borde o de fondo necesita una variante del contrato `@grana/ui-contracts`, no una clase suelta. Una tarjeta nativa tocable entera SHALL envolver el `Card` en un `Pressable` que lleva el toque, la accesibilidad y el tamaño exterior; `asChild` sigue siendo web-local.
+En la app nativa la regla rige igual: ninguna pantalla SHALL armar el recuadro de tarjeta con un `View` (o un `Pressable`) y las clases del shell. El `className` que una pantalla nativa le pasa a `Card` SHALL limitarse a layout y espaciado (padding, `gap`, dirección flex, `overflow`, márgenes, posición) y NO SHALL incluir clases de borde, fondo ni sombra: NativeWind resuelve dos clases que chocan por el orden de su hoja de estilos, no por el orden en el `className`, así que la clase de la pantalla puede ganarle o perder contra la del `Card` sin que el código lo muestre. Por eso, en la app nativa el padding de una tarjeta PUEDE ir en el `className` del propio `Card`. La única clase de forma que PUEDE ir es el radio de una tarjeta más redondeada que la canónica: cuando el `className` trae un radio, el `Card` nativo SHALL sacar el suyo, así que no quedan dos radios compitiendo. Una superficie que necesita otro tono de borde o de fondo necesita una variante del contrato `@grana/ui-contracts`, no una clase suelta. Una tarjeta nativa tocable entera SHALL envolver el `Card` en un `Pressable` que lleva el toque, la accesibilidad y el tamaño exterior; `asChild` sigue siendo web-local.
 
-No son tarjetas, y quedan fuera de esta regla en las dos plataformas: los controles (campos, selects, buscadores, chips, botones de ícono, opciones seleccionables), incluidas las superficies cuyo borde cambia para marcar el estado de un campo; los recuadros punteados que marcan un lugar vacío; los bloques de esqueleto (`SkeletonBlock`); y las superficies de otra jerarquía que llevan su propio radio, igual en la web y en la app nativa (por ejemplo, el héroe de Ahorro, con `rounded-3xl` en las dos plataformas). Un esqueleto de carga que dibuja el marco de una tarjeta SÍ compone `Card`, para que cambie junto con la tarjeta que reemplaza.
+No son tarjetas, y quedan fuera de esta regla en las dos plataformas: los controles (campos, selects, buscadores, chips, botones de ícono, opciones seleccionables), incluidas las superficies cuyo borde cambia para marcar el estado de un campo; los recuadros punteados que marcan un lugar vacío; los bloques de esqueleto (`SkeletonBlock`); y las superficies de otra jerarquía que no son una tarjeta blanca con borde, aunque lleven un radio grande (por ejemplo, el héroe de Ahorro, azul oscuro y con `rounded-3xl` en las dos plataformas). Un esqueleto de carga que dibuja el marco de una tarjeta SÍ compone `Card`, para que cambie junto con la tarjeta que reemplaza.
 
 #### Scenario: Una nueva superficie tipo tarjeta compone `Card`
 
@@ -137,7 +137,7 @@ No son tarjetas, y quedan fuera de esta regla en las dos plataformas: los contro
 
 - **WHEN** una pantalla nativa necesita una superficie con apariencia de tarjeta
 - **THEN** compone `<Card>` de `apps/mobile/components/ui/Card.tsx`
-- **AND** el `className` que le pasa solo lleva layout y espaciado, sin clases de radio, borde, fondo ni sombra
+- **AND** el `className` que le pasa solo lleva layout y espaciado, sin clases de borde, fondo ni sombra, y sin radio salvo el de una tarjeta más redondeada que la canónica
 
 #### Scenario: Una tarjeta nativa tocable envuelve el `Card`
 
@@ -151,6 +151,25 @@ No son tarjetas, y quedan fuera de esta regla en las dos plataformas: los contro
 - **THEN** el cambio llega a todas las tarjetas de la app nativa, y a los esqueletos de carga que dibujan su marco
 - **AND** ninguna pantalla nativa queda con el recuadro anterior por tenerlo escrito a mano
 
+#### Scenario: Una tarjeta más redondeada compone `Card` con su radio
+
+- **WHEN** una pantalla muestra una tarjeta blanca con borde y una esquina más grande que la canónica, como la del detalle de un movimiento
+- **THEN** compone `Card` y le pasa su radio por `className`, el mismo en la web y en la app nativa
+- **AND** la tarjeta lleva la misma sombra que las demás
+- **AND** en la app nativa la tarjeta tiene solo ese radio, no el canónico
+
+#### Scenario: Una tarjeta armada a mano no vuelve
+
+- **WHEN** un colaborador dibuja un elemento con fondo `bg-card`, borde y una esquina de tarjeta (`rounded-2xl` o mayor, o un radio de 18px o más escrito a mano) sin componer `Card`, en la web o en la app nativa
+- **THEN** la prueba que recorre el código de esa app falla y nombra el archivo y la línea
+- **AND** no falla con un recuadro punteado, ni con las superficies que figuran, con su motivo, en la lista de excepciones de la prueba
+
+#### Scenario: Una excepción que ya no existe sale de la lista
+
+- **WHEN** una superficie de la lista de excepciones de la prueba pasa a `Card` o desaparece
+- **THEN** la prueba falla hasta que se la saca de la lista
+- **AND** así la lista solo puede achicarse
+
 ### Requirement: Las acciones tipo botón componen el primitivo `Button`, no recrean su estilo
 
 Cuando una superficie de UI necesita una **acción tipo botón** —un CTA primario, secundario, ghost, destructivo o un link estilizado como botón— SHALL **componer el primitivo `Button`** (`apps/web/components/ui/button.tsx`, contraparte mobile en `apps/mobile/components/ui/Button.tsx`) en lugar de re-tipear las clases de un botón (`bg-primary`/`bg-emerald`/`rounded-* px-* py-* text-… font-…`) inline en un `<button>` o un `<Link>`/`<a>`.
@@ -159,7 +178,11 @@ El estilo canónico de las acciones —color por variante, alto, padding, radio,
 
 Cuando la acción navega (es un link), SHALL componerse como `<Button asChild><Link href=…>…</Link></Button>` en web, de modo que el `Link` reciba el estilo del primitivo sin duplicar clases. Esta regla es el gemelo, para acciones, de la regla de superficies tipo tarjeta (que compone `Card`).
 
-Excepciones acotadas y legítimas (NO requieren `Button`): los links de navegación inline tratados como texto (breadcrumbs, "Ver todos →", links del footer admin) que NO pretenden la apariencia de un botón; y los controles internos de un primitivo que ya encapsula su propia interacción (`Segmented`, `Switch`, `Tabs`).
+En la app nativa la regla rige igual: una acción con relleno SHALL componer el `Button` nativo, nunca un `Pressable` con las clases de un botón. El `Button` nativo acepta un ícono al lado del texto. El `className` que una pantalla le pasa PUEDE ajustar el ancho, el alto, el radio, los márgenes y el tamaño y el peso del texto, y NO SHALL traer colores, que salen de la variante. Como NativeWind no combina dos clases que chocan, el primitivo SHALL sacar su propia clase de ancho, radio, tamaño o peso cuando le llega una del mismo tipo, y SHALL mandar las clases de texto al texto y las demás a la caja del botón.
+
+En las dos plataformas, mientras un botón carga, SHALL mostrar la ruedita al lado de su texto y SHALL quedar deshabilitado.
+
+Excepciones acotadas y legítimas (NO requieren `Button`): los links de navegación inline tratados como texto (breadcrumbs, "Ver todos →", links del footer admin) que NO pretenden la apariencia de un botón; los controles internos de un primitivo que ya encapsula su propia interacción (`Segmented`, `Switch`, `Tabs`); los chips de un filtro, como los filtros rápidos de Actividad, que son opciones y no acciones, y quedan planos, sin sombra; y las acciones que el `Button` todavía no sabe dibujar —un botón de ícono redondo o de 42px, una acción sobre un fondo oscuro, o un azul oscuro en la app nativa—, que figuran con su motivo en la lista de excepciones de la prueba.
 
 #### Scenario: Un CTA nuevo compone `Button`
 
@@ -178,6 +201,30 @@ Excepciones acotadas y legítimas (NO requieren `Button`): los links de navegaci
 - **WHEN** una pantalla muestra un link de navegación tratado como texto (breadcrumb, "Ver todos los resúmenes →", link del footer admin)
 - **THEN** PUEDE renderizarse como `<Link>` con estilo de texto (`text-… hover:…`)
 - **AND** NO se exige componer `Button`, porque no pretende la apariencia de un botón
+
+#### Scenario: Un botón con relleno armado a mano no vuelve
+
+- **WHEN** un colaborador le da un relleno de color de acción fijo a un `<button>`, un `<a>` o un `Link` en la web, o a un `Pressable` en la app nativa, en vez de componer `Button`
+- **THEN** la prueba que recorre el código de esa app falla y nombra el archivo y la línea
+- **AND** no falla con un relleno que depende de una condición, como el de un chip elegido, ni con las acciones que figuran, con su motivo, en la lista de excepciones de la prueba
+
+#### Scenario: Un botón nativo con ícono o con otro alto usa el primitivo
+
+- **WHEN** una pantalla nativa necesita un botón verde con un ícono al lado del texto, o uno más alto y con otro radio, como el «Guardar» de un formulario
+- **THEN** compone el `Button` nativo, con el ícono como hijo y el alto, el radio y el texto en el `className`
+- **AND** el botón conserva la sombra, la respuesta al tocar y el estado deshabilitado del primitivo
+
+#### Scenario: Mientras guarda, el botón muestra la ruedita y el texto
+
+- **WHEN** la persona toca «Guardar» en un formulario, en la web o en la app nativa
+- **THEN** mientras se guarda, el botón muestra la ruedita al lado del texto
+- **AND** no se puede volver a tocar hasta que termina
+
+#### Scenario: Los filtros rápidos quedan planos
+
+- **WHEN** se ven los filtros rápidos de Actividad, los chips redondos de arriba de la lista
+- **THEN** no tienen sombra, ni elegidos ni sin elegir
+- **AND** no componen `Button`, porque son opciones de un filtro y no acciones
 
 ### Requirement: Los radios de `@grana/ui-tokens` miden lo mismo en las dos plataformas
 
@@ -213,3 +260,170 @@ Así, toda clase cuyo valor sale de `rem` SHALL medir lo mismo en las dos plataf
 
 - **WHEN** una superficie usa `p-4` en la web y su contraparte nativa usa `p-4`
 - **THEN** los dos dejan 16px de espacio interno
+
+### Requirement: Lo que se puede tocar muestra la manito, y lo deshabilitado la flecha
+
+En la web, todo elemento que responde a un click SHALL mostrar la manito (cursor `pointer`) al pasar el mouse. Eso incluye botones, enlaces, desplegables, casillas y opciones redondas, ítems de menú y de listas de opciones, pestañas, interruptores, chips, y filas o tarjetas que navegan o abren algo. Todo elemento deshabilitado SHALL mostrar la flecha normal (cursor `default`). Ningún elemento de la web SHALL usar el cursor de «prohibido» (`not-allowed`).
+
+La regla SHALL definirse una sola vez, en la hoja de estilos global de la web. SHALL alcanzar a cada control por lo que es: un botón, un desplegable, una casilla o un elemento con rol de control. NO SHALL depender de una clase de cursor escrita en cada pantalla. Solo un elemento clickeable que no es un control ni declara un rol de control SHALL llevar la manito de forma explícita.
+
+Algunos elementos reaccionan a un click y aun así quedan con la flecha:
+
+- Los fondos oscuros que cierran un panel o una ventana. No son un botón: son la forma de salir. Es la convención de Material, de Apple y de la librería de ventanas que usa la app.
+- La etiqueta de texto de un campo, por ejemplo «Fecha» arriba de un selector. La manito va en el control, no en su nombre.
+
+La etiqueta que envuelve una casilla o una opción redonda SÍ muestra la manito, porque es parte del área que se toca.
+
+En la app nativa no hay cursor y esta regla no aplica.
+
+#### Scenario: Un botón nuevo muestra la manito sin agregar nada
+
+- **WHEN** un colaborador agrega a una pantalla web un botón habilitado, armado con el primitivo `Button` o con un `<button>`
+- **THEN** el mouse muestra la manito al pasar sobre él
+- **AND** el colaborador no tuvo que escribir ninguna clase de cursor
+
+#### Scenario: Lo deshabilitado muestra la flecha
+
+- **WHEN** el mouse pasa sobre un elemento deshabilitado: un botón, una opción de un control segmentado, un interruptor, un chip o un ítem de menú
+- **THEN** el cursor es la flecha normal
+- **AND** nunca es el de «prohibido»
+
+#### Scenario: El fondo oscuro de un panel muestra la flecha
+
+- **WHEN** un panel o una ventana está abierta y el mouse pasa sobre el fondo oscuro de atrás
+- **THEN** el cursor es la flecha
+- **AND** tocar ese fondo sigue cerrando el panel como hasta ahora
+
+#### Scenario: La etiqueta de una casilla muestra la manito, la de un campo no
+
+- **WHEN** el mouse pasa sobre el texto que acompaña a una casilla y sobre la etiqueta «Fecha» arriba de un selector de fecha
+- **THEN** sobre el texto de la casilla aparece la manito
+- **AND** sobre la etiqueta del campo aparece la flecha, y la manito aparece recién sobre el selector
+
+#### Scenario: El «prohibido» no vuelve
+
+- **WHEN** un colaborador escribe el cursor de «prohibido» en el código de la web
+- **THEN** la prueba que recorre el código de la web falla y nombra el archivo
+
+### Requirement: Al pasar el mouse o al tocar, lo que no tiene relleno propio se cubre con un velo translúcido
+
+`@grana/ui-tokens` SHALL definir dos tokens de estado translúcidos, hechos con el navy de la marca:
+
+- `--state-hover`, de alrededor del 5 % de opacidad, para cuando el mouse está encima.
+- `--state-pressed`, de alrededor del 7,5 %, para el momento del click o del toque.
+
+En el tema oscuro el velo SHALL ser blanco.
+
+Algunos elementos clickeables no tienen relleno propio: filas, ítems de menú y de listas de opciones, ítems de la barra lateral, botones sin relleno, chips sin relleno y botones de ícono. Esos elementos SHALL usar el velo como hover en la web, y como estado de toque en la web y en la app nativa. Como es translúcido, el velo se suma al color de lo que está debajo. Por eso se nota igual sobre una tarjeta blanca que sobre el fondo gris de la página.
+
+NO SHALL usarse como hover ni como estado de toque un gris opaco de la paleta: `page`, `border-soft`, `border`, `muted` ni `surface-sunken`. Tampoco un gris escrito como valor literal. Esos grises son casi el color del fondo de la página, y el elemento parece un hueco en vez de reaccionar.
+
+Dos cosas quedan como están:
+
+- Los hovers de color: el verde, el rojo y los tonos claros sobre fondos oscuros.
+- Los estados de selección, como el ítem activo de la barra lateral o la opción elegida de un control segmentado.
+
+#### Scenario: El hover se nota sobre blanco y sobre gris
+
+- **WHEN** el mouse pasa sobre una fila dentro de una tarjeta blanca y, después, sobre un ítem que está directo sobre el fondo de la página
+- **THEN** los dos se oscurecen apenas, con el mismo velo
+- **AND** ninguno toma el color del fondo de la página
+
+#### Scenario: Al tocar en el celular se ve el velo
+
+- **WHEN** la persona toca en la app nativa una fila, un ítem de una lista o un botón sin relleno
+- **THEN** mientras lo mantiene tocado se ve el velo
+- **AND** no un gris opaco de la paleta
+
+#### Scenario: Un hover de color no cambia
+
+- **WHEN** el mouse pasa sobre «Cerrar sesión» en la barra lateral
+- **THEN** sigue apareciendo su fondo rojo suave, como antes
+
+#### Scenario: Un gris de la paleta como hover no vuelve
+
+- **WHEN** un colaborador usa un gris opaco de la paleta como hover en la web o como estado de toque en la app nativa
+- **THEN** la prueba que recorre el código de esa plataforma falla y nombra el archivo
+
+### Requirement: El fondo de la página es gris y las tarjetas se despegan con una sombra suave, igual en las dos plataformas
+
+El fondo de las pantallas (`--page`) SHALL ser `#F1F3F6`, en la web y en la app nativa. Es un gris frío claro, un poco más marcado que el blanco de las tarjetas. La barra lateral de la web SHALL seguir siendo blanca.
+
+Toda tarjeta SHALL llevar la misma sombra suave: el token `--shadow-sm` de `@grana/ui-tokens`. Es una sombra de dos capas, teñidas del navy de la marca.
+
+El valor de cada sombra de la app SHALL vivir una sola vez en `@grana/ui-tokens`, tanto la de las tarjetas como las de los botones. El codegen del package SHALL entregarlo también a la app nativa, igual que ya entrega los colores y los radios.
+
+La app nativa SHALL dibujar esas sombras con el mismo valor que la web, con sus dos capas y su brillo interno. NO SHALL usar las clases de sombra de su librería de estilos: esas clases conservan solo la primera capa de una sombra y no leen el token.
+
+#### Scenario: La misma tarjeta, la misma sombra
+
+- **WHEN** se ve una tarjeta de un día de Actividad en la web a ancho de teléfono y en la app nativa
+- **THEN** las dos se apoyan sobre el mismo gris de fondo
+- **AND** las dos tienen la misma sombra suave
+
+#### Scenario: Cambiar una sombra cambia las dos apps
+
+- **WHEN** un colaborador cambia el valor de una sombra en `theme.css` y corre el codegen
+- **THEN** el cambio llega a la web y a la app nativa
+- **AND** ninguna pantalla tenía ese valor escrito a mano
+
+#### Scenario: La barra lateral sigue blanca
+
+- **WHEN** se ve la app en una pantalla de escritorio
+- **THEN** la barra lateral es blanca y se despega del fondo gris de las pantallas
+
+### Requirement: Los botones con relleno se despegan del fondo; el que no tiene relleno y el destructivo quedan planos
+
+El primitivo `Button` SHALL verse así en cada variante, en la web y en la app nativa:
+
+- **Principal (verde):** lleva una sombra mínima y un brillo interno en el borde de arriba. En la web, al pasar el mouse, el verde se oscurece y la sombra crece, teñida de verde.
+- **Secundario:** es blanco, con borde y una sombra suave. Antes era de relleno gris, que sobre el fondo gris nuevo se perdería. En la web, al pasar el mouse, el blanco se agrisa apenas y la sombra crece.
+- **Sin relleno (`ghost`):** no tiene relleno ni sombra. Al pasar el mouse o al tocar se cubre con el velo de estado, y el texto pasa del gris al color de texto principal.
+- **Destructivo:** el rojo suave de siempre, sin sombra. Al pasar el mouse el rojo se intensifica un poco.
+- **Deshabilitado, en cualquier variante:** se ve atenuado, sin sombra y sin reacción al mouse. En la web muestra la flecha.
+
+La app nativa no tiene hover, así que la respuesta llega al tocar:
+
+- el principal pasa al verde oscuro;
+- el secundario y el de sin relleno muestran el velo;
+- el destructivo intensifica su rojo.
+
+Todas las variantes de un mismo tamaño SHALL medir lo mismo de alto. El borde del secundario no lo hace más alto que un principal puesto al lado.
+
+#### Scenario: El secundario se ve igual sobre gris y sobre blanco
+
+- **WHEN** se ve un botón secundario directo sobre el fondo de una pantalla y otro dentro de una tarjeta
+- **THEN** los dos son blancos, con borde y sombra suave
+- **AND** ninguno se confunde con el fondo
+
+#### Scenario: Un botón deshabilitado no tiene sombra
+
+- **WHEN** un botón principal está deshabilitado
+- **THEN** se ve atenuado y sin sombra
+- **AND** en la web el mouse muestra la flecha, y el botón no cambia de color al pasar por encima
+
+#### Scenario: Dos variantes lado a lado miden lo mismo
+
+- **WHEN** un botón secundario y uno principal del mismo tamaño están uno al lado del otro
+- **THEN** los dos tienen el mismo alto
+
+#### Scenario: Tocar un botón en el celular da respuesta
+
+- **WHEN** la persona toca un botón principal en la app nativa
+- **THEN** mientras lo mantiene tocado el verde se oscurece
+
+### Requirement: Los esqueletos de carga y los rellenos neutros se ven sobre cualquier fondo
+
+Los esqueletos de carga son los bloques que ocupan el lugar del contenido mientras carga. Los rellenos neutros son, por ejemplo, el de un chip de estado apagado o el fondo de un ícono sin color. Unos y otros SHALL usar el token `--fill-muted` de `@grana/ui-tokens`, un relleno translúcido hecho con el navy de la marca. NO SHALL usar un gris opaco de la paleta. Así se distinguen igual dentro de una tarjeta blanca y directo sobre el fondo gris de la página.
+
+En la web, el alias `muted` SHALL apuntar a ese token, de modo que todo lo que ya usa ese alias lo toma sin cambios. En la app nativa, el bloque de esqueleto SHALL usarlo.
+
+#### Scenario: Un esqueleto directo sobre la página se ve
+
+- **WHEN** una pantalla carga y dibuja un esqueleto directo sobre el fondo gris, sin tarjeta debajo
+- **THEN** el esqueleto se distingue del fondo
+
+#### Scenario: Un esqueleto dentro de una tarjeta se ve como antes
+
+- **WHEN** una tarjeta carga y muestra sus esqueletos
+- **THEN** se ven grises claros sobre el blanco, como antes del cambio

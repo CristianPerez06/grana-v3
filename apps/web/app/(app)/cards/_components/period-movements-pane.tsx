@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { MovementList } from '@/lib/transactions/components/movement-list'
 import type { LifecyclePeriod, PeriodKey } from '@grana/cards'
 import { cardPeriodTransactionToMovement, installmentPosition } from '@grana/cards'
+import { Card } from '@/components/ui/card'
 
 type Props = {
   cardId: string
@@ -57,7 +58,7 @@ export const PeriodMovementsPane = ({ cardId, period, periodKey, todayISO }: Pro
       {movements.length === 0 ? (
         list
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">{list}</div>
+        <Card className="overflow-hidden">{list}</Card>
       )}
     </div>
   )

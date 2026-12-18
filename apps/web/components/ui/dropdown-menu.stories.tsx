@@ -24,7 +24,7 @@ function MenuDemo({ includeDelete = true }: { includeDelete?: boolean }) {
         <button
           type="button"
           aria-label="Acciones de la cuenta"
-          className="inline-flex size-9 items-center justify-center rounded-lg text-text-soft transition-colors hover:bg-border-soft hover:text-text cursor-pointer"
+          className="inline-flex size-9 items-center justify-center rounded-lg text-text-soft transition-colors hover:bg-state-hover hover:text-text"
         >
           <MoreVertical className="size-[17px]" aria-hidden />
         </button>

@@ -27,7 +27,7 @@ export const EyeMaskToggle = ({ disabled = false }: Props) => {
       // on the balance card's dark zone at EVERY width — not on the navy band
       // below `md` only — so the white icon is unconditional. Native solves it
       // the same way (`apps/mobile/components/dashboard/EyeMaskToggle.tsx`).
-      className="text-white/70 hover:bg-navy-soft hover:text-white"
+      className="text-white/70 not-disabled:hover:bg-navy-soft not-disabled:hover:text-white not-disabled:active:bg-white/10"
     >
       <Icon size={18} />
     </Button>

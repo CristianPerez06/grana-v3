@@ -19,8 +19,8 @@ export function ToggleChip({ pressed, onPressedChange, label, children, disabled
       onClick={() => onPressedChange(!pressed)}
       className={cn(
         'inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full border px-2.5 text-xs font-bold transition-colors',
-        pressed ? 'border-text bg-text text-card' : 'border-border bg-card text-text hover:bg-muted/40',
-        disabled && 'cursor-not-allowed opacity-60',
+        pressed ? 'border-text bg-text text-card' : 'border-border bg-card text-text hover:bg-card-hover',
+        disabled && 'opacity-60',
         className,
       )}
     >

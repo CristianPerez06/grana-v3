@@ -51,6 +51,7 @@ import { CategoryDrillPicker } from './category-drill-picker'
 import { CategoryGlyph, toGlyphCategory } from './category-glyph'
 import { translateCategoryLabel, translateSubcategoryLabel } from '@/lib/categories/display'
 import { MOVEMENT_TYPE_KEYS, SUBCATEGORY_NONE_MARKER } from '../filters'
+import { Button } from '@/components/ui/button'
 
 type MovementFiltersProps = {
   /** The applied filters (the shared state of `@grana/transactions`). */
@@ -428,7 +429,7 @@ export const MovementFilters = ({
       onClick={chip.clear}
       disabled={disabled}
       className={`inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border bg-muted/50 px-3 text-sm md:text-xs transition-colors ${
-        disabled ? 'cursor-not-allowed opacity-60' : 'hover:bg-muted'
+        disabled ? 'opacity-60' : 'hover:veil-hover'
       }`}
     >
       {chip.label}
@@ -450,9 +451,9 @@ export const MovementFilters = ({
   }
 
   const iconButtonCls =
-    'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-text-muted hover:text-text hover:bg-muted/40 transition-colors'
+    'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-text-muted hover:text-text hover:bg-card-hover transition-colors'
   const iconButtonDisabledCls =
-    'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-text-soft opacity-60 cursor-not-allowed'
+    'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-text-soft opacity-60'
 
   // The search box: one markup for both modes. It takes every pixel the other
   // controls of its line leave (spec `activity`).
@@ -598,7 +599,7 @@ export const MovementFilters = ({
                 onClick={onClearAll}
                 disabled={disabled}
                 className={`text-xs transition-colors ${
-                  disabled ? 'cursor-not-allowed text-muted-foreground opacity-60' : 'text-muted-foreground hover:text-foreground'
+                  disabled ? 'text-muted-foreground opacity-60' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {t('filters.clear_all')}
@@ -628,7 +629,7 @@ export const MovementFilters = ({
               <button
                 type="button"
                 onClick={dismissSheet}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-text-muted transition-colors hover:bg-muted/40 hover:text-text"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-text-muted transition-colors hover:bg-state-hover hover:text-text"
                 aria-label={t('filters.close')}
               >
                 <X size={18} />
@@ -689,7 +690,7 @@ export const MovementFilters = ({
                     <button
                       type="button"
                       aria-label={t('filters.category')}
-                      className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-input bg-card px-3 text-left transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-input bg-card px-3 text-left transition-colors hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {draftCategory && <CategoryGlyph category={toGlyphCategory(draftCategory)} size="sm" />}
                       <span
@@ -751,7 +752,7 @@ export const MovementFilters = ({
                               setDraft((d) => setCategory(d, null))
                               setCategoryOpen(false)
                             }}
-                            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm text-text-muted transition-colors hover:bg-page"
+                            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm text-text-muted transition-colors hover:bg-state-hover"
                           >
                             {t('filters.all_fem')}
                           </button>
@@ -894,21 +895,24 @@ export const MovementFilters = ({
             </div>
 
             <div className="flex items-center gap-2 border-t border-border-soft px-5 py-3 md:px-6 md:py-4">
-              <button
+              <Button
                 type="button"
-                onClick={clearAllFromSheet}
-                className="h-11 flex-1 rounded-[12px] border border-border bg-card text-base font-semibold text-text transition-colors hover:bg-muted/40 md:text-sm"
+                variant="secondary"
+                size="sm"
+                onPress={clearAllFromSheet}
+                className="flex-1 text-base md:text-sm"
               >
                 {t('filters.clear_all')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                onClick={applySheet}
+                size="sm"
+                onPress={applySheet}
                 disabled={draftCount === 0}
-                className="h-11 flex-[1.4] rounded-[12px] bg-emerald text-base font-semibold text-white transition-colors hover:bg-emerald-deep disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                className="flex-[1.4] text-base md:text-sm"
               >
                 {buttonLabel}
-              </button>
+              </Button>
             </div>
           </aside>
         </div>

@@ -128,7 +128,7 @@ export function PendingSettlementCard({ settlement, accounts }: Props) {
                       setPickerOpen(false)
                     }}
                     className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${
-                      on ? 'bg-emerald-50' : 'hover:bg-muted'
+                      on ? 'bg-emerald-50' : 'hover:bg-state-hover'
                     }`}
                   >
                     <span

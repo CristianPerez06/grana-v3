@@ -11,6 +11,7 @@ import { getTodayAR, formatDateISO } from '@/lib/date'
 import { translateCategoryLabel, translateSubcategoryLabel } from '@/lib/categories/display'
 import { EditDatesSheet } from '../_components/edit-dates-sheet'
 import { RevertPaymentAction } from '../_components/revert-payment-action'
+import { Button } from '@/components/ui/button'
 
 const formatDate = (iso: string) => {
   const [y, m, d] = iso.split('-')
@@ -204,16 +205,9 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
 
       {/* Pay CTA */}
       {!period.has_payment && (period.variant === 'cerrado_esperando_pago' || period.variant === 'vencido') && (
-        <Link
-          href={`/cards/${id}/periods/${periodId}/pay`}
-          className={`inline-flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
-            period.variant === 'vencido'
-              ? 'bg-red-600 text-white hover:bg-red-700'
-              : 'bg-primary text-primary-foreground hover:bg-primary/90'
-          }`}
-        >
-          {t('actions.pay_statement')}
-        </Link>
+        <Button asChild size="sm" variant={period.variant === 'vencido' ? 'destructive' : 'primary'}>
+          <Link href={`/cards/${id}/periods/${periodId}/pay`}>{t('actions.pay_statement')}</Link>
+        </Button>
       )}
 
       {/* Transactions */}
@@ -267,7 +261,7 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                       <Link
                         key={tx.id}
                         href={`/activity/${tx.id}?from=card:${id}`}
-                        className="flex items-start gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
+                        className="flex items-start gap-3 px-4 py-3 hover:bg-state-hover transition-colors"
                       >
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">

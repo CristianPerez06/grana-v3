@@ -35,7 +35,7 @@ const SettingsPage = async () => {
       <SettingsSection title={t('categories.label')}>
         <Link
           href="/settings/categories"
-          className="flex min-h-[68px] items-center justify-between gap-[18px] px-[18px] py-4 transition-colors hover:bg-muted/40"
+          className="flex min-h-[68px] items-center justify-between gap-[18px] px-[18px] py-4 transition-colors hover:bg-state-hover"
         >
           <div className="min-w-0">
             <p className="text-[15px] font-extrabold text-text">{t('categories.manage_cta')}</p>
@@ -48,7 +48,7 @@ const SettingsPage = async () => {
       <SettingsSection title={t('security.label')}>
         <Link
           href="/settings/password"
-          className="flex min-h-[68px] items-center justify-between gap-[18px] px-[18px] py-4 transition-colors hover:bg-muted/40"
+          className="flex min-h-[68px] items-center justify-between gap-[18px] px-[18px] py-4 transition-colors hover:bg-state-hover"
         >
           <div className="min-w-0">
             <p className="text-[15px] font-extrabold text-text">

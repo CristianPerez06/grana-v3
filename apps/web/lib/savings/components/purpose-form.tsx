@@ -107,7 +107,7 @@ export function PurposeForm({
             className={`flex size-11 items-center justify-center rounded-xl border text-[18px] transition-colors ${
               option === icon
                 ? 'border-emerald-deep bg-emerald-deep/5'
-                : 'border-border-soft bg-card hover:bg-surface-sunken'
+                : 'border-border-soft bg-card hover:bg-card-hover'
             }`}
           >
             <span aria-hidden>{option}</span>

@@ -69,7 +69,7 @@ export const PeriodsList = ({ periods, cardId, hasUSD = false, showCents = false
           <Link
             key={period.id}
             href={`/cards/${cardId}/periods/${period.id}`}
-            className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"
+            className="flex items-center gap-3 px-4 py-3 hover:bg-state-hover transition-colors"
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">

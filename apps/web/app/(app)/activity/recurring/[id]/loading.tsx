@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card'
+
 const RowSkeleton = () => (
   <div className="flex items-center justify-between border-b border-border-soft py-3 last:border-b-0">
     <span className="h-3 w-32 rounded bg-muted/70 animate-pulse" />
@@ -12,19 +14,19 @@ const RecurrenceDetailLoading = () => (
       <span className="h-4 w-72 rounded bg-muted/70 animate-pulse" />
     </div>
 
-    <div className="flex flex-col rounded-2xl border border-border-soft bg-card p-4">
+    <Card className="flex flex-col p-4">
       {Array.from({ length: 6 }).map((_, i) => (
         <RowSkeleton key={i} />
       ))}
-    </div>
+    </Card>
 
     <div className="flex flex-col gap-2">
       <span className="h-4 w-40 rounded bg-muted/70 animate-pulse" />
-      <div className="flex flex-col rounded-2xl border border-border-soft bg-card p-4">
+      <Card className="flex flex-col p-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <RowSkeleton key={i} />
         ))}
-      </div>
+      </Card>
     </div>
   </div>
 )

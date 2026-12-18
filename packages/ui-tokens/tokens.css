@@ -24,10 +24,14 @@
   --slate-deep: #2C5269;
   --slate-soft: #EAF1F6;
   --white: #FFFFFF;
-  --page: #F6F7F9;
+  --page: #F1F3F6;
   --card: #FFFFFF;
+  --card-hover: #F7F8FA;
   --border: #E6EAEF;
   --border-soft: #EEF1F4;
+  --state-hover: rgba(11, 26, 43, 0.05);
+  --state-pressed: rgba(11, 26, 43, 0.075);
+  --fill-muted: rgba(11, 26, 43, 0.07);
   --text: #0B1A2B;
   --text-muted: #6B7683;
   --text-soft: #8A94A3;
@@ -79,7 +83,7 @@
   --primary-foreground: var(--white);
   --secondary: var(--border-soft);
   --secondary-foreground: var(--text);
-  --muted: var(--border-soft);
+  --muted: var(--fill-muted);
   --muted-foreground: var(--text-muted);
   --input: var(--border);
   --ring: var(--emerald);

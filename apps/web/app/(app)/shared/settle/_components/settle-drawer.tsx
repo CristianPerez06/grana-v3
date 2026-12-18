@@ -59,7 +59,7 @@ export function SettleDrawer({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-border-soft"
+                className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-state-hover"
                 aria-label={tCommon('close')}
               >
                 <X className="size-4" aria-hidden />

@@ -57,7 +57,7 @@ export const IconPicker = ({ value, onChange }: Props) => {
               type="button"
               onClick={() => select(icon)}
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-md text-xl transition-colors hover:bg-muted',
+                'flex h-9 w-9 items-center justify-center rounded-md text-xl transition-colors hover:veil-hover',
                 value === icon && 'bg-muted ring-2 ring-ring',
               )}
             >
@@ -69,7 +69,7 @@ export const IconPicker = ({ value, onChange }: Props) => {
           <button
             type="button"
             onClick={() => select('')}
-            className="mt-1 w-full rounded-md px-2 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted"
+            className="mt-1 w-full rounded-md px-2 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-state-hover"
           >
             {t('icon_none')}
           </button>

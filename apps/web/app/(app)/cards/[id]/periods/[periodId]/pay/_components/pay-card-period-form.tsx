@@ -349,7 +349,7 @@ export const PayCardPeriodForm = ({
     `shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium tabular-nums transition-colors sm:px-3 sm:py-1 sm:text-sm ${
       active
         ? 'border-emerald bg-emerald-soft text-emerald-deep'
-        : `border-border bg-card hover:bg-page ${ghost ? 'text-text-soft' : 'text-text-muted'}`
+        : `border-border bg-card hover:bg-card-hover ${ghost ? 'text-text-soft' : 'text-text-muted'}`
     }`
 
   const usdTaxLabel = (kind: UsdStatementTaxKind) =>

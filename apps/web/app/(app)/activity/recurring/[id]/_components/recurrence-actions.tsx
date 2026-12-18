@@ -11,6 +11,7 @@ import {
   resumeRecurrence,
 } from '@/app/_actions/recurrences'
 import type { RecurrenceDetail } from '@/lib/recurrences/types'
+import { Button } from '@/components/ui/button'
 
 type Props = {
   rule: RecurrenceDetail
@@ -62,7 +63,7 @@ export const RecurrenceActions = ({ rule, onEdit }: Props) => {
   }
 
   const iconBtn =
-    'inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-text-muted transition-colors hover:bg-muted/40 hover:text-text disabled:opacity-40'
+    'inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-text-muted transition-colors hover:bg-state-hover hover:text-text disabled:opacity-40'
 
   return (
     <div className="flex items-center justify-end gap-1">
@@ -116,22 +117,19 @@ export const RecurrenceActions = ({ rule, onEdit }: Props) => {
             {error && <p className="mt-3 text-[13px] text-expense">{error}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <AlertDialog.Cancel asChild>
-                <button
-                  type="button"
-                  disabled={isPending}
-                  className="h-10 rounded-[12px] border border-border bg-card px-4 text-[13px] font-medium text-text-muted transition-colors hover:text-text disabled:opacity-50"
-                >
+                <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
                   {tCommon('cancel')}
-                </button>
+                </Button>
               </AlertDialog.Cancel>
-              <button
+              <Button
                 type="button"
-                onClick={handleDelete}
+                variant="destructive"
+                onPress={handleDelete}
                 disabled={isPending}
-                className="h-10 rounded-[12px] bg-expense px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="w-auto"
               >
                 {t('actions.delete_confirm')}
-              </button>
+              </Button>
             </div>
           </AlertDialog.Content>
         </AlertDialog.Portal>

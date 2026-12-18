@@ -9,6 +9,7 @@ import { useT } from '../../lib/locale-context'
 import { useShowCents } from '../../lib/preferences-context'
 import { colors } from '../../lib/colors'
 import { fmtMoney } from './detail/format'
+import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { Label } from '../ui/Label'
 import { MoneyAmountInput } from '../ui/MoneyAmountInput'
@@ -149,15 +150,9 @@ function PendingRow({
               : t('transactions.reimbursement.confirm')}
           </Text>
         </Pressable>
-        <Pressable
-          onPress={confirmCancel}
-          disabled={busy}
-          className="items-center justify-center rounded-xl border border-border px-4 py-2.5 active:bg-page disabled:opacity-60"
-        >
-          <Text className="text-[13px] font-semibold text-text-muted">
-            {t('transactions.reimbursement.cancel')}
-          </Text>
-        </Pressable>
+        <Button variant="secondary" className="w-auto" onPress={confirmCancel} disabled={busy}>
+          {t('transactions.reimbursement.cancel')}
+        </Button>
       </View>
     </View>
   )

@@ -16,6 +16,7 @@ import type { ModuleAmount, ModuleGroup, Purpose, PurposeSums } from '@grana/sav
 import { cn } from '@/lib/utils'
 import { useSavingsOverlay } from './savings-overlay-context'
 import { money } from './money'
+import { Card } from '@/components/ui/card'
 
 /**
  * Las PARTES del total: primero el resto sin destino, después los propósitos.
@@ -322,57 +323,58 @@ const PurposeCard = ({ group, onOpen }: { group: ModuleGroup; onOpen: () => void
   const visible = moduleVisibleAmounts(group.amounts)
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="flex min-h-[72px] w-full items-center gap-[13px] rounded-2xl border border-border-soft bg-card px-3.5 py-[13px] text-left transition-all hover:border-border hover:shadow-[0_8px_20px_-14px_rgba(11,26,43,0.4)]"
-    >
-      {/* Caja fija para el emoji: suelto al lado del texto, los nombres
-          arrancaban en distinta `x` según el ancho del glifo y la grilla dejaba
-          de leerse como grilla. El tinte cicla por posición — es identidad
-          visual, no significado, así que no hace falta un color por propósito. */}
-      <span
-        aria-hidden
-        className={cn(
-          'grid size-[42px] shrink-0 place-items-center rounded-xl text-[20px]',
-          purposeTint(group.purposeId),
-        )}
+    <Card asChild className="flex min-h-[72px] w-full items-center gap-[13px] px-3.5 py-[13px] text-left transition-shadow hover:shadow-[0_8px_20px_-14px_rgba(11,26,43,0.4)]">
+      <button
+        type="button"
+        onClick={onOpen}
       >
-        {purposeGlyph(group.icon)}
-      </span>
+        {/* Caja fija para el emoji: suelto al lado del texto, los nombres
+            arrancaban en distinta `x` según el ancho del glifo y la grilla dejaba
+            de leerse como grilla. El tinte cicla por posición — es identidad
+            visual, no significado, así que no hace falta un color por propósito. */}
+        <span
+          aria-hidden
+          className={cn(
+            'grid size-[42px] shrink-0 place-items-center rounded-xl text-[20px]',
+            purposeTint(group.purposeId),
+          )}
+        >
+          {purposeGlyph(group.icon)}
+        </span>
 
-      {/* La fila NO se parte en dos líneas, ni siquiera con el nombre truncado
-          muy temprano: la card queda de un alto y la grilla se lee como grilla.
-          Probado el quiebre por contenido —nombre arriba, montos abajo— y
-          descartado en QA: con montos normales las cards crecían de 79 a 96px y
-          la lista perdía su ritmo, que es lo que la hace una grilla y no una
-          pila de bloques de altos distintos.
+        {/* La fila NO se parte en dos líneas, ni siquiera con el nombre truncado
+            muy temprano: la card queda de un alto y la grilla se lee como grilla.
+            Probado el quiebre por contenido —nombre arriba, montos abajo— y
+            descartado en QA: con montos normales las cards crecían de 79 a 96px y
+            la lista perdía su ritmo, que es lo que la hace una grilla y no una
+            pila de bloques de altos distintos.
 
-          Así que acá vale D24 sin piso: el que cede es el nombre, hasta donde
-          haga falta. Un nombre truncado se recupera abriendo el propósito;
-          un monto cortado no se recupera con nada. */}
-      <span className="min-w-0 flex-1 truncate text-[14.5px] font-extrabold tracking-[-0.015em] text-text">
-        {group.name}
-      </span>
+            Así que acá vale D24 sin piso: el que cede es el nombre, hasta donde
+            haga falta. Un nombre truncado se recupera abriendo el propósito;
+            un monto cortado no se recupera con nada. */}
+        <span className="min-w-0 flex-1 truncate text-[14.5px] font-extrabold tracking-[-0.015em] text-text">
+          {group.name}
+        </span>
 
-      {/* Los montos no se achican ni se parten: el que cede es el nombre. */}
-      <span className="flex shrink-0 flex-col items-end">
-        {visible.map((a, i) => (
-          <span
-            key={a.currency}
-            className={cn(
-              'whitespace-nowrap tabular-nums',
-              i === 0
-                ? 'text-[16.5px] font-extrabold tracking-[-0.02em] text-text'
-                : 'text-[11.5px] font-bold text-text-muted',
-            )}
-          >
-            {money(a.reserved, a.currency)}
-          </span>
-        ))}
-      </span>
+        {/* Los montos no se achican ni se parten: el que cede es el nombre. */}
+        <span className="flex shrink-0 flex-col items-end">
+          {visible.map((a, i) => (
+            <span
+              key={a.currency}
+              className={cn(
+                'whitespace-nowrap tabular-nums',
+                i === 0
+                  ? 'text-[16.5px] font-extrabold tracking-[-0.02em] text-text'
+                  : 'text-[11.5px] font-bold text-text-muted',
+              )}
+            >
+              {money(a.reserved, a.currency)}
+            </span>
+          ))}
+        </span>
 
-      <ChevronRight className="size-[18px] shrink-0 text-text-soft" aria-hidden />
-    </button>
+        <ChevronRight className="size-[18px] shrink-0 text-text-soft" aria-hidden />
+      </button>
+    </Card>
   )
 }

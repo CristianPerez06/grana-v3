@@ -94,7 +94,7 @@ function PeriodRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className={`flex-row items-center gap-3 px-4 py-3 active:bg-border-soft ${
+      className={`flex-row items-center gap-3 px-4 py-3 active:bg-state-pressed ${
         first ? '' : 'border-t border-border-soft'
       }`}
     >

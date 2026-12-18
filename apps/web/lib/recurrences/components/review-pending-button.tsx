@@ -27,8 +27,8 @@ type Look = 'due' | 'neutral' | 'quiet'
 
 const DESKTOP_TONE: Record<Look, string> = {
   due: 'md:border-warning-border md:bg-warning-bg md:text-warning-deep md:hover:bg-warning-soft',
-  neutral: 'md:border-border md:bg-card md:text-slate md:hover:bg-page',
-  quiet: 'md:size-10 md:px-0 md:border-border md:bg-card md:text-text-muted md:hover:bg-page',
+  neutral: 'md:border-border md:bg-card md:text-slate md:hover:bg-card-hover',
+  quiet: 'md:size-10 md:px-0 md:border-border md:bg-card md:text-text-muted md:hover:bg-card-hover',
 }
 
 const BADGE_TONE: Record<Exclude<Look, 'quiet'>, string> = {

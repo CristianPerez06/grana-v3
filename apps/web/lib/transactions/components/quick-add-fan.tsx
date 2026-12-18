@@ -82,7 +82,7 @@ export function QuickAddFan({ onWrite, onPhoto, photoEnabled, disabled = false }
           </FanItem>
           <FanItem angle={PHOTO_ANGLE} index={2} open={open} label={t('photo')} off={!photoEnabled}>
             {photoEnabled ? (
-              <label aria-label={t('photo')} className={`${fanButtonClass(false)} cursor-pointer`}>
+              <label aria-label={t('photo')} className={fanButtonClass(false)}>
                 <Camera size={24} strokeWidth={2} aria-hidden />
                 <input
                   type="file"
@@ -116,7 +116,7 @@ export function QuickAddFan({ onWrite, onPhoto, photoEnabled, disabled = false }
           onClick={() => setOpen((o) => !o)}
           // The ring in the bar's color lifts the «+» off the content scrolling
           // behind it (5px, `QUICK_ADD_METRICS.plusRing`); it fades on the scrim.
-          className={`flex size-full cursor-pointer items-center justify-center rounded-full bg-positive text-white shadow-lg ring-5 transition-[box-shadow,opacity] duration-200 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`flex size-full items-center justify-center rounded-full bg-positive text-white shadow-lg ring-5 transition-[box-shadow,opacity] duration-200 motion-reduce:transition-none disabled:opacity-60 ${
             open ? 'ring-transparent' : 'ring-card'
           }`}
         >
@@ -143,7 +143,7 @@ export function QuickAddFan({ onWrite, onPhoto, photoEnabled, disabled = false }
 
 const fanButtonClass = (off: boolean) =>
   `flex items-center justify-center rounded-full ${
-    off ? 'cursor-not-allowed bg-white/22 text-white/55' : 'bg-card text-emerald-deep shadow-lg'
+    off ? 'bg-white/22 text-white/55' : 'bg-card text-emerald-deep shadow-lg'
   }`
 
 const FanItem = ({

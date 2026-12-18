@@ -159,7 +159,6 @@ const MAX_INSTALLMENTS = 60
 // Field-bg literal: the canonical drawer field surface (#FAFBFC sits between
 // white card and the page bg; no token maps to it exactly — see HANDOFF tokens).
 const FIELD_BG = '#FAFBFC'
-const ROW_HOVER = '#FBFCFD'
 const ROW_DIVIDER = '#F1F3F6'
 
 const fmtBalance = (n: number) =>
@@ -183,8 +182,7 @@ const FieldRow = forwardRef<HTMLButtonElement, RowProps & Omit<React.ButtonHTMLA
       ref={ref}
       type="button"
       disabled={disabled}
-      className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-[var(--row-hover)] disabled:cursor-default"
-      style={{ '--row-hover': ROW_HOVER } as React.CSSProperties}
+      className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-state-hover disabled:cursor-default"
       {...rest}
     >
       <span
@@ -806,7 +804,7 @@ export const MovementForm = ({
             key={a.id}
             type="button"
             onClick={() => onPick(a.id)}
-            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
+            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-state-hover"
           >
             <AccountAvatar {...avatarOf(a)} size="sm" />
             <span className="flex min-w-0 flex-1 flex-col">
@@ -832,7 +830,7 @@ export const MovementForm = ({
           onClose?.()
           router.push('/accounts?nuevaCuenta=1')
         }}
-        className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-page"
+        className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-state-hover"
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald/10">
           <Plus className="size-4 text-emerald" aria-hidden />
@@ -885,7 +883,7 @@ export const MovementForm = ({
             onClose?.()
             router.push('/settings/categories?nuevaCategoria=1')
           }}
-          className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-page"
+          className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-state-hover"
         >
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald/10">
             <Plus className="size-4 text-emerald" aria-hidden />
@@ -979,7 +977,7 @@ export const MovementForm = ({
                     setTab(k)
                     setActivePopover(null)
                   }}
-                  className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-medium text-text transition-colors hover:bg-page"
+                  className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-medium text-text transition-colors hover:bg-state-hover"
                 >
                   {TAB_LABELS[k]}
                   {tab === k && <Check className="ml-auto size-4 text-emerald" aria-hidden />}
@@ -1443,8 +1441,7 @@ export const MovementForm = ({
           trigger={
             <button
               type="button"
-              className="flex w-full items-center gap-2.5 rounded-[11px] border border-border px-3 py-2.5 text-left transition-colors hover:bg-[var(--row-hover)]"
-              style={{ '--row-hover': ROW_HOVER } as React.CSSProperties}
+              className="flex w-full items-center gap-2.5 rounded-[11px] border border-border px-3 py-2.5 text-left transition-colors hover:bg-state-hover"
             >
               {selectedAccount && <AccountAvatar {...avatarOf(selectedAccount)} size="sm" />}
               <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
@@ -1501,9 +1498,8 @@ export const MovementForm = ({
                 className={`flex items-center gap-2.5 rounded-[10px] border px-3 py-1.5 text-left transition-colors ${
                   active
                     ? 'border-emerald bg-[var(--emerald-soft)]'
-                    : 'border-border hover:bg-[var(--row-hover)]'
+                    : 'border-border hover:bg-state-hover'
                 }`}
-                style={{ '--row-hover': ROW_HOVER } as React.CSSProperties}
               >
                 <AccountAvatar {...avatarOf(a)} size="sm" />
                 <span
@@ -1606,7 +1602,7 @@ export const MovementForm = ({
                 onClick={() => stepInstallments(-1)}
                 disabled={installmentsNum <= 1}
                 aria-label={t('installments_options.custom_decrease')}
-                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:bg-page disabled:opacity-40 ${
+                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:bg-state-hover disabled:opacity-40 ${
                   isMobile ? 'size-7 text-base' : 'size-9 text-xl'
                 }`}
                 style={{ backgroundColor: FIELD_BG }}
@@ -1635,7 +1631,7 @@ export const MovementForm = ({
                 onClick={() => stepInstallments(1)}
                 disabled={installmentsNum >= MAX_INSTALLMENTS}
                 aria-label={t('installments_options.custom_increase')}
-                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:bg-page disabled:opacity-40 ${
+                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:bg-state-hover disabled:opacity-40 ${
                   isMobile ? 'size-7 text-base' : 'size-9 text-xl'
                 }`}
                 style={{ backgroundColor: FIELD_BG }}
@@ -2898,7 +2894,7 @@ export const MovementForm = ({
               type="button"
               onClick={onClose}
               aria-label={t('drawer.close')}
-              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-border-soft"
+              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-state-hover"
             >
               <X className="size-4" aria-hidden />
             </button>

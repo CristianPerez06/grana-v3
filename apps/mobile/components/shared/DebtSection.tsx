@@ -6,7 +6,7 @@ import { Button } from '../ui/Button'
 import { useLocale, useT } from '../../lib/locale-context'
 import { colors } from '../../lib/colors'
 import { fmtMoney } from './money'
-import { CARD } from './ui'
+import { Card } from '../ui/Card'
 
 type Props = {
   roll: DebtRollforwardByCurrency
@@ -147,7 +147,7 @@ export function DebtSection({ roll, youId, youName, partnerName }: Props) {
   )
 
   return (
-    <View className={`${CARD} p-5`}>
+    <Card className="p-5">
       <Text className="text-[11px] font-extrabold uppercase tracking-wide text-text-soft">
         {t('shared.dashboard.debt_today_title')}
       </Text>
@@ -266,6 +266,6 @@ export function DebtSection({ roll, youId, youName, partnerName }: Props) {
           </Button>
         </View>
       </View>
-    </View>
+    </Card>
   )
 }

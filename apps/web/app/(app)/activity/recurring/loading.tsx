@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card'
+
 const ROW_COUNT = 6
 
 const RecurringRowSkeleton = () => (
@@ -18,11 +20,11 @@ const RecurringLoading = () => (
       <span className="h-9 w-24 rounded-full bg-muted/70 animate-pulse" />
     </div>
 
-    <div className="flex flex-col rounded-2xl border border-border-soft bg-card">
+    <Card className="flex flex-col">
       {Array.from({ length: ROW_COUNT }).map((_, i) => (
         <RecurringRowSkeleton key={i} />
       ))}
-    </div>
+    </Card>
   </div>
 )
 

@@ -163,7 +163,7 @@ export const CategoryRow = ({ category, displayName, subcategoryCount, scope, ha
               variant="ghost"
               size="icon"
               aria-label={t('actions.more')}
-              className="size-9 rounded-[12px] border border-border bg-card text-text-muted hover:bg-border-soft"
+              className="size-9 rounded-[12px] border border-border bg-card text-text-muted not-disabled:hover:bg-card-hover"
             >
               <MoreHorizontal className="size-4" aria-hidden />
             </Button>

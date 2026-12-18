@@ -16,6 +16,87 @@ body {
   font-family: var(--font-jakarta), var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* ── Cursor ───────────────────────────────────────────────────────────────────
+   Whatever responds to a click shows the hand, and whatever is disabled shows
+   the plain arrow. Nothing shows the "forbidden" cursor (spec `ui-foundations`).
+
+   Tailwind v4's preflight leaves `<button>` with the browser's arrow, so the
+   hand is given here once, by element and by role, instead of a
+   `cursor-pointer` on every control. Links already get it from the browser.
+
+   - The clickable list sits inside `:where()`, which weighs nothing, so the
+     disabled rule always wins over it. A control disabled only through
+     `aria-disabled` (react-day-picker's month arrows at the end of the range)
+     gets the arrow too.
+   - Both rules live in `@layer base`, so a utility class still overrides
+     them. That is also the trap: a `cursor-pointer` on something that can be
+     disabled keeps the hand while disabled. Write it only on a clickable
+     element that is not a control and declares no control role.
+   - Dark scrims that close a panel keep the arrow on purpose: they are a way
+     out, not a button. So do field labels: the hand goes on the control, not
+     on its name. A label that wraps a checkbox, a radio or a switch is part of
+     what gets tapped, so it gets the hand, and so does one that wraps a file
+     input: it is the button that opens the picker. */
+@layer base {
+  /* Over a field label the cursor would be the text I-beam; it gets the arrow,
+     like any other part of the screen that does not respond to a click. Same
+     zero weight as the list below, and written before it, so a label that
+     wraps a checkbox, a radio or a switch still gets the hand. */
+  :where(label) {
+    cursor: default;
+  }
+
+  /* `cursor` is inherited, so a text field wrapped in a label would get the
+     arrow too. It goes back to the browser's own choice, the I-beam. */
+  :where(label :is(input, textarea)) {
+    cursor: auto;
+  }
+
+  :where(
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    summary,
+    select,
+    input:is([type="checkbox"], [type="radio"], [type="file"], [type="color"]),
+    label:has(input:is([type="checkbox"], [type="radio"], [type="file"]), [role="switch"], [role="checkbox"], [role="radio"])
+  ) {
+    cursor: pointer;
+  }
+
+  /* `[data-disabled]` is how Radix marks a disabled item (`data-disabled=""`).
+     Some libraries also write it when NOT disabled, as `data-disabled="false"`
+     (react-day-picker's dropdowns), and that must not count. */
+  :disabled,
+  [aria-disabled="true"],
+  [data-disabled]:not([data-disabled="false"]),
+  label:has(:disabled) {
+    cursor: default;
+  }
+}
+
+/* ── State layer over a fill ──────────────────────────────────────────────────
+   A clickable with no fill of its own takes the state layer as its background
+   (`hover:bg-state-hover`, `active:bg-state-pressed`), and an opaque white
+   control takes `hover:bg-card-hover`. A control that already carries a grey
+   fill (a calculator key, a month pill, a trigger filled with the page grey)
+   can do neither: the layer would REPLACE its grey, and white plus the layer is
+   lighter than the page grey, so it would fade under the mouse instead of
+   darkening. These lay the same layer OVER the fill: `hover:veil-hover`. */
+@utility veil-hover {
+  background-image: linear-gradient(var(--state-hover), var(--state-hover));
+}
+@utility veil-pressed {
+  background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
+}
+
 /* ── Overlay primitives (Drawer / Popover) enter & exit animations ────────────
    Radix toggles [data-state="open"|"closed"] and waits for animationend before
    unmounting, so both enter and exit animate. */
@@ -75,12 +156,16 @@ body {
   font-size: 0.875rem;
 }
 .grana-datepicker .rdp-month_caption { font-weight: 700; padding-inline: 4px; }
+/* The month and year dropdowns are an invisible `<select>` laid over their
+   label, and react-day-picker gives it `cursor: inherit` (unlayered, so it wins
+   over the base rule above): the hand has to go on the wrapper it inherits from. */
+.grana-datepicker .rdp-dropdown_root:not([data-disabled="true"]) { cursor: pointer; }
 .grana-datepicker .rdp-weekday {
   color: var(--text-soft);
   font-weight: 600;
   text-transform: lowercase;
 }
-.grana-datepicker .rdp-day_button:hover { background-color: var(--page); }
+.grana-datepicker .rdp-day_button:hover { background-color: var(--state-hover); }
 .grana-datepicker .rdp-selected .rdp-day_button {
   background-color: var(--primary);
   color: var(--primary-foreground);

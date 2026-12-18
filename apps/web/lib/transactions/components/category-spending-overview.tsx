@@ -25,6 +25,7 @@ const fillTemplate = (template: string, values: Record<string, string | number>)
 }
 import { useShowCents } from '@/lib/preferences-context'
 import { donutAmountFontSize } from '@/lib/donut-amount'
+import { Card } from '@/components/ui/card'
 
 // Max subcategory slices pre-created in the SVG pool (keeps DOM stable).
 const MAX_SUB_SLICES = 8
@@ -405,7 +406,7 @@ export const CategorySpendingOverview = ({
           <button
             type="button"
             onClick={() => drillIn(s.categoryId!)}
-            className="block w-full rounded-md px-1.5 py-1 hover:bg-muted/40 transition-colors text-left"
+            className="block w-full rounded-md px-1.5 py-1 hover:bg-state-hover transition-colors text-left"
             aria-label={`Ver subcategorías de ${s.label}`}
             aria-expanded={drilledId === s.categoryId}
           >
@@ -415,12 +416,12 @@ export const CategorySpendingOverview = ({
           <button
             type="button"
             onClick={() => controller.onSelectCategory(s.categoryId!)}
-            className="block w-full rounded-md px-1.5 py-1 hover:bg-muted/40 transition-colors text-left"
+            className="block w-full rounded-md px-1.5 py-1 hover:bg-state-hover transition-colors text-left"
           >
             {row}
           </button>
         ) : href ? (
-          <Link href={href} className="block rounded-md px-1.5 py-1 hover:bg-muted/40 transition-colors">
+          <Link href={href} className="block rounded-md px-1.5 py-1 hover:bg-state-hover transition-colors">
             {row}
           </Link>
         ) : (
@@ -441,7 +442,7 @@ export const CategorySpendingOverview = ({
       <button
         type="button"
         onClick={drillOut}
-        className="text-slate hover:underline cursor-pointer"
+        className="text-slate hover:underline"
       >
         {labels.eyebrow}
       </button>
@@ -453,7 +454,7 @@ export const CategorySpendingOverview = ({
       <button
         type="button"
         onClick={controller!.onClearCategory}
-        className="text-slate hover:underline cursor-pointer"
+        className="text-slate hover:underline"
       >
         {labels.baseEyebrow}
       </button>
@@ -538,319 +539,316 @@ export const CategorySpendingOverview = ({
   )
 
   return (
-    <section
-      aria-labelledby="spending-overview-title"
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card px-5 py-6 sm:px-7"
-    >
-      {/* Header row 1: title + subtitle (left) · month navigator (right). */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-0.5 min-w-0">
-          {breadcrumb}
-          <p className="text-sm font-medium text-text-soft">{labels.subtitle}</p>
+    <Card asChild className="flex flex-col gap-5 px-5 py-6 sm:px-7">
+      <section
+        aria-labelledby="spending-overview-title"
+      >
+        {/* Header row 1: title + subtitle (left) · month navigator (right). */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            {breadcrumb}
+            <p className="text-sm font-medium text-text-soft">{labels.subtitle}</p>
+          </div>
+          <div className={`${hideMonthNav ? 'hidden' : 'flex'} shrink-0 items-center gap-2`}>
+            {controller ? (
+              <button
+                type="button"
+                onClick={controller.onPrevMonth}
+                aria-label="Mes anterior"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
+              >
+                <ChevronLeft size={14} />
+              </button>
+            ) : (
+              <Link
+                href={prevHref}
+                aria-label="Mes anterior"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
+              >
+                <ChevronLeft size={14} />
+              </Link>
+            )}
+            <span className="text-base font-bold tracking-tight text-text capitalize">
+              {monthLabel}
+            </span>
+            {controller ? (
+              <button
+                type="button"
+                onClick={controller.onNextMonth}
+                aria-label="Mes siguiente"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
+              >
+                <ChevronRight size={14} />
+              </button>
+            ) : (
+              <Link
+                href={nextHref}
+                aria-label="Mes siguiente"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
+              >
+                <ChevronRight size={14} />
+              </Link>
+            )}
+          </div>
         </div>
-        <div className={`${hideMonthNav ? 'hidden' : 'flex'} shrink-0 items-center gap-2`}>
-          {controller ? (
-            <button
-              type="button"
-              onClick={controller.onPrevMonth}
-              aria-label="Mes anterior"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
-            >
-              <ChevronLeft size={14} />
-            </button>
-          ) : (
-            <Link
-              href={prevHref}
-              aria-label="Mes anterior"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
-            >
-              <ChevronLeft size={14} />
-            </Link>
-          )}
-          <span className="text-base font-bold tracking-tight text-text capitalize">
-            {monthLabel}
-          </span>
-          {controller ? (
-            <button
-              type="button"
-              onClick={controller.onNextMonth}
-              aria-label="Mes siguiente"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
-            >
-              <ChevronRight size={14} />
-            </button>
-          ) : (
-            <Link
-              href={nextHref}
-              aria-label="Mes siguiente"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-text-muted hover:text-text transition-colors"
-            >
-              <ChevronRight size={14} />
-            </Link>
-          )}
-        </div>
-      </div>
 
-      {/* Header row 2: mode selector (Egresos / Ingresos) on the left, currency
-          toggle (ARS / USD) on the right — both pill families share this row. */}
-      <div className="flex items-center justify-between gap-3">
-        <div
-          className="inline-flex w-fit gap-1 rounded-xl p-1"
-          style={{ backgroundColor: '#EEF1F5' }}
-          role="tablist"
-          aria-label={labels.eyebrow}
-        >
-          {([
-            { key: 'egresos', href: egresosHref, label: labels.modeEgresos },
-            { key: 'ingresos', href: ingresosHref, label: labels.modeIngresos },
-          ] as const).map(({ key, href, label }) => {
-            const active = mode === key
-            const className = 'rounded-lg px-4 py-1.5 text-sm font-bold transition-colors'
-            const style = active
-              ? { backgroundColor: MODE_ACCENT[key], color: '#fff' }
-              : { color: '#6B7683' }
-            if (controller) {
+        {/* Header row 2: mode selector (Egresos / Ingresos) on the left, currency
+            toggle (ARS / USD) on the right — both pill families share this row. */}
+        <div className="flex items-center justify-between gap-3">
+          <div
+            className="inline-flex w-fit gap-1 rounded-xl p-1"
+            style={{ backgroundColor: '#EEF1F5' }}
+            role="tablist"
+            aria-label={labels.eyebrow}
+          >
+            {([
+              { key: 'egresos', href: egresosHref, label: labels.modeEgresos },
+              { key: 'ingresos', href: ingresosHref, label: labels.modeIngresos },
+            ] as const).map(({ key, href, label }) => {
+              const active = mode === key
+              const className = 'rounded-lg px-4 py-1.5 text-sm font-bold transition-colors'
+              const style = active
+                ? { backgroundColor: MODE_ACCENT[key], color: '#fff' }
+                : { color: '#6B7683' }
+              if (controller) {
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => controller.onSetMode(key)}
+                    role="tab"
+                    aria-selected={active}
+                    className={className}
+                    style={style}
+                  >
+                    {label}
+                  </button>
+                )
+              }
               return (
-                <button
+                <Link
                   key={key}
-                  type="button"
-                  onClick={() => controller.onSetMode(key)}
+                  href={href}
                   role="tab"
                   aria-selected={active}
                   className={className}
                   style={style}
                 >
                   {label}
-                </button>
-              )
-            }
-            return (
-              <Link
-                key={key}
-                href={href}
-                role="tab"
-                aria-selected={active}
-                className={className}
-                style={style}
-              >
-                {label}
-              </Link>
-            )
-          })}
-        </div>
-        {hasUsd && (
-          <div className="flex shrink-0 items-center gap-1">
-            {(['ARS', 'USD'] as const).map((code) => {
-              const active = currency === code
-              const className = `rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                active
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-border bg-card text-text-muted hover:text-text'
-              }`
-              if (controller) {
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => controller.onSetCurrency(code)}
-                    className={className}
-                  >
-                    {code}
-                  </button>
-                )
-              }
-              return (
-                <Link key={code} href={code === 'ARS' ? arsHref : usdHref} className={className}>
-                  {code}
                 </Link>
               )
             })}
           </div>
-        )}
-      </div>
-
-      {breakdown.slices.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border px-6 py-10 text-center">
-          <p className="text-sm font-medium text-text-muted">{labels.emptyMessage}</p>
+          {hasUsd && (
+            <div className="flex shrink-0 items-center gap-1">
+              {(['ARS', 'USD'] as const).map((code) => {
+                const active = currency === code
+                const className = `rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                  active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-card text-text-muted hover:text-text'
+                }`
+                if (controller) {
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => controller.onSetCurrency(code)}
+                      className={className}
+                    >
+                      {code}
+                    </button>
+                  )
+                }
+                return (
+                  <Link key={code} href={code === 'ARS' ? arsHref : usdHref} className={className}>
+                    {code}
+                  </Link>
+                )
+              })}
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
-          {/* Donut + center label */}
-          <div
-            className={
-              drilledId || inCategory
-                ? 'relative flex shrink-0 items-center justify-center cursor-pointer'
-                : 'relative flex shrink-0 items-center justify-center'
-            }
-            onClick={drilledId ? drillOut : inCategory ? controller!.onClearCategory : undefined}
-            role={drilledId || inCategory ? 'button' : undefined}
-            aria-label={drilledId || inCategory ? 'Volver a todas las categorías' : undefined}
-          >
-            <AnimatedDonut
-              parentSlices={donutSlices}
-              childSlices={childSlices}
-              childrenVisible={drilledId !== null}
-              size={200}
-            />
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-0.5">
-              {centerLabel}
+
+        {breakdown.slices.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-border px-6 py-10 text-center">
+            <p className="text-sm font-medium text-text-muted">{labels.emptyMessage}</p>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
+            {/* Donut + center label */}
+            <div
+              className="relative flex shrink-0 items-center justify-center"
+              onClick={drilledId ? drillOut : inCategory ? controller!.onClearCategory : undefined}
+              role={drilledId || inCategory ? 'button' : undefined}
+              aria-label={drilledId || inCategory ? 'Volver a todas las categorías' : undefined}
+            >
+              <AnimatedDonut
+                parentSlices={donutSlices}
+                childSlices={childSlices}
+                childrenVisible={drilledId !== null}
+                size={200}
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-0.5">
+                {centerLabel}
+              </div>
+            </div>
+
+            {/* Ranking */}
+            <ul
+              className="flex flex-1 flex-col gap-2.5 min-w-0"
+              style={{
+                opacity: rankingVisible ? 1 : 0,
+                transition: 'opacity .18s ease',
+              }}
+            >
+              {drilledId && drilledSub ? (
+                // Subcategory ranking
+                childSlices.map((s, i) => (
+                  <li key={`sub-rank-${i}`}>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: s.color }}
+                      />
+                      <span className="truncate text-sm font-medium text-text flex-1">
+                        {s.label}
+                      </span>
+                      <span className="shrink-0 w-10 text-right text-xs text-text-soft tabular-nums">
+                        {Math.round(s.percentage)}%
+                      </span>
+                      <span className="shrink-0 text-sm font-semibold tabular-nums tracking-[-0.01em] text-text">
+                        {fmt(s.value)}
+                      </span>
+                    </div>
+                  </li>
+                ))
+              ) : (
+                // Category ranking — top-N named rows, then the rest behind an
+                // expandable "+ N categorías más" control so every category is
+                // reachable (the old aggregate row was a dead end).
+                <>
+                  {named.map((s, i) => renderCategoryRow(s, i))}
+
+                  {tail.length > 0 && tailExpanded &&
+                    tail.map((s, i) => renderCategoryRow(s, RANKING_VISIBLE + i))}
+
+                  {tail.length > 0 && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setTailExpanded((v) => !v)}
+                        className="block w-full rounded-md hover:bg-state-hover transition-colors text-left"
+                        aria-expanded={tailExpanded}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="flex items-center gap-1 truncate text-sm font-medium text-slate flex-1">
+                            {tailExpanded
+                              ? labels.showLess
+                              : fillTemplate(labels.othersLabelTemplate, { count: tail.length })}
+                            <ChevronDown
+                              size={14}
+                              className={`shrink-0 transition-transform ${
+                                tailExpanded ? 'rotate-180' : ''
+                              }`}
+                              aria-hidden
+                            />
+                          </span>
+                          {!tailExpanded && (
+                            <>
+                              <span className="shrink-0 w-10 text-right text-xs text-text-soft tabular-nums">
+                                {Math.round(tailPct)}%
+                              </span>
+                              <span className="shrink-0 text-sm font-semibold tabular-nums text-text-muted">
+                                {fmt(tailValue)}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </button>
+                    </li>
+                  )}
+                </>
+              )}
+            </ul>
+          </div>
+        )}
+
+        {/* Categorías en crédito — "te devolvieron", fuera de la dona (egresos). */}
+        {mode === 'egresos' && credits && credits.length > 0 && (
+          <div className="border-t border-border-soft pt-4">
+            <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-text-soft">
+              {labels.creditsLabel}
+            </p>
+            <ul className="flex flex-col gap-2.5">
+              {credits.map((c, i) => (
+                <li
+                  key={c.categoryId ?? `credit-${i}`}
+                  className="flex items-center gap-3 min-w-0"
+                >
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: c.color ?? DONUT_FALLBACK }}
+                  />
+                  <span className="truncate text-sm font-medium text-text flex-1">{c.label}</span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-income">
+                    +{fmt(c.value)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {/* Closing row, right under the credits so the three numbers read as
+                one subtraction: gastado (the centre) − te devolvieron = te costó.
+                Parked in the card footer at first, which cost no height but put
+                the card-spending note between the credits and their result — two
+                big numbers with nothing visibly linking them. Height is the
+                cheaper price. */}
+            <div className="mt-3 flex items-center gap-3 border-t border-border-soft pt-3">
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
+                {labels.netTotalLabel}
+              </span>
+              <span className="shrink-0 text-sm font-extrabold tabular-nums text-text">
+                {fmt(netTotal ?? 0)}
+              </span>
             </div>
           </div>
+        )}
 
-          {/* Ranking */}
-          <ul
-            className="flex flex-1 flex-col gap-2.5 min-w-0"
-            style={{
-              opacity: rankingVisible ? 1 : 0,
-              transition: 'opacity .18s ease',
-            }}
+        {/* Footer. The "includes card spending" note only applies to expenses
+            (devengado: card consumos/cuotas count by their date), so it is hidden
+            in the Ingresos mode. */}
+        {(mode === 'egresos' || detailHref) && (
+          <div
+            className={`flex items-center gap-2 border-t border-border-soft pt-4 ${
+              detailHref ? 'justify-between' : ''
+            }`}
           >
-            {drilledId && drilledSub ? (
-              // Subcategory ranking
-              childSlices.map((s, i) => (
-                <li key={`sub-rank-${i}`}>
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: s.color }}
-                    />
-                    <span className="truncate text-sm font-medium text-text flex-1">
-                      {s.label}
-                    </span>
-                    <span className="shrink-0 w-10 text-right text-xs text-text-soft tabular-nums">
-                      {Math.round(s.percentage)}%
-                    </span>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums tracking-[-0.01em] text-text">
-                      {fmt(s.value)}
-                    </span>
-                  </div>
-                </li>
-              ))
-            ) : (
-              // Category ranking — top-N named rows, then the rest behind an
-              // expandable "+ N categorías más" control so every category is
-              // reachable (the old aggregate row was a dead end).
-              <>
-                {named.map((s, i) => renderCategoryRow(s, i))}
-
-                {tail.length > 0 && tailExpanded &&
-                  tail.map((s, i) => renderCategoryRow(s, RANKING_VISIBLE + i))}
-
-                {tail.length > 0 && (
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => setTailExpanded((v) => !v)}
-                      className="block w-full rounded-md hover:bg-muted/40 transition-colors text-left"
-                      aria-expanded={tailExpanded}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="flex items-center gap-1 truncate text-sm font-medium text-slate flex-1">
-                          {tailExpanded
-                            ? labels.showLess
-                            : fillTemplate(labels.othersLabelTemplate, { count: tail.length })}
-                          <ChevronDown
-                            size={14}
-                            className={`shrink-0 transition-transform ${
-                              tailExpanded ? 'rotate-180' : ''
-                            }`}
-                            aria-hidden
-                          />
-                        </span>
-                        {!tailExpanded && (
-                          <>
-                            <span className="shrink-0 w-10 text-right text-xs text-text-soft tabular-nums">
-                              {Math.round(tailPct)}%
-                            </span>
-                            <span className="shrink-0 text-sm font-semibold tabular-nums text-text-muted">
-                              {fmt(tailValue)}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </button>
-                  </li>
-                )}
-              </>
+            {mode === 'egresos' && (
+              <span className="text-xs text-muted-foreground">{labels.offLedgerNote}</span>
             )}
-          </ul>
-        </div>
-      )}
-
-      {/* Categorías en crédito — "te devolvieron", fuera de la dona (egresos). */}
-      {mode === 'egresos' && credits && credits.length > 0 && (
-        <div className="border-t border-border-soft pt-4">
-          <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-text-soft">
-            {labels.creditsLabel}
-          </p>
-          <ul className="flex flex-col gap-2.5">
-            {credits.map((c, i) => (
-              <li
-                key={c.categoryId ?? `credit-${i}`}
-                className="flex items-center gap-3 min-w-0"
-              >
-                <span
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: c.color ?? DONUT_FALLBACK }}
-                />
-                <span className="truncate text-sm font-medium text-text flex-1">{c.label}</span>
-                <span className="shrink-0 text-sm font-semibold tabular-nums text-income">
-                  +{fmt(c.value)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {/* Closing row, right under the credits so the three numbers read as
-              one subtraction: gastado (the centre) − te devolvieron = te costó.
-              Parked in the card footer at first, which cost no height but put
-              the card-spending note between the credits and their result — two
-              big numbers with nothing visibly linking them. Height is the
-              cheaper price. */}
-          <div className="mt-3 flex items-center gap-3 border-t border-border-soft pt-3">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
-              {labels.netTotalLabel}
-            </span>
-            <span className="shrink-0 text-sm font-extrabold tabular-nums text-text">
-              {fmt(netTotal ?? 0)}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Footer. The "includes card spending" note only applies to expenses
-          (devengado: card consumos/cuotas count by their date), so it is hidden
-          in the Ingresos mode. */}
-      {(mode === 'egresos' || detailHref) && (
-        <div
-          className={`flex items-center gap-2 border-t border-border-soft pt-4 ${
-            detailHref ? 'justify-between' : ''
-          }`}
-        >
-          {mode === 'egresos' && (
-            <span className="text-xs text-muted-foreground">{labels.offLedgerNote}</span>
-          )}
-          {controller && controller.onSeeDetail ? (
-            <button
-              type="button"
-              onClick={controller.onSeeDetail}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald hover:text-emerald-deep transition-colors"
-            >
-              {labels.seeDetail}
-              <ChevronRight size={12} />
-            </button>
-          ) : (
-            detailHref && (
-              <Link
-                href={detailHref}
+            {controller && controller.onSeeDetail ? (
+              <button
+                type="button"
+                onClick={controller.onSeeDetail}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-emerald hover:text-emerald-deep transition-colors"
               >
                 {labels.seeDetail}
                 <ChevronRight size={12} />
-              </Link>
-            )
-          )}
-        </div>
-      )}
-    </section>
+              </button>
+            ) : (
+              detailHref && (
+                <Link
+                  href={detailHref}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald hover:text-emerald-deep transition-colors"
+                >
+                  {labels.seeDetail}
+                  <ChevronRight size={12} />
+                </Link>
+              )
+            )}
+          </div>
+        )}
+      </section>
+    </Card>
   )
 }

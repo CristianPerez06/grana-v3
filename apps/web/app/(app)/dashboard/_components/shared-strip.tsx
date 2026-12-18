@@ -69,7 +69,7 @@ export const SharedStrip = async ({
     <Card asChild>
       <Link
         href="/shared"
-        className="flex flex-row items-center gap-3 p-4 transition-colors hover:bg-border-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
+        className="flex flex-row items-center gap-3 p-4 transition-colors hover:bg-state-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
       >
         {/* Identity — icon + household (+ members from `sm`). Shrinks first. */}
         <div className="flex min-w-0 flex-1 items-center gap-3">

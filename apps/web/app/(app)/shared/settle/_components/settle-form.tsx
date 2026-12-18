@@ -20,6 +20,7 @@ import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import { formatDateISO, getTodayAR, todayISO } from '@/lib/date'
 import { NegativeBalanceNotice } from '@/lib/transactions/components/negative-balance-notice'
 import { registerSettlement } from '@/app/_actions/shared'
+import { Card } from '@/components/ui/card'
 
 export type SettleAccount = {
   id: string
@@ -149,7 +150,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
 
   const chipCls = (on: boolean) =>
     `rounded-xl border px-3 py-1.5 text-center text-[13px] font-extrabold transition-colors ${
-      on ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-border bg-card text-text-muted hover:bg-muted'
+      on ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-border bg-card text-text-muted hover:bg-card-hover'
     }`
   // Label and control share a row; on desktop a fixed label width keeps the
   // controls aligned.
@@ -179,7 +180,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
       <div className={inDrawer ? 'flex min-h-0 flex-1 flex-col' : undefined}>
         {shell(
           <>
-            <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
+            <Card className="flex items-start gap-3 p-4">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-600">
                 <Clock size={20} />
               </span>
@@ -189,7 +190,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
                   {t('settle.sent_waiting', { name: partner })}
                 </p>
               </div>
-            </div>
+            </Card>
             <p className="text-xs leading-relaxed text-text-muted">
               {sent.excess
                 ? t('settle.sent_note_overpaid', { name: partner, amount: sent.excess })
@@ -282,7 +283,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
                       setAccountId(a.id)
                       setPickerOpen(false)
                     }}
-                    className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${sel ? 'bg-emerald-50' : 'hover:bg-muted'}`}
+                    className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${sel ? 'bg-emerald-50' : 'hover:bg-state-hover'}`}
                   >
                     <AccountAvatar {...a.avatar} size="sm" />
                     <span className="min-w-0">

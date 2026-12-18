@@ -58,6 +58,9 @@ importers:
       '@grana/ui-contracts':
         specifier: workspace:*
         version: link:../../packages/ui-contracts
+      '@grana/ui-tokens':
+        specifier: workspace:*
+        version: link:../../packages/ui-tokens
       '@grana/validation':
         specifier: workspace:*
         version: link:../../packages/validation
@@ -137,9 +140,6 @@ importers:
         specifier: 0.10.1
         version: 0.10.1(@babel/core@7.29.0)(@react-native/metro-config@0.86.3(@babel/core@7.29.0))(react-native@0.86.3(@babel/core@7.29.0)(@react-native/metro-config@0.86.3(@babel/core@7.29.0))(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)
     devDependencies:
-      '@grana/ui-tokens':
-        specifier: workspace:*
-        version: link:../../packages/ui-tokens
       '@types/react':
         specifier: ~19.2.10
         version: 19.2.18

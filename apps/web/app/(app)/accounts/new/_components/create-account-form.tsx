@@ -291,7 +291,7 @@ export const CreateAccountForm = ({ institutions, variant = 'page', onClose, onS
               type="button"
               onClick={requestClose}
               aria-label={tCommon('close')}
-              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text transition-colors hover:bg-border-soft"
+              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text transition-colors hover:bg-state-hover"
             >
               <X className="size-[18px]" aria-hidden />
             </button>

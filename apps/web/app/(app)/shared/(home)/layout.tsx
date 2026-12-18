@@ -15,7 +15,7 @@ const SettingsIconLink = ({ label }: { label: string }) => (
     href="/shared/settings"
     aria-label={label}
     title={label}
-    className="inline-grid size-10 place-items-center rounded-full border border-border bg-card text-text-muted transition-colors hover:bg-border-soft hover:text-text"
+    className="inline-grid size-10 place-items-center rounded-full border border-border bg-card text-text-muted transition-colors hover:bg-card-hover hover:text-text"
   >
     <Settings2 className="size-[18px]" aria-hidden />
   </Link>

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { CategoryList } from '../../../../../components/categories/CategoryList'
@@ -8,6 +8,7 @@ import { getAllCategories, type CategoryWithSubcategories } from '../../../../..
 import { db } from '../../../../../lib/backend'
 import { useT } from '../../../../../lib/locale-context'
 import { TabBarSpacer } from '../../../../../components/layout/TabBar'
+import { Button } from '../../../../../components/ui/Button'
 
 export default function CategoriesScreen() {
   const t = useT()
@@ -46,15 +47,12 @@ export default function CategoriesScreen() {
         description={t('settings.categories.description')}
         backLink={{ href: '/(app)/settings', label: t('settings.title') }}
         actions={
-          <Pressable
+          <Button
             onPress={() => router.push('/(app)/settings/categories/new')}
-            className="rounded-xl bg-emerald px-4 py-2"
-            accessibilityRole="button"
+            className="w-auto"
           >
-            <Text className="text-sm font-semibold text-white">
-              {t('settings.categories.actions.add')}
-            </Text>
-          </Pressable>
+            {t('settings.categories.actions.add')}
+          </Button>
         }
       />
       <ScrollView contentContainerClassName="px-6 py-6">

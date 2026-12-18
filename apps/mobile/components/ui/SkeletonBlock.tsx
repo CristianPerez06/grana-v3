@@ -15,8 +15,8 @@ type Props = {
 }
 
 // Matches Tailwind's `animate-pulse` (2s cycle, 1.0 → 0.5 → 1.0, ease-in-out).
-// The wide range matters: `bg-muted` (~#EEF1F4) has low contrast on white
-// surfaces, so a narrow opacity delta makes the pulse imperceptible.
+// The wide range matters: the skeleton fill is faint on white surfaces, so a
+// narrow opacity delta makes the pulse imperceptible.
 const PULSE_DURATION_MS = 2000
 const PULSE_MIN_OPACITY = 0.5
 const STATIC_OPACITY = 0.7
@@ -47,13 +47,16 @@ export const SkeletonBlock = ({ className }: Props) => {
   // on the same Animated.View made NativeWind skip the className processing,
   // collapsing the block to 0×0 — splitting the responsibilities avoids that.
   //
-  // Note: `bg-border-soft` (hex literal #EEF1F4) instead of `bg-muted`. In the
-  // tokens, `muted` is aliased to `var(--border-soft)` — a CSS variable that
-  // resolves on web but is an unparseable string on native, leaving the block
-  // transparent.
+  // Note: `bg-fill-muted`, a translucent navy, and not a grey of the palette.
+  // A solid grey is invisible on the grey page (`page` and `border-soft` are
+  // almost the same colour); the translucent fill darkens whatever is under it,
+  // so a skeleton shows on the page and inside a card alike (spec
+  // `ui-foundations`). Not `bg-muted` either: in the tokens `muted` is
+  // `var(--fill-muted)`, a CSS variable that resolves on web but is an
+  // unparseable string on native, which leaves the block transparent.
   return (
     <Animated.View style={animatedStyle}>
-      <View className={`bg-border-soft ${className ?? ''}`} />
+      <View className={`bg-fill-muted ${className ?? ''}`} />
     </Animated.View>
   )
 }

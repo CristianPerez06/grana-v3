@@ -50,11 +50,11 @@ export const WalletFilterChips = ({ value, counts, onValueChange }: Props) => {
             disabled={disabled}
             onClick={() => onValueChange(filter)}
             className={cn(
-              'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors',
               active
                 ? 'border-navy bg-navy text-white'
                 : 'border-border bg-card text-text-muted hover:border-[#C9CFD7] hover:text-text',
-              'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-text-muted',
+              'disabled:opacity-40 disabled:hover:border-border disabled:hover:text-text-muted',
             )}
           >
             {t(`compact.filters.${FILTER_KEY[filter]}`)}

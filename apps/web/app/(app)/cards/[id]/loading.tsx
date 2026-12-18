@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card'
+
 const HeaderSkeleton = () => (
   <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
     <div className="flex items-start gap-4 md:flex-1 md:items-center">
@@ -11,19 +13,19 @@ const HeaderSkeleton = () => (
 )
 
 const TimelineSkeleton = () => (
-  <span className="h-[72px] rounded-2xl border border-border-soft bg-card animate-pulse" />
+  <Card className="h-[72px] animate-pulse" />
 )
 
 const PeriodCardSkeleton = ({ tall = false }: { tall?: boolean }) => (
-  <div className={`flex flex-col gap-3 rounded-2xl border border-border-soft bg-card p-6 ${tall ? 'min-h-[200px]' : 'min-h-[140px]'}`}>
+  <Card className={`flex flex-col gap-3 p-6 ${tall ? 'min-h-[200px]' : 'min-h-[140px]'}`}>
     <span className="h-3 w-24 rounded bg-muted/70 animate-pulse" />
     <span className="h-8 w-40 rounded bg-muted animate-pulse" />
     <span className="h-3 w-32 rounded bg-muted/70 animate-pulse" />
-  </div>
+  </Card>
 )
 
 const SideCardSkeleton = () => (
-  <span className="h-[120px] rounded-2xl border border-border-soft bg-card animate-pulse" />
+  <Card className="h-[120px] animate-pulse" />
 )
 
 const CardDetailLoading = () => (

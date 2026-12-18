@@ -86,7 +86,7 @@ export function InviteCard() {
           onClick={() =>
             window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank')
           }
-          className="w-auto px-4 bg-[#25D366] text-white hover:bg-[#1fb855] active:bg-[#1fb855]"
+          className="w-auto px-4 bg-[#25D366] text-white not-disabled:hover:bg-[#1fb855] not-disabled:active:bg-[#1fb855]"
         >
           {t('invite.whatsapp_action')}
         </Button>

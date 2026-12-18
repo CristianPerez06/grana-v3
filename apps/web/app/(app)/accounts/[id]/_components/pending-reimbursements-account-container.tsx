@@ -7,6 +7,7 @@ import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { formatDateISO, getTodayAR } from '@/lib/date'
 
+import { Card } from '@/components/ui/card'
 type Props = {
   accountId: string
 }
@@ -29,8 +30,8 @@ export function PendingReimbursementsAccountContainer({ accountId }: Props) {
   if (error || !data || data.length === 0) return null
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-5">
+    <Card className="rounded-3xl p-5">
       <PendingReimbursementsBlock pending={data} todayISO={formatDateISO(getTodayAR())} />
-    </div>
+    </Card>
   )
 }

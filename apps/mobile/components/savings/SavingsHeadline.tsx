@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native'
 import { ArrowDown, ArrowUp, Split } from 'lucide-react-native'
+import { Card } from '../ui/Card'
 import { moduleHasSavings, moduleRowFor } from '@grana/savings'
 import type { AvailableSums } from '@grana/savings'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
@@ -113,7 +114,7 @@ export const SavingsEmpty = ({ onSave }: { onSave: () => void }) => {
   const t = useT()
 
   return (
-    <View className="rounded-3xl border border-border-soft bg-card p-5">
+    <Card className="rounded-3xl p-5">
       <Text className="text-center text-[19px] font-extrabold text-text">
         {t('savings.empty_title')}
       </Text>
@@ -123,7 +124,7 @@ export const SavingsEmpty = ({ onSave }: { onSave: () => void }) => {
       <View className="mt-5">
         <Button onPress={onSave}>{t('savings.empty_cta')}</Button>
       </View>
-    </View>
+    </Card>
   )
 }
 

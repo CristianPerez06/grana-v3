@@ -157,7 +157,7 @@ function MenuItem({
   destructive?: boolean
 }) {
   return (
-    <Pressable onPress={onPress} className="rounded-[10px] px-3 py-3 active:bg-border-soft">
+    <Pressable onPress={onPress} className="rounded-[10px] px-3 py-3 active:bg-state-pressed">
       <Text className={`text-sm ${destructive ? 'text-negative' : 'text-text'}`}>{label}</Text>
     </Pressable>
   )

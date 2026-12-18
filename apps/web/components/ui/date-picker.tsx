@@ -167,7 +167,7 @@ export function DatePicker({
       <button
         type="button"
         onClick={() => select(todayISO())}
-        className="mt-1 w-full rounded-[10px] px-2.5 py-2 text-sm font-semibold text-text transition-colors hover:bg-page"
+        className="mt-1 w-full rounded-[10px] px-2.5 py-2 text-sm font-semibold text-text transition-colors hover:bg-state-hover"
       >
         {t('today')}
       </button>
@@ -178,7 +178,7 @@ export function DatePicker({
             onClear()
             setOpen(false)
           }}
-          className="w-full rounded-[10px] px-2.5 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-page"
+          className="w-full rounded-[10px] px-2.5 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-state-hover"
         >
           {clearLabel}
         </button>

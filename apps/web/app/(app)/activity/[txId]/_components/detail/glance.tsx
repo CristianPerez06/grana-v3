@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Check } from 'lucide-react'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 // Primitivas de la grilla "de un vistazo". Valores portados de
@@ -18,15 +19,16 @@ type TileProps = {
 }
 
 export const Tile = ({ children, span2, className }: TileProps) => (
-  <section
+  <Card
+    asChild
     className={cn(
-      'rounded-[18px] border border-border bg-card px-[18px] py-5 sm:rounded-[20px] sm:px-[26px] sm:py-6',
+      'px-[18px] py-5 sm:rounded-[20px] sm:px-[26px] sm:py-6',
       span2 && 'sm:col-span-2',
       className,
     )}
   >
-    {children}
-  </section>
+    <section>{children}</section>
+  </Card>
 )
 
 export const Eyebrow = ({ children, className }: { children: ReactNode; className?: string }) => (
