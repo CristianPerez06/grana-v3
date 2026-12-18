@@ -13,4 +13,4 @@
 
 ## 3. Cierre
 
-- [ ] 3.1 Abrir «Por revisar» con un historial de prueba en web, en web a ancho de teléfono y en la app nativa, y confirmar que muestran las mismas sugerencias (sin «Moneda Japonesa»); `pnpm verify` en verde
+- [ ] 3.1 (Pendiente: la persona decidió archivar sin esta prueba manual; `pnpm verify:code` sí pasó) Abrir «Por revisar» con un historial de prueba en web, en web a ancho de teléfono y en la app nativa, y confirmar que muestran las mismas sugerencias (sin «Moneda Japonesa»); `pnpm verify` en verde
