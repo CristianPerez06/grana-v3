@@ -389,7 +389,7 @@ La forma por defecto es la de `PageHeader` con `backLink={{ href, label }}`: `�
 
 Hoy conviven otras dos formas, que esta regla admite porque su pantalla no tiene un título de página sino otro encabezado:
 
-- **Fichas con encabezado propio** (el detalle de una cuenta y el de una tarjeta): el «Volver» es una línea propia arriba del encabezado de la ficha, con el texto `← {label}` en negrita y apagado. En el detalle de una tarjeta, bajo `md`, esa misma línea lleva a la derecha las acciones de la tarjeta.
+- **Fichas con encabezado propio** (el detalle de una cuenta, el de una tarjeta y el pago de un resumen, que lleva la marca de la tarjeta junto al título): el «Volver» es una línea propia arriba del encabezado de la ficha, con el texto `← {label}` en negrita y apagado. En el detalle de una tarjeta, bajo `md`, esa misma línea lleva a la derecha las acciones de la tarjeta.
 - **Fichas con barra superior** (el detalle de un movimiento y el de una regla recurrente): una sola fila con el «Volver» a la izquierda —un chevron y el label en negrita, por ejemplo «Actividad»— y las acciones de la ficha a la derecha. Bajo `sm` la fila queda fija arriba al hacer scroll.
 
 Una ruta hija nueva SHALL usar una de estas tres formas; NO SHALL inventar una cuarta.
@@ -411,6 +411,12 @@ Una ruta hija nueva SHALL usar una de estas tres formas; NO SHALL inventar una c
 - **WHEN** se navega a `/accounts/[id]` o a `/cards/[id]`
 - **THEN** arriba del encabezado de la ficha aparece una línea con `← Cuentas` o `← Tarjetas`, en negrita
 - **AND** presionarlo lleva a `/accounts` o a `/cards`
+
+#### Scenario: Ninguna pantalla hermana dibuja su «Volver» a mano
+
+- **WHEN** se navega al pago de un resumen (`/cards/[id]/periods/[periodId]/pay`) o a las subcategorías de una categoría (`/settings/categories/[id]/subcategories`)
+- **THEN** el pago muestra la línea `← {label}` en negrita de las fichas con encabezado propio, la misma del detalle de la tarjeta, sin chevron
+- **AND** las subcategorías usan el `backLink` de su `PageHeader`, no una línea dibujada aparte
 
 #### Scenario: El detalle de un movimiento muestra el «Volver» con label en su barra superior
 

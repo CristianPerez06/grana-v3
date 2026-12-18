@@ -1,18 +1,10 @@
-import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
 import { SubcategoriesHeader } from './_components/subcategories-header'
 
-const SubcategoriesLayout = async ({ children }: { children: React.ReactNode }) => {
-  const tCat = await getTranslations('settings.categories')
-
+// The «Volver» is PageHeader's own back-link (inside SubcategoriesHeader), not
+// a hand-drawn line above it (#301, finding 33).
+const SubcategoriesLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="flex flex-col gap-6 max-w-[680px]">
-      <Link
-        href="/settings/categories"
-        className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        {`← ${tCat('label')}`}
-      </Link>
       <SubcategoriesHeader />
       {children}
     </div>

@@ -43,6 +43,7 @@ export const SubcategoriesHeader = () => {
   return (
     <PageHeader
       title={tCat('subcategories.title')}
+      backLink={{ href: '/settings/categories', label: tCat('label') }}
       actions={<CreateSubcategoryButton categoryId={params.id} disabled={category == null} />}
     />
   )
