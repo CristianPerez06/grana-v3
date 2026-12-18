@@ -1,6 +1,7 @@
 'use client'
 
 import { RouteError } from '@/components/ui/route-error'
+import { useRouteRetry } from '@/lib/use-route-retry'
 
 type Props = {
   error: Error & { digest?: string }
@@ -8,5 +9,6 @@ type Props = {
 }
 
 export default function Error({ error, reset }: Props) {
-  return <RouteError error={error} onRetry={reset} />
+  const retry = useRouteRetry(reset)
+  return <RouteError error={error} onRetry={retry} />
 }

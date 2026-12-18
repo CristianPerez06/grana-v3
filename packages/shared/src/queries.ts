@@ -465,14 +465,29 @@ export async function getHouseholdOutlook(
   const household = await getHousehold(supabase)
   if (!household || household.members.length < 2) return null
 
-  const today = formatDateISO(getTodayAR())
   const { projectable, settlements } = await collectDebtInputs(supabase, household.id)
-  const debtSettlements = toDebtSettlements(settlements)
   const userId = await currentUserId(supabase)
   // Member A is the current user when known, else creation order.
   const ids = household.members.map((m) => m.userId)
   const a = userId && ids.includes(userId) ? userId : ids[0]
 
+  return outlookFrom(projectable, toDebtSettlements(settlements), a, formatDateISO(getTodayAR()), monthsAhead)
+}
+
+/**
+ * The projection over debt inputs already in hand. Split out so a caller that
+ * has collected them — `getCurrentAccount` — does not collect them a second
+ * time: every extra read in the same page load is one more request in the burst
+ * that makes the Data API open fresh connections, which is when it answers
+ * PT503 (migration 0003).
+ */
+function outlookFrom(
+  projectable: ProjectableSplit[],
+  debtSettlements: DebtSettlement[],
+  a: string,
+  today: string,
+  monthsAhead: number,
+): Record<BalanceCurrency, OutlookMonth[]> {
   // A reference date inside each upcoming month — `countsByPeriod` compares only
   // the year-month, so the day is irrelevant (28 is safe for every month).
   const asOfByMonth = nextMonths(today.slice(0, 7), monthsAhead).map((month) => ({
@@ -577,9 +592,10 @@ export async function getCurrentAccount(supabase: GranaDbClient): Promise<Curren
     months[currency] = deriveMonthlyAccounts(byCurrency[currency].entries, a, today.slice(0, 7))
   }
 
-  const outlook = await getHouseholdOutlook(supabase, 1)
+  // Same inputs as the ledger: collecting them again would double this page's reads.
+  const outlook = outlookFrom(projectable, toDebtSettlements(settlements), a, today, 1)
   const nextChange = {} as Record<BalanceCurrency, CurrentAccountNextChange | null>
-  for (const currency of CURRENCIES) nextChange[currency] = nextChangeFrom(outlook?.[currency])
+  for (const currency of CURRENCIES) nextChange[currency] = nextChangeFrom(outlook[currency])
 
   return {
     byCurrency,

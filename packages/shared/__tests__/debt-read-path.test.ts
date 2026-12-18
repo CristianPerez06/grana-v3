@@ -339,13 +339,14 @@ describe('shared debt read path — completeness by construction', () => {
     const entry = data?.byCurrency.ARS.entries.find((e) => e.kind === 'settlement')
     expect(entry?.state).toBe('completed')
 
-    // FOUR round-trips, not two: `getCurrentAccount` collects the debt inputs
-    // once for the ledger and `getHouseholdOutlook` collects them AGAIN for the
-    // projection, so the whole input set is fetched twice per page load. That
-    // duplication predates this change and is left as found — deduplicating it
-    // is an efficiency concern, an explicit non-goal here. The guarantee this
-    // change does make is asserted below: ONE walk per collection.
-    expect(trips.settlement).toBe(4)
+    // ONE collection per page load: the ledger and next month's projection
+    // share the same inputs. They used to be collected twice, and every extra
+    // read widens the burst of requests that makes the Data API answer PT503
+    // («the database has not read this request's pass yet») — which is how this
+    // screen failed in production. One full page plus the empty page that ends
+    // the walk.
+    expect(trips.settlement).toBe(2)
+    expect(trips.household).toBe(1)
   })
 
   it('reads the settlement table once per collection of the debt inputs', async () => {
