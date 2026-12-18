@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -39,16 +39,15 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/accounts", labelKey: "accounts", icon: Wallet },
   { href: "/cards", labelKey: "cards", icon: CreditCard },
   { href: "/activity", labelKey: "movements", icon: List },
+  // A full item, not one hung under Actividad: it is a place people go to on
+  // its own (confirm what is pending, create rules). On /activity/recurring
+  // the longest match wins, so only Recurrencias is marked.
+  { href: "/activity/recurring", labelKey: "recurrences", icon: Repeat },
   { href: "/savings", labelKey: "savings", icon: PiggyBank },
   // `nav.home` ("Hogar"), not `nav.shared` ("Compartido"): the tab bar and this
   // sidebar point at the same place, so they say the same word.
   { href: "/shared", labelKey: "home", icon: Users },
 ];
-
-/** Secondary items hung under a primary one (spec `web-app-shell`). */
-const CHILD_NAV: Record<string, NavItem & { labelKey: "recurrences" }> = {
-  "/activity": { href: "/activity/recurring", labelKey: "recurrences", icon: Repeat },
-};
 
 const findActiveHref = (pathname: string) => {
   let best: string | null = null;
@@ -174,7 +173,7 @@ const Sidebar = ({
         collapsed ? "md:w-16" : "md:w-64"
       }`}
     >
-      <SidebarContent activeHref={activeHref} activePath={pathname} collapsed={collapsed} userName={userName} userEmail={userEmail} />
+      <SidebarContent activeHref={activeHref} collapsed={collapsed} userName={userName} userEmail={userEmail} />
       <SidebarEdgeToggle collapsed={collapsed} onToggle={onToggle} />
     </aside>
   );
@@ -208,13 +207,11 @@ const SidebarEdgeToggle = ({
 
 const SidebarContent = ({
   activeHref,
-  activePath,
   collapsed,
   userName,
   userEmail,
 }: {
   activeHref: string | null;
-  activePath: string | null;
   collapsed: boolean;
   userName: string | null;
   userEmail: string | null;
@@ -238,32 +235,16 @@ const SidebarContent = ({
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col gap-[2px] overflow-y-auto px-2">
-        {PRIMARY_NAV.map((item) => {
-          const child = CHILD_NAV[item.href];
-          return (
-            <Fragment key={item.href}>
-              <SidebarLink
-                href={item.href}
-                icon={item.icon}
-                label={tNav(item.labelKey)}
-                active={activeHref === item.href}
-                collapsed={collapsed}
-              />
-              {/* Always visible; marked on its own route while the parent keeps
-                  its section mark. */}
-              {child && (
-                <SidebarLink
-                  href={child.href}
-                  icon={child.icon}
-                  label={tNav(child.labelKey)}
-                  active={activePath != null && isActive(activePath, child.href)}
-                  collapsed={collapsed}
-                  secondary
-                />
-              )}
-            </Fragment>
-          );
-        })}
+        {PRIMARY_NAV.map((item) => (
+          <SidebarLink
+            key={item.href}
+            href={item.href}
+            icon={item.icon}
+            label={tNav(item.labelKey)}
+            active={activeHref === item.href}
+            collapsed={collapsed}
+          />
+        ))}
       </nav>
 
       <div className="mx-3 my-3 shrink-0 border-t border-border-soft" />
@@ -292,28 +273,23 @@ const SidebarLink = ({
   label,
   active,
   collapsed,
-  secondary = false,
 }: {
   href: string;
   icon: IconType;
   label: string;
   active: boolean;
   collapsed: boolean;
-  /** A child item: indented, with a smaller icon and type. */
-  secondary?: boolean;
 }) => (
   <Link
     href={href}
     aria-current={active ? "page" : undefined}
     aria-label={collapsed ? label : undefined}
     title={collapsed ? label : undefined}
-    className={`flex items-center rounded-[var(--radius-xl)] font-semibold transition-colors ${
-      secondary ? "gap-2.5 py-[7px] text-[12px]" : "gap-3 py-[11px] text-[14px]"
-    } ${
-      collapsed ? "justify-center px-0" : secondary ? "pr-4 pl-11" : "px-4"
+    className={`flex items-center gap-3 rounded-[var(--radius-xl)] py-[11px] text-[14px] font-semibold transition-colors ${
+      collapsed ? "justify-center px-0" : "px-4"
     } ${active ? "bg-positive/8 text-positive" : "text-text hover:bg-page"}`}
   >
-    <Icon size={secondary ? 15 : 20} strokeWidth={1.9} />
+    <Icon size={20} strokeWidth={1.9} />
     {!collapsed && <span>{label}</span>}
   </Link>
 );
