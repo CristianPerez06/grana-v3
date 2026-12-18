@@ -355,6 +355,8 @@ Algunos elementos clickeables no tienen relleno propio: filas, ítems de menú y
 
 NO SHALL usarse como hover ni como estado de toque un gris opaco de la paleta: `page`, `border-soft`, `border`, `muted` ni `surface-sunken`. Tampoco un gris escrito como valor literal. Esos grises son casi el color del fondo de la página, y el elemento parece un hueco en vez de reaccionar.
 
+Un control que SÍ tiene relleno propio (una tecla de la calculadora, los − y + de las cuotas, un disparador gris) SHALL poner el velo POR ENCIMA de su relleno (`hover:veil-hover`, `active:veil-pressed`), nunca como fondo: el fondo reemplazaría su gris, y si el relleno está puesto en línea (`style`), el fondo de hover ni siquiera se ve.
+
 Dos cosas quedan como están:
 
 - Los hovers de color: el verde, el rojo y los tonos claros sobre fondos oscuros.
@@ -371,6 +373,12 @@ Dos cosas quedan como están:
 - **WHEN** la persona toca en la app nativa una fila, un ítem de una lista o un botón sin relleno
 - **THEN** mientras lo mantiene tocado se ve el velo
 - **AND** no un gris opaco de la paleta
+
+#### Scenario: Los − y + de las cuotas responden al mouse
+
+- **WHEN** el mouse pasa sobre el − o el + de las cuotas, en el formulario de un movimiento con tarjeta
+- **THEN** el botón se oscurece apenas con el velo, encima de su gris
+- **AND** una prueba falla si un elemento con relleno en línea vuelve a usar un fondo de hover
 
 #### Scenario: Un hover de color no cambia
 
