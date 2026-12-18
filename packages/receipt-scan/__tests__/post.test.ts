@@ -68,6 +68,13 @@ describe('postScan', () => {
     )
     expect(await postScan({ ...request, fetchImpl, timeoutMs: 10 })).toEqual({ status: 'failed' })
   })
+
+  it('gives up when the session pass never arrives, and sends no photo', async () => {
+    const fetchImpl = respond(200, { status: 'ok', draft: cotoDraft, issues: [] })
+    const getToken = () => new Promise<string | null>(() => {})
+    expect(await postScan({ ...request, getToken, fetchImpl, timeoutMs: 10 })).toEqual({ status: 'failed' })
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
 })
 
 describe('parseScanResponse', () => {

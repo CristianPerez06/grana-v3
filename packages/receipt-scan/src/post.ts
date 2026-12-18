@@ -35,20 +35,24 @@ type PostScan = {
  */
 export async function postScan(request: PostScan): Promise<ScanResponse> {
   const fetchImpl = request.fetchImpl ?? fetch
-  let token: string | null
-  try {
-    token = await request.getToken()
-  } catch {
-    token = null
-  }
-  if (!token) {
-    request.onFailure?.('no session pass to send')
-    return { status: 'failed' }
-  }
-
+  // One deadline for the whole read: fetching the pass can stall too (a
+  // refresh that never answers), and the form must not wait past it.
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), request.timeoutMs ?? SCAN_TIMEOUT_MS)
   try {
+    const token = await untilAborted(
+      request.getToken().catch(() => null),
+      controller.signal,
+    )
+    if (controller.signal.aborted) {
+      request.onFailure?.('timed out waiting for the session pass')
+      return { status: 'failed' }
+    }
+    if (!token) {
+      request.onFailure?.('no session pass to send')
+      return { status: 'failed' }
+    }
+
     const response = await fetchImpl(`${request.serviceUrl}/receipts/extract`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'x-grana-data-api': request.dataApiUrl },
@@ -69,6 +73,24 @@ export async function postScan(request: PostScan): Promise<ScanResponse> {
   } finally {
     clearTimeout(timer)
   }
+}
+
+/** Resolves with `promise`, or with null as soon as `signal` aborts. */
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T | null> {
+  return new Promise((resolve) => {
+    const onAbort = () => resolve(null)
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      () => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(null)
+      },
+    )
+  })
 }
 
 /** Checks the shape the apps read; anything off is treated as a failed read. */
