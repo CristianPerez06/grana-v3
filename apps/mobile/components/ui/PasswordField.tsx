@@ -3,16 +3,19 @@ import { Pressable, View, type TextInputProps } from 'react-native'
 import { Eye, EyeOff } from 'lucide-react-native'
 import type { PasswordFieldProps } from '@grana/ui-contracts'
 import { colors } from '../../lib/colors'
+import { useT } from '../../lib/locale-context'
 import { FormField } from './FormField'
 
 type MobilePasswordFieldProps = PasswordFieldProps & TextInputProps
 
 export function PasswordField({
-  toggleLabelShow = 'Ver',
-  toggleLabelHide = 'Ocultar',
+  toggleLabelShow,
+  toggleLabelHide,
   className,
   ...props
 }: MobilePasswordFieldProps) {
+  // Same catalog default as the web field (#301, finding 9).
+  const t = useT()
   const [visible, setVisible] = useState(false)
   const Icon = visible ? EyeOff : Eye
 
@@ -28,7 +31,11 @@ export function PasswordField({
       <Pressable
         onPress={() => setVisible((v) => !v)}
         accessibilityRole="button"
-        accessibilityLabel={visible ? toggleLabelHide : toggleLabelShow}
+        accessibilityLabel={
+          visible
+            ? (toggleLabelHide ?? t('common.hide_password'))
+            : (toggleLabelShow ?? t('common.show_password'))
+        }
         hitSlop={8}
         className="absolute right-2 top-7 h-7 w-7 items-center justify-center"
       >

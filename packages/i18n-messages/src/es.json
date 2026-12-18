@@ -373,6 +373,8 @@
   },
   "common": {
     "app_name": "grana",
+    "show_password": "Ver contraseña",
+    "hide_password": "Ocultar contraseña",
     "logout": "Cerrar sesión",
     "back": "Volver",
     "cancel": "Cancelar",

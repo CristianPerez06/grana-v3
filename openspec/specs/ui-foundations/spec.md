@@ -18,7 +18,7 @@ Los componentes de UI de Grana SHALL organizarse en tres capas según su reutili
 
 La divergencia de ubicación de los compartidos de feature entre web y mobile es intencional y la fuerza el router; NO viola la política Web↔Mobile (que prohíbe compartir JSX y exige paridad de API por contratos, no rutas de carpeta idénticas).
 
-Como regla de uso derivada: pantallas equivalentes en web y mobile SHALL usar el primitivo equivalente de su plataforma. En particular, un campo de contraseña SHALL usar el primitivo `PasswordField` (con toggle ver/ocultar) en ambas plataformas, NUNCA un input crudo con `secureTextEntry`. Un campo de dinero SHALL usar el primitivo `MoneyAmountInput` (sanitización de keystrokes + `inputMode="decimal"` / `keyboardType="decimal-pad"`) en ambas plataformas, NUNCA un `<input type="number">` (web) ni un `TextInput` crudo (mobile).
+Como regla de uso derivada: pantallas equivalentes en web y mobile SHALL usar el primitivo equivalente de su plataforma. En particular, un campo de contraseña SHALL usar el primitivo `PasswordField` (con toggle ver/ocultar) en ambas plataformas, NUNCA un input crudo con `secureTextEntry`. El nombre accesible del toggle SHALL salir del catálogo de traducciones por defecto (`common.show_password` / `common.hide_password`), en las dos plataformas: un primitivo NO SHALL traer texto de cara al usuario escrito a mano, ni en inglés ni en español. Un campo de dinero SHALL usar el primitivo `MoneyAmountInput` (sanitización de keystrokes + `inputMode="decimal"` / `keyboardType="decimal-pad"`) en ambas plataformas, NUNCA un `<input type="number">` (web) ni un `TextInput` crudo (mobile).
 
 #### Scenario: Un primitivo nuevo vive en components/ui de ambas apps con story en web
 
@@ -37,6 +37,11 @@ Como regla de uso derivada: pantallas equivalentes en web y mobile SHALL usar el
 - **WHEN** una pantalla de auth necesita un campo de contraseña en web y en mobile
 - **THEN** ambas plataformas usan el primitivo `PasswordField` (con toggle ver/ocultar)
 - **AND** ninguna usa un input crudo con `secureTextEntry`
+
+#### Scenario: El ojito de la contraseña se lee en el idioma de la app
+
+- **WHEN** un lector de pantalla llega al toggle de «Iniciar sesión», «Crear cuenta» o «Nueva contraseña», sin que la pantalla pase un nombre propio
+- **THEN** lee «Ver contraseña» u «Ocultar contraseña» con la app en español, y «Show password» o «Hide password» con la app en inglés
 
 #### Scenario: Un campo de dinero usa MoneyAmountInput en ambas plataformas
 
