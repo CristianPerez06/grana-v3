@@ -1229,7 +1229,7 @@ En "¿De dónde sale?" y en "Meses anteriores", las filas **Pagaste vos**, **Pag
 La lista SHALL salir del **mismo cálculo** que la fila: tiene exactamente tantas líneas como dice el paréntesis, y sus montos suman exactamente el monto de la fila. Cada línea SHALL mostrar:
 
 - la **fecha con la que entra en el mes** (el vencimiento del resumen cuando lo hay; si no, para un reintegro la fecha en que se cobró y para un gasto su propia fecha), en formato corto ("5 dic");
-- el **nombre** del movimiento, el mismo que usa la cuenta;
+- el **nombre** del movimiento: su descripción; si no tiene, su subcategoría; si tampoco, su categoría (un reintegro toma el nombre del gasto que devuelve);
 - para una cuota, "cuota {n} de {total}";
 - el **monto que cuenta en la deuda**: la parte del otro o la propia de ese movimiento, y para una cuota, la de esa cuota sola. En "Pagaste vos" y "Pagó {name}" el monto va sin signo, porque la fila ya lo lleva; en "Reintegros" cada línea lleva su signo y su color, porque un reintegro puede mover la cuenta para cualquiera de los dos lados.
 

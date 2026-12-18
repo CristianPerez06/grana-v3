@@ -204,6 +204,22 @@ describe('shared debt read path — completeness by construction', () => {
     expect((await getCurrentAccount(makeSupabase(db).supabase))?.hasUsd).toBe(true)
   })
 
+  it('names a movement without description by its subcategory, then its category', async () => {
+    const db = baseDb()
+    addExpense(db, { id: 'sub', payer: A, amount: 100, date: '2020-05-02' })
+    addExpense(db, { id: 'cat', payer: A, amount: 100, date: '2020-05-03' })
+    Object.assign(db.transactions[0], {
+      description: null,
+      category: { name: 'Supermercado' },
+      subcategory: { name: 'Verdulería' },
+    })
+    Object.assign(db.transactions[1], { description: null, category: { name: 'Supermercado' } })
+
+    const data = await getCurrentAccount(makeSupabase(db).supabase)
+    const may = data?.months.ARS.find((m) => m.month === '2020-05')
+    expect(may?.youPaid.items.map((i) => i.label)).toEqual(['Supermercado', 'Verdulería'])
+  })
+
   it('hands each month its movements, an installment with its number', async () => {
     const db = baseDb()
     addExpense(db, { id: 'cuota3', payer: A, amount: 30_000, date: '2020-03-02' })
