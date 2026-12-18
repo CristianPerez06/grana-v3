@@ -10,8 +10,10 @@ El proyecto de Neon se llama **«Grana»**: ese nombre aparece en los emails que
 
 | Rama          | Para qué                                     | Direcciones de confianza del sign-in    |
 | ------------- | -------------------------------------------- | --------------------------------------- |
-| `production`  | El sitio real y el build de las tiendas       | Solo la dirección del sitio             |
-| `development` | Desarrollo local (web con `pnpm dev`, build de desarrollo nativo) | La del sitio y `http://localhost:3000` |
+| `production`  | Todo: el sitio real, el build de las tiendas y el desarrollo local (web con `pnpm dev`, build de desarrollo nativo) | La del sitio y `http://localhost:3000` |
+| `development` | Hoy no se usa                                 | La del sitio y `http://localhost:3000` |
+
+**Hoy todo el trabajo va contra `production`**, hasta que se decida lo contrario: la app local, las migraciones y las pruebas a mano. Lo que se carga probando queda en datos reales.
 
 Las ramas **no comparten personas**: una cuenta creada en `development` no existe en `production`.
 
@@ -42,7 +44,7 @@ Ninguna app recibe una cadena de conexión a la base: hablan con la API de datos
 | --------------------------------- | --------------------------------------------------- |
 | `EXPO_PUBLIC_NEON_AUTH_URL`       | Dirección del sign-in de la rama                    |
 | `EXPO_PUBLIC_NEON_DATA_API_URL`   | Dirección de la API de datos de la rama             |
-| `EXPO_PUBLIC_WEB_ORIGIN`          | La dirección web que el teléfono presenta al sign-in, que solo responde a direcciones de confianza: `http://localhost:3000` contra `development`, el sitio real contra `production` |
+| `EXPO_PUBLIC_WEB_ORIGIN`          | La dirección web que el teléfono presenta al sign-in, que solo responde a direcciones de confianza: `http://localhost:3000` para la app local, el sitio real para el build de las tiendas |
 
 Las dos direcciones se copian de la consola de Neon, en la rama, desde las páginas de Auth y de la API de datos. Qué prefijo lleva cada variable y por qué está en `AGENTS.md`, fila «An env var's prefix says who can read it».
 
@@ -68,9 +70,8 @@ Las 78 migraciones de la etapa Supabase están en `database/history/supabase-mig
 1. Elegí el número contra **`main`**, no contra tu rama (`AGENTS.md`, «Migration numbers are picked against `main`»).
 2. Si la migración agrega una tabla o una función que la app llama, incluí su `GRANT` a `authenticated`: Neon no otorga ningún permiso por defecto. Sin él, la pantalla que la usa falla con «permission denied». `validate_schema.sql` lo detecta para las tablas.
 3. Una función que necesita saber quién está pidiendo usa `public.current_user_id()`, no `auth.uid()` directo: el rol `authenticated` no puede usar el schema `auth`, y el envoltorio además rechaza un pedido que llegó sin identidad (`PT503`, el cliente lo reenvía). Ver `database/migrations/0003_refuse_unread_pass.sql`.
-4. Aplicala en `development` desde el SQL Editor y refrescá la estructura de la API de datos.
+4. Aplicala en `production` desde el SQL Editor y refrescá la estructura de la API de datos. Se aplica una sola vez.
 5. Actualizá a mano `packages/backend/src/types.ts` para que coincida con el SQL aplicado, y corré `pnpm typecheck` y `pnpm typecheck:mobile`.
-6. En `production`, la misma migración y el mismo refresco, cuando el código que la usa se publica.
 
 ## 5. Herramientas de la carpeta `database/scripts/`
 
@@ -90,7 +91,7 @@ Los códigos de alta y de recuperación (**6 dígitos**, vencen a los **5 minuto
 **El aviso se configura por rama**, en la consola de Neon: Auth → Settings → Webhooks, evento `send.otp`, timeout 5 s.
 
 - `production`: activo, apuntando al sitio real. Se activa **después** de desplegar el código con `RESEND_API_KEY` y `SIGN_IN_EMAIL_REPLY_TO` cargadas en Vercel (Production): activado antes, no sale ningún mail y nadie se entera.
-- `development`: apagado. Sale el mail en inglés de Neon, que alcanza para trabajar. Neon no acepta `localhost`; para probar las plantillas contra esta rama hace falta un túnel HTTPS (`cloudflared tunnel --url http://localhost:3000`) y las dos variables en `apps/web/.env`.
+- `development` (hoy sin uso): apagado. Sale el mail en inglés de Neon. Neon no acepta `localhost`; para probar las plantillas contra esta rama hace falta un túnel HTTPS (`cloudflared tunnel --url http://localhost:3000`) y las dos variables en `apps/web/.env`.
 
 **Si el envío falla, la app no se entera**: Neon reintenta hasta 3 veces y después igual contesta éxito, a propósito, para no revelar qué emails tienen cuenta. El motivo queda en los logs de Vercel de la ruta, con el prefijo `[sign-in-emails]`. **Para volver atrás**, desactivar el aviso en la rama: Neon vuelve a mandar su mail en el acto.
 

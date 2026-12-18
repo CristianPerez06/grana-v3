@@ -36,7 +36,7 @@ pnpm install
 
 ### 3. Configurar variables de entorno
 
-Copia los archivos de ejemplo y completá las direcciones de la rama `development` de Neon:
+Copia los archivos de ejemplo y completá las direcciones de la rama `production` de Neon (hoy todo el trabajo va contra esa rama):
 
 ```bash
 cp apps/web/.env.example apps/web/.env
@@ -49,7 +49,7 @@ Qué es cada variable y de dónde sale está en [`NEON_SETUP.md`](./NEON_SETUP.m
 
 ### 4. La base
 
-Grana usa una base online en Neon, sin instancia local. Si la rama `development` ya existe, no hay nada que hacer: tu cuenta se crea registrándote en la app. Para armar una rama desde cero, seguí [`NEON_SETUP.md`](./NEON_SETUP.md) § 3.
+Grana usa una base online en Neon, sin instancia local. La rama `production` ya existe, así que no hay nada que hacer: tu cuenta se crea registrándote en la app. Para armar una rama desde cero, seguí [`NEON_SETUP.md`](./NEON_SETUP.md) § 3.
 
 ### 5. Ejecutar la aplicación
 

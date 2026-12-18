@@ -13,7 +13,7 @@ EAS es el pipeline oficial de Expo para builds nativos en la nube, gestión de c
 | Bundle ID iOS / Android package | `ar.com.grana.app` | Refleja el mercado argentino (asume control del dominio `grana.com.ar`). El identificador no se puede cambiar una vez publicado en las stores. |
 | Perfiles de build | Solo `production` por ahora | Equipo chico, un solo flujo. Iteración día-a-día corre con `expo start` contra `.env` local; EAS se usa solo cuando hace falta un build nativo. Se agregan más perfiles cuando lo justifique CI, testers externos, o store launch (ver Fase 3 para el detalle). |
 | Distribución | `internal` (sideload APK en Android, simulator en iOS hasta tener Apple Dev) | Sin pasar por TestFlight / Play Store mientras estemos iterando. |
-| Manejo de env vars | Un único environment `production` en EAS, apuntando a la rama `production` de Neon | El desarrollo diario usa la rama `development` desde `apps/mobile/.env` local, sin EAS. Se agregan environments cuando haga falta un build distribuido contra otra rama. |
+| Manejo de env vars | Un único environment `production` en EAS, apuntando a la rama `production` de Neon | El desarrollo diario usa la misma rama `production` desde `apps/mobile/.env` local, sin EAS. Se agregan environments cuando haga falta un build distribuido contra otra rama. |
 | Plan de Expo | Free tier | Suficiente para uso solo. Upgrade solo si justificado. |
 
 ## Sobre las cuentas de Apple / Google
@@ -231,7 +231,7 @@ Hoy son cuatro, todas con prefijo `EXPO_PUBLIC_`. Tres son de Neon (ver `apps/mo
 
 Dos fuentes equivalentes:
 
-- **`apps/mobile/.env` local** — ojo: apunta a la rama `development`. Para EAS van las direcciones de `production`.
+- **`apps/mobile/.env` local** — apunta también a `production`. Solo cambia `EXPO_PUBLIC_WEB_ORIGIN`: local es `http://localhost:3000`, en EAS va el sitio real.
 - **Consola de Neon**, en la rama `production`: la dirección del sign-in desde la página de Auth y la de la API de datos desde su página (ver `NEON_SETUP.md` § 2).
 
 ### 4.3 Crear las variables con `eas env:create`
