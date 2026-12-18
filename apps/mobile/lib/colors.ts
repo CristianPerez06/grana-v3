@@ -1,62 +1,64 @@
-// Mirror temporal de un subset de tokens de `@grana/ui-tokens` para uso en JS
-// (props `color` de React Native, valores inline `style`). NativeWind ya
-// resuelve las clases utilitarias (`bg-card`, `text-text-soft`, etc.) leyendo
-// el mismo paquete vía `tailwind.config.js`; este archivo cubre los casos
-// donde el componente necesita el valor numérico directamente.
+// Token values for the places NativeWind classes cannot reach: React Native
+// `color` props and inline `style` values. They are READ from
+// `@grana/ui-tokens`, which its codegen builds from the same `theme.css` the
+// web uses — never typed here by hand. A hand copy was the "mirror … keep in
+// sync" pattern the repo forbids: a token that changed in `theme.css` left the
+// native app on the old value (#301, finding 15).
 //
-// Cuando aterrice el codegen TS que genera estos valores desde `theme.css`
-// (ver memoria `project_ui_tokens_tailwind_v4`), reemplazar este archivo por
-// un import del package.
+// The names stay camelCase so the call sites read as before; `ColorName` makes a
+// misspelled token fail the type check.
 
+import { colors as tokens, type ColorName } from '@grana/ui-tokens/tokens'
 import type { AccountColorKey } from '@grana/ui-contracts'
 
+/** The light-mode value of a token: the app is light-only (`app.json`). */
+const token = (name: ColorName): string => tokens[name].DEFAULT
+
 export const colors = {
-  navy: '#0B1A2B',
-  // `--navy-muted`: el texto secundario sobre la banda navy.
-  navyMuted: 'rgba(255, 255, 255, 0.62)',
-  // `--mint`: el emerald afinado para superficies oscuras (el `--emerald` no
-  // llega a AA contra `--navy`).
-  mint: '#4FD6A4',
-  positive: '#10B981',
-  emeraldDeep: '#059669',
-  error: '#C54B3C',
-  slate: '#3A6B8A',
-  plum: '#8A6E98',
-  terracotta: '#B56A5A',
-  warning: '#C49A3C',
-  warningDeep: '#B45309',
-  text: '#0B1A2B',
-  textMuted: '#6B7683',
-  textSoft: '#8A94A3',
-  card: '#FFFFFF',
-  border: '#E6EAEF',
-  borderSoft: '#EEF1F4',
-  white: '#FFFFFF',
-} as const
+  navy: token('navy'),
+  // `--navy-muted`: secondary text on the navy band.
+  navyMuted: token('navy-muted'),
+  // `--mint`: the emerald tuned for dark surfaces (`--emerald` does not reach AA
+  // against `--navy`).
+  mint: token('mint'),
+  positive: token('positive'),
+  emeraldDeep: token('emerald-deep'),
+  error: token('error'),
+  slate: token('slate'),
+  plum: token('plum'),
+  terracotta: token('terracotta'),
+  warning: token('warning'),
+  warningDeep: token('warning-deep'),
+  text: token('text'),
+  textMuted: token('text-muted'),
+  textSoft: token('text-soft'),
+  card: token('card'),
+  border: token('border'),
+  borderSoft: token('border-soft'),
+  white: token('white'),
+}
 
-// Category palette — mirror of the `--cat-*` tokens in theme.css/tokens.cjs.
-// Positional fallback for donut slices whose category has no DB color (same
-// order as the web SpendingDonut fallback). Keep in sync with tokens.cjs.
+// Category palette: positional fallback for donut slices whose category has no
+// DB colour, in the same order as the web donut's fallback.
 export const catPalette = [
-  '#10B981', // cat-1
-  '#3A6B8A', // cat-3
-  '#D9952F', // cat-6
-  '#8A6E98', // cat-5
-  '#C05C84', // cat-7
-  '#B56A5A', // cat-4
-  '#0D9488', // cat-2
-] as const
+  token('cat-1'),
+  token('cat-3'),
+  token('cat-6'),
+  token('cat-5'),
+  token('cat-7'),
+  token('cat-4'),
+  token('cat-2'),
+]
 
-// Account avatar palette — mirror of the `--account-*` tokens in
-// @grana/ui-tokens/theme.css. RN can't read CSS vars, so these values are used
-// inline by `AccountAvatar`. Keep in sync with theme.css (web has a sync test).
+// Account avatar palette, used inline by `AccountAvatar` (RN cannot read CSS
+// variables).
 export const accountColors: Record<AccountColorKey, string> = {
-  slate: '#3A6B8A',
-  indigo: '#4C56C0',
-  violet: '#7B57C0',
-  plum: '#8A6E98',
-  magenta: '#C04D86',
-  teal: '#1F8F9C',
-  cyan: '#2C7FB8',
-  clay: '#A8794E',
+  slate: token('account-slate'),
+  indigo: token('account-indigo'),
+  violet: token('account-violet'),
+  plum: token('account-plum'),
+  magenta: token('account-magenta'),
+  teal: token('account-teal'),
+  cyan: token('account-cyan'),
+  clay: token('account-clay'),
 }

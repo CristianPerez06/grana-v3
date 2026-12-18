@@ -65,6 +65,8 @@ Los aliases SHALL resolver en **ambas** plataformas. Para eso, el bloque `:root`
 
 Sin ese `:root`, cualquier clase cuyo token sea un alias compila a `var(--…)`, la variable no existe en React Native y la superficie o el texto **no toman color** — un fallo silencioso que NO detectan `pnpm typecheck` ni `pnpm lint`.
 
+Donde la app nativa necesita el **valor** de un color y no una clase (la prop `color` de un ícono, un `style` en línea), SHALL leerlo de `@grana/ui-tokens/tokens` — el `tokens.cjs` del codegen —, nunca copiarlo a mano: `apps/mobile/lib/colors.ts` expone esos valores con nombres en camelCase y NO SHALL contener colores literales.
+
 `apps/mobile` MAY usar indistintamente aliases y tokens estructurales una vez declarado el `:root`. NO SHALL asumirse que el nombre de la clase revela a qué token apunta: el utility prefix se concatena con la key del color, así que `text-muted` es el prefijo `text-` sobre el alias `muted` (un color de **borde**), mientras que el token estructural `text-muted` se escribe `text-text-muted`. Ante la duda, la resolución SHALL verificarse compilando la config de Tailwind, no leyendo el nombre.
 
 #### Scenario: Un alias resuelve en mobile
@@ -78,6 +80,12 @@ Sin ese `:root`, cualquier clase cuyo token sea un alias compila a `var(--…)`,
 - **WHEN** un colaborador corre el codegen de `@grana/ui-tokens` tras editar `theme.css`
 - **THEN** se regeneran tanto `tokens.cjs` como el CSS con el bloque `:root`
 - **AND** ambos quedan derivados de la misma fuente, sin listas de colores mantenidas a mano
+
+#### Scenario: Un color cambiado en `theme.css` llega al ícono nativo
+
+- **WHEN** un colaborador cambia el valor de `--text-soft` en `theme.css` y corre el codegen
+- **THEN** los íconos nativos que usan `colors.textSoft` toman el valor nuevo sin tocar `apps/mobile/lib/colors.ts`
+- **AND** una prueba falla si `colors.ts` vuelve a escribir un color literal
 
 #### Scenario: El nombre de la clase no revela el token
 
