@@ -33,8 +33,10 @@ Cada plataforma tiene su `MonthRows` (web: `account-parts.tsx`; nativa: `Current
 ### 4. La fila desplegable y sus líneas, una por plataforma
 
 La fila con lista se vuelve un botón con `aria-expanded` (web) o un `Pressable` con `accessibilityState={{ expanded }}` (nativa), con el texto de la cantidad en `slate` y una flecha. Las líneas van en un bloque blanco dentro de la fila, como en el boceto. Cada línea mide al menos 44px de alto.
-- Web: `<Link href={`/activity/${id}`}>`.
-- Nativa: `router.push(`/activity/${id}`)`, el mismo camino que usa el detalle de cuenta (`MovementsSection`).
+- Web: `<Link href={`/activity/${id}?from=shared`}>` (o `from=shared-months`).
+- Nativa: `router.push(`/activity/${id}?from=shared`)`.
+
+El detalle del movimiento ya decide adónde lleva «Volver» según `from` (`account:<id>`, `card:<id>`, `activity…`; web `backFor` en `global-transaction-detail.tsx`, nativa `onBack` en `activity/[txId]/index.tsx`). Sin `from`, la web vuelve a `/activity` y la nativa hace `router.back()` entre pestañas, que puede no volver al Hogar. Se suman dos valores: `shared` → la cuenta, `shared-months` → «Meses anteriores». Mientras se ve el detalle, la pestaña o el menú marcan Actividad, porque el detalle vive ahí; es lo mismo que pasa hoy al abrir un movimiento desde una cuenta o una tarjeta.
 
 El formato de la fecha corta y el de «cuota {n} de {total}» salen de `@grana/shared`, más dos claves nuevas en `shared.cuenta_corriente` (`installment`, y `breakdown_label` para el lector de pantalla).
 
@@ -42,4 +44,4 @@ El formato de la fecha corta y el de «cuota {n} de {total}» salen de `@grana/s
 
 - [Un mes con muchos gastos hace una lista larga] → Es lo que la persona pidió ver. La pantalla scrollea, y la lista solo existe mientras está abierta.
 - [La respuesta de `getCurrentAccount` crece: lleva cada movimiento del historial] → Son datos que ya viajan por dentro del cálculo; solo dejan de descartarse. Los textos son cortos. Si alguna vez pesa, se podría guardar solo el mes en curso, sin cambiar lo que la persona ve.
-- [Abrir el detalle desde el Hogar en la app nativa cambia de pestaña] → Es el comportamiento actual de abrir un movimiento desde el detalle de cuenta. Si molesta en la prueba, se anota en `findings.md`.
+- [Mientras se ve el detalle, la navegación marca Actividad y no Hogar] → Es lo que ya pasa desde cuentas y tarjetas, y «Volver» regresa a la cuenta. Si molesta en la prueba, se anota en `findings.md`.

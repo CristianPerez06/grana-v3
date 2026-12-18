@@ -11,7 +11,7 @@ La lista SHALL salir del **mismo cálculo** que la fila: tiene exactamente tanta
 - para una cuota, "cuota {n} de {total}";
 - el **monto que cuenta en la deuda**: la parte del otro o la propia de ese movimiento, y para una cuota, la de esa cuota sola. En "Pagaste vos" y "Pagó {name}" el monto va sin signo, porque la fila ya lo lleva; en "Reintegros" cada línea lleva su signo y su color, porque un reintegro puede mover la cuenta para cualquiera de los dos lados.
 
-Las líneas SHALL ordenarse por esa fecha, de la más vieja a la más nueva. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro.
+Las líneas SHALL ordenarse por esa fecha, de la más vieja a la más nueva. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro. «Volver» desde ese detalle SHALL regresar a la pantalla de la que salió («Las cuentas entre ustedes» o «Meses anteriores»), no a Actividad.
 
 SHALL haber una sola lista abierta por vez en la pantalla: abrir otra pliega la anterior. Al cambiar de moneda, o al plegar un mes en "Meses anteriores", las listas SHALL quedar plegadas. La lista SHALL mostrarse al instante, sin una espera de carga propia. La fila de arranque, las filas de pago y la fila "=" NO SHALL desplegarse.
 
@@ -43,6 +43,7 @@ El comportamiento SHALL ser el mismo en la web en computadora, en la web en el t
 
 - **WHEN** el usuario toca la línea de un gasto que cargó Ana
 - **THEN** se abre el detalle de ese movimiento
+- **AND** «Volver» lo devuelve a «Las cuentas entre ustedes»
 
 #### Scenario: Las filas de pago no se despliegan
 
