@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { MovementList } from '@/lib/transactions/components/movement-list'
 import type { LifecyclePeriod, PeriodKey } from '@grana/cards'
-import { cardPeriodTransactionToMovement, installmentChip } from '@grana/cards'
+import { cardPeriodTransactionToMovement, installmentPosition } from '@grana/cards'
 
 type Props = {
   cardId: string
@@ -14,18 +14,18 @@ type Props = {
 
 /**
  * "Movimientos del período" pane. Maps the statement's transactions to
- * FinancialMovements and renders them through the shared MovementList, with the
- * "Cuota X de Y" chip injected per row. Empty → "Sin movimientos".
+ * FinancialMovements and renders them through the shared MovementList, with each
+ * installment's position («2/6») injected per row. Empty → "Sin movimientos".
  */
 export const PeriodMovementsPane = ({ cardId, period, periodKey, todayISO }: Props) => {
   const t = useTranslations('cards')
 
   const periodLabel = t(`detail.period_label_${periodKey}`)
   const movements = period.transactions.map(cardPeriodTransactionToMovement)
-  const chips = new Map<string, string>()
+  const installments = new Map<string, { n: number; total: number }>()
   for (const tx of period.transactions) {
-    const chip = installmentChip(tx, (n, total) => t('detail.installment_chip', { n, total }))
-    if (chip) chips.set(tx.id, chip)
+    const position = installmentPosition(tx)
+    if (position) installments.set(tx.id, position)
   }
 
   const list = (
@@ -33,8 +33,7 @@ export const PeriodMovementsPane = ({ cardId, period, periodKey, todayISO }: Pro
       movements={movements}
       perspective={{ kind: 'account', accountId: cardId }}
       todayISO={todayISO}
-      installmentChips={chips}
-      installmentChipBelow
+      installments={installments}
       // Group by date (Hoy / Ayer / día) like the Movimientos module, so each
       // consumo shows its date. The statement's txs come date-desc, so headers
       // land in order.

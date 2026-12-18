@@ -1537,6 +1537,8 @@ export type Database = {
         Args: { p_filters?: Json; p_limit?: number; p_offset?: number }
         Returns: Json[]
       }
+      // 0005: counts what get_movements_page lists for the same filters.
+      count_movements: { Args: { p_filters?: Json }; Returns: number }
       get_owned_account_ids: { Args: never; Returns: string[] }
       get_purpose_sums: {
         Args: { p_today?: string }

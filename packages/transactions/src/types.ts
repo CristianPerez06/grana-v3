@@ -104,6 +104,14 @@ export type TransactionWithDetails = Transaction & {
   // own part of a shared movement (sum of her splits; over the children for an
   // installment purchase). Null when not shared; undefined on other reads.
   own_share?: number | null
+  // Whether the row confirmed an occurrence of a recurring rule (the ↻ mark).
+  // Only on rows of the `get_movements_page` RPC (migration 0006).
+  is_recurring?: boolean
+  // The same fact on `TRANSACTION_SELECT` reads: the occurrence this row
+  // confirmed, embedded through its FK. The unique index on
+  // `confirmed_transaction_id` is partial, so the Data API may hand it back as
+  // an array; `isRecurringRow` reads every shape.
+  recurrence_instance?: { id: string } | Array<{ id: string }> | null
   // For a reimbursement: the linked origin expense, used to derive its category
   // and subcategory and to show what the reimbursement is for.
   linked_expense?: {

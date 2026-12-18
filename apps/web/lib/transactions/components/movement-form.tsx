@@ -78,6 +78,7 @@ import { formatForDisplay } from '@/lib/money-input-format'
 import { MoneyCalculatorPopover } from '@/components/ui/money-calculator-popover'
 import { NegativeBalanceNotice } from '@/lib/transactions/components/negative-balance-notice'
 import { CategorySuggestionChip } from '@/lib/transactions/components/category-suggestion-chip'
+import { CategoryDrillPicker } from '@/lib/transactions/components/category-drill-picker'
 import { CategorySuggestionHint } from '@/lib/transactions/components/category-suggestion-hint'
 import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import { getCategoryName, getSubcategoryName } from '@/lib/categories/display'
@@ -316,7 +317,6 @@ export const MovementForm = ({
   // alone can't branch onClick handlers.
   const isMobile = useIsMobile()
   const [activePopover, setActivePopover] = useState<string | null>(null)
-  const [catDrill, setCatDrill] = useState<string | null>(null)
   // Reveals the free-form installments input. Also implicitly active when the
   // current value isn't one of the presets (e.g. coming back to a 4× purchase).
   const [customInstallments, setCustomInstallments] = useState(false)
@@ -609,7 +609,6 @@ export const MovementForm = ({
   // UI wrapper: hook owns category state; UI owns drill + popover.
   const pickCategory = (catId: string, subId: string) => {
     hookPickCategory(catId, subId)
-    setCatDrill(null)
     setActivePopover(null)
   }
 
@@ -848,138 +847,58 @@ export const MovementForm = ({
     </div>
   )
 
-  // Category picker with one level of subcategory drill.
-  const drillCategory = catDrill
-    ? transactionCategories.find((c) => c.id === catDrill) ?? null
-    : null
-  const categoryPickerContent = drillCategory ? (
-    <div className="flex flex-col gap-0.5">
-      <button
-        type="button"
-        onClick={() => setCatDrill(null)}
-        className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-text-muted transition-colors hover:bg-page"
-      >
-        <ChevronLeft className="size-4" aria-hidden />
-        <span>
-          {drillCategory.icon ? `${drillCategory.icon} ` : ''}
-          {getCategoryName(drillCategory, tRoot)}
-        </span>
-      </button>
-      <button
-        type="button"
-        onClick={() => pickCategory(drillCategory.id, '')}
-        className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
-      >
-        <span className="flex-1 text-sm font-medium text-text">{t('drawer.whole_category')}</span>
-        {categoryId === drillCategory.id && !subcategoryId && (
-          <Check className="size-4 shrink-0 text-emerald" aria-hidden />
-        )}
-      </button>
-      {drillCategory.subcategories.map((s) => (
-        <button
-          key={s.id}
-          type="button"
-          onClick={() => pickCategory(drillCategory.id, s.id)}
-          className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
-        >
-          <span className="flex-1 truncate text-sm text-text">{getSubcategoryName(s, tRoot)}</span>
-          {s.is_active === false && (
-            <span className="shrink-0 rounded-full bg-border-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-text-muted">
-              {t('drawer.archived')}
-            </span>
-          )}
-          {subcategoryId === s.id && <Check className="size-4 shrink-0 text-emerald" aria-hidden />}
-        </button>
-      ))}
-    </div>
-  ) : (
-    <div className="flex flex-col gap-0.5">
-      {transactionCategories.map((c) => {
-        // Only selectable subcategories make a category drillable: a grafted
-        // archived one is this movement's current value, not an option, and
-        // must not open a second level holding nothing but itself.
-        const drillable = selectableSubcategories(c).length > 0
-        const archivedBadge = c.is_active === false && (
-          <span className="shrink-0 rounded-full bg-border-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-text-muted">
-            {t('drawer.archived')}
-          </span>
-        )
+  // Category picker with one level of subcategory drill — the shared
+  // `CategoryDrillPicker`, also used by the filter panel. Only selectable
+  // subcategories make a category drillable: a grafted archived one is this
+  // movement's current value, not an option, and must not open a second level
+  // holding nothing but itself.
+  const archivedBadge = { label: t('drawer.archived'), tone: 'archived' as const }
+  const categoryPickerContent = (
+    <CategoryDrillPicker
+      categories={transactionCategories.map((c) => ({
+        id: c.id,
+        label: `${c.icon ? `${c.icon} ` : ''}${getCategoryName(c, tRoot)}`,
         // A household category can share its name with an own one (unique per
         // scope, spec `categories`): the mark is what tells them apart here.
-        const householdBadge = c.household_id != null && (
-          <span className="shrink-0 rounded-full bg-emerald/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-emerald-deep">
-            {tRoot('settings.categories.household_badge')}
+        badges: [
+          ...(c.household_id != null
+            ? [{ label: tRoot('settings.categories.household_badge'), tone: 'household' as const }]
+            : []),
+          ...(c.is_active === false ? [archivedBadge] : []),
+        ],
+        subcategories:
+          selectableSubcategories(c).length > 0
+            ? c.subcategories.map((s) => ({
+                id: s.id,
+                label: getSubcategoryName(s, tRoot),
+                badges: s.is_active === false ? [archivedBadge] : [],
+              }))
+            : [],
+      }))}
+      categoryId={categoryId || null}
+      subcategoryId={subcategoryId || null}
+      onPick={(catId, subId) => pickCategory(catId, subId ?? '')}
+      wholeCategoryLabel={t('drawer.whole_category')}
+      drillLabel={(category) => t('form.category_drill', { category })}
+      // Mobile-web: tapping the row assigns the bare category; a separate
+      // chevron button drills into subcategories (no forced drill).
+      splitDrill={isMobile}
+      footer={
+        <button
+          type="button"
+          onClick={() => {
+            onClose?.()
+            router.push('/settings/categories?nuevaCategoria=1')
+          }}
+          className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-page"
+        >
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald/10">
+            <Plus className="size-4 text-emerald" aria-hidden />
           </span>
-        )
-        // Mobile-web: tapping the row assigns the bare category; a separate
-        // chevron button drills into subcategories (no forced drill).
-        if (drillable && isMobile) {
-          return (
-            <div
-              key={c.id}
-              className="flex items-center gap-1 rounded-[10px] pr-1 transition-colors hover:bg-page"
-            >
-              <button
-                type="button"
-                onClick={() => pickCategory(c.id, '')}
-                className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-2 text-left"
-              >
-                <span className="flex-1 truncate text-sm font-medium text-text">
-                  {c.icon ? `${c.icon} ` : ''}
-                  {getCategoryName(c, tRoot)}
-                </span>
-                {householdBadge}
-                {archivedBadge}
-                {categoryId === c.id && !subcategoryId && (
-                  <Check className="size-4 shrink-0 text-emerald" aria-hidden />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCatDrill(c.id)}
-                aria-label={t('form.category_drill', { category: getCategoryName(c, tRoot) })}
-                className="shrink-0 rounded-md p-1.5 text-text-soft transition-colors hover:bg-border-soft"
-              >
-                <ChevronRight className="size-4" aria-hidden />
-              </button>
-            </div>
-          )
-        }
-        return (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => (drillable ? setCatDrill(c.id) : pickCategory(c.id, ''))}
-            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-page"
-          >
-            <span className="flex-1 truncate text-sm font-medium text-text">
-              {c.icon ? `${c.icon} ` : ''}
-              {getCategoryName(c, tRoot)}
-            </span>
-            {householdBadge}
-            {archivedBadge}
-            {drillable ? (
-              <ChevronRight className="size-4 shrink-0 text-text-soft" aria-hidden />
-            ) : (
-              categoryId === c.id && <Check className="size-4 shrink-0 text-emerald" aria-hidden />
-            )}
-          </button>
-        )
-      })}
-      <button
-        type="button"
-        onClick={() => {
-          onClose?.()
-          router.push('/settings/categories?nuevaCategoria=1')
-        }}
-        className="mt-0.5 flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm font-semibold text-emerald transition-colors hover:bg-page"
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald/10">
-          <Plus className="size-4 text-emerald" aria-hidden />
-        </span>
-        {t('drawer.add_new_category')}
-      </button>
-    </div>
+          {t('drawer.add_new_category')}
+        </button>
+      }
+    />
   )
 
   const categoryValue = selectedCategory ? (
@@ -1297,8 +1216,8 @@ export const MovementForm = ({
       modal={isDrawer}
       open={activePopover === 'category'}
       onOpenChange={(o) => {
+        // Closing unmounts the list, which forgets its drill.
         setActivePopover(o ? 'category' : null)
-        if (!o) setCatDrill(null)
       }}
       trigger={
         isMobile ? (

@@ -99,4 +99,4 @@ export {
   type LifecyclePeriod,
 } from './detail-vm'
 
-export { cardPeriodTransactionToMovement, installmentChip } from './movement-mapper'
+export { cardPeriodTransactionToMovement, installmentPosition } from './movement-mapper'

@@ -49,11 +49,11 @@ export const FilterSelect = ({
         <button
           type="button"
           aria-label={ariaLabel}
-          className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-input bg-background px-3 text-left text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-input bg-card px-3 text-left text-base md:text-sm transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {selected?.leading}
           <span
-            className={`min-w-0 flex-1 truncate ${selected ? 'text-text' : 'text-text-soft'}`}
+            className={`min-w-0 flex-1 truncate ${selected ? 'font-semibold text-text' : 'text-text-soft'}`}
           >
             {selected ? selected.label : allLabel}
           </span>

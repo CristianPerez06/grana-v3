@@ -51,8 +51,9 @@ type Props = {
   perspective: MovementPerspective
   /** Financial "today" (from getTodayAR) — used for the Hoy/Ayer group labels. */
   todayISO: string
-  /** Per-movement installment chip labels (e.g. "Cuota 2 de 6"), keyed by id. */
-  installmentChips?: Map<string, string>
+  /** Per-movement card installment position (2 of 6), keyed by id. */
+  installments?: Map<string, { n: number; total: number }>
+  /** Ids of the movements that confirmed a recurring occurrence (↻ on the row). */
   /** Card statement: ids of the charges already paid (check beside the amount). */
   paidIds?: Set<string>
   /** Group rows under date headers (Hoy / Ayer / weekday). On by default. */
@@ -67,8 +68,6 @@ type Props = {
   emptyState?: MovementEmptyState
   /** Show the owning account in each row's subtitle — the global feed spans accounts. */
   showAccount?: boolean
-  /** Show the feed-only row badges ("Revisar" / "Compartido"). */
-  showFeedBadges?: boolean
   /** Navigate to a movement's detail on tap. Absent ⇒ rows render flat. */
   onPressMovement?: (movement: FinancialMovement) => void
   /** Per-movement running balance (account detail, no filters); null hides it. */
@@ -89,13 +88,12 @@ export function MovementList({
   movements,
   perspective,
   todayISO,
-  installmentChips,
+  installments,
   paidIds,
   groupByDate = true,
   dayCards = false,
   emptyState,
   showAccount = false,
-  showFeedBadges = false,
   onPressMovement,
   runningBalances = null,
   currencyLens = null,
@@ -124,9 +122,11 @@ export function MovementList({
   }
 
   const yesterdayISO = addDaysISO(todayISO, -1)
+  const tomorrowISO = addDaysISO(todayISO, 1)
   const formatGroupDate = (dateStr: string): string => {
     if (dateStr === todayISO) return t('transactions.list.today')
     if (dateStr === yesterdayISO) return t('transactions.list.yesterday')
+    if (dateStr === tomorrowISO) return t('transactions.list.tomorrow_scheduled')
     const [y, m, d] = dateStr.split('-').map(Number)
     const dow = new Date(y, m - 1, d).getDay()
     const weekday = WEEKDAYS[locale][dow]
@@ -142,10 +142,11 @@ export function MovementList({
       <MovementRow
         movement={movement}
         perspective={perspective}
-        installmentChip={installmentChips?.get(movement.id) ?? null}
+        installment={installments?.get(movement.id) ?? null}
+        isRecurrent={movement.isRecurring}
+        isFuture={movement.date > todayISO}
         paid={paidIds?.has(movement.id) ?? false}
         showAccount={showAccount}
-        showFeedBadges={showFeedBadges}
         onPress={onPressMovement ? () => onPressMovement(movement) : undefined}
         runningBalanceSnapshot={runningBalances?.get(movement.id) ?? null}
         currencyLens={currencyLens}
@@ -172,7 +173,7 @@ export function MovementList({
       <View className="flex-col gap-4">
         {Array.from(grouped.entries()).map(([date, dayMovements]) => (
           <View key={date}>
-            <Text className="px-1 pb-2 text-[12px] leading-4 font-extrabold text-text-muted">
+            <Text className="px-1 pb-2 text-sm font-extrabold text-text-muted">
               {formatGroupDate(date)}
             </Text>
             <Card className="overflow-hidden">{dayMovements.map(renderRow)}</Card>
@@ -186,7 +187,7 @@ export function MovementList({
     <View className="flex-col">
       {Array.from(grouped.entries()).map(([date, dayMovements], dayIndex) => (
         <View key={date} className={dayIndex === 0 ? undefined : 'mt-3 border-t border-border-soft pt-3'}>
-          <Text className="px-4 pb-2 text-[12px] font-extrabold text-text-muted">
+          <Text className="px-4 pb-2 text-sm font-extrabold text-text-muted">
             {formatGroupDate(date)}
           </Text>
           <View className="flex-col">{dayMovements.map(renderRow)}</View>

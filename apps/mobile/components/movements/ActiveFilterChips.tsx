@@ -15,19 +15,26 @@ export type ActiveFilterChip = {
  * offers, so composing the list is the host's job — this only draws it, so the
  * two surfaces can't drift on how a removable chip looks or behaves.
  */
-export function ActiveFilterChips({ chips }: { chips: ActiveFilterChip[] }) {
+export function ActiveFilterChips({
+  chips,
+  inline = false,
+}: {
+  chips: ActiveFilterChip[]
+  /** Inside a sideways-scrolling row (Actividad's bar): one line, no wrap. */
+  inline?: boolean
+}) {
   if (chips.length === 0) return null
 
   return (
-    <View className="flex-row flex-wrap gap-2">
+    <View className={inline ? 'flex-row gap-1.5' : 'flex-row flex-wrap gap-2'}>
       {chips.map((chip) => (
         <Pressable
           key={chip.key}
           onPress={chip.onRemove}
           accessibilityRole="button"
-          className="flex-row items-center gap-1 rounded-full bg-border-soft px-2.5 py-1"
+          className="h-9 flex-row items-center gap-1 rounded-full border border-border bg-border-soft px-3"
         >
-          <Text className="text-[12px] font-semibold text-text-muted">{chip.label}</Text>
+          <Text className="text-sm text-text">{chip.label}</Text>
           <X size={12} color={colors.textMuted} />
         </Pressable>
       ))}

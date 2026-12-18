@@ -8,71 +8,47 @@ import {
   clearSheetFilters,
   isPureCategoryDrill,
   pruneActivityParams,
+  setAccountIds,
   setCategory,
   setSubcategory,
+  type MovementFiltersState,
 } from '@grana/transactions'
 import { MovementFilters } from '@/lib/transactions/components/movement-filters'
 import { createClient } from '@/lib/backend/client'
 import { getMovementFilterOptions } from '@/lib/transactions/queries'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
-import { useActivityDrillLines, useActivityFeed } from '@/lib/transactions/use-activity-feed'
+import {
+  useActivityDraftCount,
+  useActivityDrillLines,
+  useActivityFeed,
+} from '@/lib/transactions/use-activity-feed'
 import { useTransactionsFilters } from '@/lib/transactions/filters-context'
 import { useActivityArrival } from '@/lib/transactions/arrival-context'
 
 /**
- * localStorage key for the persisted "show shared movements" preference. Scoped
- * to the global Movimientos module; the account detail view does not read it.
- */
-const SHOW_SHARED_KEY = 'grana:tx:showShared'
-
-/**
  * Client container for `<MovementFilters>` on Actividad. Reads the filters from
- * the context, fetches the option catalog (accounts, categories, the
- * subcategories of the category the panel is showing) and hands the panel's
- * results back to the context. The rules themselves are `@grana/transactions`'.
+ * the context, fetches the option catalog (accounts, categories and every
+ * subcategory), counts the panel's draft for «Ver N movimientos» and hands the
+ * panel's results back to the context. The rules themselves are `@grana/transactions`'.
  */
 export function MovementFiltersContainer() {
-  const { filters, showShared, apply, setShowShared } = useTransactionsFilters()
+  const { filters, apply } = useTransactionsFilters()
 
-  // Hydrate the persisted "show shared" preference once on mount. Default is ON
-  // (shared shown); only restore when the user previously turned it OFF, so a
-  // brand-new user incurs no extra fetch. Reading localStorage in an effect
-  // (browser-only) avoids any SSR hydration mismatch.
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (window.localStorage.getItem(SHOW_SHARED_KEY) === 'false') setShowShared(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const toggleShared = () => {
-    const next = !showShared
-    setShowShared(next)
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(SHOW_SHARED_KEY, String(next))
-    }
-  }
-
-  // Which category the OPTIONS catalog is fetched for: the panel's draft while
-  // it is open (so a picked category shows its subcategories at once), the
-  // applied one otherwise. Each category fetches its own option set. The list
-  // on screen is also read here — the feed, or the drilled category list when
-  // the filters are a pure drill. TanStack dedupes both with the list container
-  // by queryKey, so this is a free lookup that lets the toolbar buttons reflect
-  // the list's loading state without adding I/O.
-  const [optionsCategoryId, setOptionsCategoryId] = useState(filters.categoryId)
-  const adapted = useMemo(
-    () => adaptFiltersForQuery(filters, { showShared }),
-    [filters, showShared],
-  )
+  // The list on screen is also read here — the feed, or the drilled category
+  // list when the filters are a pure drill. TanStack dedupes both with the list
+  // container by queryKey, so this is a free lookup that lets the toolbar
+  // reflect the list's loading state without adding I/O.
+  const adapted = useMemo(() => adaptFiltersForQuery(filters), [filters])
+  const [draft, setDraft] = useState<MovementFiltersState | null>(null)
+  const draftCount = useActivityDraftCount(draft)
   const drilling = isPureCategoryDrill(filters)
   const pageQ = useActivityFeed(adapted, { enabled: !drilling })
   const linesQ = useActivityDrillLines(filters)
   const [filterOptionsQ, householdQ] = useQueries({
     queries: [
       {
-        queryKey: QUERY_KEYS.transactionsFilterOptions(optionsCategoryId),
-        queryFn: () =>
-          getMovementFilterOptions(createClient(), { categoryId: optionsCategoryId ?? undefined }),
+        queryKey: QUERY_KEYS.transactionsFilterOptions,
+        queryFn: () => getMovementFilterOptions(createClient()),
       },
       // Same key as the movement drawer's loader, so it is already cached.
       { queryKey: QUERY_KEYS.householdDetail, queryFn: () => getHousehold(createClient()) },
@@ -82,6 +58,11 @@ export function MovementFiltersContainer() {
   const listLoading = drilling ? linesQ.isPending : pageQ.isPending
   const household = householdQ.data ?? null
   const otherMember = household?.members[1] ?? null
+  const accounts = useMemo(() => filterOptions?.accounts ?? [], [filterOptions])
+  const cardIds = useMemo(
+    () => accounts.filter((a) => a.type === 'credit').map((a) => a.id),
+    [accounts],
+  )
 
   // The ids that arrived in the address were only checked by FORM. Once the
   // catalog for the arriving category is loaded, drop the ones this person does
@@ -91,15 +72,14 @@ export function MovementFiltersContainer() {
   const arrivalChecked = useRef(false)
   useEffect(() => {
     if (arrivalChecked.current || !filterOptions) return
-    if (optionsCategoryId !== (arrival.categoryId ?? null)) return
     arrivalChecked.current = true
     const pruned = pruneActivityParams(arrival, filterOptions)
     let next = filters
     if (arrival.categoryId && !pruned.categoryId) next = setCategory(next, null)
     else if (arrival.subcategoryId && !pruned.subcategoryId) next = setSubcategory(next, null)
-    if (arrival.accountId && !pruned.accountId) next = { ...next, accountId: null }
+    if (arrival.accountId && !pruned.accountId) next = setAccountIds(next, [])
     if (next !== filters) apply(next)
-  }, [arrival, filterOptions, optionsCategoryId, filters, apply])
+  }, [arrival, filterOptions, filters, apply])
 
   // Until filter options resolve, render the filters with empty option arrays —
   // the search input still works (it doesn't depend on options) and the sheet
@@ -113,15 +93,18 @@ export function MovementFiltersContainer() {
       onApply={apply}
       onClearAll={() => apply(clearSheetFilters(filters))}
       onSetQuery={(query) => apply({ ...filters, query })}
-      onDraftCategoryChange={setOptionsCategoryId}
-      accounts={filterOptions?.accounts ?? []}
+      accounts={accounts}
       categories={filterOptions?.categories ?? []}
       subcategories={filterOptions?.subcategories ?? []}
-      showAccount={(filterOptions?.accounts.length ?? 0) >= 2}
+      // «Pagado con» only means something with two or more accounts.
+      showAccountFilter={accounts.length >= 2}
       // No month selector: the period is the Desde/Hasta pair in the panel,
       // empty by default — the whole history (spec `activity`).
       showDateRange
-      sharedToggle={{ active: showShared, onToggle: toggleShared }}
+      showRecurrence
+      quickChips={{ cardIds, hasHousehold: household != null }}
+      onDraftChange={setDraft}
+      draftCount={draftCount}
       sharedFilter={{
         // Offered in the sheet only with a household; the chips of a filter
         // that arrived in the address still render (and clear) meanwhile.

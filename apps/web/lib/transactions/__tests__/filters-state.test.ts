@@ -10,7 +10,7 @@ import { createInitialView, transactionsViewReducer } from '../filters-state'
 
 // The filter rules themselves are pinned in `@grana/transactions`
 // (`movement-filters-state.test.ts`). What is web's own is the wrapper: the page
-// size and the show-shared preference kept next to the filters.
+// size kept next to the filters.
 
 const expanded = () => ({
   ...createInitialView(),
@@ -18,11 +18,10 @@ const expanded = () => ({
 })
 
 describe('transactionsViewReducer', () => {
-  it('starts on the first page, with shared movements shown and no filters', () => {
+  it('starts on the first page with no filters', () => {
     expect(createInitialView()).toEqual({
       filters: emptyFilters(),
       limit: DEFAULT_MOVEMENTS_LIMIT,
-      showShared: true,
     })
   })
 
@@ -43,15 +42,6 @@ describe('transactionsViewReducer', () => {
       filters: { ...state.filters, query: '   ' },
     })
     expect(next.limit).toBe(state.limit)
-  })
-
-  it('toggling the show-shared preference restarts pagination; the same value is no change', () => {
-    const state = expanded()
-    expect(transactionsViewReducer(state, { type: 'setShowShared', value: false })).toMatchObject({
-      showShared: false,
-      limit: DEFAULT_MOVEMENTS_LIMIT,
-    })
-    expect(transactionsViewReducer(state, { type: 'setShowShared', value: true })).toBe(state)
   })
 
   it('«Cargar más» grows the page up to the cap', () => {

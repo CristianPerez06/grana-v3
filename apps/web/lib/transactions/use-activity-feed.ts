@@ -1,7 +1,10 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
+  adaptFiltersForQuery,
+  countMovements,
   DEFAULT_MOVEMENTS_LIMIT,
   isPureCategoryDrill,
   wholeMonth,
@@ -66,4 +69,37 @@ export function useActivityDrillLines(filters: MovementFiltersState) {
       ),
     enabled: drilling,
   })
+}
+
+/** How long the draft has to stay still before it is counted. */
+const COUNT_DEBOUNCE_MS = 250
+
+/**
+ * «Ver N movimientos» on Actividad (spec `activity`): how many movements the
+ * panel's draft leaves, counted by the database with the same projection the
+ * list uses. `null` while the draft is settling or the count is on its way, so
+ * the button says «Ver movimientos» instead of a stale number. `draft` null
+ * (panel closed) asks nothing.
+ */
+export function useActivityDraftCount(draft: MovementFiltersState | null): number | null {
+  const [settled, setSettled] = useState<MovementFilters | null>(null)
+  const projected = draft ? adaptFiltersForQuery(draft) : null
+  const projectedKey = projected ? JSON.stringify(projected) : null
+
+  useEffect(() => {
+    // Nothing to count while the panel is closed; the last answer stays cached.
+    if (!projectedKey) return
+    const id = setTimeout(() => setSettled(JSON.parse(projectedKey) as MovementFilters), COUNT_DEBOUNCE_MS)
+    return () => clearTimeout(id)
+  }, [projectedKey])
+
+  const settledKey = settled ? JSON.stringify(settled) : null
+  const countQ = useQuery({
+    queryKey: QUERY_KEYS.transactionsCount(settled ?? {}),
+    queryFn: () => countMovements(createClient(), settled ?? {}),
+    enabled: settled != null,
+  })
+
+  if (!projectedKey || settledKey !== projectedKey) return null
+  return countQ.isFetching || countQ.data == null ? null : countQ.data
 }

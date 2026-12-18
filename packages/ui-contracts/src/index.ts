@@ -602,7 +602,133 @@ export type SegmentedProps = {
    * one that sits on the same line as a field label, sized to that label's text.
    */
   size?: 'sm' | 'md'
+  /**
+   * How the active option looks. `neutral` (default): white and raised. `slate`:
+   * the filter selectors (spec `activity`) — an option that narrows something
+   * shows in slate with white text, and the one that narrows nothing
+   * (`neutralValue`, e.g. «Toda») stays white and raised.
+   */
+  activeTone?: 'neutral' | 'slate'
+  /** With `activeTone: 'slate'`, the option that stays white when active. */
+  neutralValue?: string
+  /**
+   * Re-pressing the active option clears it: `onValueChange('')`. For a choice
+   * that may have no option active (Moneda: ARS, USD or neither). Default false.
+   */
+  allowDeselect?: boolean
+  /**
+   * `soft` rounds the control further (16px around, 12px on the active option;
+   * 12/10 at `sm`): the filter panel's selectors, per the Actividad mockups.
+   * `default` keeps the forms' corners.
+   */
+  shape?: 'default' | 'soft'
   className?: string
+}
+
+// ── MultiSelect ─────────────────────────────────────────────────────────────
+
+export type MultiSelectOption = {
+  value: string
+  label: string
+  /** Leading visual (an account avatar, …). */
+  leading?: ReactNode
+}
+
+export type MultiSelectSection = {
+  /** Section heading («Cuentas», «Tarjetas»). */
+  title: string
+  options: MultiSelectOption[]
+}
+
+/**
+ * A closed field that opens a list where several options can be marked, in
+ * sections. Each section has a «mark all / clear all» action; each row carries
+ * a circle on the right that fills when marked. Generic: it knows nothing of
+ * what the options are. The caller writes the closed field's text
+ * (`summary`) and, when it lists names, the `badge` count.
+ */
+export type MultiSelectProps = {
+  value: string[]
+  sections: MultiSelectSection[]
+  onValueChange: (value: string[]) => void
+  /** What the closed field says. */
+  summary: string
+  /** A count shown in a badge on the closed field (omit for none). */
+  badge?: number
+  /** «Marcar todas» / «Quitar todas». */
+  selectAllLabel: string
+  clearAllLabel: string
+  ariaLabel: string
+  className?: string
+}
+
+// ── ToggleChip ──────────────────────────────────────────────────────────────
+
+/**
+ * A chip that turns on and off with one tap, drawn with an icon or a short
+ * text and no visible words otherwise. On: ink background and white drawing;
+ * off: subtle border on white. `label` is its accessible name and, on web, the
+ * hover tooltip.
+ */
+export type ToggleChipProps = {
+  pressed: boolean
+  onPressedChange: (pressed: boolean) => void
+  label: string
+  /** The drawing: an icon node or a short text («US$»). */
+  children: ReactNode
+  disabled?: boolean
+  className?: string
+}
+
+// ── CategoryDrillPicker ─────────────────────────────────────────────────────
+
+/** A mark next to a category or subcategory name. */
+export type CategoryDrillBadge = { label: string; tone: 'household' | 'archived' }
+
+export type CategoryDrillSubcategory = {
+  id: string
+  label: string
+  badges?: CategoryDrillBadge[]
+}
+
+export type CategoryDrillCategory = {
+  id: string
+  label: string
+  /** The category's glyph (emoji or line icon), before the name. */
+  leading?: ReactNode
+  badges?: CategoryDrillBadge[]
+  /** The subcategories offered. Empty: the category cannot be drilled into. */
+  subcategories: CategoryDrillSubcategory[]
+}
+
+/**
+ * The category choice of the movement form, reused by the filter panel
+ * (spec `activity`): the category list, where tapping a name picks the whole
+ * category and its arrow drills into its subcategories, with «whole category»
+ * at the top of a drilled list. This is the LIST; the closed field that opens it
+ * is each surface's (web: a popover; native: a sheet, which adds its own
+ * `visible`/`onClose`/`title`).
+ */
+export type CategoryDrillPickerProps = {
+  categories: CategoryDrillCategory[]
+  categoryId: string | null
+  subcategoryId: string | null
+  /** A pick. `subcategoryId` null = the whole category. */
+  onPick: (categoryId: string, subcategoryId: string | null) => void
+  /** «Toda la categoría». */
+  wholeCategoryLabel: string
+  /** Accessible name of a category's drill arrow. */
+  drillLabel: (categoryLabel: string) => string
+  /**
+   * `true`: the name picks, the arrow drills (the filter panel, and the form on
+   * a phone). `false`: tapping a drillable row drills (the form on desktop web).
+   * Native always splits.
+   */
+  splitDrill?: boolean
+  /** A row group at the top of the category list («Todas»). */
+  header?: ReactNode
+  /** A row at the end of the category list («+ Nueva categoría»). */
+  footer?: ReactNode
 }
 
 // ── Switch ──────────────────────────────────────────────────────────────────

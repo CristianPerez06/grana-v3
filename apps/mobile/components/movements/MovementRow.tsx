@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   Coins,
   CreditCard,
+  RotateCw,
   Scale,
   Tag,
   Users,
@@ -19,15 +20,18 @@ import {
   type MovementPerspective,
 } from '@grana/money-logic'
 import {
-  resolveTone,
+  rowHasCardBadge,
+  rowIsCardPending,
+  rowTitleAndTaxonomy,
+  rowTone,
   sharedRowInfo,
   toMovementViewInput,
   type FinancialMovement,
-  type ReimbursementState,
 } from '@grana/transactions'
+import { CategoryGlyph } from '../transactions/CategoryGlyph'
 import { useShowCents } from '../../lib/preferences-context'
 import { useT } from '../../lib/locale-context'
-import { colors } from '../../lib/colors'
+import { accountColors, colors } from '../../lib/colors'
 import { toneToClass } from './tone'
 
 /** Lucide icon for the "structure" family (movements with no category). */
@@ -60,13 +64,6 @@ const typeLabelKey: Record<MovementKind, string> = {
 const formatAmount = (amount: number, currency: 'ARS' | 'USD', showCents: boolean) =>
   currency === 'ARS' ? formatARS(amount, showCents) : formatUSD(amount, showCents)
 
-// Reimbursement state → [container bg, text color] classes for the state pill.
-const reimbursementBadgeCls: Record<ReimbursementState, { bg: string; text: string }> = {
-  received: { bg: 'bg-emerald-soft', text: 'text-emerald-deep' },
-  pending: { bg: 'bg-warning-soft', text: 'text-warning-deep' },
-  cancelled: { bg: 'bg-border-soft', text: 'text-text-muted line-through' },
-}
-
 // Account display: institution leads, the account's own name is the fallback
 // (cash/wallet accounts have no institution).
 const accountLabel = (name: string | null, institutionName: string | null | undefined): string =>
@@ -75,14 +72,16 @@ const accountLabel = (name: string | null, institutionName: string | null | unde
 type Props = {
   movement: FinancialMovement
   perspective: MovementPerspective
-  /** Installment chip label (e.g. "Cuota 2 de 6"); rendered below the subtitle (card statement). */
-  installmentChip?: string | null
+  /** Position of a card installment (1 of 6): a segment bar and «1/6» under the amount. */
+  installment?: { n: number; total: number } | null
+  /** Whether this movement confirmed an occurrence of a recurring rule (↻). */
+  isRecurrent?: boolean
+  /** Dated after today: dashed icon border and a gray amount. */
+  isFuture?: boolean
   /** Card statement: the row's charge is already paid — a check beside the amount. */
   paid?: boolean
-  /** Show the owning account in the subtitle — the global feed spans accounts. */
+  /** Show the owning account in the subtitle (only when the person has several). */
   showAccount?: boolean
-  /** Show the feed-only badges ("Revisar" for review flags, "Compartido" for shared). */
-  showFeedBadges?: boolean
   /** Navigate to the movement detail on tap. Absent ⇒ the row renders flat
    *  (non-navigable) — the account/card panes keep their inert rows. */
   onPress?: () => void
@@ -106,20 +105,20 @@ type Props = {
 /**
  * Native movement row — mirror of the web `MovementRow` (same name + public
  * props), RN-idiomatic. Handles all 8 movement kinds: amount/sign/currency come
- * from `resolveMovementView` + `resolveTone` (shared with web). The feed-only
- * enrichments (`showAccount`, `showFeedBadges`) are opt-in and off by default, so
- * the card statement pane — which passes neither — renders its lean 2-kind look
- * unchanged. Navigable when the caller passes `onPress` (the global feed opens
+ * from `resolveMovementView`, the title, subtitle, marks and tone from the row
+ * anatomy of `@grana/transactions` (shared with web, spec `activity`).
+ * Navigable when the caller passes `onPress` (the global feed opens
  * the movement detail); flat otherwise. The account detail adds the running
  * balance and its currency lens.
  */
 export function MovementRow({
   movement,
   perspective,
-  installmentChip = null,
+  installment = null,
+  isRecurrent = false,
+  isFuture = false,
   paid = false,
   showAccount = false,
-  showFeedBadges = false,
   onPress,
   runningBalanceSnapshot = null,
   currencyLens = null,
@@ -144,22 +143,18 @@ export function MovementRow({
       ? t(`subcategories.${movement.subcategory_canonical_name}`)
       : movement.subcategory_name
 
-  // Installment purchases carry their cuotas count as an inline chip so the list
-  // says "en cuotas"; card-statement children get "Cuota X de Y" below instead.
-  const inlineChip =
-    movement.kind === 'installment_purchase' && movement.installments_total
-      ? t('transactions.installments_count', { count: movement.installments_total })
-      : null
-
   const isPendingReimbursement =
     movement.kind === 'reimbursement' && movement.state !== 'received'
 
-  // Primary line: what the user wrote; falls back to the category or type name.
-  // Adjustments carry a meaningful title (real "Ajuste", or a settlement label),
-  // so prefer it over the generic type label.
-  const fallbackLabel = view.isCategorized ? categoryLabel ?? typeLabel : typeLabel
-  const primary =
-    movement.description ?? (movement.kind === 'adjustment' ? movement.title : fallbackLabel)
+  // Title and taxonomy: one rule for web and native (`@grana/transactions`).
+  const { title: primary, taxonomy } = rowTitleAndTaxonomy({
+    description: movement.description,
+    adjustmentTitle: movement.kind === 'adjustment' ? movement.title : null,
+    isCategorized: view.isCategorized,
+    categoryLabel,
+    subcategoryLabel,
+    typeLabel,
+  })
 
   const shared = sharedViewer ? sharedRowInfo(movement, sharedViewer.currentUserId) : null
   const payerLabel = shared
@@ -191,29 +186,34 @@ export function MovementRow({
           })
         : null
     }
-    // Categorized line. The category only repeats here when the description
-    // already takes the primary slot; otherwise it's already the primary and
-    // the secondary leads with the subcategory (when set).
-    const taxonomy = movement.description
-      ? subcategoryLabel
-        ? `${categoryLabel} › ${subcategoryLabel}`
-        : categoryLabel
-      : subcategoryLabel
+    // «subcategoría · cuenta»; the account only when the person has several.
     const parts: string[] = []
     if (taxonomy) parts.push(taxonomy)
     if (showAccount && movement.account_name) {
       parts.push(accountLabel(movement.account_name, movement.account_institution_name))
+    }
+    if (movement.kind === 'installment_purchase' && movement.installments_total && !installment) {
+      parts.push(t('transactions.installments_count', { count: movement.installments_total }))
     }
     return parts.length > 0 ? parts.join(' · ') : null
   })()
   const secondary =
     [payerLabel, familySecondary].filter((part): part is string => Boolean(part)).join(' · ') || null
 
-  const toneClass = toneToClass(resolveTone(movement.kind, view.sign, isPendingReimbursement))
+  const toneClass = toneToClass(rowTone(movement.kind, view.sign, isPendingReimbursement, isFuture))
+  const cardPending = rowIsCardPending(movement)
 
-  const hasEmoji = view.isCategorized && movement.category_icon
   const FallbackIcon =
     structureIcon[movement.kind] ?? categorizedFallbackIcon[movement.kind] ?? Tag
+  const glyphCategory =
+    view.isCategorized && movement.category_id
+      ? {
+          canonicalName: movement.category_canonical_name,
+          isSystem: movement.category_is_system,
+          icon: movement.category_icon,
+          color: movement.category_color,
+        }
+      : null
 
   return (
     <Pressable
@@ -222,49 +222,47 @@ export function MovementRow({
       accessibilityRole={onPress ? 'button' : undefined}
       className="flex-row items-center gap-2.5 px-4 py-3"
     >
-      {hasEmoji ? (
-        <View
-          className="h-9 w-9 items-center justify-center rounded-xl"
-          style={{ backgroundColor: `${movement.category_color ?? colors.textMuted}1A` }}
-        >
-          <Text className="text-base">{movement.category_icon}</Text>
-        </View>
-      ) : (
-        <View className="h-9 w-9 items-center justify-center rounded-xl bg-border-soft">
-          <FallbackIcon size={17} color={colors.textMuted} />
-        </View>
-      )}
+      <CategoryGlyph
+        category={glyphCategory}
+        fallback={FallbackIcon}
+        cardBadge={rowHasCardBadge(movement)}
+        future={isFuture}
+      />
 
       <View className="min-w-0 flex-1">
-        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
-          <Text numberOfLines={1} className="text-[13px] font-extrabold text-text">
+        {/* The title truncates; the marks after it never shrink. */}
+        <View className="flex-row items-center gap-1.5">
+          <Text numberOfLines={1} className="shrink text-base font-extrabold text-text">
             {primary}
           </Text>
-          {inlineChip && (
-            <View className="rounded-full bg-border-soft px-1.5 py-0.5">
-              <Text className="text-[11px] font-semibold text-text-muted">{inlineChip}</Text>
+          {isRecurrent && (
+            <View accessible accessibilityRole="image" accessibilityLabel={t('transactions.list.recurrent_short')}>
+              <RotateCw size={14} strokeWidth={2.5} color={accountColors.indigo} />
             </View>
           )}
-          {showFeedBadges && movement.review_flags.length > 0 && (
+          {movement.isShared && (
+            <View accessible accessibilityRole="image" accessibilityLabel={t('transactions.list.shared_short')}>
+              <Users size={14} strokeWidth={2.5} color={colors.slate} />
+            </View>
+          )}
+          {movement.review_flags.length > 0 && (
             <View className="flex-row items-center gap-1 rounded-md bg-warning-soft px-1.5 py-0.5">
               <AlertTriangle size={11} color={colors.warningDeep} />
-              <Text className="text-[11px] font-medium text-warning-deep">
+              <Text className="text-xs font-semibold text-warning-deep">
                 {t('transactions.list.review_short')}
               </Text>
             </View>
           )}
-          {showFeedBadges && movement.isShared && (
-            <View className="flex-row items-center gap-1 rounded-full bg-border-soft px-1.5 py-0.5">
-              <Users size={10} color={colors.textMuted} />
-              <Text className="text-[11px] font-semibold text-text-muted">
-                {t('transactions.list.shared_short')}
-              </Text>
-            </View>
-          )}
-          {movement.kind === 'reimbursement' && (
-            <View className={`rounded-md px-1.5 py-0.5 ${reimbursementBadgeCls[movement.state].bg}`}>
+          {movement.kind === 'reimbursement' && movement.state !== 'pending' && (
+            <View
+              className={`rounded-md px-1.5 py-0.5 ${
+                movement.state === 'received' ? 'bg-emerald-soft' : 'bg-border-soft'
+              }`}
+            >
               <Text
-                className={`text-[11px] font-medium ${reimbursementBadgeCls[movement.state].text}`}
+                className={`text-xs font-semibold ${
+                  movement.state === 'received' ? 'text-emerald-deep' : 'text-text-muted line-through'
+                }`}
               >
                 {t(`transactions.reimbursement.state.${movement.state}`)}
               </Text>
@@ -272,14 +270,9 @@ export function MovementRow({
           )}
         </View>
         {secondary && (
-          <Text numberOfLines={1} className="mt-0.5 text-xs text-text-muted">
+          <Text numberOfLines={1} className="mt-0.5 text-sm text-text-muted">
             {secondary}
           </Text>
-        )}
-        {installmentChip && (
-          <View className="mt-1.5 self-start rounded-full bg-border-soft px-2 py-0.5">
-            <Text className="text-[11px] font-bold text-text-muted">{installmentChip}</Text>
-          </View>
         )}
       </View>
 
@@ -288,7 +281,7 @@ export function MovementRow({
             Pending carries no mark: every unpaid statement is pending and the
             header already says so. */}
         <View className="flex-row items-center gap-1">
-          <Text className={`text-[14px] font-extrabold tabular-nums ${toneClass}`}>
+          <Text className={`text-base font-extrabold tabular-nums ${toneClass}`}>
             {view.sign}
             {formatAmount(view.amount, view.currencyCode, showCents)}
           </Text>
@@ -300,13 +293,24 @@ export function MovementRow({
         </View>
         {/* Same-account exchange without a lens: the leg that came back in. */}
         {view.receivedLeg && (
-          <Text className={`text-[13px] font-extrabold tabular-nums ${toneClass}`}>
+          <Text className={`text-base font-extrabold tabular-nums ${toneClass}`}>
             +{formatAmount(view.receivedLeg.amount, view.receivedLeg.currencyCode, showCents)}
           </Text>
         )}
+        {movement.kind === 'reimbursement' && movement.state === 'pending' && (
+          <Text className="mt-0.5 text-xs font-semibold text-text-muted">
+            {t('transactions.list.expected')}
+          </Text>
+        )}
+        {cardPending && (
+          <Text className="mt-0.5 text-xs font-semibold text-text-muted">
+            {t('transactions.list.card_pending')}
+          </Text>
+        )}
+        {installment && <InstallmentBar n={installment.n} total={installment.total} />}
         {/* Shared row: the total leads, the caller's part is the detail. */}
         {shared?.ownShare != null && (
-          <Text className="mt-0.5 text-[11px] font-semibold tabular-nums text-text-muted">
+          <Text className="mt-0.5 text-xs font-semibold tabular-nums text-text-muted">
             {t('transactions.shared_row.own_share', {
               amount: formatAmount(shared.ownShare, view.currencyCode, showCents),
             })}
@@ -314,11 +318,33 @@ export function MovementRow({
         )}
         {/* Running balance under the amount — same place as web at phone width. */}
         {runningBalance != null && (
-          <Text className="mt-1 text-[12px] font-bold tabular-nums text-text-muted">
+          <Text className="mt-1 text-xs font-bold tabular-nums text-text-muted">
             {formatAmount(runningBalance, view.currencyCode, showCents)}
           </Text>
         )}
       </View>
     </Pressable>
+  )
+}
+
+/** Card installment position: one segment per installment, the current one lit, and «n/total». */
+function InstallmentBar({ n, total }: { n: number; total: number }) {
+  const t = useT()
+  return (
+    <View className="mt-1 flex-row items-center gap-1.5">
+      {total <= 24 && (
+        <View className="flex-row gap-0.5" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {Array.from({ length: total }, (_, i) => (
+            <View
+              key={i}
+              className={`h-1 w-1.5 rounded-full ${i + 1 === n ? 'bg-text' : i + 1 < n ? 'bg-text-soft' : 'bg-border'}`}
+            />
+          ))}
+        </View>
+      )}
+      <Text className="text-xs font-semibold tabular-nums text-text-muted">
+        {t('transactions.list.installment_position', { n, total })}
+      </Text>
+    </View>
   )
 }

@@ -45,15 +45,12 @@ type Props = {
   todayISO: string
   /** Show the account in each row's subtitle (only when the user has multiple accounts). */
   showAccount?: boolean
-  recurrenceLinkedIds?: Set<string>
   /** Per-movement running balance snapshots (account view, no filters); null hides them. */
   runningBalances?: Map<string, Record<'ARS' | 'USD', number>> | null
   /** Account detail currency lens: each row shows only its leg and balance in this currency. */
   currencyLens?: BalanceCurrency | null
-  /** Per-movement installment chip labels (e.g. "Cuota 2 de 6"), keyed by id. */
-  installmentChips?: Map<string, string>
-  /** Render the installment chip on a separate line below the subtitle (card statement layout). */
-  installmentChipBelow?: boolean
+  /** Per-movement card installment position (2 of 6), keyed by id. */
+  installments?: Map<string, { n: number; total: number }>
   /** Group rows under date headers (Hoy / Ayer / weekday). On by default; pass false for a flat list. */
   groupByDate?: boolean
   /**
@@ -79,11 +76,9 @@ export const MovementList = ({
   perspective,
   todayISO,
   showAccount = false,
-  recurrenceLinkedIds,
   runningBalances = null,
   currencyLens = null,
-  installmentChips,
-  installmentChipBelow = false,
+  installments,
   groupByDate = true,
   dayCards = false,
   emptyState,
@@ -152,9 +147,11 @@ export const MovementList = ({
   }
 
   const yesterdayISO = addDaysISO(todayISO, -1)
+  const tomorrowISO = addDaysISO(todayISO, 1)
   const formatGroupDate = (dateStr: string) => {
     if (dateStr === todayISO) return t('list.today')
     if (dateStr === yesterdayISO) return t('list.yesterday')
+    if (dateStr === tomorrowISO) return t('list.tomorrow_scheduled')
     const [y, m, d] = dateStr.split('-').map(Number)
     // «Viernes, 13 de noviembre»: only the first letter up. A CSS `capitalize`
     // used to turn the «de» into «De».
@@ -174,11 +171,11 @@ export const MovementList = ({
         movement={movement}
         perspective={perspective}
         showAccount={showAccount}
-        isRecurrent={recurrenceLinkedIds?.has(movement.id) ?? false}
+        isRecurrent={movement.isRecurring}
         runningBalanceSnapshot={runningBalances?.get(movement.id) ?? null}
         currencyLens={currencyLens}
-        installmentChip={installmentChips?.get(movement.id) ?? null}
-        installmentChipBelow={installmentChipBelow}
+        installment={installments?.get(movement.id) ?? null}
+        isFuture={movement.date > todayISO}
         sharedViewer={sharedViewer}
       />
     )
@@ -219,7 +216,7 @@ export const MovementList = ({
       <div className="flex flex-col gap-4">
         {Array.from(grouped.entries()).map(([date, dayMovements]) => (
           <section key={date}>
-            <p className="px-1 pb-2 text-[12px] leading-4 font-extrabold text-muted-foreground">
+            <p className="px-1 pb-2 text-sm leading-5 font-extrabold text-muted-foreground md:text-xs md:leading-4">
               {formatGroupDate(date)}
             </p>
             <Card className="flex flex-col overflow-hidden">
@@ -238,7 +235,7 @@ export const MovementList = ({
           key={date}
           className={dayIndex === 0 ? '' : 'border-t border-border-soft pt-3 mt-3'}
         >
-          <p className="px-4 pb-2 text-[12px] font-extrabold text-muted-foreground">
+          <p className="px-4 pb-2 text-sm font-extrabold text-muted-foreground md:text-xs">
             {formatGroupDate(date)}
           </p>
           <div className="flex flex-col">{dayMovements.map(renderRow)}</div>

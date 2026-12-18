@@ -43,7 +43,8 @@ export const TRANSACTION_SELECT = `
       due_date,
       account:accounts(id, name, type)
     )
-  )
+  ),
+  recurrence_instance:recurrence_instances!recurrence_instances_confirmed_transaction_id_fkey(id)
 `
 
 // Reimbursements derive their category from the linked expense. PostgREST can't
@@ -294,6 +295,23 @@ export async function getGlobalMovementsPage(
     hasMore: rows.length > limit,
     nextOffset: offset + movements.length,
   }
+}
+
+/**
+ * How many movements the list would show for these filters — the «Ver N
+ * movimientos» of the filter panel. Same payload as `getGlobalMovementsPage`,
+ * and the RPC counts over the same SQL definition the list reads
+ * (`movements_matching`, migration 0005), so the two never disagree.
+ */
+export async function countMovements(
+  supabase: GranaDbClient,
+  filters: MovementFilters = {},
+): Promise<number> {
+  const { data, error } = await supabase.rpc('count_movements', {
+    p_filters: toMovementsPageFilters(filters) as Json,
+  })
+  if (error) throw error
+  return Number(data ?? 0)
 }
 
 // Lightweight check used by the empty-state copy in the movements feed: with no

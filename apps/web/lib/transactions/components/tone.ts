@@ -7,10 +7,13 @@ import { type Tone } from '@grana/transactions'
 export { resolveTone } from '@grana/transactions'
 export type { Tone } from '@grana/transactions'
 
+// Spec `activity`: an expense reads in ink (the main text colour), income in
+// green, a neutral movement (transfer, exchange, anything dated after today)
+// in gray, an expected reimbursement in the pending tone.
 const TONE_CLASS: Record<Tone, string> = {
   income: 'text-income',
-  expense: 'text-expense',
-  neutral: 'text-neutral-amount',
+  expense: 'text-text',
+  neutral: 'text-text-neutral',
   pending: 'text-pending',
 }
 

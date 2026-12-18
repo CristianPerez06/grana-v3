@@ -56,8 +56,8 @@ describe('detalle de cuenta nativo', () => {
     expect(section).toMatch(/activeFilterCount\(filters, surface\)/)
   })
 
-  it('el tono sale de resolveTone, como en la web, y el signo va pegado', () => {
-    expect(row).toMatch(/resolveTone\(movement\.kind, view\.sign/)
+  it('el tono sale de rowTone (resolveTone + futuro gris), como en la web, y el signo va pegado', () => {
+    expect(row).toMatch(/rowTone\(movement\.kind, view\.sign/)
     expect(row).not.toMatch(/'- '|'\+ '/)
   })
 })

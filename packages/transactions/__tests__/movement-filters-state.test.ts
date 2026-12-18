@@ -14,13 +14,19 @@ import {
   emptyVariant,
   filtersSkipRows,
   isPureCategoryDrill,
+  joinNames,
   movementMatchesFilters,
+  offersPaidWith,
+  paidWithSummary,
+  collapsePaidWith,
+  quickChips,
+  toggleQuickChip,
   movesTheQuery,
   normalizeFilters,
   seedFilters,
   setCategory,
   setPaidBy,
-  setShared,
+  setSharedScope,
   setSubcategory,
   wholeMonth,
   type MovementFiltersState,
@@ -69,8 +75,14 @@ describe('seedFilters', () => {
 
   it('seeds the Hogar entry with Compartido and Pagó', () => {
     const seeded = seedFilters(parseActivityParams({ shared: '1', paidBy: 'other' }))
-    expect(seeded.shared).toBe(true)
+    expect(seeded.sharedScope).toBe('shared')
     expect(seeded.paidBy).toBe('other')
+  })
+
+  it('seeds the account-detail link: account=<id> becomes «Pagado con» with that one account', () => {
+    const seeded = seedFilters(parseActivityParams({ account: ACC }))
+    expect(seeded.accountIds).toEqual([ACC])
+    expect(activeFilterCount(seeded)).toBe(1)
   })
 
   it('drops Pagó without Compartido and a subcategory without a category', () => {
@@ -92,12 +104,14 @@ describe('transitions', () => {
     expect(setSubcategory(state({ categoryId: CAT }), SUB).subcategoryId).toBe(SUB)
   })
 
-  it('turning Compartido off takes Pagó with it; Pagó without Compartido changes nothing', () => {
-    const on = state({ shared: true, paidBy: 'me' })
-    expect(setShared(on, false)).toMatchObject({ shared: false, paidBy: null })
+  it('leaving Compartida takes Pagó with it; Pagó without Compartida changes nothing', () => {
+    const on = state({ sharedScope: 'shared', paidBy: 'me' })
+    expect(setSharedScope(on, 'all')).toMatchObject({ sharedScope: 'all', paidBy: null })
+    expect(setSharedScope(on, 'mine')).toMatchObject({ sharedScope: 'mine', paidBy: null })
     const off = state()
     expect(setPaidBy(off, 'me')).toBe(off)
-    expect(setPaidBy(state({ shared: true }), 'other').paidBy).toBe('other')
+    expect(setPaidBy(state({ sharedScope: 'mine' }), 'me').paidBy).toBeNull()
+    expect(setPaidBy(state({ sharedScope: 'shared' }), 'other').paidBy).toBe('other')
   })
 
   it('normalizeFilters enforces both dependencies on a whole draft', () => {
@@ -117,7 +131,9 @@ describe('transitions', () => {
       currency: 'USD',
       dateFrom: '2026-12-01',
       dateTo: '2026-12-31',
-      shared: true,
+      accountIds: [ACC],
+      recurringOnly: true,
+      sharedScope: 'shared',
     })
     expect(clearSheetFilters(full)).toEqual(state({ query: 'coto' }))
     expect(clearFiltersAndSearch(full)).toEqual(state())
@@ -146,10 +162,22 @@ describe('adaptFiltersForQuery', () => {
     expect(q.to).toBeUndefined()
   })
 
-  it('Compartido is projected next to the hide-shared preference, which stays out of the state', () => {
-    const q = adaptFiltersForQuery(state({ shared: true, paidBy: 'me' }), { showShared: false })
-    expect(q).toEqual({ onlyShared: true, paidBy: 'me', excludeShared: true })
-    expect(adaptFiltersForQuery(state(), { showShared: true }).excludeShared).toBeUndefined()
+  it('projects Actividad: Toda sends nothing, Solo mía excludes shared, Compartida only shared + Pagó', () => {
+    expect(adaptFiltersForQuery(state())).toEqual({})
+    expect(adaptFiltersForQuery(state({ sharedScope: 'mine' }))).toEqual({ excludeShared: true })
+    expect(adaptFiltersForQuery(state({ sharedScope: 'shared', paidBy: 'me' }))).toEqual({
+      onlyShared: true,
+      paidBy: 'me',
+    })
+  })
+
+  it('projects «Pagado con» sorted, so the marking order is not part of the query', () => {
+    expect(adaptFiltersForQuery(state({ accountIds: ['b', 'a'] }))).toEqual({ accountIds: ['a', 'b'] })
+    expect(movesTheQuery(state({ accountIds: ['a', 'b'] }), state({ accountIds: ['b', 'a'] }))).toBe(false)
+  })
+
+  it('projects Solo recurrentes', () => {
+    expect(adaptFiltersForQuery(state({ recurringOnly: true }))).toEqual({ recurringOnly: true })
   })
 })
 
@@ -169,7 +197,7 @@ describe('chips and count', () => {
   const full = state({
     query: 'coto',
     type: 'expense',
-    accountId: ACC,
+    accountIds: [ACC],
     categoryId: CAT,
     subcategoryId: SUB,
     currency: 'ARS',
@@ -177,7 +205,8 @@ describe('chips and count', () => {
     amountMax: 100,
     dateFrom: '2026-12-01',
     dateTo: '2026-12-31',
-    shared: true,
+    recurringOnly: true,
+    sharedScope: 'shared',
     paidBy: 'other',
   })
 
@@ -189,7 +218,8 @@ describe('chips and count', () => {
       'category',
       'subcategory',
       'currency',
-      'shared',
+      'recurring',
+      'sharedScope',
       'paidBy',
       'amountMin',
       'amountMax',
@@ -200,25 +230,27 @@ describe('chips and count', () => {
     const byKey = Object.fromEntries(activeFilterChips(full).map((c) => [c.key, c.clear(full)]))
     expect(byKey.dateRange).toMatchObject({ dateFrom: null, dateTo: null })
     expect(byKey.type.type).toBeNull()
-    expect(byKey.account.accountId).toBeNull()
+    expect(byKey.account.accountIds).toEqual([])
     // The category takes the subcategory with it; Compartido takes Pagó.
     expect(byKey.category).toMatchObject({ categoryId: null, subcategoryId: null })
     expect(byKey.subcategory).toMatchObject({ categoryId: CAT, subcategoryId: null })
     expect(byKey.currency.currency).toBeNull()
-    expect(byKey.shared).toMatchObject({ shared: false, paidBy: null })
-    expect(byKey.paidBy).toMatchObject({ shared: true, paidBy: null })
+    expect(byKey.recurring.recurringOnly).toBe(false)
+    expect(byKey.sharedScope).toMatchObject({ sharedScope: 'all', paidBy: null })
+    expect(byKey.paidBy).toMatchObject({ sharedScope: 'shared', paidBy: null })
     expect(byKey.amountMin.amountMin).toBeNull()
     expect(byKey.amountMax.amountMax).toBeNull()
   })
 
-  it('the count includes the dates, Compartido and Pagó', () => {
+  it('the count includes the dates, Recurrencia, Actividad and Pagó', () => {
     expect(activeFilterCount(state({ dateFrom: '2026-12-01' }))).toBe(1)
-    expect(activeFilterCount(state({ shared: true, paidBy: 'me' }))).toBe(2)
-    expect(activeFilterCount(full)).toBe(10)
+    expect(activeFilterCount(state({ sharedScope: 'shared', paidBy: 'me' }))).toBe(2)
+    expect(activeFilterCount(state({ sharedScope: 'mine' }))).toBe(1)
+    expect(activeFilterCount(full)).toBe(11)
   })
 
   it('the currency lens has no chip and does not count; nor does a hidden account filter', () => {
-    const s = state({ currency: 'USD', accountId: ACC })
+    const s = state({ currency: 'USD', accountIds: [ACC] })
     expect(activeFilterCount(s, { currencyIsLens: true, showAccountFilter: false })).toBe(0)
     expect(activeFilterCount(s)).toBe(2)
   })
@@ -235,7 +267,10 @@ describe('derived reads', () => {
     expect(isPureCategoryDrill(drill)).toBe(true)
     expect(isPureCategoryDrill({ ...drill, subcategoryId: SUB })).toBe(true)
     expect(isPureCategoryDrill({ ...drill, type: 'expense' })).toBe(false)
-    expect(isPureCategoryDrill({ ...drill, shared: true })).toBe(false)
+    expect(isPureCategoryDrill({ ...drill, sharedScope: 'shared' })).toBe(false)
+    expect(isPureCategoryDrill({ ...drill, sharedScope: 'mine' })).toBe(false)
+    expect(isPureCategoryDrill({ ...drill, recurringOnly: true })).toBe(false)
+    expect(isPureCategoryDrill({ ...drill, accountIds: [ACC] })).toBe(false)
     expect(isPureCategoryDrill({ ...drill, query: 'coto' })).toBe(false)
     expect(isPureCategoryDrill({ ...drill, dateTo: '2026-11-15' })).toBe(false)
   })
@@ -332,5 +367,158 @@ describe('movementMatchesFilters', () => {
     expect(movementMatchesFilters(m, state({ dateFrom: '2026-11-11' }), ctx)).toBe(false)
     expect(movementMatchesFilters(m, state({ amountMin: 500, amountMax: 1500 }), ctx)).toBe(true)
     expect(movementMatchesFilters(m, state({ amountMax: 500 }), ctx)).toBe(false)
+  })
+
+  it('Solo recurrentes keeps the movements confirmed from a recurrence', () => {
+    const on = state({ recurringOnly: true })
+    expect(movementMatchesFilters(toFinancialMovement(tx({})), on, ctx)).toBe(false)
+    const recurring = toFinancialMovement(tx({ recurrence_instance: [{ id: 'ri-1' }] } as Partial<TransactionWithDetails>))
+    expect(movementMatchesFilters(recurring, on, ctx)).toBe(true)
+  })
+
+  it('Actividad: Solo mía drops shared rows, Compartida keeps only them', () => {
+    const mine = toFinancialMovement(tx({}))
+    const shared = toFinancialMovement(tx({ is_shared: true, household_id: 'h' } as Partial<TransactionWithDetails>))
+    expect(movementMatchesFilters(mine, state({ sharedScope: 'mine' }), ctx)).toBe(true)
+    expect(movementMatchesFilters(shared, state({ sharedScope: 'mine' }), ctx)).toBe(false)
+    expect(movementMatchesFilters(shared, state({ sharedScope: 'shared' }), ctx)).toBe(true)
+    expect(movementMatchesFilters(mine, state({ sharedScope: 'shared' }), ctx)).toBe(false)
+  })
+
+  it('Pagado con keeps a movement of ANY marked account', () => {
+    const m = toFinancialMovement(tx({}))
+    expect(movementMatchesFilters(m, state({ accountIds: ['other', ACC] }), ctx)).toBe(true)
+    expect(movementMatchesFilters(m, state({ accountIds: ['other'] }), ctx)).toBe(false)
+  })
+})
+
+// Spec `activity` — «Los chips de Actividad son atajos de los campos del panel».
+describe('quick chips', () => {
+  const VISA = 'visa'
+  const AMEX = 'amex'
+  const ctx = { cardIds: [VISA, AMEX], hasHousehold: true }
+
+  it('are offered in bar order; without cards no card chip, without a household no shared chip', () => {
+    expect(quickChips(state(), ctx).map((c) => c.key)).toEqual(['out', 'in', 'card', 'recurring', 'usd', 'shared'])
+    expect(quickChips(state(), { cardIds: [], hasHousehold: false }).map((c) => c.key)).toEqual([
+      'out',
+      'in',
+      'recurring',
+      'usd',
+    ])
+    expect(quickChips(state(), ctx).every((c) => !c.on)).toBe(true)
+  })
+
+  it('each chip puts its panel value, and the panel value lights the chip', () => {
+    const lit = (s: MovementFiltersState) => quickChips(s, ctx).filter((c) => c.on).map((c) => c.key)
+    expect(toggleQuickChip(state(), 'usd', ctx).currency).toBe('USD')
+    expect(lit(state({ currency: 'USD' }))).toEqual(['usd'])
+    expect(toggleQuickChip(state(), 'recurring', ctx).recurringOnly).toBe(true)
+    expect(lit(state({ recurringOnly: true }))).toEqual(['recurring'])
+    expect(toggleQuickChip(state(), 'shared', ctx).sharedScope).toBe('shared')
+    expect(lit(state({ sharedScope: 'shared' }))).toEqual(['shared'])
+    expect(lit(state({ sharedScope: 'mine' }))).toEqual([])
+    expect(lit(state({ currency: 'ARS', type: 'transfer' }))).toEqual([])
+  })
+
+  it('toggling a lit chip clears its field; the shared chip takes Pagó with it', () => {
+    expect(toggleQuickChip(state({ currency: 'USD' }), 'usd', ctx).currency).toBeNull()
+    expect(toggleQuickChip(state({ sharedScope: 'shared', paidBy: 'me' }), 'shared', ctx)).toMatchObject({
+      sharedScope: 'all',
+      paidBy: null,
+    })
+  })
+
+  it('Salió and Entró exclude each other', () => {
+    const out = toggleQuickChip(state(), 'out', ctx)
+    expect(out.type).toBe('expense')
+    const inn = toggleQuickChip(out, 'in', ctx)
+    expect(inn.type).toBe('income')
+    expect(quickChips(inn, ctx).filter((c) => c.on).map((c) => c.key)).toEqual(['in'])
+    expect(toggleQuickChip(inn, 'in', ctx).type).toBeNull()
+  })
+
+  it('the card chip marks every card and no account; it is lit only by exactly that', () => {
+    const on = toggleQuickChip(state({ accountIds: ['wallet'] }), 'card', ctx)
+    expect(on.accountIds).toEqual([VISA, AMEX])
+    expect(quickChips(state({ accountIds: [AMEX, VISA] }), ctx).find((c) => c.key === 'card')?.on).toBe(true)
+    expect(quickChips(state({ accountIds: [VISA] }), ctx).find((c) => c.key === 'card')?.on).toBe(false)
+    expect(quickChips(state({ accountIds: [VISA, AMEX, 'wallet'] }), ctx).find((c) => c.key === 'card')?.on).toBe(
+      false,
+    )
+    expect(toggleQuickChip(on, 'card', ctx).accountIds).toEqual([])
+  })
+
+  it('a filter a lit chip shows has no text chip, but counts the same', () => {
+    const s = state({ currency: 'USD', type: 'expense', accountIds: [VISA, AMEX], categoryId: CAT })
+    expect(activeFilterChips(s, { quickChips: ctx }).map((c) => c.key)).toEqual(['category'])
+    expect(activeFilterCount(s, { quickChips: ctx })).toBe(4)
+    expect(activeFilterCount(s)).toBe(4)
+    // A value no chip stands for keeps its text chip.
+    const other = state({ currency: 'ARS', type: 'transfer', accountIds: [VISA], sharedScope: 'mine' })
+    expect(activeFilterChips(other, { quickChips: ctx }).map((c) => c.key)).toEqual([
+      'type',
+      'account',
+      'currency',
+      'sharedScope',
+    ])
+  })
+})
+
+describe('«Pagado con»', () => {
+  const options = [
+    { id: 'wallet', name: 'Billetera', type: 'cash' as const },
+    { id: 'bank', name: 'Galicia', type: 'bank' as const },
+    { id: 'visa', name: 'Visa Galicia', type: 'credit' as const },
+    { id: 'amex', name: 'Amex', type: 'credit' as const },
+  ]
+
+  it('says «Todas» with nothing marked', () => {
+    expect(paidWithSummary(state(), options)).toEqual({ kind: 'all' })
+  })
+
+  it('says «Todas las tarjetas» / «Todas las cuentas» with one section complete and the other empty', () => {
+    expect(paidWithSummary(state({ accountIds: ['amex', 'visa'] }), options)).toEqual({ kind: 'allCards' })
+    expect(paidWithSummary(state({ accountIds: ['wallet', 'bank'] }), options)).toEqual({ kind: 'allAccounts' })
+  })
+
+  it('otherwise lists the names, in catalog order, with how many', () => {
+    expect(paidWithSummary(state({ accountIds: ['visa', 'wallet'] }), options)).toEqual({
+      kind: 'names',
+      whole: null,
+      names: ['Billetera', 'Visa Galicia'],
+      count: 2,
+    })
+    expect(joinNames(['Billetera', 'Visa Galicia', 'Amex'], 'y')).toBe('Billetera, Visa Galicia y Amex')
+    expect(joinNames(['Billetera'], 'y')).toBe('Billetera')
+  })
+
+  it('says «Todas» with every account and every card marked, and applies it as no filter', () => {
+    const everything = state({ accountIds: ['wallet', 'bank', 'visa', 'amex'] })
+    expect(paidWithSummary(everything, options)).toEqual({ kind: 'all' })
+    expect(collapsePaidWith(everything, options).accountIds).toEqual([])
+    // Anything less than everything is kept as chosen.
+    const partial = state({ accountIds: ['wallet', 'bank', 'visa'] })
+    expect(collapsePaidWith(partial, options)).toBe(partial)
+  })
+
+  it('names a complete section once and lists only the other section\'s marks', () => {
+    expect(paidWithSummary(state({ accountIds: ['wallet', 'bank', 'amex'] }), options)).toEqual({
+      kind: 'names',
+      whole: 'accounts',
+      names: ['Amex'],
+      count: 3,
+    })
+    expect(paidWithSummary(state({ accountIds: ['visa', 'amex', 'wallet'] }), options)).toEqual({
+      kind: 'names',
+      whole: 'cards',
+      names: ['Billetera'],
+      count: 3,
+    })
+  })
+
+  it('is offered only with two or more accounts and cards', () => {
+    expect(offersPaidWith(options.slice(0, 1))).toBe(false)
+    expect(offersPaidWith(options.slice(0, 2))).toBe(true)
   })
 })

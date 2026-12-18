@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { MovementList } from "@/lib/transactions/components/movement-list";
 import {
   MovementListSkeleton,
@@ -13,7 +13,6 @@ import { formatDateISO, getTodayAR } from "@/lib/date";
 import { createClient } from "@/lib/backend/client";
 import { hasAnyTransaction } from "@/lib/transactions/queries";
 import { useActivityDrillLines, useActivityFeed } from "@/lib/transactions/use-activity-feed";
-import { getRecurrenceLinkedTransactionIds } from "@/lib/recurrences/queries";
 import { QUERY_KEYS } from "@/lib/transactions/query-keys";
 import { useMovementDrawer } from "@/lib/transactions/movement-drawer-context";
 import { useTransactionsFilters } from "@/lib/transactions/filters-context";
@@ -34,15 +33,12 @@ import {
  * the list with empty-state callbacks wired to the filter reducer.
  */
 export function MovementListContainer() {
-  const { filters, showShared, apply } = useTransactionsFilters();
+  const { filters, apply } = useTransactionsFilters();
   const drawer = useMovementDrawer();
   const tError = useTranslations("error");
   const t = useTranslations("transactions");
 
-  const adapted = useMemo(
-    () => adaptFiltersForQuery(filters, { showShared }),
-    [filters, showShared],
-  );
+  const adapted = useMemo(() => adaptFiltersForQuery(filters), [filters]);
 
   // Drilled reconciliation view: in the PURE drill state (a category selected —
   // via the donut or the filter bar — with no other content filter or search
@@ -71,41 +67,11 @@ export function MovementListContainer() {
   const moreFailed = !pureCategoryDrill && pageQ.isFetchNextPageError;
   const { fetchNextPage } = pageQ;
 
-  // Which rows carry the recurrence badge, asked ONE PAGE AT A TIME: each page
-  // keeps its own cached answer, so a new page asks only about its own rows
-  // instead of re-asking about everything loaded so far (which grew with every
-  // page). The drilled list is a single batch.
-  const idBatches = useMemo(
-    () =>
-      (pureCategoryDrill
-        ? [linesQ.data?.movements ?? []]
-        : (pageQ.data?.pages.map((page) => page.movements) ?? [])
-      )
-        .map((batch) => batch.map((m) => m.id))
-        .filter((ids) => ids.length > 0),
-    [pureCategoryDrill, linesQ.data, pageQ.data],
+  // Installment position («2/6») of the drilled installment children, by row id.
+  const installments = useMemo(
+    () => (pureCategoryDrill && linesQ.data ? linesQ.data.installments : undefined),
+    [pureCategoryDrill, linesQ.data],
   );
-  const recurrenceLinkedIds = useQueries({
-    queries: idBatches.map((ids) => ({
-      queryKey: QUERY_KEYS.transactionsLinkedRecurrenceIds(ids),
-      queryFn: () => getRecurrenceLinkedTransactionIds(createClient(), ids),
-    })),
-    // undefined until at least one batch answered, as before; then the union.
-    combine: (results) =>
-      results.some((r) => r.data)
-        ? new Set(results.flatMap((r) => (r.data ? [...r.data] : [])))
-        : undefined,
-  });
-
-  // "Cuota n de N" chips for the drilled installment children, keyed by row id.
-  const installmentChips = useMemo(() => {
-    if (!pureCategoryDrill || !linesQ.data) return undefined;
-    const chips = new Map<string, string>();
-    for (const [id, { n, total }] of linesQ.data.installments) {
-      chips.set(id, t("installment_pair", { n, total }));
-    }
-    return chips;
-  }, [pureCategoryDrill, linesQ.data, t]);
 
   // hasAny is only needed for the "none" empty variant: with no filters and no
   // search the list is the whole history, so empty means a first-time user.
@@ -181,8 +147,7 @@ export function MovementListContainer() {
       perspective={{ kind: "global" }}
       todayISO={formatDateISO(getTodayAR())}
       showAccount={showAccount}
-      recurrenceLinkedIds={recurrenceLinkedIds}
-      installmentChips={installmentChips}
+      installments={installments}
       globalFrom={activityFrom(arrival)}
       sharedViewer={sharedViewer}
       dayCards

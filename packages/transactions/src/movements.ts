@@ -39,6 +39,8 @@ type BaseMovement = {
   review_flags: MovementReviewFlag[]
   /** Part of a shared household expense — drives the "Compartido" row marker. */
   isShared: boolean
+  /** Confirmed an occurrence of a recurring rule — drives the ↻ row marker. */
+  isRecurring: boolean
   /** Who loaded the movement (its owner). Set by the feed mappers; absent on synthetic rows. */
   payerUserId?: string | null
   /**
@@ -46,6 +48,13 @@ type BaseMovement = {
    * Activity feed). Null/absent when not shared or not read.
    */
   ownShare?: number | null
+  /**
+   * Type of the movement's own account, when the read knows it: `credit` puts
+   * the card badge on the row's icon (spec `activity`). Absent on synthetic rows.
+   */
+  account_type?: 'cash' | 'bank' | 'credit' | null
+  /** Card rows: whether the statement it belongs to was paid. Null off-card. */
+  card_status?: 'pending' | 'paid' | null
 }
 
 export type IncomeMovement = BaseMovement & {
@@ -206,6 +215,7 @@ export const toInitialBalanceMovement = (args: {
   detail_href: null,
   review_flags: [],
   isShared: false,
+  isRecurring: false,
   kind: 'adjustment',
   title: args.label,
   sign: args.initialBalance < 0 ? '-' : '+',
@@ -224,6 +234,20 @@ const getReviewFlags = (tx: TransactionWithDetails): MovementReviewFlag[] => {
   // the conversion happens at statement payment (payment-day rate).
 
   return flags
+}
+
+/**
+ * Whether a row confirmed an occurrence of a recurring rule, from whichever read
+ * brought it: the RPC's `is_recurring`, or the occurrence embedded by
+ * `TRANSACTION_SELECT` (null, one object or an array). Absent reads as false.
+ */
+export const isRecurringRow = (
+  tx: Pick<TransactionWithDetails, 'is_recurring' | 'recurrence_instance'>,
+): boolean => {
+  if (tx.is_recurring != null) return tx.is_recurring
+  const embedded = tx.recurrence_instance
+  if (Array.isArray(embedded)) return embedded.length > 0
+  return embedded != null
 }
 
 export const toFinancialMovement = (tx: TransactionWithDetails): FinancialMovement => {
@@ -250,8 +274,11 @@ export const toFinancialMovement = (tx: TransactionWithDetails): FinancialMoveme
     detail_href: detailHref(tx),
     review_flags: getReviewFlags(tx),
     isShared: tx.is_shared ?? false,
+    isRecurring: isRecurringRow(tx),
     payerUserId: tx.user_id ?? null,
     ownShare: tx.own_share == null ? null : Math.abs(tx.own_share),
+    account_type: tx.source_account?.type ?? null,
+    card_status: tx.status ?? null,
   }
 
   if (tx.is_parent) {

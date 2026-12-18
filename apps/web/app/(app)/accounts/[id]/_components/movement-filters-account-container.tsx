@@ -1,17 +1,19 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
-import { useQueries } from '@tanstack/react-query'
-import { clearSheetFilters } from '@grana/transactions'
-import { MovementFilters } from '@/lib/transactions/components/movement-filters'
+import { useMemo, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
-  getAccountMovementsAscending,
-  getMovementFilterOptions,
-} from '@/lib/transactions/queries'
+  clearSheetFilters,
+  movementMatchesFilters,
+  type MovementFiltersState,
+} from '@grana/transactions'
+import { MovementFilters } from '@/lib/transactions/components/movement-filters'
+import { getMovementFilterOptions } from '@/lib/transactions/queries'
 import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { useTransactionsFilters } from '@/lib/transactions/filters-context'
 import { useAccountCurrencyLens } from './use-account-currency-lens'
+import { useAccountDisplayMovements } from './use-account-display-movements'
 
 type Props = {
   accountId: string
@@ -28,31 +30,28 @@ type Props = {
  * - in a two-currency account the currency is the ARS | USD lens, not a filter
  *   (`currencyIsLens`): no chip, no count, and «Limpiar todo» keeps it,
  * - reads the list's loading state from the ascending-history query (same key
- *   the list container uses, so TanStack dedupes — zero extra fetch).
+ *   the list container uses, so TanStack dedupes — zero extra fetch),
+ * - counts the panel's draft in memory over that same history: the whole
+ *   history is already loaded for the running balance.
  */
 export function MovementFiltersAccountContainer({ accountId, leading, trailing }: Props) {
   const { filters, apply } = useTransactionsFilters()
   const currencyLens = useAccountCurrencyLens(accountId)
-  // The panel's draft category while it is open; the applied one otherwise.
-  const [optionsCategoryId, setOptionsCategoryId] = useState(filters.categoryId)
-
-  const [filterOptionsQ, ascendingQ] = useQueries({
-    queries: [
-      {
-        queryKey: QUERY_KEYS.transactionsFilterOptions(optionsCategoryId),
-        queryFn: () =>
-          getMovementFilterOptions(createClient(), {
-            categoryId: optionsCategoryId ?? undefined,
-          }),
-      },
-      {
-        queryKey: QUERY_KEYS.accountMovementsAscending(accountId),
-        queryFn: () => getAccountMovementsAscending(createClient(), accountId),
-      },
-    ],
+  const filterOptionsQ = useQuery({
+    queryKey: QUERY_KEYS.transactionsFilterOptions,
+    queryFn: () => getMovementFilterOptions(createClient()),
   })
+  const { ascendingQ, allDisplayMovements } = useAccountDisplayMovements(accountId)
   const filterOptions = filterOptionsQ.data
   const listLoading = ascendingQ.isPending
+
+  // «Ver N movimientos»: the same match the list runs, over the draft.
+  const [draft, setDraft] = useState<MovementFiltersState | null>(null)
+  const draftCount = useMemo(() => {
+    if (!draft || !ascendingQ.data) return null
+    const ctx = { accountId, lens: currencyLens.lens }
+    return allDisplayMovements.filter((m) => movementMatchesFilters(m, draft, ctx)).length
+  }, [draft, ascendingQ.data, allDisplayMovements, accountId, currencyLens.lens])
 
   return (
     <MovementFilters
@@ -60,15 +59,14 @@ export function MovementFiltersAccountContainer({ accountId, leading, trailing }
       onApply={apply}
       onClearAll={() => apply(clearSheetFilters(filters, { currencyIsLens: currencyLens.show }))}
       onSetQuery={(query) => apply({ ...filters, query })}
-      onDraftCategoryChange={setOptionsCategoryId}
       accounts={filterOptions?.accounts ?? []}
       categories={filterOptions?.categories ?? []}
       subcategories={filterOptions?.subcategories ?? []}
-      showAccount={false}
       showAccountFilter={false}
       currencyIsLens={currencyLens.show}
       showDateRange
-      showRecurrencesLink={false}
+      onDraftChange={setDraft}
+      draftCount={draftCount}
       leading={leading}
       trailing={trailing}
       disabled={listLoading}

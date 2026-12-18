@@ -47,6 +47,11 @@ export type DatePickerProps = {
   className?: string
   /** Render the value as `dd/mm/aa` instead of `29 jun 2026` — for tight inline boxes. */
   compact?: boolean
+  /**
+   * The filter panel's field (spec `activity`): the calendar icon on the left
+   * and the value as «1 dic 2026» — day without a leading zero, no «de».
+   */
+  filterField?: boolean
   /** When set, renders a footer action inside the popover that clears the value
    *  (e.g. "Sin fecha de fin"). `clearLabel` is required for it to render. */
   onClear?: () => void
@@ -58,6 +63,13 @@ const dateFmt = new Intl.DateTimeFormat('es-AR', {
   month: 'short',
   year: 'numeric',
 })
+
+/** «1 dic 2026»: the parts of es-AR, without the «de» joiners or a month dot. */
+const filterFmt = (d: Date): string => {
+  const parts = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).formatToParts(d)
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return `${part('day')} ${part('month').replace('.', '')} ${part('year')}`
+}
 
 const compactFmt = new Intl.DateTimeFormat('es-AR', {
   day: '2-digit',
@@ -79,6 +91,7 @@ export function DatePicker({
   id,
   className,
   compact = false,
+  filterField = false,
   onClear,
   clearLabel,
 }: DatePickerProps) {
@@ -114,10 +127,21 @@ export function DatePicker({
         className,
       )}
     >
-      <span className={cn('truncate whitespace-nowrap', !selected && 'text-text-muted')}>
-        {selected ? (compact ? compactFmt : dateFmt).format(selected) : (placeholder ?? t('pick_date'))}
+      {filterField && <Calendar className="size-4 shrink-0 text-text-soft" aria-hidden />}
+      <span
+        className={cn(
+          'flex-1 truncate whitespace-nowrap',
+          // A filter field's placeholder reads like the panel's other empty fields.
+          !selected && (filterField ? 'font-normal text-text-soft' : 'text-text-muted'),
+        )}
+      >
+        {selected
+          ? filterField
+            ? filterFmt(selected)
+            : (compact ? compactFmt : dateFmt).format(selected)
+          : (placeholder ?? t('pick_date'))}
       </span>
-      <Calendar className="size-4 shrink-0 text-text-soft" aria-hidden />
+      {!filterField && <Calendar className="size-4 shrink-0 text-text-soft" aria-hidden />}
     </button>
   )
 

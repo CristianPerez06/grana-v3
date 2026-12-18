@@ -253,3 +253,40 @@ describe('toInitialBalanceMovement', () => {
     expect(isInitialBalanceMovement(toFinancialMovement(baseTx({})))).toBe(false)
   })
 })
+
+// Change `recurrence-mark-from-database`: the ↻ mark travels with the row.
+// The RPC sends `is_recurring`; the `.select()` reads embed the confirmed
+// occurrence, which the Data API may return as null, an object or an array.
+describe('toFinancialMovement — isRecurring', () => {
+  const recurring = (overrides: Partial<TransactionWithDetails>) =>
+    toFinancialMovement(baseTx(overrides)).isRecurring
+
+  it('reads the RPC flag', () => {
+    expect(recurring({ is_recurring: true })).toBe(true)
+    expect(recurring({ is_recurring: false })).toBe(false)
+  })
+
+  it('reads the embedded occurrence in every shape', () => {
+    expect(recurring({ recurrence_instance: null })).toBe(false)
+    expect(recurring({ recurrence_instance: { id: 'ri-1' } })).toBe(true)
+    expect(recurring({ recurrence_instance: [] })).toBe(false)
+    expect(recurring({ recurrence_instance: [{ id: 'ri-1' }] })).toBe(true)
+  })
+
+  it('is false when the read brought neither (a database without 0006)', () => {
+    expect(recurring({})).toBe(false)
+  })
+
+  it('the synthetic opening-balance row is never recurring', () => {
+    const row = toInitialBalanceMovement({
+      accountId: 'a',
+      accountName: 'Galicia',
+      currencyCode: 'ARS',
+      initialBalance: 1000,
+      date: '2026-01-01',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      label: 'Saldo inicial',
+    })
+    expect(row.isRecurring).toBe(false)
+  })
+})

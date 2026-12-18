@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import type { FinancialMovement } from '@grana/transactions'
-import { cardPeriodTransactionToMovement, installmentChip, pesifiedUsdOf } from '@grana/cards'
+import { cardPeriodTransactionToMovement, installmentPosition, pesifiedUsdOf } from '@grana/cards'
 import { getCardPeriodDetail } from '../../../../../../../lib/cards/queries'
 import { getTodayAR, formatDateISO } from '../../../../../../../lib/date'
 import { useShowCents } from '../../../../../../../lib/preferences-context'
@@ -64,15 +64,13 @@ export default function StatementDetailScreen() {
     router.push({ pathname: '/(app)/activity/[txId]', params: { txId: movement.id } })
 
   const movements = period ? period.transactions.map(cardPeriodTransactionToMovement) : []
-  const chips = new Map<string, string>()
+  const installments = new Map<string, { n: number; total: number }>()
   const paidIds = new Set<string>()
   if (period) {
     for (const tx of period.transactions) {
       if (tx.type !== 'reimbursement' && tx.status === 'paid') paidIds.add(tx.id)
-      const chip = installmentChip(tx, (n, total) =>
-        t('cards.detail.installment_chip', { n, total }),
-      )
-      if (chip) chips.set(tx.id, chip)
+      const position = installmentPosition(tx)
+      if (position) installments.set(tx.id, position)
     }
   }
 
@@ -197,7 +195,7 @@ export default function StatementDetailScreen() {
                     movements={movements}
                     perspective={{ kind: 'account', accountId: id }}
                     todayISO={todayISO}
-                    installmentChips={chips}
+                    installments={installments}
                     paidIds={paidIds}
                     groupByDate
                     onPressMovement={goMovement}

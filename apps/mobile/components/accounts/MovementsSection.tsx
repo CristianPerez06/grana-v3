@@ -65,17 +65,16 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
   const [searchMode, setSearchMode] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
-  // Which category the OPTIONS catalog is fetched for. Tracks the sheet's draft
-  // so picking a category surfaces its subcategories in the same pass.
-  const [optionsCategoryId, setOptionsCategoryId] = useState<string | null>(null)
+  // The sheet's draft while it is open, for «Ver N movimientos».
+  const [draft, setDraft] = useState<MovementFiltersState | null>(null)
 
   // Options come from the CATALOG, same as the web account detail and the global
   // feed — one source for the shared sheet instead of two with different
   // semantics. The trade-off is accepted: the menu may offer a category with no
   // rows in this account.
   const optionsQuery = useQuery({
-    queryKey: ['transactions', 'filter-options', optionsCategoryId] as const,
-    queryFn: () => getMovementFilterOptions(optionsCategoryId),
+    queryKey: ['transactions', 'filter-options'] as const,
+    queryFn: getMovementFilterOptions,
   })
   const options = optionsQuery.data
 
@@ -141,6 +140,17 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
     [filtered, limit, movementById],
   )
   const hasMore = filtered.length > limit
+
+  // «Ver N movimientos»: counted in memory over the same history and the same
+  // match the list runs — the whole history is already loaded (like web).
+  const draftCount = useMemo(
+    () =>
+      filtersOpen && draft
+        ? applyAccountFilters(movements, draft, movementById, accountId, draft.currency ?? lens).length
+        : null,
+    [filtersOpen, draft, movements, movementById, accountId, lens],
+  )
+
   const todayISO = formatDateISO(getTodayAR())
   // With the lens shown, the currency is not a filter: no badge count, no chip,
   // no block in the sheet (its «Limpiar todo» does not touch it either). The
@@ -300,10 +310,11 @@ export function MovementsSection({ movements, accountId, currencies, loading }: 
         filters={filters}
         onApply={setFilters}
         options={options}
-        onDraftCategoryChange={setOptionsCategoryId}
         showAccountFilter={false}
         showCurrencyFilter={!showCurrencyLens}
         showDateRange
+        onDraftChange={setDraft}
+        draftCount={draftCount}
       />
     </Card>
   )

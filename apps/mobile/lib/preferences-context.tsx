@@ -2,10 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import {
   getEyeMasked,
   getShowCents,
-  getShowShared,
   setEyeMasked as persistEyeMasked,
   setShowCents as persistShowCents,
-  setShowShared as persistShowShared,
 } from './preferences'
 
 type PreferencesValue = {
@@ -14,12 +12,6 @@ type PreferencesValue = {
   /** Whether amounts are hidden. Reads as hidden until the stored value loads. */
   eyeMasked: boolean
   setEyeMasked: (value: boolean) => Promise<void>
-  /**
-   * Whether Actividad lists shared movements; `null` while the stored value
-   * loads, so the feed can wait instead of fetching twice.
-   */
-  showShared: boolean | null
-  setShowShared: (value: boolean) => Promise<void>
 }
 
 const PreferencesContext = createContext<PreferencesValue>({
@@ -27,8 +19,6 @@ const PreferencesContext = createContext<PreferencesValue>({
   setShowCents: async () => {},
   eyeMasked: false,
   setEyeMasked: async () => {},
-  showShared: true,
-  setShowShared: async () => {},
 })
 
 export const PreferencesProvider = ({ children }: { children: React.ReactNode }) => {
@@ -38,7 +28,6 @@ export const PreferencesProvider = ({ children }: { children: React.ReactNode })
   // that cannot be taken back. In practice the race barely exists — this value
   // comes from the device in milliseconds and the amounts come from the network.
   const [eyeMasked, setEyeMaskedState] = useState<boolean | null>(null)
-  const [showShared, setShowSharedState] = useState<boolean | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -47,9 +36,6 @@ export const PreferencesProvider = ({ children }: { children: React.ReactNode })
     })
     getEyeMasked().then((value) => {
       if (!cancelled) setEyeMaskedState(value)
-    })
-    getShowShared().then((value) => {
-      if (!cancelled) setShowSharedState(value)
     })
     return () => {
       cancelled = true
@@ -68,22 +54,14 @@ export const PreferencesProvider = ({ children }: { children: React.ReactNode })
     await persistEyeMasked(value)
   }, [])
 
-  // Optimistic, like the eye: the list reacts now, the device catches up.
-  const setShowShared = useCallback(async (value: boolean) => {
-    setShowSharedState(value)
-    await persistShowShared(value)
-  }, [])
-
   const value = useMemo(
     () => ({
       showCents,
       setShowCents,
       eyeMasked: eyeMasked ?? true,
       setEyeMasked,
-      showShared,
-      setShowShared,
     }),
-    [showCents, setShowCents, eyeMasked, setEyeMasked, showShared, setShowShared],
+    [showCents, setShowCents, eyeMasked, setEyeMasked],
   )
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>

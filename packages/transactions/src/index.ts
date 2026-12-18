@@ -5,6 +5,8 @@ export {
   // tab): paginated read over the get_movements_page RPC.
   getGlobalMovements,
   getGlobalMovementsPage,
+  // «Ver N movimientos»: counts what the page lists for the same filters.
+  countMovements,
   hasAnyTransaction,
   // Transaction-graph detail reads (the web detail page + the mobile
   // `/activity/[txId]` screen). Isomorphic; same select/enrich as the feed.
@@ -43,6 +45,7 @@ export type {
 export {
   toMovementViewInput,
   toFinancialMovement,
+  isRecurringRow,
   toInitialBalanceMovement,
   isInitialBalanceMovement,
   INITIAL_BALANCE_ID_PREFIX,
@@ -87,6 +90,13 @@ export type {
 // Amount tone (pure). `toneToClass` (Tailwind) stays in web.
 export { resolveTone } from './tone'
 export type { Tone } from './tone'
+export {
+  rowTitleAndTaxonomy,
+  rowHasCardBadge,
+  rowIsFuture,
+  rowIsCardPending,
+  rowTone,
+} from './row-anatomy'
 
 // Option catalog for the movement filters sheet (accounts / categories /
 // subcategories of the active category), shared by web and mobile.
@@ -117,8 +127,15 @@ export {
   normalizeFilters,
   setCategory,
   setSubcategory,
-  setShared,
+  setSharedScope,
   setPaidBy,
+  setAccountIds,
+  quickChips,
+  toggleQuickChip,
+  paidWithSummary,
+  collapsePaidWith,
+  offersPaidWith,
+  joinNames,
   clearSheetFilters,
   clearFiltersAndSearch,
   hasActiveSearch,
@@ -139,4 +156,13 @@ export type {
   FilterChip,
   FilterChipKey,
   EmptyVariant,
+  SharedScope,
+  QuickChip,
+  QuickChipKey,
+  QuickChipContext,
+  PaidWithSummary,
 } from './movement-filters-state'
+
+// The line icon of each system category, for the movement row (web + native).
+export { categoryIconKey, categoryIconBackground, SYSTEM_CATEGORY_ICONS } from './category-icons'
+export type { CategoryIconKey } from './category-icons'

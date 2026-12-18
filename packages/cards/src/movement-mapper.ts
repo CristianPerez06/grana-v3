@@ -10,9 +10,9 @@ type CardTx = CardPeriodDetail['transactions'][number]
  *
  * Card-period rows are children (never parents): regular consumptions and
  * installment children are shown as `expense`; received statement
- * reimbursements as `reimbursement`. The installment "Cuota X de Y" chip is
- * NOT carried on the movement (the type has no slot for it) — the caller builds
- * an id→label map via `installmentChip` and passes it to `MovementList`.
+ * reimbursements as `reimbursement`. The installment position («2/6») is NOT
+ * carried on the movement (the type has no slot for it) — the caller builds an
+ * id→position map via `installmentPosition` and passes it to `MovementList`.
  */
 export const cardPeriodTransactionToMovement = (tx: CardTx): FinancialMovement => {
   const base = {
@@ -40,6 +40,8 @@ export const cardPeriodTransactionToMovement = (tx: CardTx): FinancialMovement =
     // The card-statement pane does not surface the shared marker (the global
     // movements list does); the card-period query doesn't carry is_shared.
     isShared: false,
+    // Same for the ↻ mark: the card-period query doesn't carry it.
+    isRecurring: false,
   }
 
   if (tx.type === 'reimbursement') {
@@ -62,13 +64,8 @@ export const cardPeriodTransactionToMovement = (tx: CardTx): FinancialMovement =
   }
 }
 
-/** "Cuota X de Y" chip label for an installment child, or null. */
-export const installmentChip = (
-  tx: CardTx,
-  label: (n: number, total: number) => string,
-): string | null => {
-  if (tx.installments_total && tx.installments_total > 1 && tx.installment_n) {
-    return label(tx.installment_n, tx.installments_total)
-  }
-  return null
-}
+/** Position of an installment child (2 of 6) for the row's «2/6», or null. */
+export const installmentPosition = (tx: CardTx): { n: number; total: number } | null =>
+  tx.installments_total && tx.installments_total > 1 && tx.installment_n
+    ? { n: tx.installment_n, total: tx.installments_total }
+    : null

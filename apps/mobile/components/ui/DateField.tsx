@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { Calendar } from 'lucide-react-native'
-import DateTimePicker, {
-  type DateTimePickerEvent,
-} from '@react-native-community/datetimepicker'
+import DateTimePicker from '@react-native-community/datetimepicker'
 import { useLocale, useT } from '../../lib/locale-context'
 import { colors } from '../../lib/colors'
 import { BottomSheet } from './BottomSheet'
@@ -37,6 +35,23 @@ type Props = {
    */
   min?: string
   max?: string
+  /**
+   * The filter panel's look (spec `activity`): calendar icon on the left and the
+   * day as «1 dic 2026», in the panel's 16 semi-bold. Mirror of web's
+   * `DatePicker filterField`.
+   */
+  filterField?: boolean
+}
+
+// «1 dic 2026» from a hand-rolled table: Hermes has no full `Intl` (same
+// approach as MovementList's day headers).
+const MONTHS_SHORT: Record<'es' | 'en', readonly string[]> = {
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+}
+const shortDay = (iso: string, locale: 'es' | 'en'): string => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return locale === 'en' ? `${MONTHS_SHORT.en[m - 1]} ${d}, ${y}` : `${d} ${MONTHS_SHORT.es[m - 1]} ${y}`
 }
 
 // `YYYY-MM-DD` ⇄ Date using LOCAL components so a date-only value never shifts a
@@ -79,6 +94,7 @@ export function DateField({
   bare,
   min,
   max,
+  filterField = false,
 }: Props) {
   const t = useT()
   const locale = useLocale()
@@ -101,9 +117,16 @@ export function DateField({
       })
     : (placeholder ?? t('common.pick_date'))
 
-  const handleChange = (event: DateTimePickerEvent, selected?: Date) => {
+  // The picker's own listeners (datetimepicker 9.1 deprecates `onChange`):
+  // `onValueChange` only fires with a picked day, `onDismiss` when the person
+  // closes without picking. The Android dialog closes itself either way, so the
+  // field mirrors that; the iOS sheet stays open until «Cerrar».
+  const handleValueChange = (_event: unknown, selected: Date) => {
     if (Platform.OS === 'android') setShow(false)
-    if (event.type === 'set' && selected) onChange(dateToISO(selected))
+    onChange(dateToISO(selected))
+  }
+  const handleDismiss = () => {
+    if (Platform.OS === 'android') setShow(false)
   }
 
   const borderClass = invalid ? 'border-error' : 'border-border'
@@ -112,7 +135,22 @@ export function DateField({
 
   return (
     <View className="flex-col">
-      {bare ? (
+      {filterField ? (
+        <Pressable
+          onPress={() => setShow(!show)}
+          accessibilityRole="button"
+          accessibilityLabel={placeholder}
+          className={`h-11 w-full flex-row items-center gap-2 rounded-xl border bg-card px-3 ${borderClass}`}
+        >
+          <Calendar size={16} color={colors.textMuted} />
+          <Text
+            numberOfLines={1}
+            className={`flex-1 text-base ${value ? 'font-semibold text-text' : 'text-text-soft'}`}
+          >
+            {value ? shortDay(value, locale === 'en' ? 'en' : 'es') : (placeholder ?? t('common.pick_date'))}
+          </Text>
+        </Pressable>
+      ) : bare ? (
         <Pressable
           onPress={() => setShow(!show)}
           accessibilityRole="button"
@@ -162,7 +200,8 @@ export function DateField({
               display="spinner"
               minimumDate={minimumDate}
               maximumDate={maximumDate}
-              onChange={handleChange}
+              onValueChange={handleValueChange}
+              onDismiss={handleDismiss}
             />
           </View>
         </BottomSheet>
@@ -176,7 +215,8 @@ export function DateField({
             display="default"
             minimumDate={minimumDate}
             maximumDate={maximumDate}
-            onChange={handleChange}
+            onValueChange={handleValueChange}
+            onDismiss={handleDismiss}
           />
         )
       )}

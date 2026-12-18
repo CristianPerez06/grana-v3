@@ -17,12 +17,19 @@ import type { ActivityParams, PaidByFilter } from './activity-params'
 // app only decides WHERE it keeps the state (web: a reducer behind a context;
 // native: screen state) and HOW it draws the panel and the chips.
 //
-// Two things are deliberately NOT part of the state:
-//   - the page size (`limit`): pagination, not a filter. `movesTheQuery` says
-//     when a change has to send the account detail back to its first page
-//     (Actividad keys its infinite list by the projected filters instead);
-//   - «Mostrar/ocultar compartidos»: a persisted VIEW PREFERENCE. It reaches the
-//     query as `adaptFiltersForQuery`'s second argument, never as a chip.
+// The page size (`limit`) is deliberately NOT part of the state: it is
+// pagination, not a filter. `movesTheQuery` says when a change has to send the
+// account detail back to its first page (Actividad keys its infinite list by
+// the projected filters instead).
+//
+// There is no persisted «show shared» preference any more: «Solo mía» is a
+// filter like any other (change `activity-launch-redesign`).
+
+/**
+ * The «Actividad» field: every movement, only the caller's non-shared ones, or
+ * only the household's shared ones (loaded by either member).
+ */
+export type SharedScope = 'all' | 'mine' | 'shared'
 
 export type MovementFiltersState = {
   /** Free-text search. Trimmed when projected; only spaces means no search. */
@@ -33,7 +40,11 @@ export type MovementFiltersState = {
    * what the RPC compares.
    */
   type: MovementTypeFilter | null
-  accountId: string | null
+  /**
+   * «Pagado con»: accounts and cards, several at once. A movement matches when
+   * ANY of them takes part in it. Empty = no filter.
+   */
+  accountIds: string[]
   categoryId: string | null
   /**
    * A subcategory of `categoryId`, or `SUBCATEGORY_NONE_MARKER` («Sin
@@ -54,9 +65,11 @@ export type MovementFiltersState = {
    */
   dateFrom: string | null
   dateTo: string | null
-  /** «Compartido»: only the household's shared movements, loaded by either member. */
-  shared: boolean
-  /** «Pagó»: only meaningful with `shared`; the transitions drop it otherwise. */
+  /** «Recurrencia = Solo recurrentes»: movements confirmed from a recurrence. */
+  recurringOnly: boolean
+  /** «Actividad»: Toda / Solo mía / Compartida. */
+  sharedScope: SharedScope
+  /** «Pagó»: only meaningful with `sharedScope: 'shared'`; the transitions drop it otherwise. */
   paidBy: PaidByFilter | null
 }
 
@@ -70,13 +83,19 @@ export type FilterSurfaceOptions = {
   currencyIsLens?: boolean
   /** The account detail hides the account filter (it is scoped to one). Default true. */
   showAccountFilter?: boolean
+  /**
+   * Actividad's quick chips. When given, a filter that a LIT quick chip already
+   * shows has no text chip of its own (it would be the same thing twice). It
+   * never changes the count: a filter counts the same from a chip or the panel.
+   */
+  quickChips?: QuickChipContext
 }
 
 export function emptyFilters(): MovementFiltersState {
   return {
     query: '',
     type: null,
-    accountId: null,
+    accountIds: [],
     categoryId: null,
     subcategoryId: null,
     currency: null,
@@ -84,7 +103,8 @@ export function emptyFilters(): MovementFiltersState {
     amountMax: null,
     dateFrom: null,
     dateTo: null,
-    shared: false,
+    recurringOnly: false,
+    sharedScope: 'all',
     paidBy: null,
   }
 }
@@ -105,11 +125,11 @@ export function seedFilters(params: ActivityParams): MovementFiltersState {
     dateFrom: range?.from ?? null,
     dateTo: range?.to ?? null,
     type: params.type ?? null,
-    accountId: params.accountId ?? null,
+    accountIds: params.accountId ? [params.accountId] : [],
     categoryId: params.categoryId ?? null,
     subcategoryId: params.subcategoryId ?? null,
     currency: params.currency ?? null,
-    shared: params.shared === true,
+    sharedScope: params.shared === true ? 'shared' : 'all',
     paidBy: params.paidBy ?? null,
   })
 }
@@ -117,11 +137,11 @@ export function seedFilters(params: ActivityParams): MovementFiltersState {
 /**
  * Enforce the dependencies between filters on a whole state — what a panel
  * draft goes through before it is applied: no subcategory without a category,
- * no «Pagó» without «Compartido».
+ * no «Pagó» without «Actividad = Compartida».
  */
 export function normalizeFilters(state: MovementFiltersState): MovementFiltersState {
   const subcategoryId = state.categoryId ? state.subcategoryId : null
-  const paidBy = state.shared ? state.paidBy : null
+  const paidBy = state.sharedScope === 'shared' ? state.paidBy : null
   if (subcategoryId === state.subcategoryId && paidBy === state.paidBy) return state
   return { ...state, subcategoryId, paidBy }
 }
@@ -140,15 +160,20 @@ export function setSubcategory(
   return { ...state, subcategoryId }
 }
 
-/** Turn «Compartido» on or off; off takes «Pagó» with it. */
-export function setShared(state: MovementFiltersState, shared: boolean): MovementFiltersState {
-  return { ...state, shared, paidBy: shared ? state.paidBy : null }
+/** Set «Actividad»; leaving «Compartida» takes «Pagó» with it. */
+export function setSharedScope(state: MovementFiltersState, sharedScope: SharedScope): MovementFiltersState {
+  return { ...state, sharedScope, paidBy: sharedScope === 'shared' ? state.paidBy : null }
 }
 
-/** «Pagó» only narrows the shared list: without «Compartido», no change. */
+/** «Pagó» only narrows the shared list: without «Compartida», no change. */
 export function setPaidBy(state: MovementFiltersState, paidBy: PaidByFilter | null): MovementFiltersState {
-  if (!state.shared) return state
+  if (state.sharedScope !== 'shared') return state
   return { ...state, paidBy }
+}
+
+/** «Pagado con»: the marked accounts and cards, without repeats. */
+export function setAccountIds(state: MovementFiltersState, accountIds: readonly string[]): MovementFiltersState {
+  return { ...state, accountIds: Array.from(new Set(accountIds)) }
 }
 
 /**
@@ -188,29 +213,26 @@ export function hasActiveSearch(state: MovementFiltersState): boolean {
  * Pure and deterministic on purpose: the projection is the list's cache
  * identity, so two equal states produce equal objects, key order included.
  */
-export function adaptFiltersForQuery(
-  state: MovementFiltersState,
-  view: { showShared?: boolean } = {},
-): MovementFilters {
+export function adaptFiltersForQuery(state: MovementFiltersState): MovementFilters {
   const out: MovementFilters = {}
   if (state.dateFrom) out.from = state.dateFrom
   if (state.dateTo) out.to = state.dateTo
   const query = state.query.trim()
   if (query) out.query = query
   if (state.type) out.type = state.type
-  if (state.accountId) out.accountId = state.accountId
+  // Sorted: the projection is a cache key, and the marking order is not a filter.
+  if (state.accountIds.length > 0) out.accountIds = [...state.accountIds].sort()
   if (state.categoryId) out.categoryId = state.categoryId
   if (state.categoryId && state.subcategoryId) out.subcategoryId = state.subcategoryId
   if (state.currency) out.currency = state.currency
   if (state.amountMin != null) out.amountMin = state.amountMin
   if (state.amountMax != null) out.amountMax = state.amountMax
-  if (state.shared) {
+  if (state.recurringOnly) out.recurringOnly = true
+  if (state.sharedScope === 'mine') out.excludeShared = true
+  if (state.sharedScope === 'shared') {
     out.onlyShared = true
     if (state.paidBy) out.paidBy = state.paidBy
   }
-  // Only projected when shared movements are hidden; shown (the default), the
-  // field stays absent. «Compartido» wins over it in the RPC payload.
-  if (view.showShared === false) out.excludeShared = true
   return out
 }
 
@@ -219,15 +241,8 @@ export function adaptFiltersForQuery(
  * does the list go back to its first page: a change that leaves the query equal
  * must not shrink a list the person expanded with «Cargar más» (account detail).
  */
-export function movesTheQuery(
-  prev: MovementFiltersState,
-  next: MovementFiltersState,
-  view: { showShared?: boolean } = {},
-): boolean {
-  return (
-    JSON.stringify(adaptFiltersForQuery(prev, view)) !==
-    JSON.stringify(adaptFiltersForQuery(next, view))
-  )
+export function movesTheQuery(prev: MovementFiltersState, next: MovementFiltersState): boolean {
+  return JSON.stringify(adaptFiltersForQuery(prev)) !== JSON.stringify(adaptFiltersForQuery(next))
 }
 
 // ── Chips and the «Filtros» count ────────────────────────────────────────────
@@ -239,7 +254,8 @@ export type FilterChipKey =
   | 'category'
   | 'subcategory'
   | 'currency'
-  | 'shared'
+  | 'recurring'
+  | 'sharedScope'
   | 'paidBy'
   | 'amountMin'
   | 'amountMax'
@@ -256,21 +272,45 @@ export type FilterChip = {
 }
 
 /**
- * The active filters, in a fixed order. The search is not among them: it has
- * its own control, and the «Filtros» count describes what the panel holds.
+ * The active filters, in a fixed order, as removable text chips. The search is
+ * not among them: it has its own control. With `options.quickChips`, the
+ * filters a lit quick chip already shows are left out.
  */
 export function activeFilterChips(
   state: MovementFiltersState,
   options: FilterSurfaceOptions = {},
 ): FilterChip[] {
+  const all = activeFilterFields(state, options)
+  if (!options.quickChips) return all
+  const lit = new Set(quickChips(state, options.quickChips).filter((c) => c.on).map((c) => c.key))
+  return all.filter((chip) => {
+    switch (chip.key) {
+      case 'type':
+        return !(lit.has('out') || lit.has('in'))
+      case 'account':
+        return !lit.has('card')
+      case 'currency':
+        return !lit.has('usd')
+      case 'recurring':
+        return !lit.has('recurring')
+      case 'sharedScope':
+        return !lit.has('shared')
+      default:
+        return true
+    }
+  })
+}
+
+/** Every active filter, one entry each, whether it shows as a text chip or not. */
+function activeFilterFields(state: MovementFiltersState, options: FilterSurfaceOptions): FilterChip[] {
   const showAccountFilter = options.showAccountFilter ?? true
   const chips: FilterChip[] = []
   if (state.dateFrom || state.dateTo) {
     chips.push({ key: 'dateRange', clear: (s) => ({ ...s, dateFrom: null, dateTo: null }) })
   }
   if (state.type) chips.push({ key: 'type', clear: (s) => ({ ...s, type: null }) })
-  if (showAccountFilter && state.accountId) {
-    chips.push({ key: 'account', clear: (s) => ({ ...s, accountId: null }) })
+  if (showAccountFilter && state.accountIds.length > 0) {
+    chips.push({ key: 'account', clear: (s) => ({ ...s, accountIds: [] }) })
   }
   if (state.categoryId) chips.push({ key: 'category', clear: (s) => setCategory(s, null) })
   if (state.categoryId && state.subcategoryId) {
@@ -279,16 +319,162 @@ export function activeFilterChips(
   if (!options.currencyIsLens && state.currency) {
     chips.push({ key: 'currency', clear: (s) => ({ ...s, currency: null }) })
   }
-  if (state.shared) chips.push({ key: 'shared', clear: (s) => setShared(s, false) })
-  if (state.shared && state.paidBy) chips.push({ key: 'paidBy', clear: (s) => ({ ...s, paidBy: null }) })
+  if (state.recurringOnly) chips.push({ key: 'recurring', clear: (s) => ({ ...s, recurringOnly: false }) })
+  if (state.sharedScope !== 'all') {
+    chips.push({ key: 'sharedScope', clear: (s) => setSharedScope(s, 'all') })
+  }
+  if (state.sharedScope === 'shared' && state.paidBy) {
+    chips.push({ key: 'paidBy', clear: (s) => ({ ...s, paidBy: null }) })
+  }
   if (state.amountMin != null) chips.push({ key: 'amountMin', clear: (s) => ({ ...s, amountMin: null }) })
   if (state.amountMax != null) chips.push({ key: 'amountMax', clear: (s) => ({ ...s, amountMax: null }) })
   return chips
 }
 
-/** The number on the «Filtros» button: one per active chip. */
+/**
+ * The number on the «Filtros» button: one per active filter, whether a quick
+ * chip or the panel put it there.
+ */
 export function activeFilterCount(state: MovementFiltersState, options: FilterSurfaceOptions = {}): number {
-  return activeFilterChips(state, options).length
+  return activeFilterFields(state, options).length
+}
+
+// ── Quick chips (Actividad's bar) ────────────────────────────────────────────
+
+/**
+ * The wordless chips under (phone) or beside (desktop) the search, in bar
+ * order. Each one is a shortcut for ONE value of ONE panel field, so the chip
+ * and the panel always show the same thing (spec `activity`: «Los chips de
+ * Actividad son atajos de los campos del panel»).
+ */
+export type QuickChipKey = 'out' | 'in' | 'card' | 'recurring' | 'usd' | 'shared'
+
+export type QuickChipContext = {
+  /** The person's active credit cards. Without any, there is no card chip. */
+  cardIds: readonly string[]
+  /** Whether the person belongs to a household. Without one, no shared chip. */
+  hasHousehold: boolean
+}
+
+export type QuickChip = { key: QuickChipKey; on: boolean }
+
+const sameSet = (a: readonly string[], b: readonly string[]): boolean => {
+  if (a.length !== b.length) return false
+  const set = new Set(a)
+  return b.every((id) => set.has(id))
+}
+
+/** Which quick chips the bar offers, in order, and which are lit. */
+export function quickChips(state: MovementFiltersState, ctx: QuickChipContext): QuickChip[] {
+  const chips: QuickChip[] = [
+    { key: 'out', on: state.type === 'expense' },
+    { key: 'in', on: state.type === 'income' },
+  ]
+  if (ctx.cardIds.length > 0) {
+    chips.push({ key: 'card', on: state.accountIds.length > 0 && sameSet(state.accountIds, ctx.cardIds) })
+  }
+  chips.push({ key: 'recurring', on: state.recurringOnly })
+  chips.push({ key: 'usd', on: state.currency === 'USD' })
+  if (ctx.hasHousehold) chips.push({ key: 'shared', on: state.sharedScope === 'shared' })
+  return chips
+}
+
+/**
+ * Turn a quick chip on or off. On puts its panel value; off clears that field.
+ * «Salió» and «Entró» exclude each other because Tipo holds one value.
+ */
+export function toggleQuickChip(
+  state: MovementFiltersState,
+  key: QuickChipKey,
+  ctx: QuickChipContext,
+): MovementFiltersState {
+  const on = quickChips(state, ctx).find((c) => c.key === key)?.on ?? false
+  switch (key) {
+    case 'out':
+      return { ...state, type: on ? null : 'expense' }
+    case 'in':
+      return { ...state, type: on ? null : 'income' }
+    case 'card':
+      return { ...state, accountIds: on ? [] : [...ctx.cardIds] }
+    case 'recurring':
+      return { ...state, recurringOnly: !on }
+    case 'usd':
+      return { ...state, currency: on ? null : 'USD' }
+    case 'shared':
+      return setSharedScope(state, on ? 'all' : 'shared')
+  }
+}
+
+// ── «Pagado con» ─────────────────────────────────────────────────────────────
+
+type PaidWithOption = { id: string; name: string; type: 'cash' | 'bank' | 'credit' }
+
+/**
+ * What the closed «Pagado con» field says. The words are each app's; this
+ * decides which case applies:
+ *   - `all`: nothing marked, or everything marked — both mean no filter
+ *     (`collapsePaidWith` turns the second into the first when applying);
+ *   - `allCards` / `allAccounts`: one section complete and the other empty;
+ *   - `names`: the marked names, in catalog order, and how many. When one
+ *     section is complete, `whole` names it and `names` carries only the
+ *     other section's marks, so the field reads «Todas las cuentas, Visa y
+ *     Amex» instead of listing every account.
+ */
+export type PaidWithSummary =
+  | { kind: 'all' }
+  | { kind: 'allCards' }
+  | { kind: 'allAccounts' }
+  | { kind: 'names'; whole: 'accounts' | 'cards' | null; names: string[]; count: number }
+
+export function paidWithSummary(
+  state: Pick<MovementFiltersState, 'accountIds'>,
+  options: readonly PaidWithOption[],
+): PaidWithSummary {
+  const marked = new Set(state.accountIds)
+  const picked = options.filter((o) => marked.has(o.id))
+  if (picked.length === 0) return { kind: 'all' }
+  const cards = options.filter((o) => o.type === 'credit')
+  const accounts = options.filter((o) => o.type !== 'credit')
+  const pickedCards = picked.filter((o) => o.type === 'credit')
+  const pickedAccounts = picked.filter((o) => o.type !== 'credit')
+  const allCards = cards.length > 0 && pickedCards.length === cards.length
+  const allAccounts = accounts.length > 0 && pickedAccounts.length === accounts.length
+  if (picked.length === options.length) return { kind: 'all' }
+  if (allCards && pickedAccounts.length === 0) return { kind: 'allCards' }
+  if (allAccounts && pickedCards.length === 0) return { kind: 'allAccounts' }
+  if (allAccounts) {
+    return { kind: 'names', whole: 'accounts', names: pickedCards.map((o) => o.name), count: picked.length }
+  }
+  if (allCards) {
+    return { kind: 'names', whole: 'cards', names: pickedAccounts.map((o) => o.name), count: picked.length }
+  }
+  return { kind: 'names', whole: null, names: picked.map((o) => o.name), count: picked.length }
+}
+
+/**
+ * Every account and every card marked asks for nothing: it is the same as no
+ * «Pagado con» at all. The panel applies it as an empty choice, so it adds no
+ * chip and no count, and the list asks the database for no account filter.
+ */
+export function collapsePaidWith<S extends Pick<MovementFiltersState, 'accountIds'>>(
+  state: S,
+  options: readonly Pick<PaidWithOption, 'id'>[],
+): S {
+  if (options.length === 0 || state.accountIds.length === 0) return state
+  const marked = new Set(state.accountIds)
+  return options.every((o) => marked.has(o.id)) ? { ...state, accountIds: [] } : state
+}
+
+/** «Pagado con» is offered only with two or more accounts and cards in total. */
+export const offersPaidWith = (options: readonly PaidWithOption[]): boolean => options.length >= 2
+
+/**
+ * A list of names as a sentence: «Billetera», «Billetera y Amex»,
+ * «Billetera, Visa Galicia y Amex». `and` is the locale's conjunction.
+ */
+export function joinNames(names: readonly string[], and: string): string {
+  if (names.length <= 1) return names[0] ?? ''
+  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`
 }
 
 // ── Derived reads ────────────────────────────────────────────────────────────
@@ -313,11 +499,12 @@ export function isPureCategoryDrill(state: MovementFiltersState): boolean {
   if (!state.categoryId) return false
   if (wholeMonth(state) === null) return false
   return (
-    state.accountId === null &&
+    state.accountIds.length === 0 &&
     state.type === null &&
     state.amountMin === null &&
     state.amountMax === null &&
-    !state.shared &&
+    !state.recurringOnly &&
+    state.sharedScope === 'all' &&
     !hasActiveSearch(state)
   )
 }
@@ -376,6 +563,9 @@ export function filtersSkipRows(state: MovementFiltersState): boolean {
  * `lens` is the account's ARS | USD lens: it keeps every movement with a leg in
  * that currency FOR THIS ACCOUNT, so a same-account exchange belongs to both
  * ledgers. It replaces the plain currency match.
+ *
+ * «Solo recurrentes» reads `movement.isRecurring`, the same fact the row's ↻
+ * mark shows, so the filter and the mark cannot disagree.
  */
 export function movementMatchesFilters(
   movement: FinancialMovement,
@@ -394,7 +584,12 @@ export function movementMatchesFilters(
   } else if (state.currency && movement.currency_code !== state.currency) {
     return false
   }
-  if (state.accountId && movement.account_id !== state.accountId) return false
+  if (state.accountIds.length > 0 && !(movement.account_id && state.accountIds.includes(movement.account_id))) {
+    return false
+  }
+  if (state.recurringOnly && !movement.isRecurring) return false
+  if (state.sharedScope === 'mine' && movement.isShared) return false
+  if (state.sharedScope === 'shared' && !movement.isShared) return false
   if (state.categoryId && movement.category_id !== state.categoryId) return false
   if (state.categoryId && state.subcategoryId) {
     if (state.subcategoryId === SUBCATEGORY_NONE_MARKER) {

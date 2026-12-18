@@ -2,7 +2,7 @@ import { Text, View } from 'react-native'
 import { Card } from '../../ui/Card'
 import type { FinancialMovement } from '@grana/transactions'
 import type { LifecyclePeriod, PeriodKey } from '@grana/cards'
-import { cardPeriodTransactionToMovement, installmentChip } from '@grana/cards'
+import { cardPeriodTransactionToMovement, installmentPosition } from '@grana/cards'
 import { useT } from '../../../lib/locale-context'
 import { MovementList } from '../../movements/MovementList'
 
@@ -34,10 +34,10 @@ export function PeriodMovementsPane({
 
   const periodLabel = t(`cards.detail.period_label_${periodKey}`)
   const movements = period.transactions.map(cardPeriodTransactionToMovement)
-  const chips = new Map<string, string>()
+  const installments = new Map<string, { n: number; total: number }>()
   for (const tx of period.transactions) {
-    const chip = installmentChip(tx, (n, total) => t('cards.detail.installment_chip', { n, total }))
-    if (chip) chips.set(tx.id, chip)
+    const position = installmentPosition(tx)
+    if (position) installments.set(tx.id, position)
   }
 
   const list = (
@@ -45,7 +45,7 @@ export function PeriodMovementsPane({
       movements={movements}
       perspective={{ kind: 'account', accountId: cardId }}
       todayISO={todayISO}
-      installmentChips={chips}
+      installments={installments}
       groupByDate
       onPressMovement={onPressMovement}
       emptyState={{

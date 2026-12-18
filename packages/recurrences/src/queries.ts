@@ -1,4 +1,5 @@
 import { selectAllPages, type GranaDbClient } from '@grana/backend'
+import { isRecurringRow } from '@grana/transactions'
 import {
   addInterval,
   coveredOccurrences,
@@ -608,29 +609,6 @@ export async function countPendingSharedRecurrenceInstances(
     .not('household_id', 'is', null)
     .lte('due_date', today)
   return count ?? 0
-}
-
-// Devuelve el set de IDs de transacciones que fueron generadas por una regla
-// recurrente — pensado para marcar movimientos en listados con un ícono.
-
-export async function getRecurrenceLinkedTransactionIds(
-  supabase: GranaDbClient,
-  transactionIds: string[],
-): Promise<Set<string>> {
-  const ids = new Set<string>()
-  if (transactionIds.length === 0) return ids
-
-  const { data, error } = await supabase
-    .from('recurrence_instances')
-    .select('confirmed_transaction_id')
-    .in('confirmed_transaction_id', transactionIds)
-
-  if (error || !data) return ids
-
-  for (const row of data) {
-    if (row.confirmed_transaction_id) ids.add(row.confirmed_transaction_id)
-  }
-  return ids
 }
 
 // Devuelve los datos mínimos de la regla que originó una transacción confirmada,
@@ -1264,7 +1242,9 @@ export async function getTopRecurrenceSuggestion(
   const { data: txs, error: txsError } = await supabase
     .from('transactions')
     .select(
-      'id, type, account_id, transfer_destination_account_id, category_id, currency_code, amount, date, description',
+      // The confirmed occurrence comes embedded with each row, so the ones already
+      // linked to a rule are known without sending six months of ids back.
+      'id, type, account_id, transfer_destination_account_id, category_id, currency_code, amount, date, description, recurrence_instance:recurrence_instances!recurrence_instances_confirmed_transaction_id_fkey(id)',
     )
     .eq('user_id', userId)
     .gte('date', sinceDate)
@@ -1275,19 +1255,9 @@ export async function getTopRecurrenceSuggestion(
 
   if (txsError || !txs || txs.length === 0) return null
 
-  // 2) Exclude transactions already linked to a recurrence (so we don't count
-  //    a confirmed instance as evidence of a "new" pattern).
-  const txIds = txs.map((t) => t.id as string)
-  const { data: linked } = await supabase
-    .from('recurrence_instances')
-    .select('confirmed_transaction_id')
-    .in('confirmed_transaction_id', txIds)
-
-  const linkedIds = new Set(
-    (linked ?? [])
-      .map((row) => row.confirmed_transaction_id as string | null)
-      .filter((id): id is string => !!id),
-  )
+  // 2) Transactions already linked to a recurrence are not evidence of a "new"
+  //    pattern. The read above failing returns no suggestion at all (spec
+  //    `recurring-rules`): never one built as if nothing were linked.
 
   // 3) Active/paused rules — their streams should be excluded.
   const { data: rules } = await supabase
@@ -1318,8 +1288,9 @@ export async function getTopRecurrenceSuggestion(
     amount: number | string
     date: string
     description: string | null
+    recurrence_instance: { id: string } | Array<{ id: string }> | null
   }>)
-    .filter((t) => !linkedIds.has(t.id) && t.account_id != null)
+    .filter((t) => !isRecurringRow(t) && t.account_id != null)
     .map((t) => ({
       id: t.id,
       type: t.type,

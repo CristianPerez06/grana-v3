@@ -11,7 +11,6 @@ import {
 type FiltersContextValue = TransactionsView & {
   /** Replace the filters (built with the shared transitions of `@grana/transactions`). */
   apply: (filters: MovementFiltersState) => void
-  setShowShared: (value: boolean) => void
   loadMore: () => void
 }
 
@@ -33,7 +32,6 @@ export function FiltersProvider({ children, initialState }: Props) {
     () => ({
       ...view,
       apply: (filters) => dispatch({ type: 'apply', filters }),
-      setShowShared: (value) => dispatch({ type: 'setShowShared', value }),
       loadMore: () => dispatch({ type: 'incrementLimit' }),
     }),
     [view],
@@ -42,7 +40,7 @@ export function FiltersProvider({ children, initialState }: Props) {
 }
 
 /**
- * Consume the movement filters, the page size and the show-shared preference.
+ * Consume the movement filters, and the page size.
  * Throws when used outside the provider so misuse is loud (instead of silently
  * rendering with stale or empty defaults).
  */
