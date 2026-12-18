@@ -272,6 +272,8 @@ El caso `tarjeta_nueva` (sin movimientos ni pagos en ningún período) NO render
 
 El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/cards/[id]/periods` (sin links duplicados). El footer admin (Detalles, Editar, Archivar/Eliminar/Reactivar) se mantiene al pie.
 
+**Un tocable nunca va dentro de otro.** La card "a pagar" se toca entera para elegir ese resumen, y además lleva el CTA "Registrar pago". El CTA NO SHALL estar anidado dentro del control que elige el resumen: un botón dentro de otro no es válido y el lector de pantalla no llega al de adentro. En la web, la acción de elegir es un botón transparente estirado sobre la card, hermano del contenido, y el CTA queda por encima; en la app nativa, el área que elige el resumen y el CTA son hermanos dentro de la card.
+
 #### Scenario: Detalle con resumen "a pagar" muestra hero terracota y countdown
 
 - **WHEN** la tarjeta tiene un período `closed` sin pago con `$340.000` ARS, que cerró el `28/05` y vence el `10/06`, y `today='2026-06-01'`
@@ -279,6 +281,12 @@ El sistema SHALL mantener un único link "Ver todos los resúmenes →" hacia `/
 - **AND** muestra en una sola línea "Cerró el 28/05 · vence el 10/06 · en 9 días", con "en 9 días" en terracota
 - **AND** el CTA "Registrar pago" navega a `/cards/[id]/periods/[periodId]/pay`
 - **AND** debajo aparece la card "En curso" subordinada
+
+#### Scenario: «Registrar pago» no está dentro del control que elige el resumen
+
+- **WHEN** el lector de pantalla recorre la card "a pagar"
+- **THEN** encuentra por separado el control que elige el resumen y el CTA "Registrar pago"
+- **AND** tocar la card fuera del CTA elige el resumen, y tocar el CTA lleva al pago
 
 #### Scenario: Detalle sin resumen "a pagar" usa "En curso" como hero
 
