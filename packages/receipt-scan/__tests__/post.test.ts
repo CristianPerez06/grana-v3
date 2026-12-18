@@ -40,10 +40,18 @@ describe('postScan', () => {
     expect(fetchImpl).not.toHaveBeenCalled()
   })
 
-  it('reads a 429 as the daily cap reached', async () => {
+  it("reads the reader's 429 as the daily cap reached", async () => {
     expect(await postScan({ ...request, fetchImpl: respond(429, { status: 'limit_reached' }) })).toEqual({
       status: 'limit_reached',
     })
+  })
+
+  it("treats any other 429 (a proxy's rate limit) as a failed read", async () => {
+    expect(await postScan({ ...request, fetchImpl: respond(429, { message: 'Too Many Requests' }) })).toEqual({
+      status: 'failed',
+    })
+    const plain = vi.fn(async () => new Response('Too Many Requests', { status: 429 }))
+    expect(await postScan({ ...request, fetchImpl: plain })).toEqual({ status: 'failed' })
   })
 
   it('treats a rejected request as a failed read', async () => {

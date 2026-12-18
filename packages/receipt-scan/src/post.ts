@@ -28,9 +28,10 @@ type PostScan = {
 /**
  * Sends one scan straight to the service, from the person's device, with
  * their session — the same request on web and native (spec `receipt-scan`).
- * Returns the service's answer. A 429 is `limit_reached`; anything else other
- * than a well-formed 200 — no pass, network error, timeout, 401, 4xx/5xx, a
- * body that doesn't parse — is `failed`, so the form has one "fill it in by
+ * Returns the service's answer. A 429 carrying `{status: 'limit_reached'}` is
+ * `limit_reached`; anything else other than a well-formed 200 — no pass,
+ * network error, timeout, 401, another 429, 4xx/5xx, a body that doesn't
+ * parse — is `failed`, so the form has one "fill it in by
  * hand" path. Logs nothing: the photo and the draft carry personal data.
  */
 export async function postScan(request: PostScan): Promise<ScanResponse> {
@@ -59,7 +60,10 @@ export async function postScan(request: PostScan): Promise<ScanResponse> {
       body: request.body,
       signal: controller.signal,
     })
-    if (response.status === 429) return { status: 'limit_reached' }
+    // Only the reader's own 429 means the daily cap: a proxy in front of it
+    // (Vercel) can rate-limit too, and that must not tell the person to wait
+    // until tomorrow.
+    if (response.status === 429 && (await isDailyCap(response))) return { status: 'limit_reached' }
     if (response.status !== 200) {
       request.onFailure?.(`HTTP ${response.status}: ${await errorMessage(response)}`)
       return { status: 'failed' }
@@ -124,6 +128,16 @@ export function parseScanResponse(json: unknown): ScanResponse {
       : [],
   )
   return { status: 'ok', draft, issues }
+}
+
+/** Whether a 429 is the reader's daily cap, read from a clone so the body stays readable. */
+async function isDailyCap(response: Response): Promise<boolean> {
+  try {
+    const json: unknown = await response.clone().json()
+    return isRecord(json) && json.status === 'limit_reached'
+  } catch {
+    return false
+  }
 }
 
 /** The `message` of an error body (Nest sends one); never a draft. */
