@@ -405,12 +405,20 @@ El contenido de toda ruta que muestra la barra SHALL dejar espacio al final para
 - **WHEN** un usuario entra a la configuración del hogar o a la cuenta corriente desde `/shared`
 - **THEN** la tab bar se renderiza con Hogar marcado
 
-### Requirement: Recurrencias cuelga de Actividad en el sidebar
+### Requirement: Recurrencias es un ítem del sidebar, debajo de Actividad
 
-En el sidebar de escritorio, Recurrencias SHALL ser un ítem secundario ubicado inmediatamente debajo de Actividad, con sangría, ícono y letra más chicos que los ítems primarios, que navega a `/activity/recurring`. SHALL estar siempre visible (no depende de que Actividad esté activa). Estando en `/activity/recurring`, Recurrencias SHALL marcarse activo; Actividad conserva su marca de sección.
+En el sidebar de escritorio, Recurrencias SHALL ser un ítem como los demás (mismo alto, ícono, letra y margen), ubicado inmediatamente debajo de Actividad, que navega a `/activity/recurring`. SHALL estar siempre visible. Estando en `/activity/recurring` o en una de sus pantallas internas, SHALL marcarse activo Recurrencias y no Actividad: un solo ítem marcado por pantalla, igual que en el resto del sidebar.
+
+Se descartó colgarlo de Actividad como ítem secundario (con sangría y más chico): con una sola opción colgando no se lee como grupo, sino como un botón mal armado, y Recurrencias es un lugar al que la persona va por sí mismo.
 
 #### Scenario: Recurrencias aparece debajo de Actividad
 
 - **WHEN** un usuario abre la app en un viewport de 1280px
-- **THEN** el sidebar muestra Recurrencias justo debajo de Actividad, con sangría y en tamaño menor
+- **THEN** el sidebar muestra Recurrencias justo debajo de Actividad, con el mismo tamaño y margen que los demás ítems
 - **AND** al tocarlo la app navega a `/activity/recurring`
+
+#### Scenario: Solo Recurrencias queda marcado en sus pantallas
+
+- **WHEN** el usuario está en `/activity/recurring`
+- **THEN** el sidebar marca Recurrencias
+- **AND** Actividad no queda marcado
