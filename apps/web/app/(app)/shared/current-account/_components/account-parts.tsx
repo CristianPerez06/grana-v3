@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { CalendarDays, Clock, Undo2 } from 'lucide-react'
-import type { BalanceCurrency, MonthlyAccount, MonthlyPayment } from '@grana/money-logic'
+import { CalendarDays, ChevronDown, ChevronRight, Clock, Undo2 } from 'lucide-react'
+import type { BalanceCurrency, MonthlyAccount, MonthlyItem, MonthlyPayment } from '@grana/money-logic'
 import {
   dayMonthShortOf,
   directionOf,
@@ -49,6 +50,12 @@ const toneOf = (n: number) =>
 
 // ── Rows ─────────────────────────────────────────────────────────────────────
 
+/** Where the movement detail's «Volver» leads back to (see `backFor`). */
+export type AccountFrom = 'shared' | 'shared-months'
+
+/** A row that unfolds the movements behind its amount. */
+type Expand = { open: boolean; onToggle: () => void }
+
 const Row = ({
   icon,
   title,
@@ -58,6 +65,7 @@ const Row = ({
   titleClass,
   amountClass,
   subExtra,
+  expand,
   children,
 }: {
   icon: React.ReactNode
@@ -69,25 +77,108 @@ const Row = ({
   className?: string
   titleClass?: string
   amountClass?: string
+  expand?: Expand
   children?: React.ReactNode
-}) => (
-  <li className={cn('flex flex-col gap-1.5 rounded-xl px-3 py-2', className)}>
-    <div className="flex items-center gap-2.5">
+}) => {
+  const head = (
+    <>
       <span className="flex w-[26px] shrink-0 items-center">{icon}</span>
-      <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-baseline md:gap-2">
+      <span className="flex min-w-0 flex-1 flex-col md:flex-row md:items-baseline md:gap-2">
         <span className={cn('truncate text-[14px] font-bold', titleClass ?? 'text-text')}>{title}</span>
         {(sub || subExtra) && (
           <span className="flex min-w-0 items-baseline gap-2">
-            {sub && <span className="truncate text-[12px] font-medium text-text-muted">{sub}</span>}
+            {sub &&
+              (expand ? (
+                // Reads as the thing to tap: the count that the list unfolds.
+                <span className="inline-flex min-w-0 items-center gap-0.5 text-[12px] font-bold text-slate">
+                  <span className="truncate">{sub}</span>
+                  <ChevronDown
+                    size={13}
+                    aria-hidden
+                    className={cn('shrink-0 transition-transform', expand.open && 'rotate-180')}
+                  />
+                </span>
+              ) : (
+                <span className="truncate text-[12px] font-medium text-text-muted">{sub}</span>
+              ))}
             {subExtra}
           </span>
         )}
-      </div>
+      </span>
       <span className={cn('shrink-0 text-[14.5px] font-extrabold tabular-nums', amountClass)}>{amount}</span>
-    </div>
-    {children}
-  </li>
-)
+    </>
+  )
+  return (
+    <li className={cn('flex flex-col gap-1.5 rounded-xl px-3 py-2', className)}>
+      {expand ? (
+        <button
+          type="button"
+          aria-expanded={expand.open}
+          onClick={expand.onToggle}
+          className="flex w-full items-center gap-2.5 text-left"
+        >
+          {head}
+        </button>
+      ) : (
+        <div className="flex items-center gap-2.5">{head}</div>
+      )}
+      {children}
+    </li>
+  )
+}
+
+/**
+ * The movements behind a row, as the account counted them: same items, so the
+ * lines add up to the row. Each opens its movement; «Volver» comes back here.
+ * `signed`: reimbursements can go either way, so each line carries its sign.
+ */
+const Breakdown = ({
+  items,
+  currency,
+  signed,
+  from,
+}: {
+  items: MonthlyItem[]
+  currency: BalanceCurrency
+  signed: boolean
+  from: AccountFrom
+}) => {
+  const t = useTranslations('shared.cuenta_corriente')
+  const locale = useLocale()
+  return (
+    <ul aria-label={t('breakdown_label')} className="mb-1 overflow-hidden rounded-[10px] bg-card">
+      {items.map((it, i) => (
+        <li key={it.id} className={cn(i > 0 && 'border-t border-border-soft')}>
+          <Link
+            href={`/activity/${it.id}?from=${from}`}
+            className="flex min-h-11 items-center gap-2.5 pr-2.5 pl-3 transition-colors hover:bg-page"
+          >
+            <span className="w-10 shrink-0 text-[12px] font-semibold tabular-nums text-text-muted md:w-[52px]">
+              {dayMonthShortOf(it.date, locale)}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col md:flex-row md:items-baseline md:gap-2">
+              <span className="truncate text-[13px] font-semibold text-text">{it.label}</span>
+              {it.installment && (
+                <span className="text-[11.5px] font-medium text-text-muted md:text-[12px]">
+                  {t('installment', it.installment)}
+                </span>
+              )}
+            </span>
+            <span
+              className={cn(
+                'shrink-0 text-[13px] font-bold tabular-nums',
+                signed ? toneOf(it.amountForA) : 'text-text',
+              )}
+            >
+              {signed ? signedMoney(it.amountForA, currency) : fmtMoney(Math.abs(it.amountForA), currency)}
+            </span>
+            <ChevronRight size={14} aria-hidden className="shrink-0 text-text-soft" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /** The inline confirm for «Revertir» / «Cancelar pago». */
 const PaymentAction = ({ payment }: { payment: MonthlyPayment }) => {
@@ -258,6 +349,14 @@ export const MonthRows = ({
 }) => {
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
+  // One list open at a time. Lives here: a folded month unmounts its rows, and
+  // the screen remounts them on a currency change, so both fold the list.
+  const [open, setOpen] = useState<'you' | 'they' | 'reimb' | null>(null)
+  const expand = (key: 'you' | 'they' | 'reimb'): Expand => ({
+    open: open === key,
+    onToggle: () => setOpen(open === key ? null : key),
+  })
+  const from: AccountFrom = isCurrent ? 'shared' : 'shared-months'
   const openDir = directionOf(month.openingForA)
   const closeDir = directionOf(month.closingForA)
   const name = people.partnerName
@@ -302,7 +401,10 @@ export const MonthRows = ({
           className="bg-emerald-bg"
           titleClass="text-emerald-deep"
           amountClass="text-emerald-deep"
-        />
+          expand={expand('you')}
+        >
+          {open === 'you' && <Breakdown items={month.youPaid.items} currency={currency} signed={false} from={from} />}
+        </Row>
       )}
       {month.theyPaid.count > 0 && (
         <Row
@@ -313,7 +415,10 @@ export const MonthRows = ({
           className="bg-terracotta-soft"
           titleClass="text-terracotta-deep"
           amountClass="text-terracotta-deep"
-        />
+          expand={expand('they')}
+        >
+          {open === 'they' && <Breakdown items={month.theyPaid.items} currency={currency} signed={false} from={from} />}
+        </Row>
       )}
       {month.reimbursements.count > 0 && (
         <Row
@@ -323,7 +428,12 @@ export const MonthRows = ({
           amount={signedMoney(month.reimbursements.amountForA, currency)}
           className="bg-page"
           amountClass={toneOf(month.reimbursements.amountForA)}
-        />
+          expand={expand('reimb')}
+        >
+          {open === 'reimb' && (
+            <Breakdown items={month.reimbursements.items} currency={currency} signed from={from} />
+          )}
+        </Row>
       )}
       {month.payments.map((p) => (
         <PaymentRow key={p.id} p={p} people={people} currency={currency} />

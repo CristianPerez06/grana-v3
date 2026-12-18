@@ -197,7 +197,7 @@ function Account({ data, currency }: { data: CurrentAccountData; currency: Balan
               </Pressable>
             )}
           </View>
-          <MonthRows month={current} currency={currency} people={people} isCurrent />
+          <MonthRows key={currency} month={current} currency={currency} people={people} isCurrent />
         </Card>
       )}
     </>

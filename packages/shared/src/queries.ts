@@ -192,12 +192,14 @@ async function collectDebtInputs(
     cancelled_at: string | null
     description: string | null
     linked_transaction_id: string | null
+    installment_n: number | null
+    installments_total: number | null
     category: { name: string } | null
   }>((from, to) =>
     supabase
       .from('transactions')
       .select(
-        'id, user_id, type, is_shared, currency_code, date, due_date, received_at, cancelled_at, description, linked_transaction_id, category:categories(name)',
+        'id, user_id, type, is_shared, currency_code, date, due_date, received_at, cancelled_at, description, linked_transaction_id, installment_n, installments_total, category:categories(name)',
       )
       .eq('household_id', householdId)
       .eq('is_shared', true)
@@ -224,6 +226,10 @@ async function collectDebtInputs(
         description: t.description,
         category: (t.category as unknown as { name: string } | null) ?? null,
         linked_transaction_id: t.linked_transaction_id,
+        installment:
+          t.installment_n != null && t.installments_total != null && t.installments_total > 1
+            ? { n: t.installment_n, total: t.installments_total }
+            : null,
       },
     ]),
   )
@@ -301,6 +307,7 @@ async function collectDebtInputs(
         transactionId: row.transaction_id,
         label,
         date: tx.date,
+        installment: tx.installment,
       },
     ]
   })

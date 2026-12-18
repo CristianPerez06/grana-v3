@@ -90,6 +90,15 @@ export default function MovementDetailScreen() {
       router.push(`/cards/${from.slice('card:'.length)}`)
       return
     }
+    // A line of «Las cuentas entre ustedes» unfolded (spec `shared`).
+    if (from === 'shared') {
+      router.push('/home/cuenta-corriente')
+      return
+    }
+    if (from === 'shared-months') {
+      router.push('/home/cuenta-corriente-meses')
+      return
+    }
     if (router.canGoBack()) {
       router.back()
       return

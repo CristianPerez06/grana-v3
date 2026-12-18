@@ -193,7 +193,13 @@ export type ProjectableSplit = {
   /** The movement's own accounting date (used to order the ledger when there is
    *  no gating due date — cash/debit). 'YYYY-MM-DD'. */
   date: string
+  /** Which installment of a card purchase this split's movement is; `null` when it
+   *  is not an installment. Display only. */
+  installment?: Installment | null
 }
+
+/** "cuota {n} de {total}". */
+export type Installment = { n: number; total: number }
 
 /**
  * How a split moves member A's net balance (positive = A is owed more). Own-share
@@ -417,6 +423,8 @@ export type LedgerEntry = {
   change: LedgerChange
   /** On a settlement `contra`: the id of the settlement it reverses. */
   reversesId?: string | null
+  /** On an installment: which one. */
+  installment?: Installment | null
 }
 
 export type CurrentAccountEquation = {
@@ -485,6 +493,7 @@ export function deriveCurrentAccount(
         kind: s.movementKind,
         state: null,
         payerId: s.movementOwnerId,
+        installment: s.installment ?? null,
         amt: Money.from(c),
         amountForA: c,
         change:
@@ -562,8 +571,24 @@ export function deriveCurrentAccount(
 
 // ─── Cuenta del mes (the screen's grouping of the ledger) ────────────────────
 
-/** A group of shared movements of one month: the summed effect on A and how many. */
-export type MonthlyGroup = { amountForA: number; count: number }
+/** One movement of a month's group: what the unfolded row lists. */
+export type MonthlyItem = {
+  /** The movement's id (an installment's own id). */
+  id: string
+  /** The date that puts it in the month (its ledger date). */
+  date: string
+  label: string
+  /** Its effect on A (positive = in A's favour). */
+  amountForA: number
+  installment: Installment | null
+}
+
+/**
+ * A group of shared movements of one month: the summed effect on A, how many,
+ * and the movements themselves, oldest first. `count === items.length` and the
+ * items add up to `amountForA`, by construction.
+ */
+export type MonthlyGroup = { amountForA: number; count: number; items: MonthlyItem[] }
 
 /** A settlement row of a month's account. */
 export type MonthlyPayment = {
@@ -641,12 +666,23 @@ export function deriveMonthlyAccounts(
   type Acc = {
     month: string
     amt: MoneyType
-    youPaid: { amt: MoneyType; count: number }
-    theyPaid: { amt: MoneyType; count: number }
-    reimb: { amt: MoneyType; count: number }
+    youPaid: GroupAcc
+    theyPaid: GroupAcc
+    reimb: GroupAcc
     payments: MonthlyPayment[]
   }
-  const zero = () => ({ amt: Money.from(0), count: 0 })
+  type GroupAcc = { amt: MoneyType; items: MonthlyItem[] }
+  const zero = (): GroupAcc => ({ amt: Money.from(0), items: [] })
+  // Added where the group sums, so the list and the total cannot disagree.
+  const addTo = (g: GroupAcc, e: LedgerEntry, amt: MoneyType) => {
+    g.amt = Money.add(g.amt, amt)
+    g.items.push({ id: e.id, date: e.date, label: e.label, amountForA: e.amountForA, installment: e.installment ?? null })
+  }
+  const groupOut = (g: GroupAcc): MonthlyGroup => ({
+    amountForA: Money.toNumber(g.amt),
+    count: g.items.length,
+    items: g.items,
+  })
   const byMonth = new Map<string, Acc>()
   const accOf = (month: string): Acc => {
     let a = byMonth.get(month)
@@ -663,14 +699,11 @@ export function deriveMonthlyAccounts(
     const amt = Money.from(e.amountForA)
     acc.amt = Money.add(acc.amt, amt)
     if (e.kind === 'expense') {
-      const g = e.payerId === memberA ? acc.youPaid : acc.theyPaid
-      g.amt = Money.add(g.amt, amt)
-      g.count += 1
+      addTo(e.payerId === memberA ? acc.youPaid : acc.theyPaid, e, amt)
       continue
     }
     if (e.kind === 'reimbursement') {
-      acc.reimb.amt = Money.add(acc.reimb.amt, amt)
-      acc.reimb.count += 1
+      addTo(acc.reimb, e, amt)
       continue
     }
     // Settlement.
@@ -712,9 +745,9 @@ export function deriveMonthlyAccounts(
     out.push({
       month: m.month,
       openingForA: Money.toNumber(opening),
-      youPaid: { amountForA: Money.toNumber(m.youPaid.amt), count: m.youPaid.count },
-      theyPaid: { amountForA: Money.toNumber(m.theyPaid.amt), count: m.theyPaid.count },
-      reimbursements: { amountForA: Money.toNumber(m.reimb.amt), count: m.reimb.count },
+      youPaid: groupOut(m.youPaid),
+      theyPaid: groupOut(m.theyPaid),
+      reimbursements: groupOut(m.reimb),
       payments: m.payments,
       closingForA: Money.toNumber(running),
     })

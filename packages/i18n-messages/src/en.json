@@ -2239,6 +2239,8 @@
       "they_paid_sub": "your share ({count})",
       "reimbursements": "Reimbursements",
       "reimbursements_sub": "on shared expenses ({count})",
+      "installment": "installment {n} of {total}",
+      "breakdown_label": "Movements behind this amount",
       "paid_you": "{name} paid you",
       "you_paid_them": "You paid {name}",
       "pending_chip_yours": "Waiting for {name} to confirm",

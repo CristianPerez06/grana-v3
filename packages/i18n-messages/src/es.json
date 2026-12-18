@@ -2239,6 +2239,8 @@
       "they_paid_sub": "tu parte ({count})",
       "reimbursements": "Reintegros",
       "reimbursements_sub": "de gastos compartidos ({count})",
+      "installment": "cuota {n} de {total}",
+      "breakdown_label": "Movimientos que forman este número",
       "paid_you": "{name} te pagó",
       "you_paid_them": "Le pagaste a {name}",
       "pending_chip_yours": "Falta que {name} lo confirme",

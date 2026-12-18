@@ -82,7 +82,7 @@ export default function PastMonthsScreen() {
                   </View>
                 </View>
               </Pressable>
-              {i === open && <MonthRows month={m} currency={currency} people={people} isCurrent={false} />}
+              {i === open && <MonthRows key={currency} month={m} currency={currency} people={people} isCurrent={false} />}
             </Card>
           ))
         )}

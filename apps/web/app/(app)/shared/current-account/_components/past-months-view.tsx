@@ -61,7 +61,10 @@ export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccount
                 />
               </span>
             </button>
-            {i === open && <MonthRows month={m} currency={currency} people={people} isCurrent={false} />}
+            {i === open && (
+              // Keyed by currency too: switching it folds any open list.
+              <MonthRows key={currency} month={m} currency={currency} people={people} isCurrent={false} />
+            )}
           </Card>
         ))
       )}
