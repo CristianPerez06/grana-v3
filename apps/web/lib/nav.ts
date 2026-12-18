@@ -16,8 +16,9 @@ export const isActive = (pathname: string, href: string) => {
 export const MENU_SECTIONS = ['/accounts', '/savings', '/cards', '/settings'] as const
 
 /**
- * Load screens outside the `…/new` and `…/edit` shape: full-screen routes whose
- * purpose is to fill a form and confirm it. Mirrors `LOAD_SCREENS` in
+ * Load screens: full-screen routes whose purpose is to fill a form and confirm
+ * it. No create or edit route is among them: on the web those forms open in a
+ * panel, never on a page (spec `web-app-shell`). Mirrors `LOAD_SCREENS` in
  * `apps/mobile/lib/tab-bar-visibility.ts` — `/shared/settle` is its `home/settle`, since mobile's `home`
  * section is web's `shared`.
  *
@@ -26,7 +27,6 @@ export const MENU_SECTIONS = ['/accounts', '/savings', '/cards', '/settings'] as
  * the bar without doing anything.
  */
 const LOAD_SCREEN_PATTERNS: readonly RegExp[] = [
-  /\/(new|edit)$/,
   /^\/cards\/[^/]+\/periods\/[^/]+\/pay$/,
   /^\/settings\/password$/,
   /^\/shared\/settle$/,

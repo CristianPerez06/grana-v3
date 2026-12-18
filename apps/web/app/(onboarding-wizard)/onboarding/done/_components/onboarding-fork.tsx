@@ -54,7 +54,7 @@ type Props = {
  * cálida con un botón "Vamos" (D7). La elección es solo de ruteo, no persiste
  * ningún modo (D9):
  *   - billetera  → /dashboard?nuevo=1 (abre el drawer de movimiento + tour)
- *   - cuentas    → /accounts/new
+ *   - cuentas    → /accounts?nuevaCuenta=1 (abre el panel de crear cuenta)
  * No hay escape: el usuario debe elegir A o B (decisión de producto).
  */
 export const OnboardingFork = ({ totalArs, totalUsd }: Props) => {

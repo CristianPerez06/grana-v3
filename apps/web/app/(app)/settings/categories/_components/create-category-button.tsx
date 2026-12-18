@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -10,19 +10,25 @@ import { createClient } from '@/lib/backend/client'
 import { QUERY_KEYS } from '@/lib/transactions/query-keys'
 import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
-import { CreateCategoryForm } from '../new/_components/create-category-form'
+import { useDiscardGuard } from '@/components/layout/use-discard-guard'
+import { DiscardChangesDialog } from '@/components/layout/discard-changes-dialog'
+import { CreateCategoryForm } from './create-category-form'
 
 /**
  * Header action on the categories list: opens the "Nueva categoría" drawer.
  * Trigger and Drawer are colocated, so this owns the open state directly — no
- * context needed. The `/settings/categories/new` page stays as the no-JS
- * fallback. The form remounts on each open (`key`) to reset to clean state.
+ * context needed. There is no create page to fall back to (spec
+ * `web-app-shell`). The form remounts on each open (`key`) to reset to clean
+ * state.
  */
 export function CreateCategoryButton() {
   const t = useTranslations('settings.categories')
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [formInstance, setFormInstance] = useState(0)
+  // Closing with unsaved changes — ✕, «Cancelar», Esc or the scrim, all routed
+  // here — asks first (spec `unsaved-changes`). Saving closes straight away.
+  const guard = useDiscardGuard(useCallback(() => setOpen(false), []))
 
   // Same key the transactions header and drawer loader use, so this costs no
   // extra fetch once the user has been through /activity. Gates the "Es
@@ -63,13 +69,18 @@ export function CreateCategoryButton() {
         <Plus className="size-4" aria-hidden />
         {t('actions.add')}
       </Button>
-      <Drawer open={open} onClose={() => setOpen(false)} widthPx={540} ariaLabel={t('new.title')}>
+      <Drawer open={open} onClose={guard.requestClose} widthPx={540} ariaLabel={t('new.title')}>
         <CreateCategoryForm
           key={formInstance}
           hasHousehold={hasHousehold}
-          variant="drawer"
-          onClose={() => setOpen(false)}
+          onClose={guard.requestClose}
+          onDirtyChange={guard.setDirty}
           onSuccess={() => setOpen(false)}
+        />
+        <DiscardChangesDialog
+          open={guard.asking}
+          onDiscard={guard.discard}
+          onKeepEditing={guard.keepEditing}
         />
       </Drawer>
     </>

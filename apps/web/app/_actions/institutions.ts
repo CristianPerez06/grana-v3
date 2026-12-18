@@ -48,7 +48,6 @@ export async function createCustomInstitution(input: unknown): Promise<CreateRes
     return { ok: false, formError: error?.message ?? 'Failed to create institution' }
   }
 
-  revalidatePath('/accounts/new')
   revalidatePath('/accounts')
   return { ok: true, institution: data as Institution }
 }

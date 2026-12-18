@@ -76,7 +76,9 @@ function PendingRow({
       t('transactions.reimbursement.pending.cancel_confirm_title'),
       t('transactions.reimbursement.pending.cancel_confirm_message'),
       [
-        { text: t('common.cancel'), style: 'cancel' },
+        // «Volver», not «Cancelar»: next to «Sí, cancelar» the word would read
+        // both ways. Same question on web (spec `reimbursements`).
+        { text: t('common.back'), style: 'cancel' },
         {
           text: t('transactions.reimbursement.pending.cancel_confirm_cta'),
           style: 'destructive',

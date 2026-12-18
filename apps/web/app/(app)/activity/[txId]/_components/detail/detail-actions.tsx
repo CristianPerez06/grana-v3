@@ -36,8 +36,11 @@ type Props = {
    * confirmation, before the user deletes.
    */
   occurrenceNotice?: string | null
-  /** When set, "Editar" opens the in-context drawer instead of navigating. */
-  onEdit?: () => void
+  /**
+   * Opens the in-context edit drawer: the only way to edit on the web, there
+   * is no edit page (spec `web-app-shell`).
+   */
+  onEdit: () => void
 }
 
 export const DetailActions = ({
@@ -62,9 +65,6 @@ export const DetailActions = ({
   const [seeded, setSeeded] = useState<SeededRecurrenceInfo | null>(null)
 
   if (!canEdit && !canDelete) return null
-
-  const goEdit = () =>
-    onEdit ? onEdit() : router.push(`/activity/${transactionId}/edit`)
 
   // Un pago de resumen no se borra desde acá: deshacerlo revierte todo el resumen
   // (movimientos a pendiente, sello, gasto-débito) y eso vive en el detalle del
@@ -141,7 +141,7 @@ export const DetailActions = ({
         {canEdit && (
           <button
             type="button"
-            onClick={goEdit}
+            onClick={onEdit}
             aria-label={t('edit')}
             title={t('edit')}
             className="grid size-[42px] place-items-center rounded-xl bg-navy text-white transition-opacity hover:opacity-90"

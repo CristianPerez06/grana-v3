@@ -4,6 +4,7 @@
 El módulo `guidance` es la capa de orientación contextual del usuario: muestra hints/guías inline (de un catálogo conocido por `guidance_id`, ej. `first_movement.type`) y persiste su ciclo de vida por usuario —visto (`seen_at`), descartado (`dismissed_at`) y completado (`completed_at`)— en `user_guidance_events` con RLS. Garantiza que una guía se muestre solo mientras no fue descartada ni completada, respeta el dismiss del usuario y permite disparar acciones objetivo (ej. "cargá tu primer movimiento"). El hook `useGuidance` es la interfaz de lectura/escritura para cualquier feature que consuma guías, desacoplando el onboarding y las ayudas no intrusivas de cada pantalla.
 
 ## Requirements
+
 ### Requirement: Sistema de persistencia de hints con granularidad clara
 
 El sistema SHALL crear una tabla `user_guidance_events` que registra cuándo un hint fue visto (seen_at), dismissido (dismissed_at) o completado (completed_at). La tabla será la única fuente de verdad sobre qué guías ha visto el usuario. Cada hint (identificado por `guidance_id` de catálogo conocido) puede tener un único registro por usuario.
@@ -97,7 +98,7 @@ El sistema SHALL exponer un componente web `<GuideCard>` que renderiza una suger
   guidanceId="accounts.discovery"
   title="¿Dónde está tu plata?"
   description="Si además de CUÁNTA plata tenés, querés saber DÓNDE está..."
-  primaryCta={{ label: "+ Crear cuenta", onClick: () => navigate('/accounts/new') }}
+  primaryCta={{ label: "+ Crear cuenta", onClick: () => navigate('/accounts?nuevaCuenta=1') }}
   secondaryCta={{ label: "No ahora", onClick: () => mark('accounts.discovery', 'dismissed') }}
 />
 ```
@@ -221,4 +222,3 @@ descripción) y un contenedor donde resolver los targets.
 - **GIVEN** el target está dentro de un contenedor scrolleable
 - **WHEN** el contenido scrollea o la ventana cambia de tamaño
 - **THEN** el spotlight y el globo se reubican sobre el target
-

@@ -117,6 +117,8 @@ UI components sit in three tiers by reusability. Each tier has a canonical locat
    - **Feature-shared:** shared across routes *within* a feature. Web colocates them under the route group at `apps/web/app/(group)/_components/` (Next.js ignores `_`-prefixed dirs). Mobile CANNOT colocate under `app/` (Expo Router treats `app/` as routes), so they live at `apps/mobile/components/<feature>/` (e.g. `components/auth/OtpVerifyForm.tsx`). This location asymmetry is router-driven and does NOT violate the Web ↔ Mobile policy — that policy bans sharing JSX and requires API parity via contracts, not identical folder paths.
 3. **Route/screen-local** — single-use, colocated with the route (`login/login-form.tsx` on web; inlined into the screen on mobile).
 
+**A create/edit form opens in a panel on web, never a page (spec `web-app-shell`), and asks before discarding unsaved changes**, on every way out: web `useDiscardGuard`, native `useScreenDiscardGuard` or `useDiscardGuard`. A coverage test fails on one that skips it (spec `unsaved-changes`).
+
 #### Mobile form surfaces — never compose the chrome by hand
 
 Any `apps/mobile` surface with a text input MUST get its scroll container from `components/layout/`, never from a hand-rolled `ScrollView`. Otherwise the keyboard covers the focused field, and nothing in CI catches it (see spec `mobile-app-shell`):

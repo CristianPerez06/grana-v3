@@ -15,6 +15,7 @@ export {
   EXCLUDED_CHIP_SUBCATEGORY_CANONICALS,
 } from './frequent-classifications'
 export type { FrequentLeafRow } from './frequent-classifications'
+export { isEditableWithMovementForm } from './editable'
 export type {
   ArchivedTaxonomy,
   CategorySubcategory,

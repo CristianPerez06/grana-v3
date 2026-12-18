@@ -6,7 +6,7 @@ import {
 } from '../../../../../components/layout/keyboard-aware-scroll-view'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { formatDateISO, getTodayAR } from '@grana/money-logic'
-import { Pencil, Plus } from 'lucide-react-native'
+import { Pencil } from 'lucide-react-native'
 import { PageHeader } from '../../../../../components/ui/PageHeader'
 import { AccountDetailHero } from '../../../../../components/accounts/AccountDetailHero'
 import { AccountDetailSkeleton } from '../../../../../components/accounts/AccountDetailSkeleton'
@@ -34,19 +34,8 @@ export default function AccountDetailScreen() {
   const movements = movementsQ.data ?? []
   const reimbursements = reimbursementsQ.data ?? []
 
-  // "+ Agregar moneda" when ARS or USD is missing or currently inactive.
-  const canAddCurrency = account
-    ? (() => {
-        const codes = new Set(account.currencies.map((c) => c.currency_code))
-        const hasInactive = account.currencies.some((c) => !c.is_active)
-        return !codes.has('ARS') || !codes.has('USD') || hasInactive
-      })()
-    : false
-
   const goEdit = () =>
     router.push({ pathname: '/(app)/accounts/[id]/edit', params: { id } })
-  const goCurrency = () =>
-    router.push({ pathname: '/(app)/accounts/[id]/currency', params: { id } })
 
   const onRefresh = useCallback(() => {
     void accountQ.refetch()
@@ -104,19 +93,6 @@ export default function AccountDetailScreen() {
                 items={reimbursements}
                 todayISO={formatDateISO(getTodayAR())}
               />
-            )}
-
-            {canAddCurrency && (
-              <Pressable
-                onPress={goCurrency}
-                accessibilityRole="button"
-                className="flex-row items-center gap-1.5 self-start rounded-full bg-emerald-soft px-3.5 py-2"
-              >
-                <Plus size={14} color={colors.emeraldDeep} />
-                <Text className="text-[13px] font-bold text-emerald-deep">
-                  {t('accounts.actions.addCurrency')}
-                </Text>
-              </Pressable>
             )}
 
             <MovementsSection

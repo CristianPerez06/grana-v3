@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { updateRecurrence } from '@/app/_actions/recurrences'
@@ -21,6 +21,8 @@ import { presetToInterval } from '@grana/money-logic'
 import type { IntervalUnit } from '@grana/money-logic'
 import { formatShortDate } from '@/lib/date'
 import { Drawer } from '@/components/ui/drawer'
+import { useDiscardGuard } from '@/components/layout/use-discard-guard'
+import { DiscardChangesDialog } from '@/components/layout/discard-changes-dialog'
 import { MoneyAmountInput } from '@/components/ui/money-amount-input'
 import { MoneyCalculatorPopover } from '@/components/ui/money-calculator-popover'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -151,6 +153,25 @@ export const RecurrenceEditDrawer = ({ rule, open, onClose }: Props) => {
   const options = choice.kind === 'ask' ? choice.options : []
   const selected = effectiveFrom != null && options.includes(effectiveFrom) ? effectiveFrom : null
 
+  // What saving would change on the rule (spec `unsaved-changes`). The amount is
+  // compared as a number, so «1500.5» retyped as «1500,50» is not a change; the
+  // end condition by the columns it would send, so touching it and putting it
+  // back is not one either. The reference-date answer only exists once the
+  // anchor moved, which already counts.
+  const dirty =
+    parseMoneyInput(amount) !== parseMoneyInput(String(rule.amount)) ||
+    frequency !== rule.frequency ||
+    anchorMoved ||
+    endColumns.end_date !== rule.end_date ||
+    endColumns.max_occurrences !== rule.max_occurrences ||
+    description !== (rule.description ?? '')
+
+  // Closing with unsaved changes — «Cancelar», Esc or the scrim, all routed
+  // here — asks first. Saving closes straight away, through `onClose`.
+  const guard = useDiscardGuard(onClose)
+  const { setDirty } = guard
+  useEffect(() => setDirty(dirty), [dirty, setDirty])
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
     setFormError(null)
@@ -232,7 +253,7 @@ export const RecurrenceEditDrawer = ({ rule, open, onClose }: Props) => {
     'w-full rounded-[11px] border border-border bg-card px-3 py-2.5 text-[15px] font-semibold text-text outline-none transition-colors focus-visible:border-[#C9CFD7] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50'
 
   return (
-    <Drawer open={open} onClose={onClose} ariaLabel={t('edit_title')}>
+    <Drawer open={open} onClose={guard.requestClose} ariaLabel={t('edit_title')}>
       <form onSubmit={handleSave} className="flex flex-col gap-4 p-5">
         <h2 className="text-[16px] font-bold text-text">{t('edit_title')}</h2>
 
@@ -406,7 +427,7 @@ export const RecurrenceEditDrawer = ({ rule, open, onClose }: Props) => {
             type="button"
             variant="secondary"
             size="sm"
-            onPress={onClose}
+            onPress={guard.requestClose}
             disabled={isPending}
             className="w-auto px-4"
           >
@@ -417,6 +438,11 @@ export const RecurrenceEditDrawer = ({ rule, open, onClose }: Props) => {
           </Button>
         </div>
       </form>
+      <DiscardChangesDialog
+        open={guard.asking}
+        onDiscard={guard.discard}
+        onKeepEditing={guard.keepEditing}
+      />
     </Drawer>
   )
 }

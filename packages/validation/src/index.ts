@@ -40,10 +40,8 @@ export {
 export {
   createAccountSchema,
   updateAccountSchema,
-  addCurrencySchema,
   type CreateAccountInput,
   type UpdateAccountInput,
-  type AddCurrencyInput,
 } from "./accounts";
 export {
   createCustomInstitutionSchema,

@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
+import { forwardRef, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
@@ -21,6 +21,8 @@ import {
 import type { ResolvedAccountAvatar } from '@grana/ui-contracts'
 import type { Household } from '@grana/shared'
 import { Drawer } from '@/components/ui/drawer'
+import { useDiscardGuard } from '@/components/layout/use-discard-guard'
+import { DiscardChangesDialog } from '@/components/layout/discard-changes-dialog'
 import { Switch } from '@/components/ui/switch'
 import { Popover } from '@/components/ui/popover'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -139,6 +141,11 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
   // y `duplicateAck` deja pasar el siguiente submit: nunca impiden crear.
   const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null)
   const [duplicateAck, setDuplicateAck] = useState(false)
+
+  // What the panel opens with: `reset()` puts it back and `dirty` compares
+  // against it, so the two cannot drift apart.
+  const defaultAccount = eligibleFor(accounts, 'expense')[0]
+  const defaultCurrency = defaultAccount?.activeCurrencies[0] ?? 'ARS'
 
   const [type, setType] = useState<MovementType>('expense')
   const eligibleAccounts = useMemo(() => eligibleFor(accounts, type), [accounts, type])
@@ -272,8 +279,8 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
 
   const reset = () => {
     setType('expense')
-    setAccountId(eligibleFor(accounts, 'expense')[0]?.id ?? '')
-    setCurrencyCode('ARS')
+    setAccountId(defaultAccount?.id ?? '')
+    setCurrencyCode(defaultCurrency)
     setAmount('')
     setDestinationAccountId('')
     setCategoryId('')
@@ -295,6 +302,28 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
     reset()
     onClose()
   }
+
+  // Anything visible that differs from what the panel opened with (spec
+  // `unsaved-changes`). Fields the form hides and does not send are left out:
+  // the custom interval outside «Personalizada», the destination outside a
+  // transfer, the end values while the answer is «Nunca».
+  const dirty =
+    type !== 'expense' ||
+    (selectedAccount?.id ?? '') !== (defaultAccount?.id ?? '') ||
+    currencyCode !== defaultCurrency ||
+    amount !== '' ||
+    categoryId !== '' ||
+    description !== '' ||
+    startDate !== todayISO() ||
+    frequency !== 'monthly' ||
+    endCondition.answer !== 'never' ||
+    sharedEnabled
+
+  // Closing with unsaved changes — the ✕, Esc or the scrim, all routed here —
+  // asks first. Creating closes straight away, through `close`.
+  const guard = useDiscardGuard(close)
+  const { setDirty } = guard
+  useEffect(() => setDirty(dirty), [dirty, setDirty])
 
   const formatDateValue = (d: string) => {
     const [y, m, day] = d.split('-').map(Number)
@@ -511,7 +540,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
   )
 
   return (
-    <Drawer open={open} onClose={close} ariaLabel={tRec('create.title')}>
+    <Drawer open={open} onClose={guard.requestClose} ariaLabel={tRec('create.title')}>
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         {/* Header */}
         <header className="shrink-0 border-b border-border bg-card px-5 pb-4 pt-[22px] sm:px-7">
@@ -526,7 +555,7 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
             </div>
             <button
               type="button"
-              onClick={close}
+              onClick={guard.requestClose}
               aria-label={tCommon('cancel')}
               className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text-muted transition-colors hover:bg-state-hover"
             >
@@ -901,6 +930,11 @@ export const CreateRecurrenceModal = ({ open, onClose, accounts, categories, hou
           </Button>
         </footer>
       </form>
+      <DiscardChangesDialog
+        open={guard.asking}
+        onDiscard={guard.discard}
+        onKeepEditing={guard.keepEditing}
+      />
     </Drawer>
   )
 }

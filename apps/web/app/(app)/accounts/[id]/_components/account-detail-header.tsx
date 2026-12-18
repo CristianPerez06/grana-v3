@@ -86,26 +86,19 @@ export const AccountDetailHeader = ({ accountId }: Props) => {
           </div>
         </div>
 
-        {editDrawer ? (
-          <button
-            type="button"
-            onClick={editDrawer.openEdit}
-            aria-label={t('actions.edit')}
-            title={t('actions.edit')}
-            className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-xl border border-navy-border bg-navy-soft text-white hover:bg-white/15 transition-colors"
-          >
-            <Pencil className="size-[16px]" aria-hidden />
-          </button>
-        ) : (
-          <a
-            href={`/accounts/${accountId}/edit`}
-            aria-label={t('actions.edit')}
-            title={t('actions.edit')}
-            className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-xl border border-navy-border bg-navy-soft text-white hover:bg-white/15 transition-colors"
-          >
-            <Pencil className="size-[16px]" aria-hidden />
-          </a>
-        )}
+        {/* Disabled until the edit drawer is ready (its provider mounts once the
+            account and the institutions load): there is no edit page to fall
+            back to (spec `web-app-shell`). */}
+        <button
+          type="button"
+          onClick={editDrawer?.openEdit}
+          disabled={editDrawer == null}
+          aria-label={t('actions.edit')}
+          title={t('actions.edit')}
+          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-xl border border-navy-border bg-navy-soft text-white transition-colors enabled:hover:bg-white/15 disabled:opacity-50"
+        >
+          <Pencil className="size-[16px]" aria-hidden />
+        </button>
       </div>
 
       <div>

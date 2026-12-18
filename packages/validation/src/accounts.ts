@@ -89,21 +89,5 @@ export const updateAccountSchema = yup
   })
   .strict()
 
-export const addCurrencySchema = yup
-  .object({
-    currency_code: yup
-      .string()
-      .label('currency_code')
-      .required()
-      .oneOf(SUPPORTED_CURRENCIES),
-    // No lower bound: a currency can be added with a negative opening balance.
-    initial_balance: yup
-      .number()
-      .label('initial_balance')
-      .required(),
-  })
-  .strict()
-
 export type CreateAccountInput = yup.InferType<typeof createAccountSchema>
 export type UpdateAccountInput = yup.InferType<typeof updateAccountSchema>
-export type AddCurrencyInput = yup.InferType<typeof addCurrencySchema>

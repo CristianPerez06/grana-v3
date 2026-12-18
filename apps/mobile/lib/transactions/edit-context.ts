@@ -1,4 +1,8 @@
-import { archivedTaxonomyFrom, type MovementEditContext } from '@grana/movement-form'
+import {
+  archivedTaxonomyFrom,
+  isEditableWithMovementForm,
+  type MovementEditContext,
+} from '@grana/movement-form'
 import { getEditableFields } from '@grana/money-logic'
 import { getInstallmentFamily, getTransactionDetail } from '@grana/transactions'
 import { getAccountDetail } from '@grana/accounts'
@@ -35,7 +39,7 @@ export async function buildMovementEditContext(
   if (!isParent && !transaction.account_id) return null
   // Reimbursements and settlements are managed from their own flows, not here.
   // (This guard also narrows `transaction.type` to `MovementType` below.)
-  if (transaction.type === 'reimbursement' || transaction.type === 'settlement') return null
+  if (!isEditableWithMovementForm(transaction.type)) return null
 
   // Installment parent (madre): account_id is NULL; resolve a child's card
   // account and whether any child is paid (locks the amount).

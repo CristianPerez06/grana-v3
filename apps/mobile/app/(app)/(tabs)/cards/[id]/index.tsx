@@ -125,6 +125,7 @@ export default function CardDetailScreen() {
             onPayApagar={state.vm.apagar ? () => goPay(state.vm.apagar!.id) : undefined}
             onOpenPeriods={goPeriods}
             onPressMovement={goMovement}
+            onEditCard={goEdit}
           />
         )}
         <TabBarSpacer />

@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./archived-taxonomy": "./src/archived-taxonomy.ts",
-    "./frequent-classifications": "./src/frequent-classifications.ts"
+    "./frequent-classifications": "./src/frequent-classifications.ts",
+    "./editable": "./src/editable.ts"
   },
   "scripts": {
     "test": "TZ=America/Argentina/Buenos_Aires vitest run",

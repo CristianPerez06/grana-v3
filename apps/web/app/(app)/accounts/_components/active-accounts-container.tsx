@@ -26,7 +26,7 @@ export const ActiveAccountsContainer = async () => {
   const t = await getTranslations('accounts')
   const total = cash.length + bank.length
 
-  if (total === 0) return <EmptyAccountsState />
+  if (total === 0) return <EmptyAccountsState institutions={institutions} />
 
   return (
     <AccountsEditDrawerProvider institutions={institutions}>

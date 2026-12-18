@@ -15,6 +15,7 @@ import { Input } from '../ui/Input'
 import { MoneyAmountInput } from '../ui/MoneyAmountInput'
 import { AccountAvatar } from '../ui/AccountAvatar'
 import { BankSelector } from './BankSelector'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 
 type Props = {
   institutions: Institution[]
@@ -35,6 +36,11 @@ export function CreateAccountForm({ institutions }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  // Leaving with unsaved changes asks first, by every way out (spec
+  // `unsaved-changes`); saving leaves without asking.
+  const dirty = !!name.trim() || institutionId !== null || ars !== '0' || usd !== '0'
+  const { allowLeave } = useScreenDiscardGuard(dirty)
 
   const selected = institutions.find((i) => i.id === institutionId) ?? null
   const displayName = name.trim() || selected?.name || t('accounts.preview.name_placeholder')
@@ -80,6 +86,7 @@ export function CreateAccountForm({ institutions }: Props) {
     })
     setSubmitting(false)
     if (result.ok) {
+      allowLeave()
       if (result.id) {
         // The form is a modal over the tabs (`(app)/(forms)`): close it first,
         // then open the new account's detail in the Cuentas stack underneath.

@@ -27,6 +27,9 @@ export {
   isHistoryRow,
 } from './queries'
 export type { ExpenseReimbursementVM, MonthCategoryLines, MovementsPage } from './queries'
+// The «Estado» row of an expense with reimbursements (the detail, web + native).
+export { expenseReimbursementStatus } from './reimbursement-status'
+export type { ExpenseReimbursementStatus } from './reimbursement-status'
 
 export type {
   Transaction,

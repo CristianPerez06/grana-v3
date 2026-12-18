@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
@@ -42,12 +42,12 @@ type NetworkSelection =
 export type CreateCardFormProps = {
   institutions: Institution[]
   networks: CardNetwork[]
-  /** `'drawer'` renders the hi-fi shell; `'page'` renders the body inline (fallback route). */
-  variant?: 'drawer' | 'page'
-  /** Drawer chrome: close handler for the header ✕ / footer cancel. */
-  onClose?: () => void
-  /** When provided, a successful create refreshes the route and calls this instead of navigating. */
-  onSuccess?: () => void
+  /** Close handler for the header ✕ and the footer «Cancelar»: the host's guard. */
+  onClose: () => void
+  /** Reports unsaved changes, so the panel host can ask before discarding them. */
+  onDirtyChange: (dirty: boolean) => void
+  /** Called after a successful create, before opening the new card. */
+  onSuccess: () => void
 }
 
 /** Strip a leading "Banco " so the auto-name reads "Visa Galicia", not "Visa Banco Galicia". */
@@ -56,15 +56,14 @@ const shortBankName = (name: string) => name.replace(/^banco\s+/i, '').trim()
 export const CreateCardForm = ({
   institutions,
   networks,
-  variant = 'page',
   onClose,
+  onDirtyChange,
   onSuccess,
 }: CreateCardFormProps) => {
   const router = useRouter()
   const qc = useQueryClient()
   const t = useTranslations('cards')
   const tCommon = useTranslations('common')
-  const isDrawer = variant === 'drawer'
 
   const [institutionId, setInstitutionId] = useState('')
   const [institutionSearch, setInstitutionSearch] = useState('')
@@ -119,6 +118,12 @@ export const CreateCardForm = ({
     !!creditLimit ||
     !!currentEnd ||
     !!currentDue
+
+  // The panel host owns the «¿Descartar los cambios?» decision (spec
+  // `unsaved-changes`): it hears `dirty` here and guards every close path.
+  useEffect(() => {
+    onDirtyChange(dirty)
+  }, [dirty, onDirtyChange])
 
   const validate = () => {
     const errs: Record<string, string> = {}
@@ -176,24 +181,12 @@ export const CreateCardForm = ({
       // hard page reload. Mirrors the account-create flow (account-confirm-dialog).
       invalidateAfterAccountMutation(qc)
 
-      if (onSuccess) {
-        router.refresh()
-        onSuccess()
-        if (result.id) router.push(`/cards/${result.id}`)
-      } else if (result.id) {
-        router.push(`/cards/${result.id}`)
-      } else {
-        router.push('/cards')
-      }
+      router.refresh()
+      onSuccess()
+      if (result.id) router.push(`/cards/${result.id}`)
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  const requestClose = () => {
-    if (dirty && !window.confirm(t('edit.discard_confirm'))) return
-    if (onClose) onClose()
-    else router.back()
   }
 
   // ── Network pills (single-select + "Otra red") ───────────────────────────────
@@ -371,7 +364,7 @@ export const CreateCardForm = ({
       <Button
         type="button"
         variant="secondary"
-        onClick={requestClose}
+        onClick={onClose}
         className="h-[52px] w-auto shrink-0 rounded-[14px] px-[22px] text-sm font-bold"
       >
         {tCommon('cancel')}
@@ -388,49 +381,39 @@ export const CreateCardForm = ({
     </div>
   )
 
-  if (isDrawer) {
-    return (
-      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-        <header className="shrink-0 border-b border-border bg-card px-5 pb-5 pt-[22px] sm:px-7">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-deep">
-                {t('new.eyebrow')}
-              </p>
-              <h2 className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-text sm:text-[25px]">
-                {t('new.drawer_title')}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={requestClose}
-              aria-label={t('edit.close')}
-              className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text transition-colors hover:bg-state-hover"
-            >
-              <X className="size-[18px]" aria-hidden />
-            </button>
-          </div>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 pt-[22px] sm:px-7">
-          {formError && (
-            <Alert variant="error" className="mb-4">
-              {formError}
-            </Alert>
-          )}
-          {body}
-        </div>
-
-        <footer className="shrink-0 border-t border-border bg-card px-5 py-4 sm:px-7">{footer}</footer>
-      </form>
-    )
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {formError && <Alert variant="error">{formError}</Alert>}
-      {body}
-      {footer}
+    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+      <header className="shrink-0 border-b border-border bg-card px-5 pb-5 pt-[22px] sm:px-7">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-deep">
+              {t('new.eyebrow')}
+            </p>
+            <h2 className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-text sm:text-[25px]">
+              {t('new.drawer_title')}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('edit.close')}
+            className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text transition-colors hover:bg-state-hover"
+          >
+            <X className="size-[18px]" aria-hidden />
+          </button>
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 pt-[22px] sm:px-7">
+        {formError && (
+          <Alert variant="error" className="mb-4">
+            {formError}
+          </Alert>
+        )}
+        {body}
+      </div>
+
+      <footer className="shrink-0 border-t border-border bg-card px-5 py-4 sm:px-7">{footer}</footer>
     </form>
   )
 }

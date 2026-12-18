@@ -3,7 +3,7 @@
 import { MoreHorizontal } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useCallback, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
 import type { CategoryScope, CategoryWithSubcategories, CategoryType } from '@/lib/categories/types'
@@ -11,7 +11,9 @@ import { archiveCategory, deleteCategory } from '@/app/_actions/categories'
 import { invalidateAfterCategoryMutation } from '@/lib/transactions/invalidation'
 import { Button } from '@/components/ui/button'
 import { Drawer } from '@/components/ui/drawer'
-import { EditCategoryForm } from '../[id]/edit/_components/edit-category-form'
+import { useDiscardGuard } from '@/components/layout/use-discard-guard'
+import { DiscardChangesDialog } from '@/components/layout/discard-changes-dialog'
+import { EditCategoryForm } from './edit-category-form'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,6 +53,9 @@ export const CategoryRow = ({ category, displayName, subcategoryCount, scope, ha
   const [isPending, startTransition] = useTransition()
   const [editOpen, setEditOpen] = useState(false)
   const [editInstance, setEditInstance] = useState(0)
+  // Closing with unsaved changes — ✕, «Cancelar», Esc or the scrim, all routed
+  // here — asks first (spec `unsaved-changes`). Saving closes straight away.
+  const guard = useDiscardGuard(useCallback(() => setEditOpen(false), []))
 
   const subcategoriesHref = `/settings/categories/${category.id}/subcategories`
 
@@ -193,7 +198,7 @@ export const CategoryRow = ({ category, displayName, subcategoryCount, scope, ha
       {!isSystem && (
         <Drawer
           open={editOpen}
-          onClose={() => setEditOpen(false)}
+          onClose={guard.requestClose}
           widthPx={540}
           ariaLabel={t('edit.title')}
         >
@@ -201,9 +206,14 @@ export const CategoryRow = ({ category, displayName, subcategoryCount, scope, ha
             key={editInstance}
             category={category}
             hasHousehold={hasHousehold}
-            variant="drawer"
-            onClose={() => setEditOpen(false)}
+            onClose={guard.requestClose}
+            onDirtyChange={guard.setDirty}
             onSuccess={() => setEditOpen(false)}
+          />
+          <DiscardChangesDialog
+            open={guard.asking}
+            onDiscard={guard.discard}
+            onKeepEditing={guard.keepEditing}
           />
         </Drawer>
       )}

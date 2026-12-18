@@ -25,7 +25,6 @@ export const MENU_SECTIONS: readonly string[] = ['accounts', 'cards', 'savings',
  */
 const LOAD_SCREENS: readonly (readonly [section: string, screen: string])[] = [
   ['cards', 'pay'],
-  ['accounts', 'currency'],
   ['settings', 'password'],
   // Mobile's `home` is web's `/shared`.
   ['home', 'settle'],

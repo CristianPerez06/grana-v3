@@ -164,6 +164,8 @@ Un reintegro de subtipo "en resumen" recibido SHALL reducir el total a pagar del
 
 El usuario SHALL poder cancelar un reintegro pendiente que nunca se recibió, seteando `cancelled_at`, para no dejar pendientes eternos. Un reintegro NO SHALL estar recibido y cancelado a la vez. Un reintegro cancelado NO SHALL impactar saldos, resumen ni neto, ni aparecer en el historial.
 
+Cancelar es definitivo: la app no ofrece reabrir un reintegro cancelado ni volver a declararlo. Por eso, en web y en la app nativa, «Cancelar» SHALL preguntar antes de cancelar, con la misma pregunta en las dos: el título `…pending.cancel_confirm_title`, un texto que avisa que no se puede deshacer (`…pending.cancel_confirm_message`), **Volver** (`common.back`), que deja el reintegro pendiente, y **Sí, cancelar** (`…pending.cancel_confirm_cta`), que lo cancela. El botón que no cancela NO SHALL decir «Cancelar»: al lado de «Sí, cancelar» se leería para los dos lados. Ningún texto de la app SHALL prometer que un reintegro cancelado se puede reabrir o volver a declarar.
+
 #### Scenario: Cancelar un pendiente que no se acreditó
 
 - **WHEN** el usuario cancela un reintegro pendiente desde el bloque "Reintegros a confirmar"
@@ -173,6 +175,17 @@ El usuario SHALL poder cancelar un reintegro pendiente que nunca se recibió, se
 
 - **WHEN** se intenta cancelar un reintegro ya recibido
 - **THEN** la operación se rechaza
+
+#### Scenario: Cancelar pregunta antes y avisa que no se puede deshacer
+
+- **WHEN** la persona toca «Cancelar» en un reintegro pendiente, en web o en la app nativa
+- **THEN** la app pregunta antes de cancelarlo, y la pregunta avisa que no se puede deshacer
+- **AND** el reintegro se cancela solo si la persona toca «Sí, cancelar»
+
+#### Scenario: Volver deja el reintegro pendiente
+
+- **WHEN** la persona toca «Cancelar» en un reintegro pendiente y, en la pregunta, toca «Volver»
+- **THEN** el reintegro sigue pendiente, en el mismo lugar y sin cambios
 
 ### Requirement: La edición y el borrado del gasto origen protegen el vínculo del reintegro
 
@@ -212,7 +225,7 @@ Las operaciones disponibles dependen del estado del reintegro vinculado:
 
 - Si el gasto **no tiene** reintegro, el usuario SHALL poder **agregar** uno (pendiente o ya recibido), como en el alta.
 - Si el gasto tiene un reintegro **pendiente** (`received_at IS NULL` y `cancelled_at IS NULL`), el usuario SHALL poder **editar** su monto, subtipo, cuenta de acreditación y estado (marcarlo como recibido), o **quitarlo**.
-- Si el gasto tiene un reintegro **recibido** (`received_at` seteado) o **cancelado** (`cancelled_at` seteado), la sección SHALL mostrarse **read-only**: el sistema NO SHALL permitir editarlo ni quitarlo desde el formulario de edición, porque esas transiciones ya impactaron saldo/resumen y se gestionan desde sus flujos propios (confirmar / cancelar / reabrir).
+- Si el gasto tiene un reintegro **recibido** (`received_at` seteado) o **cancelado** (`cancelled_at` seteado), la sección SHALL mostrarse **read-only**: el sistema NO SHALL permitir editarlo ni quitarlo desde el formulario de edición, porque esas transiciones ya impactaron saldo/resumen y se gestionan desde sus flujos propios (confirmar / cancelar).
 
 El reintegro en una compra en cuotas SHALL vincularse a la **madre** (no a una cuota hija); con subtipo "en resumen" SHALL imputarse al período de la **primera cuota**, sin selector de período, en paridad con el alta.
 

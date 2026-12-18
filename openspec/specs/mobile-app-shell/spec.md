@@ -511,7 +511,7 @@ En `apps/mobile`, la forma en que una pantalla entra y sale SHALL depender de lo
 
 El enlace de salida del encabezado de una pantalla de crear o editar SHALL decir «Volver» (`common.back`), nunca el nombre de un destino: la misma pantalla se abre desde lugares distintos, y el enlace cierra la pantalla en lugar de navegar a otra.
 
-Una pantalla de crear o editar SHALL seguir siendo una ruta. Se puede abrir desde cualquier lugar de la app con sus parámetros, conserva su contenido, sus campos y su protección contra el teclado (requirement «Ninguna superficie con campos de texto queda tapada por el teclado»), y cerrarla devuelve a la pantalla desde la que se abrió. Cerrarla sin guardar (deslizando en iOS, con «Volver» del sistema o con el enlace de salida del encabezado) SHALL descartar lo cargado sin pedir confirmación, igual que antes de este requirement.
+Una pantalla de crear o editar SHALL seguir siendo una ruta. Se puede abrir desde cualquier lugar de la app con sus parámetros, conserva su contenido, sus campos y su protección contra el teclado (requirement «Ninguna superficie con campos de texto queda tapada por el teclado»), y cerrarla devuelve a la pantalla desde la que se abrió. Cerrarla sin guardar (deslizando en iOS, con «Volver» del sistema o con el enlace de salida del encabezado) SHALL seguir la regla de la capability `unsaved-changes`: si la persona no cambió nada, se cierra directo; si hay cambios sin guardar, la pantalla no se cierra y pregunta antes de descartarlos.
 
 Las pantallas de crear o editar que hoy existen y quedan alcanzadas son estas diez:
 
@@ -538,13 +538,15 @@ La web no adopta esta regla. Allí el formulario de movimientos es un `Drawer` l
 
 - **WHEN** una persona toca «agregar movimiento» en un iPhone
 - **THEN** el formulario sube desde abajo como hoja nativa, con una franja superior donde se ve la pantalla anterior
-- **AND** al deslizar la hoja hacia abajo, la hoja se cierra, la persona vuelve a la pantalla anterior y no se guarda nada
+- **AND** si no cargó nada, al deslizar la hoja hacia abajo la hoja se cierra, la persona vuelve a la pantalla anterior y no se guarda nada
+- **AND** si cargó algo, al deslizarla la hoja vuelve a su lugar y pregunta antes de descartarlo
 
 #### Scenario: Crear un movimiento en Android sube a pantalla completa y se cierra con Volver
 
 - **WHEN** una persona toca «agregar movimiento» en un teléfono Android
 - **THEN** el formulario sube desde abajo y ocupa la pantalla completa
-- **AND** al presionar el «Volver» del sistema, el formulario se cierra, la persona vuelve a la pantalla anterior y no se guarda nada
+- **AND** si no cargó nada, al presionar el «Volver» del sistema el formulario se cierra, la persona vuelve a la pantalla anterior y no se guarda nada
+- **AND** si cargó algo, el «Volver» del sistema no cierra el formulario y pregunta antes de descartarlo
 
 #### Scenario: Guardar devuelve a la pantalla de origen
 
@@ -554,7 +556,7 @@ La web no adopta esta regla. Allí el formulario de movimientos es un `Drawer` l
 
 #### Scenario: El enlace de salida del encabezado cierra la pantalla
 
-- **WHEN** una persona abre «nueva cuenta» desde la lista de Cuentas y toca «← Volver» en el encabezado
+- **WHEN** una persona abre «nueva cuenta» desde la lista de Cuentas y, sin haber cargado nada, toca «← Volver» en el encabezado
 - **THEN** la pantalla se cierra bajando y la persona queda en la lista de Cuentas desde la que la abrió
 - **AND** no queda una segunda lista de Cuentas apilada encima del formulario ni debajo de él
 
@@ -659,7 +661,7 @@ Los nombres de archivo bajo `apps/mobile/app/(app)/` SHALL estar en inglés (`ac
 
 El tab bar SHALL renderizarse en **todas las pantallas de la capa de tabs**: los tres tabs, las secciones que se abren desde el `AppMenu` (`accounts`, `cards`, `savings`, `settings`) con todas sus pantallas internas, y las pantallas pusheadas dentro de un tab (por ejemplo la configuración del Hogar y la cuenta corriente).
 
-La única excepción son las **pantallas de carga**: pantallas cuyo propósito es completar un formulario y confirmarlo. Las de alta y edición viven en `(forms)`, presentadas por encima de toda la capa de tabs, así que el tab bar nunca queda debajo de ellas. Las que viven dentro del stack de un tab —hoy el pago de un resumen (`cards/[id]/periods/[periodId]/pay`), las monedas de una cuenta (`accounts/[id]/currency`), el cambio de contraseña (`settings/password`) y saldar una deuda del hogar (`home/settle`)— SHALL renderizarse sin tab bar. Una pantalla de carga nueva dentro de un tab SHALL sumarse a esa excepción; cualquier otra pantalla nueva muestra el tab bar sin hacer nada.
+La única excepción son las **pantallas de carga**: pantallas cuyo propósito es completar un formulario y confirmarlo. Las de alta y edición viven en `(forms)`, presentadas por encima de toda la capa de tabs, así que el tab bar nunca queda debajo de ellas. Las que viven dentro del stack de un tab —hoy el pago de un resumen (`cards/[id]/periods/[periodId]/pay`), el cambio de contraseña (`settings/password`) y saldar una deuda del hogar (`home/settle`)— SHALL renderizarse sin tab bar. Una pantalla de carga nueva dentro de un tab SHALL sumarse a esa excepción; cualquier otra pantalla nueva muestra el tab bar sin hacer nada.
 
 En una sección que se abre desde el `AppMenu`, la pestaña marcada SHALL ser **Menú**. La pantalla raíz de cada una de esas secciones SHALL seguir declarando su `backLink` al dashboard (`href: '/(app)/dashboard'`, label `t('nav.dashboard')`), y sus rutas hijas su back-link al parent inmediato.
 
@@ -680,7 +682,7 @@ El contenido scrolleable de toda pantalla que muestra el tab bar SHALL dejar esp
 
 #### Scenario: Una pantalla de carga dentro de un tab esconde el tab bar
 
-- **WHEN** un usuario abre el pago de un resumen, las monedas de una cuenta, el cambio de contraseña o saldar una deuda del hogar
+- **WHEN** un usuario abre el pago de un resumen, el cambio de contraseña o saldar una deuda del hogar
 - **THEN** la pantalla se renderiza sin tab bar
 
 #### Scenario: Las pantallas internas del Hogar muestran el tab bar

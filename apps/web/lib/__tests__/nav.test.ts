@@ -21,15 +21,8 @@ describe('isLoadScreen', () => {
   })
 
   it.each([
-    '/accounts/new',
-    '/accounts/abc/edit',
-    '/cards/new',
-    '/cards/abc/edit',
     '/cards/abc/periods/p1/pay',
     '/settings/password',
-    '/settings/categories/new',
-    '/settings/categories/c1/subcategories/new',
-    '/activity/t1/edit',
     '/shared/settle',
     '/shared/settle/',
   ])('hides the tab bar on %s', (path) => {

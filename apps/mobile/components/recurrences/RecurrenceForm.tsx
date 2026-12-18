@@ -32,6 +32,7 @@ import { createRecurrence } from '../../lib/recurrences/mutators'
 import { getDuplicateRules, type DuplicateMatch } from '../../lib/recurrences/queries'
 import { invalidateAfterRecurrenceMutation } from '../../lib/recurrences/invalidate'
 import { Button } from '../ui/Button'
+import { useScreenDiscardGuard } from '../layout/use-discard-guard'
 
 type MovementType = 'income' | 'expense' | 'transfer'
 
@@ -64,6 +65,11 @@ type Props = {
 export function RecurrenceForm({ accounts, categories, household, onDone }: Props) {
   const t = useT()
   const queryClient = useQueryClient()
+
+  // What the form opens with, so `dirty` below compares against the same values
+  // the state starts from.
+  const defaultAccount = eligibleFor(accounts, 'expense')[0]
+  const defaultCurrency = defaultAccount?.activeCurrencies[0] ?? 'ARS'
 
   const [type, setType] = useState<MovementType>('expense')
   const eligibleAccounts = useMemo(() => eligibleFor(accounts, type), [accounts, type])
@@ -111,6 +117,26 @@ export function RecurrenceForm({ accounts, categories, household, onDone }: Prop
   // submit through. It informs, it never blocks.
   const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null)
   const [duplicateAck, setDuplicateAck] = useState(false)
+
+  // Anything visible that differs from what the form opened with (spec
+  // `unsaved-changes`) — the twin of the web panel's check. Fields the form
+  // hides and does not send are left out: the custom interval outside
+  // «Personalizada», the destination outside a transfer, the end values while
+  // the answer is «Nunca».
+  const dirty =
+    type !== 'expense' ||
+    (selectedAccount?.id ?? '') !== (defaultAccount?.id ?? '') ||
+    currencyCode !== defaultCurrency ||
+    amount !== '' ||
+    categoryId !== '' ||
+    description !== '' ||
+    startDate !== todayISO() ||
+    frequency !== 'monthly' ||
+    endCondition.answer !== 'never' ||
+    sharedEnabled
+  // Leaving with unsaved changes asks first, by every way out; creating leaves
+  // without asking.
+  const { allowLeave } = useScreenDiscardGuard(dirty)
 
   const categoryList = useMemo(
     () =>
@@ -255,6 +281,7 @@ export function RecurrenceForm({ accounts, categories, household, onDone }: Prop
       return
     }
     invalidateAfterRecurrenceMutation(queryClient)
+    allowLeave()
     onDone()
   }
 

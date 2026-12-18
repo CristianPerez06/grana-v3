@@ -1,25 +1,21 @@
 import type { GranaDbClient } from '@grana/backend'
 import { formatDateISO } from '@grana/money-logic'
 import {
-  Money,
   normalizeMoneyAmount,
   createAccountSchema,
   updateAccountSchema,
-  addCurrencySchema,
   validateActionInput,
   type CreateAccountInput,
   type UpdateAccountInput,
-  type AddCurrencyInput,
 } from '@grana/validation'
 import { getCreditCardDebtCheck } from '@grana/cards'
-import { getTransactionSums } from './queries'
 
 /**
  * Neutral, platform-agnostic mutation result. Each consumer (web via next-intl,
  * mobile via its `useT` helper) resolves the error text itself; the package never
  * translates. The error channels:
  * - `messageKey`: a full catalog path into `@grana/i18n-messages`
- *   (e.g. `accounts.errors.deactivate_last_currency`) for domain errors. Never a
+ *   (e.g. `accounts.errors.delete_has_transactions`) for domain errors. Never a
  *   pre-translated literal nor a raw Postgres `error.message`.
  * - `errorCode`: a raw Postgres code (e.g. `23505`) for DB-constraint errors the
  *   consumer maps to a message (`23505 → duplicate`, else `generic`).
@@ -213,103 +209,6 @@ export async function deleteAccount(args: {
     .delete()
     .eq('id', id)
     .eq('user_id', userId)
-
-  if (error) return { ok: false, errorCode: error.code }
-
-  return { ok: true }
-}
-
-// ── addCurrencyToAccount ──────────────────────────────────────────────────────
-
-export async function addCurrencyToAccount(args: {
-  supabase: GranaDbClient
-  userId: string
-  accountId: string
-  input: unknown
-  today: Date
-}): Promise<AccountMutationResult<AddCurrencyInput>> {
-  const { supabase, userId, accountId, input } = args
-  const validation = await validateActionInput(addCurrencySchema, input)
-  if (!validation.ok) return { ok: false, fieldErrors: validation.fieldErrors }
-
-  const today = formatDateISO(args.today)
-
-  const { data: account, error: ownerError } = await supabase
-    .from('accounts')
-    .select('id')
-    .eq('id', accountId)
-    .eq('user_id', userId)
-    .single()
-
-  if (ownerError || !account) return { ok: false, messageKey: 'accounts.errors.account_not_found' }
-
-  const { error } = await supabase.from('account_currencies').upsert(
-    {
-      account_id: accountId,
-      currency_code: validation.data.currency_code,
-      initial_balance: normalizeActionMoney(validation.data.initial_balance),
-      initial_balance_date: today,
-      is_active: true,
-    },
-    { onConflict: 'account_id,currency_code' },
-  )
-
-  if (error) return { ok: false, errorCode: error.code }
-
-  return { ok: true }
-}
-
-// ── deactivateCurrencyFromAccount ─────────────────────────────────────────────
-
-export async function deactivateCurrencyFromAccount(args: {
-  supabase: GranaDbClient
-  userId: string
-  accountId: string
-  currencyCode: 'ARS' | 'USD'
-}): Promise<AccountMutationResult> {
-  const { supabase, userId, accountId, currencyCode } = args
-
-  const { data: account, error: ownerError } = await supabase
-    .from('accounts')
-    .select('id')
-    .eq('id', accountId)
-    .eq('user_id', userId)
-    .single()
-
-  if (ownerError || !account) return { ok: false, messageKey: 'accounts.errors.account_not_found' }
-
-  const { data: currencies, error: fetchError } = await supabase
-    .from('account_currencies')
-    .select('currency_code, initial_balance, is_active')
-    .eq('account_id', accountId)
-    .eq('is_active', true)
-
-  if (fetchError) return { ok: false, messageKey: 'accounts.errors.save_failed' }
-
-  const activeCurrencies = currencies ?? []
-
-  if (activeCurrencies.length <= 1) {
-    return { ok: false, messageKey: 'accounts.errors.deactivate_last_currency' }
-  }
-
-  const target = activeCurrencies.find((c) => c.currency_code === currencyCode)
-  if (!target) return { ok: false, messageKey: 'accounts.errors.currency_not_found' }
-
-  const txSums = (await getTransactionSums(supabase, [accountId])).get(accountId) ?? { ARS: 0, USD: 0 }
-  const totalBalance = Money.add(
-    Money.from(target.initial_balance),
-    Money.from(txSums[currencyCode] ?? 0),
-  )
-
-  if (!Money.isZero(totalBalance)) {
-    return { ok: false, messageKey: 'accounts.errors.deactivate_non_zero_balance' }
-  }
-
-  const { error } = await supabase
-    .from('account_currencies')
-    .update({ is_active: false })
-    .eq('account_id', accountId)
-    .eq('currency_code', currencyCode)
 
   if (error) return { ok: false, errorCode: error.code }
 

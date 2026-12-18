@@ -173,56 +173,9 @@ El sistema SHALL modelar el saldo de cada cuenta como una colección de filas `a
 
 ---
 
-### Requirement: El usuario puede agregar una moneda a una cuenta existente
-
-El sistema SHALL permitir agregar una nueva moneda activa a una cuenta. El `initial_balance` debe ser `≥ 0`. Si la moneda ya existe como `account_currencies` para la cuenta (incluyendo casos donde se había desactivado previamente), la operación re-activa esa fila y actualiza el `initial_balance` (upsert sobre `(account_id, currency_code)`).
-
-#### Scenario: Agregar moneda nueva
-
-- **WHEN** una cuenta tiene solo ARS y el usuario agrega USD con `initial_balance=100`
-- **THEN** se inserta una nueva fila en `account_currencies` con `currency_code='USD'`, `initial_balance=100`, `is_active=true`
-
-#### Scenario: Re-activar moneda previamente desactivada
-
-- **WHEN** una cuenta tenía USD previamente con `is_active=false` y el usuario vuelve a agregarla con `initial_balance=50`
-- **THEN** el sistema upsertea sobre la misma fila: `initial_balance` queda en 50, `is_active=true`
-
----
-
-### Requirement: El usuario puede desactivar una moneda de una cuenta
-
-El sistema SHALL permitir desactivar una moneda específica de una cuenta (set `is_active=false` en `account_currencies`), siempre que se cumplan **dos** condiciones:
-
-1. El saldo derivado de esa moneda en esa cuenta es exactamente cero (es decir, `initial_balance + Σ transactions = 0`, considerando ingresos, gastos, transferencias salientes, transferencias entrantes y ajustes).
-2. Después de desactivar, la cuenta sigue teniendo al menos una moneda activa.
-
-Desactivar **no** elimina la fila — la información histórica se conserva, pero la cuenta deja de aceptar transacciones nuevas en esa moneda. Una moneda desactivada puede ser re-activada con `addCurrencyToAccount`.
-
-#### Scenario: Desactivar moneda con saldo cero exitosa
-
-- **WHEN** una cuenta tiene ARS y USD activos, el saldo USD = 0 y hay más de una moneda activa
-- **THEN** la operación setea `is_active=false` en la fila USD y la cuenta queda solo con ARS operativa
-
-#### Scenario: Desactivar moneda con saldo distinto de cero es rechazada
-
-- **WHEN** la cuenta tiene una moneda con saldo derivado ≠ 0 (calculado como `initial_balance + transacciones`)
-- **THEN** la action retorna error "No podés desactivar una moneda con saldo distinto de cero." y no modifica nada
-
-#### Scenario: No se puede desactivar la última moneda activa
-
-- **WHEN** la cuenta tiene una sola moneda activa
-- **THEN** la action retorna error "Debe quedar al menos una moneda activa." aun si el saldo es cero
-
-#### Scenario: El cálculo del saldo considera transferencias entrantes
-
-- **WHEN** una cuenta es destino de una transferencia entrante de $100 ARS y tiene `initial_balance_ars = 0` sin otras transacciones
-- **THEN** el saldo derivado para ARS es 100, por lo tanto la desactivación de ARS es rechazada
-
----
-
 ### Requirement: El usuario puede editar nombre e institución de una cuenta
 
-El sistema SHALL permitir editar los campos mutables de una cuenta: `name` (1–50 caracteres, trimmed) e `institution_id` (solo aplicable a `type='bank'`). Los campos `type`, `user_id` y el conjunto de monedas/saldos iniciales son inmutables vía esta action — para modificar monedas hay actions específicas; para cambiar el tipo de cuenta el usuario debe crear una cuenta nueva.
+El sistema SHALL permitir editar los campos mutables de una cuenta: `name` (1–50 caracteres, trimmed) e `institution_id` (solo aplicable a `type='bank'`). Los campos `type`, `user_id` y el conjunto de monedas/saldos iniciales son inmutables vía esta action: toda cuenta tiene pesos y dólares desde que se crea y ninguna pantalla agrega ni desactiva monedas; para cambiar el tipo de cuenta el usuario debe crear una cuenta nueva.
 
 #### Scenario: Editar nombre
 
@@ -238,8 +191,6 @@ El sistema SHALL permitir editar los campos mutables de una cuenta: `name` (1–
 
 - **WHEN** el usuario envía un payload con `type` o `currencies` distintos del original
 - **THEN** el schema `updateAccountSchema` los rechaza (modo `strict`); solo `name` e `institution_id` son aceptados
-
----
 
 ### Requirement: El usuario puede archivar una cuenta
 
@@ -523,14 +474,13 @@ No existe columna de saldo cacheada en `accounts` ni en `account_currencies`. El
 - **THEN** una transacción con `date = 2026-08-01` todavía NO aporta al saldo
 ---
 
-### Requirement: El usuario puede ver el detalle de una cuenta
+### Requirement: El detalle de una cuenta reúne su identidad, sus reembolsos pendientes y sus movimientos
 
-El sistema SHALL mostrar la pantalla de detalle de una cuenta como una composición de **cuatro tarjetas pares** verticales sobre la `--page` surface, en este orden lógico:
+El sistema SHALL mostrar la pantalla de detalle de una cuenta como una composición de **tres tarjetas pares** verticales sobre la `--page` surface, en este orden lógico:
 
 1. **Hero card de identidad** (navy gradient surface): avatar, nombre, institución (si `bank`), tipo, balances ARS/USD primario/secundario, badge `Archivada` (si `is_active=false`), y el botón `Editar` (pencil icon) como única acción del slot derecho.
 2. **Tarjeta de reembolsos pendientes** (solo si la cuenta tiene reembolsos pendientes asociados): renderiza el `PendingReimbursementsBlock` con su badge de conteo y la lista de items con sus formularios in-line de confirmar/cancelar.
-3. **Link píldora `+ Agregar moneda`** (solo si la cuenta no tiene todas las monedas activas — ARS y USD): superficie ligera, no es una card; abre el flujo de edición de monedas.
-4. **Tarjeta de movimientos** (siempre): superficie blanca con border-radius alineado al card de hero. Su primera fila SHALL reunir el título `Movimientos` (con el selector ARS | USD cuando la cuenta usa las dos monedas), los íconos de búsqueda y filtros y, en desktop, la CTA `+ Agregar transacción`. En viewport de celular la CTA NO SHALL estar en esa fila: agregar es el **«+» de la barra inferior** —el mismo de toda la app—, que abre el formulario **sin ninguna cuenta elegida**, igual que en cualquier otra pantalla (ver spec `movement-form`). La pantalla NO SHALL renderizar un botón flotante. Así título, selector e íconos entran en una sola fila también en un teléfono de 360px. NO SHALL ofrecer el acceso a recurrencias: lleva al listado general de recurrencias, que no tiene que ver con la cuenta en pantalla, y sigue en la pestaña Movimientos; debajo, los chips de filtros activos y la lista (`MovementList` con running balance per-row cuando no hay filtros de contenido). NO SHALL haber navegador de mes: los movimientos de la cuenta se leen como **una lista corrida**, de la más reciente a la más vieja, paginada con «Cargar más», como el resumen de un banco; para ver un tramo puntual la hoja de filtros ofrece «Desde / Hasta».
+3. **Tarjeta de movimientos** (siempre): superficie blanca con border-radius alineado al card de hero. Su primera fila SHALL reunir el título `Movimientos` (con el selector ARS | USD cuando la cuenta usa las dos monedas), los íconos de búsqueda y filtros y, en desktop, la CTA `+ Agregar transacción`. En viewport de celular la CTA NO SHALL estar en esa fila: agregar es el **«+» de la barra inferior** —el mismo de toda la app—, que abre el formulario **sin ninguna cuenta elegida**, igual que en cualquier otra pantalla (ver spec `movement-form`). La pantalla NO SHALL renderizar un botón flotante. Así título, selector e íconos entran en una sola fila también en un teléfono de 360px. NO SHALL ofrecer el acceso a recurrencias: lleva al listado general de recurrencias, que no tiene que ver con la cuenta en pantalla, y sigue en la pestaña Movimientos; debajo, los chips de filtros activos y la lista (`MovementList` con running balance per-row cuando no hay filtros de contenido). NO SHALL haber navegador de mes: los movimientos de la cuenta se leen como **una lista corrida**, de la más reciente a la más vieja, paginada con «Cargar más», como el resumen de un banco; para ver un tramo puntual la hoja de filtros ofrece «Desde / Hasta».
 
 **Las mutaciones de baja (archivar / eliminar / reactivar) NO viven en el detalle**: su superficie canónica es el menú kebab del card en `/accounts` (ver requirement "El usuario puede ver la lista de sus cuentas agrupadas por tipo"). El hero card SHALL renderizar únicamente el botón `Editar` en su slot de acciones.
 
@@ -570,7 +520,7 @@ La pantalla de detalle en `apps/web` SHALL adoptar el patrón de **in-page chrom
 - **THEN** el back-link a `/accounts` ya está visible
 - **AND** el hero card muestra su skeleton-card hasta que la query de account detail resuelva
 - **AND** la tarjeta de movimientos muestra su skeleton-card hasta que las queries de movimientos resuelvan
-- **AND** el botón "Editar" del hero card está disabled o cae a su link de fallback hasta que `account` e `institutions` estén disponibles
+- **AND** el botón "Editar" del hero card está disabled hasta que `account` e `institutions` estén disponibles
 
 #### Scenario: El hero card solo expone Editar
 
@@ -583,13 +533,13 @@ La pantalla de detalle en `apps/web` SHALL adoptar el patrón de **in-page chrom
 
 - **WHEN** la cuenta no tiene reembolsos pendientes asociados
 - **THEN** la tarjeta de reembolsos NO se renderiza
-- **AND** el orden visual es: hero card → (opcional) link `+ Agregar moneda` → tarjeta de movimientos
+- **AND** el orden visual es: hero card → tarjeta de movimientos
 
-#### Scenario: El link `+ Agregar moneda` es condicional
+#### Scenario: El detalle no ofrece agregar ni desactivar monedas
 
-- **WHEN** la cuenta ya tiene ARS y USD activas
-- **THEN** el link `+ Agregar moneda` NO se renderiza
-- **AND** el flujo de gestión de monedas sigue disponible desde el drawer de edición
+- **WHEN** se renderiza el detalle de cualquier cuenta, cash o bank, en la web o en la app
+- **THEN** no hay link `+ Agregar moneda` ni ninguna otra acción para agregar o desactivar monedas
+- **AND** la cuenta muestra sus saldos en pesos y en dólares
 
 #### Scenario: Las secciones del cuerpo cargan independientemente
 
@@ -920,7 +870,7 @@ ARS SHALL renderizarse siempre antes que USD cuando ambas monedas están activas
 
 **Wrapping del nombre y del subtítulo de institución.** En `< sm`, el nombre de la cuenta y el subtítulo de institución SHALL permitir wrapping a múltiples líneas (`break-words`) en vez de truncarse con elipsis. Un nombre largo se continúa en una nueva línea debajo, sin desbordarse sobre el slot del kebab. En `≥ sm`, ambas líneas SHALL volver a `truncate` (one-liner con elipsis) para preservar la compactez horizontal del layout desktop.
 
-**Acciones del header y del empty state.** El botón "+ Crear cuenta" del header (`CreateAccountButton`) SHALL seguir usando el primitivo `Button` (`@/components/ui/button.tsx`); el CTA del `EmptyAccountsState` SHALL seguir siendo `<Button asChild><Link href="/accounts/new">…</Link></Button>`. NO SHALL re-tipearse `bg-primary` / `bg-emerald` ni paddings ad-hoc sobre `<button>` o `<Link>` desnudos.
+**Acciones del header y del empty state.** El botón "+ Crear cuenta" del header (`CreateAccountButton`) SHALL seguir usando el primitivo `Button` (`@/components/ui/button.tsx`); el CTA del `EmptyAccountsState` SHALL ser el mismo botón y abrir el mismo panel de alta, sin navegar (spec `web-app-shell`). NO SHALL re-tipearse `bg-primary` / `bg-emerald` ni paddings ad-hoc sobre `<button>` o `<Link>` desnudos.
 
 **Web y mobile son implementaciones nativas en paralelo.** El handoff incluye `docs/design/accounts/web/accounts.html` y `docs/design/accounts/mobile/accounts.html`. El requirement aplica a **web** en este change. La paridad mobile SHALL implementarse como una vista nativa RN equivalente en un change futuro, con la misma estructura (header → hint condicional → sección cash → sección bank → sección archivada opcional → estados de carga y error), JSX **no** compartido, y los mismos no-goals.
 
@@ -1016,7 +966,7 @@ Cualquier propuesta que viole un no-goal SHALL abrir un change OpenSpec nuevo y 
 #### Scenario: Las acciones tipo CTA usan el primitivo Button
 
 - **WHEN** se renderizan las dos acciones tipo CTA de la ruta — "+ Crear cuenta" en el header y "+ Crear cuenta" del `EmptyAccountsState`
-- **THEN** ambas componen el primitivo `Button` (directamente o vía `asChild` con `<Link>`)
+- **THEN** ambas componen el primitivo `Button` y abren el panel de alta de cuenta, sin navegar
 - **AND** no se aplican clases `bg-primary` / `bg-emerald` / paddings ad-hoc inline sobre `<button>` o `<Link>` desnudos
 
 #### Scenario: El rediseño NO agrega totales por moneda
@@ -1108,9 +1058,9 @@ Las acciones por fila SHALL presentarse vía el patrón de action sheet nativo d
 - **THEN** se abre un `Popover` bottom-sheet con Editar / Archivar (o Reactivar) / Eliminar según el estado de la cuenta
 - **AND** Eliminar y Archivar piden confirmación vía `Alert.alert` antes de ejecutar
 
-### Requirement: Crear, editar y gestionar monedas de una cuenta en mobile (mobile)
+### Requirement: Crear y editar una cuenta en mobile (mobile)
 
-La app nativa SHALL permitir crear una cuenta (`accounts/new`), editar nombre e institución (`accounts/[id]/edit`, con saldos iniciales en modo locked) y agregar/desactivar monedas (`accounts/[id]/currency`), cada uno como pantalla pusheada en el stack con `PageHeader` + back-link (el equivalente nativo de los drawers web). El selector de institución SHALL permitir buscar instituciones y crear una institución custom inline (nombre + color). Los montos SHALL capturarse con el primitivo `MoneyAmountInput`. Las operaciones SHALL ejecutarse vía un mutator mobile (`lib/accounts/mutations.ts`) que llama directamente a las mutations de `@grana/accounts` — sin server actions en mobile.
+La app nativa SHALL permitir crear una cuenta (`accounts/new`) y editar nombre e institución (`accounts/[id]/edit`, con saldos iniciales en modo locked), cada una como pantalla del grupo de formularios (spec `mobile-app-shell`), el equivalente nativo de los paneles de la web. La app NO SHALL ofrecer agregar ni desactivar monedas: toda cuenta tiene pesos y dólares desde que se crea. El selector de institución SHALL permitir buscar instituciones y crear una institución custom inline (nombre + color). Los montos SHALL capturarse con el primitivo `MoneyAmountInput`. Las operaciones SHALL ejecutarse vía un mutator mobile (`lib/accounts/mutations.ts`) que llama directamente a las mutations de `@grana/accounts` — sin server actions en mobile.
 
 #### Scenario: Crear una cuenta bancaria con institución custom (mobile)
 
@@ -1123,10 +1073,11 @@ La app nativa SHALL permitir crear una cuenta (`accounts/new`), editar nombre e 
 - **WHEN** el usuario edita una cuenta existente
 - **THEN** puede cambiar nombre e institución pero los saldos iniciales se muestran locked (no editables)
 
-#### Scenario: Los guards de moneda se respetan con mensaje traducido (mobile)
+#### Scenario: La app no ofrece agregar ni desactivar monedas (mobile)
 
-- **WHEN** el usuario intenta desactivar la última moneda activa o una moneda con saldo distinto de cero
-- **THEN** la operación se rechaza y la pantalla muestra el mensaje correspondiente resuelto por `useT`
+- **WHEN** el usuario abre el detalle de una cuenta en la app
+- **THEN** no hay ninguna acción para agregar ni desactivar monedas
+- **AND** no existe la pantalla `accounts/[id]/currency`
 
 ### Requirement: El mutator de cuentas en mobile traduce el contrato de error neutro con `useT` (mobile)
 
@@ -1140,7 +1091,7 @@ Las mutations de cuentas en mobile SHALL ejecutarse por un mutator (`apps/mobile
 
 #### Scenario: Una mutación exitosa invalida la cache nativa (mobile)
 
-- **WHEN** el usuario crea, edita, archiva, reactiva o elimina una cuenta, o agrega/desactiva una moneda
+- **WHEN** el usuario crea, edita, archiva, reactiva o elimina una cuenta
 - **THEN** el mutator invalida los query keys de cuentas afectados (lista, detalle, instituciones)
 - **AND** las pantallas montadas refetchean la data actualizada
 

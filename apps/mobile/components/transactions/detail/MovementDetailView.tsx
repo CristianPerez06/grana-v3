@@ -19,6 +19,7 @@ import {
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { resolveMovementView, type MovementKind } from '@grana/money-logic'
 import {
+  expenseReimbursementStatus,
   resolveTone,
   toMovementViewInput,
   type FinancialMovement,
@@ -210,7 +211,7 @@ export function MovementDetailView({ data }: { data: MovementDetailData }) {
       />,
     )
   } else if (hasReimbursements) {
-    const received = reimbursements.some((r) => r.state === 'received')
+    const status = expenseReimbursementStatus(reimbursements)
     tiles.push(
       <TileReimbursementNet
         key="net"
@@ -227,11 +228,11 @@ export function MovementDetailView({ data }: { data: MovementDetailData }) {
             key: 'status',
             icon: <Check size={16} strokeWidth={2} color={colors.slate} />,
             label: t('transactions.labels.status'),
-            value: received ? (
+            value: status === 'received' ? (
               <StatusDot label={t('transactions.detail.status.reimbursed')} />
             ) : (
               <Text className="text-[14.5px] font-bold text-text-muted">
-                {t('transactions.reimbursement.state.pending')}
+                {t(`transactions.reimbursement.state.${status}`)}
               </Text>
             ),
           },

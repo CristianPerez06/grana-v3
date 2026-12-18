@@ -122,7 +122,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
             column on lg+. */}
         <div className="lg:hidden">
           <CardLimitPanel
-            cardId={vm.cardId}
             creditLimit={vm.creditLimit}
             committedARS={vm.committedARS}
             accent={vm.accent}
@@ -175,7 +174,6 @@ export const CardDetailView = ({ vm, todayISO, showCents = false, sideExtras }: 
           />
         )}
         <CardLimitPanel
-          cardId={vm.cardId}
           creditLimit={vm.creditLimit}
           committedARS={vm.committedARS}
           accent={vm.accent}

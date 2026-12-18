@@ -25,7 +25,6 @@ describe('isLoadScreen', () => {
 
   it.each([
     'cards/[id]/periods/[periodId]/pay',
-    'accounts/[id]/currency',
     'settings/password',
     'home/settle',
   ])('hides the tab bar on %s', (path) => {

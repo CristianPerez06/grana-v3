@@ -56,7 +56,7 @@ El sistema SHALL mostrar en la lista de movimientos del detalle de una cuenta ta
 
 El hero card SHALL adoptar la **superficie navy con radial gradient** definida en el spec `accounts` (requirement "El usuario puede ver el detalle de una cuenta"). El back-link a `/accounts` SHALL renderizarse desde el `layout.tsx` (no desde el shell client) para no quedar atado al ciclo de vida del shell ni a los skeletons.
 
-La acción "Editar" del hero card SHALL estar deshabilitada (botón disabled, no clickeable) hasta que la data necesaria para abrir el drawer de edición esté disponible: `account` (con sus monedas e institución) y `institutions` (catálogo). Cuando ambas están listas, el botón SHALL habilitarse. Si alguna falla, el botón MAY caer a su fallback existente (link `<a>` a `/accounts/[id]/edit` como ruta de fallback no-JS) para no quedar bloqueado.
+La acción "Editar" del hero card SHALL estar deshabilitada (botón disabled, no clickeable) hasta que la data necesaria para abrir el drawer de edición esté disponible: `account` (con sus monedas e institución) y `institutions` (catálogo). Cuando ambas están listas, el botón SHALL habilitarse. Si alguna falla, el botón SHALL seguir deshabilitado: no existe una página de edición a la que caer (spec `web-app-shell`).
 
 Los balances ARS/USD del hero card SHALL mostrar un skeleton acotado al espacio de los números mientras la query de account detail no resuelve. El nombre y el avatar SHALL mostrarse desde el primer paint con los datos derivables del shell (la cuenta ya está garantizada de existir por el guard server-side; sus datos mínimos pueden hidratarse del initial fetch que hace el shell). El skeleton del hero card SHALL respetar la superficie navy (no `bg-muted` claro sobre fondo navy).
 
@@ -66,7 +66,7 @@ Los balances ARS/USD del hero card SHALL mostrar un skeleton acotado al espacio 
 - **THEN** el back-link a `/accounts` está visible desde el layout
 - **AND** el hero card está montado sobre superficie navy con su skeleton interno (avatar + 2 líneas de título + balances)
 - **AND** los balances ARS/USD muestran un skeleton
-- **AND** el botón "Editar" está visualmente disabled (no clickeable) o cae a su link `<a>` de fallback
+- **AND** el botón "Editar" está visualmente disabled (no clickeable)
 - **AND** cada tarjeta debajo del hero (reembolsos, movimientos) muestra su propio skeleton-card in-place
 
 #### Scenario: El botón "Editar" se habilita cuando el drawer está listo

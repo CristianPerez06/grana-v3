@@ -47,9 +47,9 @@ const readSource = (relative: string) => readFileSync(path.join(repoRoot, relati
 const WEB_CALL_SITES = [
   'apps/web/app/(app)/settings/categories/_components/category-row.tsx',
   'apps/web/app/(app)/settings/categories/[id]/subcategories/_components/subcategory-list.tsx',
-  'apps/web/app/(app)/settings/categories/new/_components/create-category-form.tsx',
-  'apps/web/app/(app)/settings/categories/[id]/subcategories/new/_components/create-subcategory-form.tsx',
-  'apps/web/app/(app)/settings/categories/[id]/edit/_components/edit-category-form.tsx',
+  'apps/web/app/(app)/settings/categories/_components/create-category-form.tsx',
+  'apps/web/app/(app)/settings/categories/[id]/subcategories/_components/create-subcategory-form.tsx',
+  'apps/web/app/(app)/settings/categories/_components/edit-category-form.tsx',
 ]
 
 const MOBILE_CALL_SITES = [

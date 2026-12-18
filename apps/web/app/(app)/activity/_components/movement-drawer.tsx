@@ -12,8 +12,8 @@ import type { CategoryWithSubcategories } from '@/lib/categories/types'
 import type { Household } from '@grana/shared'
 import type { FrequentClassification } from '@grana/movement-form'
 import { MovementForm, type MovementFormAccount } from '@/lib/transactions/components/movement-form'
-import { useDiscardGuard } from './use-discard-guard'
-import { DiscardChangesDialog } from './discard-changes-dialog'
+import { useDiscardGuard } from '@/components/layout/use-discard-guard'
+import { DiscardChangesDialog } from '@/components/layout/discard-changes-dialog'
 
 type Props = {
   accounts: MovementFormAccount[]
@@ -92,7 +92,6 @@ export function MovementDrawerProvider({
       >
         <MovementForm
           key={formInstance}
-          variant="drawer"
           accounts={accounts}
           categories={categories}
           frequentClassifications={frequentClassifications}
@@ -103,6 +102,7 @@ export function MovementDrawerProvider({
           initialScanFile={scanFile}
           onClose={guard.requestClose}
           onDirtyChange={guard.setDirty}
+          onLeave={guard.requestLeave}
           onSuccess={() => setOpen(false)}
         />
         <DiscardChangesDialog

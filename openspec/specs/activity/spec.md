@@ -157,13 +157,13 @@ Un movimiento MAY requerir revisión por motivos como: falta de categoría, mont
 
 ### Requirement: El usuario puede editar y eliminar un movimiento desde el módulo global
 
-El detalle global de un movimiento (`/activity/<id>`) SHALL ofrecer las acciones de Editar y Eliminar, sin obligar al usuario a navegar primero al detalle en contexto de cuenta. La edición SHALL abrir la ruta canónica `/activity/<id>/edit`, renderizada por el **formulario único** en modo edición. Estas acciones SHALL respetar exactamente las mismas reglas de edición y eliminación ya definidas (campos mutables por tipo, propagación en compras en cuotas, bloqueos por estado `paid`, y el guard de movimiento semilla de una regla recurrente), ahora gobernadas por la función pura `getEditableFields`. Ningún movimiento accesible desde el listado global SHALL quedar sin camino para editarse o eliminarse.
+El detalle global de un movimiento (`/activity/<id>`) SHALL ofrecer las acciones de Editar y Eliminar, sin obligar al usuario a navegar primero al detalle en contexto de cuenta. La edición SHALL abrir el **formulario único** en modo edición: en la web, en el panel lateral sobre el detalle (sin dirección propia, spec `web-app-shell`); en la app nativa, en la pantalla de edición `/activity/<id>/edit`. Estas acciones SHALL respetar exactamente las mismas reglas de edición y eliminación ya definidas (campos mutables por tipo, propagación en compras en cuotas, bloqueos por estado `paid`, y el guard de movimiento semilla de una regla recurrente), ahora gobernadas por la función pura `getEditableFields`. Ningún movimiento accesible desde el listado global SHALL quedar sin camino para editarse o eliminarse. Los reintegros y las saldadas de deuda no se editan con el formulario —un reintegro se edita desde su gasto—, así que su detalle no ofrece «Editar» (spec `movement-detail`).
 
 #### Scenario: Editar desde el detalle global
 
 - **WHEN** el usuario abre un ingreso, gasto, transferencia, ajuste o cambio desde `/activity` y elige "Editar"
-- **THEN** el sistema navega a `/activity/<id>/edit` y abre el formulario único con los campos editables según el tipo del movimiento (resueltos por `getEditableFields`)
-- **AND** al guardar, recalcula los saldos afectados y vuelve al origen indicado por `?from=`
+- **THEN** se abre el formulario único con los campos editables según el tipo del movimiento (resueltos por `getEditableFields`): en la web, en el panel sobre el detalle; en la app, en la pantalla de edición
+- **AND** al guardar, recalcula los saldos afectados y la persona vuelve al detalle del movimiento, con los datos nuevos
 
 #### Scenario: Eliminar desde el detalle global
 
@@ -838,7 +838,7 @@ Los comportamientos de los primitivos (filtering, running balance, empty states 
 ### Requirement: La sección de movimientos se llama Actividad y vive en `/activity`
 La sección global de movimientos SHALL llamarse **Actividad** en todo texto visible —pestaña, título de la pantalla, menú, accesos desde otras pantallas— en web y en la app nativa, leído del catálogo `@grana/i18n-messages` («Actividad» / «Activity»). La palabra «movimiento» SHALL seguir nombrando a cada registro individual («Nuevo movimiento», «Detalle del movimiento»): lo que cambia es el nombre de la sección, no el de la cosa.
 
-La dirección de la sección SHALL ser `/activity`, y toda su sub-árbol SHALL colgar de ahí: el detalle (`/activity/<id>`), la edición (`/activity/<id>/edit`), las recurrencias (`/activity/recurring/**`) y «Vencimientos por revisar» (`/activity/recurring/review`). En la app nativa las rutas SHALL llevar el mismo segmento `activity`.
+La dirección de la sección SHALL ser `/activity`, y toda su sub-árbol SHALL colgar de ahí: el detalle (`/activity/<id>`), la edición en la app nativa (`/activity/<id>/edit`; en la web la edición es un panel sobre el detalle, sin dirección propia), las recurrencias (`/activity/recurring/**`) y «Vencimientos por revisar» (`/activity/recurring/review`). En la app nativa las rutas SHALL llevar el mismo segmento `activity`.
 
 En web, toda dirección bajo `/transactions` SHALL **redirigir** a su equivalente bajo `/activity`, conservando el resto de la dirección y sus parámetros, para que un enlace guardado siga llevando al mismo lugar. Ningún enlace interno del producto SHALL apuntar a `/transactions`.
 
@@ -1020,9 +1020,9 @@ Los componentes hijos de la ruta (chips de filtro removibles, panel de filtros, 
 - **AND** la URL no cambia
 
 ### Requirement: Las rutas de movimiento son canónicas bajo `/activity`
-Cada movimiento SHALL tener URLs canónicas bajo `/activity` para su **detalle** y su **edición**: el detalle en `/activity/<id>` y la edición en `/activity/<id>/edit`. Las direcciones equivalentes bajo `/transactions` SHALL existir solo como redirección (ver «La sección de movimientos se llama Actividad y vive en `/activity`»). **El alta NO tiene URL canónica** — vive exclusivamente en el drawer (ver requirement "El usuario puede registrar un movimiento desde el módulo global"). El árbol scoped por cuenta `/accounts/<id>/transactions/*` (alta, detalle, edición) NO SHALL existir.
+Cada movimiento SHALL tener una URL canónica bajo `/activity` para su **detalle**: `/activity/<id>`. La **edición** tiene dirección propia solo en la app nativa (`/activity/<id>/edit`); en la web es el panel de edición sobre el detalle y NO SHALL tener URL (spec `web-app-shell`). Las direcciones equivalentes bajo `/transactions` SHALL existir solo como redirección (ver «La sección de movimientos se llama Actividad y vive en `/activity`»). **El alta NO tiene URL canónica** — vive exclusivamente en el drawer (ver requirement "El usuario puede registrar un movimiento desde el módulo global"). El árbol scoped por cuenta `/accounts/<id>/transactions/*` (alta, detalle, edición) NO SHALL existir.
 
-El contexto de cuenta SHALL transmitirse, para el detalle y la edición, por query param: `?from=<origen>` determina la navegación de retorno y la perspectiva de la pantalla; sin `from`, el retorno es `/activity`. Los accesos desde el listado de cuenta y de tarjeta al detalle (filas) SHALL apuntar a la ruta canónica con ese param. Los CTAs de alta desde detalle de cuenta o tarjeta SHALL invocar el drawer con la cuenta pre-seleccionada (`openCreate(<accountId>)`); NO SHALL navegar a una URL.
+El contexto de cuenta SHALL transmitirse, para el detalle (y, en la app nativa, para la edición), por query param: `?from=<origen>` determina la navegación de retorno y la perspectiva de la pantalla; sin `from`, el retorno es `/activity`. Los accesos desde el listado de cuenta y de tarjeta al detalle (filas) SHALL apuntar a la ruta canónica con ese param. Los CTAs de alta desde detalle de cuenta o tarjeta SHALL invocar el drawer con la cuenta pre-seleccionada (`openCreate(<accountId>)`); NO SHALL navegar a una URL.
 
 #### Scenario: Una sola URL por movimiento
 
@@ -1048,6 +1048,12 @@ El contexto de cuenta SHALL transmitirse, para el detalle y la edición, por que
 - **WHEN** se intenta acceder a `/activity/new` (con o sin query params)
 - **THEN** la ruta no existe (404)
 - **AND** ningún enlace interno del producto la genera
+
+#### Scenario: La URL de edición no existe en la web (web)
+
+- **WHEN** se intenta acceder a `/activity/<id>/edit` en la web
+- **THEN** la ruta no existe (404)
+- **AND** «Editar» en el detalle del movimiento abre el panel de edición sin cambiar de dirección
 
 ### Requirement: Web y nativo comparten una sola implementación de los filtros de movimientos
 
@@ -1122,7 +1128,7 @@ Las **fechas** SHALL contar como un filtro más para esta clasificación, tambi�
 
 - **WHEN** el usuario abre `/activity` por primera vez (sin ningún movimiento registrado) sin búsqueda ni filtros activos
 - **THEN** el sistema muestra un estado de bienvenida con copy "Acá va a aparecer cada peso que se mueva"
-- **AND** la acción abre el drawer de alta de movimiento (o `/activity/new` como fallback)
+- **AND** la acción abre el drawer de alta de movimiento
 
 #### Scenario: Un mes en curso sin movimientos no es un estado vacío
 

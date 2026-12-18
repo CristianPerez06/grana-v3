@@ -61,7 +61,7 @@ En **modo creación**, el selector de cuenta SHALL mostrar el **saldo disponible
 **Cambios sin guardar.** El formulario SHALL exponer si algún campo que el usuario puede cambiar difiere de lo que el formulario abrió (estado *dirty*), derivado en el hook compartido y no en cada plataforma. Sobre eso:
 
 - En **modo edición**, el CTA de guardar SHALL estar deshabilitado mientras no haya ningún cambio. Guardar sin cambios dispararía igual la mutation, invalidaría el cache y cerraría como si hubiera pasado algo.
-- Cuando el formulario vive en un **overlay** (el drawer de alta y el de edición en web), cerrarlo con cambios sin guardar SHALL pedir confirmación antes de descartarlos, y SHALL hacerlo por **todos** los caminos de cierre —la ✕ del propio formulario, `Esc` y el click en el scrim—, no sólo por el botón. La confirmación ofrece descartar o seguir editando; descartar cierra y pierde los cambios, seguir editando deja el formulario intacto.
+- Cerrar el formulario con cambios sin guardar SHALL pedir confirmación antes de descartarlos, en las tres superficies (web escritorio, web en viewport angosto y app nativa) y por **todos** los caminos de cierre, no sólo por el botón. La regla, la pregunta y sus caminos son los comunes a todo formulario de crear o editar, y viven en la capability `unsaved-changes`.
 - Un submit exitoso NO SHALL pedir confirmación: ya no hay nada que perder.
 
 #### Scenario: El mismo formulario crea y edita
@@ -108,6 +108,12 @@ En **modo creación**, el selector de cuenta SHALL mostrar el **saldo disponible
 
 - **WHEN** el usuario abre el drawer, no cambia nada y lo cierra
 - **THEN** el drawer se cierra directamente, sin confirmación
+
+#### Scenario: La pantalla nativa también pregunta (mobile)
+
+- **WHEN** el usuario carga un monto en el alta de movimiento de la app nativa y desliza la hoja hacia abajo o toca «Volver»
+- **THEN** la pantalla no se cierra y aparece la pregunta de descartar los cambios
+- **AND** guardar el movimiento cierra la pantalla sin preguntar
 
 #### Scenario: El selector de cuenta muestra el saldo por moneda
 
@@ -223,13 +229,13 @@ Este aviso SHALL ser mutuamente excluyente con la sugerencia por historial: el c
 
 ---
 
-### Requirement: El alta y edición de movimientos se presenta como drawer lateral en desktop
+### Requirement: El alta y la edición de movimientos se presentan siempre en el drawer (web)
 
-El sistema SHALL presentar el formulario de **alta y edición** de movimientos en un drawer lateral derecho que se desliza sobre el contenido actual, sin perder el contexto. El drawer SHALL abrirse en modo **creación** desde todos los entry points del producto (el «+» de la barra inferior en mobile-web, `RegisterMovementButton` del header de `/activity`, botón "Nuevo movimiento" del header del dashboard en desktop-web, CTA "+ Agregar transacción" del detalle de cuenta, CTA equivalente del detalle de tarjeta y del header de tarjeta, empty state del listado global). El modo edición NO SHALL abrirse desde la fila del listado: el click en una fila navega a la página de **detalle** del movimiento (donde viven reintegros/cuotas), y es el botón "Editar" de ese detalle el que abre el drawer en modo edición. La ruta `/activity/[txId]/edit` SHALL seguir resolviendo y renderizando el mismo formulario para deep-link y clientes sin JS. **No existe equivalente para el alta** — el alta solo vive en el drawer.
+El sistema SHALL presentar el formulario de **alta y edición** de movimientos en un drawer lateral derecho que se desliza sobre el contenido actual, sin perder el contexto. El drawer SHALL abrirse en modo **creación** desde todos los entry points del producto (el «+» de la barra inferior en mobile-web, `RegisterMovementButton` del header de `/activity`, botón "Nuevo movimiento" del header del dashboard en desktop-web, CTA "+ Agregar transacción" del detalle de cuenta, CTA equivalente del detalle de tarjeta y del header de tarjeta, empty state del listado global). El modo edición NO SHALL abrirse desde la fila del listado: el click en una fila navega a la página de **detalle** del movimiento (donde viven reintegros/cuotas), y es el botón "Editar" de ese detalle el que abre el drawer en modo edición. Ni el alta ni la edición tienen dirección propia en la web: las dos viven solo en el drawer (spec `web-app-shell`).
 
 El drawer SHALL tener header fijo, body scrolleable y footer fijo. Al abrir en modo creación, el campo de monto SHALL recibir el foco automáticamente una vez completada la animación de entrada.
 
-La lógica del formulario (estado, validaciones, mutators) SHALL ser la misma para creación y edición — el drawer es una capa de presentación, no una reimplementación. **Solo** la ruta `/activity/[txId]/edit` (edición) resuelve y renderiza el formulario fuera del drawer; el alta no tiene equivalente.
+La lógica del formulario (estado, validaciones, mutators) SHALL ser la misma para creación y edición — el drawer es una capa de presentación, no una reimplementación. En la web, el formulario no se renderiza fuera del drawer.
 
 #### Scenario: Abrir el drawer de alta desde el listado
 
@@ -252,10 +258,11 @@ La lógica del formulario (estado, validaciones, mutators) SHALL ser la misma pa
 - **WHEN** en el detalle activa el botón "Editar"
 - **THEN** el drawer abre en modo edición precargado con los datos reales de ese movimiento
 
-#### Scenario: La ruta de edición sigue funcionando
+#### Scenario: La dirección de edición no existe
 
-- **WHEN** el usuario navega directamente a `/activity/[txId]/edit`
-- **THEN** el formulario se renderiza (en página) con la misma lógica que el drawer
+- **WHEN** el usuario navega directamente a `/activity/[txId]/edit` en la web
+- **THEN** ve «no encontrado»
+- **AND** la edición se abre desde «Editar» en el detalle del movimiento
 
 ### Requirement: El monto es el elemento hero del drawer con formato AR en vivo y color por tipo
 

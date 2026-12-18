@@ -1,6 +1,6 @@
 'use client'
 
-import { activityBackHref } from '@grana/transactions'
+import { activityBackHref, expenseReimbursementStatus } from '@grana/transactions'
 import { useCallback, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import {
@@ -41,8 +41,8 @@ import {
 } from '@/lib/transactions/components/movement-form'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
 
-import { useDiscardGuard } from '../../_components/use-discard-guard'
-import { DiscardChangesDialog } from '../../_components/discard-changes-dialog'
+import { useDiscardGuard } from '@/components/layout/use-discard-guard'
+import { DiscardChangesDialog } from '@/components/layout/discard-changes-dialog'
 
 import { DetailTopbar } from '../../_components/detail-topbar'
 import { DetailActions } from './detail/detail-actions'
@@ -198,7 +198,12 @@ export const GlobalTransactionDetail = ({
   // re-categorizing an expense you already paid is an ordinary correction.
   // Deleting it is a different matter and stays blocked: undoing a settled
   // statement belongs to the period, and `period_payments` has an FK RESTRICT.
-  const canEdit = canManage && actionAccountId != null && installmentParentHref == null
+  // «Editar» opens the edit drawer — there is no edit page to fall back to
+  // (spec `web-app-shell`) — so it only shows when the drawer can open. `edit`
+  // is null for reimbursements and debt settlements, which the form never
+  // edits (spec `movement-detail`).
+  const canEdit =
+    canManage && actionAccountId != null && installmentParentHref == null && canUseEditDrawer
   const canDelete =
     canManage && actionAccountId != null && !transaction.parent_id && transaction.status !== 'paid'
 
@@ -424,7 +429,7 @@ export const GlobalTransactionDetail = ({
       />,
     )
   } else if (hasReimbursements) {
-    const received = reimbursements.some((r) => r.state === 'received')
+    const status = expenseReimbursementStatus(reimbursements)
     tiles.push(
       <TileReimbursementNet
         key="net"
@@ -441,10 +446,10 @@ export const GlobalTransactionDetail = ({
             key: 'status',
             icon: <Check size={16} strokeWidth={2} aria-hidden />,
             label: t('labels.status'),
-            value: received ? (
+            value: status === 'received' ? (
               <StatusDot label={tDetail('status.reimbursed')} />
             ) : (
-              <span className="text-text-muted">{t('reimbursement.state.pending')}</span>
+              <span className="text-text-muted">{t(`reimbursement.state.${status}`)}</span>
             ),
           },
         ]}
@@ -569,7 +574,7 @@ export const GlobalTransactionDetail = ({
               isParent={transaction.is_parent}
               isCardPayment={!!transaction.period_payments?.[0]}
               occurrenceNotice={occurrenceNotice}
-              onEdit={canUseEditDrawer ? () => setEditOpen(true) : undefined}
+              onEdit={() => setEditOpen(true)}
             />
           ) : undefined
         }
@@ -578,13 +583,13 @@ export const GlobalTransactionDetail = ({
       {canUseEditDrawer && (
         <Drawer open={editOpen} onClose={editGuard.requestClose} ariaLabel={t('edit_title')}>
           <MovementForm
-            variant="drawer"
             accounts={editAccounts ?? []}
             categories={editCategories!}
             edit={edit!}
             household={editHouseholdResolved}
             onClose={editGuard.requestClose}
             onDirtyChange={editGuard.setDirty}
+            onLeave={editGuard.requestLeave}
             onSuccess={() => setEditOpen(false)}
           />
           <DiscardChangesDialog

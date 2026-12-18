@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { CreditCard, Lock, X } from 'lucide-react'
@@ -63,12 +63,12 @@ export type EditCardFormProps = {
   /** Editable billing-cycle dates (current + next statement). */
   cycle: EditCardCycle
   institutions: Institution[]
-  /** `'drawer'` renders the hi-fi shell; `'page'` renders the body inline (fallback route). */
-  variant?: 'drawer' | 'page'
-  /** Drawer chrome: close handler for the header ✕ / footer cancel. */
-  onClose?: () => void
-  /** When provided, a successful save refreshes the route and calls this instead of navigating. */
-  onSuccess?: () => void
+  /** Close handler for the header ✕ and the footer «Cancelar»: the host's guard. */
+  onClose: () => void
+  /** Reports unsaved changes, so the panel host can ask before discarding them. */
+  onDirtyChange: (dirty: boolean) => void
+  /** Called after a successful save, once the route is refreshed. */
+  onSuccess: () => void
 }
 
 export const EditCardForm = ({
@@ -82,14 +82,13 @@ export const EditCardForm = ({
   committedARS,
   cycle,
   institutions,
-  variant = 'page',
   onClose,
+  onDirtyChange,
   onSuccess,
 }: EditCardFormProps) => {
   const router = useRouter()
   const t = useTranslations('cards')
   const tCommon = useTranslations('common')
-  const isDrawer = variant === 'drawer'
 
   const [name, setName] = useState(initialName)
   const [institutionId, setInstitutionId] = useState(initialInstitutionId ?? '')
@@ -139,6 +138,12 @@ export const EditCardForm = ({
     institutionId !== (initialInstitutionId ?? '') ||
     (creditLimit ? parseMoneyInput(creditLimit) : null) !== initialCreditLimit ||
     cycleDirty
+
+  // The panel host owns the «¿Descartar los cambios?» decision (spec
+  // `unsaved-changes`): it hears `dirty` here and guards every close path.
+  useEffect(() => {
+    onDirtyChange(dirty)
+  }, [dirty, onDirtyChange])
 
   // ── Validation + persistence (name / bank / limit only — backend scope) ──────
   const validate = () => {
@@ -212,21 +217,11 @@ export const EditCardForm = ({
         }
       }
 
-      if (onSuccess) {
-        router.refresh()
-        onSuccess()
-      } else {
-        router.push(`/cards/${cardId}`)
-      }
+      router.refresh()
+      onSuccess()
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  const requestClose = () => {
-    if (dirty && !window.confirm(t('edit.discard_confirm'))) return
-    if (onClose) onClose()
-    else router.back()
   }
 
   // ── Body ─────────────────────────────────────────────────────────────────────
@@ -402,7 +397,7 @@ export const EditCardForm = ({
       <Button
         type="button"
         variant="secondary"
-        onClick={requestClose}
+        onClick={onClose}
         className="h-[52px] w-auto shrink-0 rounded-[14px] px-[22px] text-sm font-bold"
       >
         {tCommon('cancel')}
@@ -419,43 +414,33 @@ export const EditCardForm = ({
     </div>
   )
 
-  if (isDrawer) {
-    return (
-      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <header className="shrink-0 border-b border-border bg-card px-5 pb-5 pt-[22px] sm:px-7">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-muted">{t('edit.eyebrow')}</p>
-                <h2 className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-text sm:text-[25px]">
-                  {initialName}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={requestClose}
-                aria-label={t('edit.close')}
-                className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text transition-colors hover:bg-state-hover"
-              >
-                <X className="size-[18px]" aria-hidden />
-              </button>
-            </div>
-          </header>
-
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 pt-[22px] sm:px-7">
-            {formError && <Alert variant="error" className="mb-4">{formError}</Alert>}
-            {body}
-          </div>
-
-          <footer className="shrink-0 border-t border-border bg-card px-5 py-4 sm:px-7">{footer}</footer>
-      </form>
-    )
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {formError && <Alert variant="error">{formError}</Alert>}
-      {body}
-      {footer}
+    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+      <header className="shrink-0 border-b border-border bg-card px-5 pb-5 pt-[22px] sm:px-7">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-muted">{t('edit.eyebrow')}</p>
+            <h2 className="truncate text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-text sm:text-[25px]">
+              {initialName}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('edit.close')}
+            className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[11px] border border-border text-text transition-colors hover:bg-state-hover"
+          >
+            <X className="size-[18px]" aria-hidden />
+          </button>
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 pt-[22px] sm:px-7">
+        {formError && <Alert variant="error" className="mb-4">{formError}</Alert>}
+        {body}
+      </div>
+
+      <footer className="shrink-0 border-t border-border bg-card px-5 py-4 sm:px-7">{footer}</footer>
     </form>
   )
 }

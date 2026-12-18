@@ -5,6 +5,7 @@
 Define los estados de carga y error a nivel de ruta para `apps/web` y `apps/mobile`. Cubre los componentes primitivos compartidos (`Spinner`, `RouteError`) — sus variantes de tamaño, su API común vía `@grana/ui-contracts` y sus reglas de contenido (mensaje genérico, retry, ocultar detalles en producción) — y la regla de presencia por ruta en cada plataforma. Web usa `loading.tsx` y `error.tsx` de Next App Router por layout group; mobile resuelve inline contra los estados `isPending`/`error` de los hooks de TanStack Query, con un skeleton shell shape-matched como estado de carga y `RouteError` como estado de error. `Spinner` es indicador de acción en curso, no estado de pantalla en nativo.
 
 ## Requirements
+
 ### Requirement: La app provee un componente Spinner con tres variantes de tamaño
 
 Cada app (web y mobile) SHALL exponer un componente `Spinner` reutilizable en su librería local de componentes UI. El componente SHALL aceptar exactamente tres tamaños: `sm`, `md`, `lg`. Los tres tamaños SHALL renderizarse como una animación de carga indeterminada (rotación continua), sin un valor de progreso.
@@ -275,16 +276,16 @@ Otras rutas (ej. `/cards/[id]`) MAY adoptar cualquiera de las tres variantes cua
 - **THEN** el `error.tsx` del layout group más cercano se monta y reemplaza el segmento completo
 - **AND** ese fallback se comporta como cualquier otro `error.tsx` del layout group (regla preexistente)
 
-### Requirement: Las rutas bajo `/settings` adoptan Variant C de in-page chrome
+### Requirement: El encabezado de `/settings` y de sus categorías sigue visible mientras carga el contenido
 
 `apps/web/app/(app)/settings/**` SHALL adoptar la **Variant C** del requirement *"Una ruta de apps/web puede optar por loading y error in-page para mantener su chrome visible"*: el header de cada segmento vive en su `layout.tsx` y persiste durante el loading/error del cuerpo. Esto extiende el alcance ya cubierto por `/dashboard`, `/activity`, `/accounts`, `/cards` y `/shared` a las rutas de configuración.
 
 La distribución concreta es:
 
 1. `apps/web/app/(app)/settings/layout.tsx` SHALL montar `<SettingsHeader />` envolviendo `{children}`. `SettingsHeader` es un Client Component que renderiza `<PageHeader title="Configuración" />` **únicamente** cuando `usePathname() === '/settings'`, y retorna `null` en cualquier sub-ruta. El pathname guard existe para evitar que el header de `/settings` se apile sobre el `CategoriesHeader` cuando el usuario navega a `/settings/categories/**`.
-2. `apps/web/app/(app)/settings/categories/layout.tsx` SHALL montar `<CategoriesHeader />` envolviendo `{children}`. `CategoriesHeader` es un Client Component que conmuta su `PageHeaderProps` (`title`, `description`, `backLink`, `actions`) según `usePathname()` y `useParams()`, cubriendo las cinco rutas hijas (`/settings/categories`, `/new`, `/[id]/edit`, `/[id]/subcategories`, `/[id]/subcategories/new`).
-3. Para las rutas con segmento `[id]` (`/edit`, `/subcategories`, `/subcategories/new`), `CategoriesHeader` SHALL fetchear `category.name` client-side y mostrar un placeholder vacío (non-breaking space, U+00A0) en la `description` mientras el fetch no resuelve. El placeholder SHALL preservar la altura de la línea sin texto visible — el objetivo es evitar reflow del título cuando la descripción aparece, no mostrar feedback textual al usuario. NO SHALL mostrar un skeleton animado, ni texto "Cargando...", ni una descripción vacía que colapse la línea.
-4. Las acciones de los headers de `/settings/categories` y `/settings/categories/[id]/subcategories` SHALL componerse como `<Button asChild><Link href={…/new}>…</Link></Button>` (primitivo `Button` del UI library), nunca como `<Link>` con clases inline de botón. Esta regla ya está specceada en `ui-foundations` y este requirement la aplica explícitamente al segmento de settings.
+2. `apps/web/app/(app)/settings/categories/layout.tsx` SHALL montar `<CategoriesHeader />` envolviendo `{children}`. `CategoriesHeader` es un Client Component que renderiza el header de la lista (`/settings/categories`) y retorna `null` en su única sub-ruta, `/settings/categories/[id]/subcategories`, que declara su propio chrome en su `layout.tsx` (ver «Las rutas hijas con loading.tsx declaran su chrome en su propio layout»).
+3. El header de `/settings/categories/[id]/subcategories` SHALL mostrar su título y su acción «Agregar» desde el primer paint. La acción SHALL quedar deshabilitada hasta que la categoría resuelva, en vez de ocultarse o taparse con un skeleton.
+4. Las acciones de los headers de `/settings/categories` y `/settings/categories/[id]/subcategories` SHALL componerse con el primitivo `Button` del UI library y abrir el panel de alta, sin navegar; nunca como `<Link>` con clases inline de botón. Esta regla ya está specceada en `ui-foundations` y este requirement la aplica explícitamente al segmento de settings.
 5. `apps/web/app/(app)/settings/loading.tsx` NO SHALL renderizar `<PageHeaderSkeleton />`: el header ya vive en el layout y no necesita placeholder. SHALL renderizar únicamente skeletons del cuerpo.
 6. `apps/web/app/(app)/settings/categories/loading.tsx` SHALL renderizar un skeleton shape-matched de la lista de categorías. NO SHALL renderizar `<PageHeaderSkeleton />`.
 
@@ -303,29 +304,28 @@ La distribución concreta es:
 - **AND** el cuerpo se reemplaza por el skeleton de la lista de categorías (`categories/loading.tsx`)
 - **AND** el header permanece visible y operable durante toda la transición
 
-#### Scenario: Las sub-rutas de /settings/categories preservan CategoriesHeader durante la navegación
+#### Scenario: La sub-ruta de subcategorías muestra su propio encabezado
 
-- **WHEN** un usuario navega de `/settings/categories` a `/settings/categories/<id>/subcategories` (o a `/new`, `/[id]/edit`, etc.)
-- **THEN** el segmento `settings/categories/layout.tsx` NO se remonta: `<CategoriesHeader />` permanece en el DOM
-- **AND** el contenido del header conmuta a los `PageHeaderProps` correspondientes a la nueva sub-ruta (`title`, `description`, `backLink`, `actions`) sin parpadear
+- **WHEN** un usuario navega de `/settings/categories` a `/settings/categories/<id>/subcategories`
+- **THEN** el segmento `settings/categories/layout.tsx` NO se remonta, y `<CategoriesHeader />` retorna `null`
+- **AND** el back-link a la lista, el título y la acción «Agregar» los pinta el `layout.tsx` de la sub-ruta
 - **AND** `<SettingsHeader />` del segmento padre retorna `null` durante toda la sesión bajo `/settings/categories/**` (el guard `pathname === '/settings'` lo apaga)
 
-#### Scenario: /settings/categories/[id]/subcategories reserva la línea de descripción durante el loading
+#### Scenario: La acción «Agregar» de subcategorías espera a la categoría
 
-- **WHEN** un usuario navega a `/settings/categories/<id>/subcategories` y el fetch client-side de `category.name` aún no resuelve
-- **THEN** el header se renderiza con `title="Subcategorías"` desde el primer paint
-- **AND** la `description` contiene un non-breaking space (U+00A0) que preserva la altura de la línea sin texto visible
-- **AND** no se muestra texto "Cargando..." ni un skeleton animado en el slot de descripción
-- **AND** cuando `category.name` resuelve, la `description` se reemplaza por el nombre real sin reflow del título ni del back link
+- **WHEN** un usuario navega a `/settings/categories/<id>/subcategories` y la categoría todavía no resolvió
+- **THEN** el header muestra el título «Subcategorías» desde el primer paint
+- **AND** la acción «Agregar» se ve en su lugar, deshabilitada
+- **AND** cuando la categoría resuelve, «Agregar» se habilita y abre el panel de alta
 
 #### Scenario: Las acciones del header de categorías usan el primitivo Button
 
 - **WHEN** un desarrollador inspecciona el DOM del header en `/settings/categories` o `/settings/categories/<id>/subcategories`
-- **THEN** el botón "Agregar" es renderizado por `<Button asChild className="w-auto">` envolviendo un `<Link>` de `next/link`, con `<Plus />` como única fuente del "+" visual (los strings i18n `settings.categories.actions.add` y `.add_subcategory` ya NO incluyen el `+` literal)
+- **THEN** el botón "Agregar" es el primitivo `Button` (`className="w-auto"`), abre el panel de alta sin navegar y no es un `<Link>`, con `<Plus />` como única fuente del "+" visual (los strings i18n `settings.categories.actions.add` y `.add_subcategory` ya NO incluyen el `+` literal)
 - **AND** las clases del botón provienen del primitivo `Button` (variant `primary` por default, equivalente al verde emerald del UI library), no de `className="bg-primary px-4 py-2 …"` re-tipeado inline
 - **AND** el estilo es visualmente idéntico al botón "Crear cuenta" de `/accounts` (mismo override `w-auto`, mismo icono + label sin `+` literal)
 
-### Requirement: Variant C aplica también a rutas hijas con loading.tsx
+### Requirement: Las rutas hijas con loading.tsx declaran su chrome en su propio layout
 
 Cualquier ruta hija bajo `apps/web/app/(app)/<section>/**` que actualmente renderice su `PageHeader` (o equivalente) dentro de `page.tsx` y dependa de un `loading.tsx` (propio o heredado de un segmento padre) como fallback durante el `await` server-side, SHALL adoptar Variant C:
 
@@ -335,7 +335,7 @@ Cualquier ruta hija bajo `apps/web/app/(app)/<section>/**` que actualmente rende
 
 3. Si el chrome incluye acciones que dependen de data asincrónica para habilitarse (botones que abren drawers, navegación gateada), el slot de acciones SHALL renderizar el botón en su posición final con `disabled={true}` mientras la data no esté lista. NO SHALL ocultarse, reemplazarse por skeleton, ni renderizar `null`.
 
-4. Si el chrome incluye un título dinámico (depende de data del recurso: nombre de cuenta, de tarjeta, label de período, descripción de recurrencia), el componente SHALL renderizar un placeholder no-breaking-space (`' '`) o equivalente que reserve la altura del título sin mostrar texto, hasta que la data resuelva — mismo patrón que `CategoriesHeader`. El back-link y el slot de acciones SHALL renderizarse siempre, independientemente de si el título dinámico resolvió.
+4. Si el chrome incluye un título dinámico (depende de data del recurso: nombre de cuenta, de tarjeta, label de período, descripción de recurrencia), el componente SHALL renderizar un placeholder no-breaking-space (`' '`) o equivalente que reserve la altura del título sin mostrar texto, hasta que la data resuelva. El back-link y el slot de acciones SHALL renderizarse siempre, independientemente de si el título dinámico resolvió.
 
 5. Para rutas cuyo título visual primario es un widget compuesto de detalle (ej. `AccountDetailHeader`, `CardDetailHeader`, header interno de `GlobalTransactionDetail` — los exceptuados en el requirement "Las pages no declaran títulos top-level por fuera de PageHeader" del spec `page-header`), el `layout.tsx` SHALL montar **solo el back-link** (no un `PageHeader` con título). El widget compuesto sigue siendo responsabilidad del `page.tsx` y aparece como sub-sección del cuerpo, con su propio skeleton acotado en `loading.tsx`.
 
@@ -344,18 +344,12 @@ Rutas explícitamente cubiertas por este requirement (cada una SHALL tener su `l
 - `/activity/recurring`
 - `/activity/recurring/[id]`
 - `/activity/[txId]`
-- `/activity/[txId]/edit`
 - `/accounts/[id]`
-- `/accounts/[id]/edit`
 - `/cards/[id]`
-- `/cards/[id]/edit`
 - `/cards/[id]/periods`
 - `/cards/[id]/periods/[periodId]`
 - `/cards/[id]/periods/[periodId]/pay`
-- `/settings/categories/new`
-- `/settings/categories/[id]/edit`
 - `/settings/categories/[id]/subcategories`
-- `/settings/categories/[id]/subcategories/new`
 
 Componentes que conmutan chrome por pathname desde el cliente (como el viejo `CategoriesHeader` que decidía entre 5 variantes via `usePathname` + `useParams`) SHALL ser reemplazados por per-route layouts server-side. El switch client-side introduce ventanas de render donde el chrome puede aparecer vacío (caída al fallback `return null` cuando `usePathname` y `useParams` no se actualizan en el mismo tick). Per-route layouts evitan esta clase de race entirely al delegar la decisión al filesystem routing de Next.
 
@@ -376,7 +370,7 @@ Componentes que conmutan chrome por pathname desde el cliente (como el viejo `Ca
 
 #### Scenario: Layouts introducidos por este change no bloquean chrome con fetches a DB
 
-- **WHEN** se inspeccionan los `layout.tsx` introducidos o modificados por este change (las 13+ rutas hijas listadas arriba)
+- **WHEN** se inspeccionan los `layout.tsx` introducidos o modificados por este change (las rutas hijas listadas arriba)
 - **THEN** ninguno awaitea operaciones de I/O (DB / red / API de datos / etc.) — solo se permiten `await params` y `await getTranslations(...)`
 - **AND** cualquier fetch a DB / red para data del chrome SHALL vivir o en el `page.tsx` (que tiene su propio `loading.tsx` para skeletonear el cuerpo) o en un client component que carga via TanStack Query con skeleton acotado
 - **AND** los layouts pre-existentes en `/dashboard`, `/shared/(home)`, `/shared/settings`, `/shared/settle`, `/shared/setup` quedan fuera del scope de este scenario: su fetch de chrome data es legacy y podrá ser auditado en un change futuro
@@ -395,15 +389,12 @@ Componentes que conmutan chrome por pathname desde el cliente (como el viejo `Ca
 - **AND** ningún `loading.tsx` nuevo SHALL usar `PageHeaderSkeleton` excepto en casos excepcionales documentados (no hay hoy)
 - **AND** las acciones del chrome con dependencia asincrónica SHALL aparecer disabled hasta que la data resuelva
 
-#### Scenario: /settings/categories/[id]/edit y similares no comparten un único componente client-side switching
+#### Scenario: Las sub-rutas de categorías no comparten un componente que conmuta el chrome
 
 - **WHEN** se inspecciona `apps/web/app/(app)/settings/categories/_components/categories-header.tsx`
 - **THEN** el componente solo renderiza el chrome del root (`/settings/categories`) y retorna `null` para cualquier otra pathname
-- **AND** las sub-rutas (`/new`, `/[id]/edit`, `/[id]/subcategories`, `/[id]/subcategories/new`) declaran su chrome en su propio `<sub-ruta>/layout.tsx` server-side
-- **AND** cada sub-ruta tiene su `<sub-ruta>/loading.tsx` con skeletons del cuerpo apropiados al shape (form de N campos para `/new` y `/edit`, lista de filas para `/subcategories`)
-- **AND** ningún sub-route depende de un client-side pathname switch ni del fallback del padre para mostrar su chrome
-
----
+- **AND** la sub-ruta `/[id]/subcategories` declara su chrome en su propio `layout.tsx` server-side, con su `loading.tsx` de skeletons de lista de filas
+- **AND** ninguna sub-ruta depende de un client-side pathname switch ni del fallback del padre para mostrar su chrome
 
 ### Requirement: La app provee un componente RouteNotFound reutilizable
 
@@ -592,7 +583,7 @@ Esta regla aplica a cualquier pantalla bajo `(app)/` que monte queries cliente. 
 
 Las tres secciones alcanzables desde el botón "…" del tab bar SHALL cubrir su estado de carga con skeletons shape-matched, sin `<Spinner>` de pantalla ni cajas de texto "Cargando…". Superficies cubiertas:
 
-- **Cuentas**: la lista (`accounts/index.tsx`), el detalle (`accounts/[id]/index.tsx`) y los tres formularios (`new`, `[id]/edit`, `[id]/currency`).
+- **Cuentas**: la lista (`accounts/index.tsx`), el detalle (`accounts/[id]/index.tsx`) y los dos formularios (`new`, `[id]/edit`).
 - **Tarjetas**: los tres bloques de la raíz (`cards/index.tsx`: hero del mes, billetera y archivadas), el detalle (`cards/[id]/index.tsx`), la lista de resúmenes (`cards/[id]/periods/index.tsx`), el detalle de resumen (`.../[periodId]/index.tsx`), el pago (`.../[periodId]/pay.tsx`) y los formularios de alta y edición.
 - **Configuración**: la lista de categorías, la edición de categoría y la lista de subcategorías bajo `settings/categories/**`.
 
@@ -634,4 +625,3 @@ Las keys de carga existentes (`accounts.route.active_loading`, `accounts.route.a
 - **WHEN** se inspeccionan las pantallas bajo `app/(app)/accounts/**`, `app/(app)/cards/**` y `app/(app)/settings/**`
 - **THEN** ninguna renderiza `<Spinner>` como estado de carga de contenido
 - **AND** los `<Spinner>` que quedan están dentro de controles que esperan una acción del usuario
-
