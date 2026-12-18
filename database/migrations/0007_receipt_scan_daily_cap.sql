@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0005_receipt_scan_daily_cap.sql — the receipt reader serves a signed-in person
+-- 0007_receipt_scan_daily_cap.sql — the receipt reader serves a signed-in person
 -- at most 5 times a day, counted here.
 --
 -- Comments in English per AGENTS.md.

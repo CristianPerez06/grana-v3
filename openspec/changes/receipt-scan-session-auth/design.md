@@ -33,7 +33,7 @@ Nombrar la rama no da ningún acceso de más: un pase de `development` mandado a
 
 ### El contador: una tabla cerrada y una función que la consume
 
-La migración nueva se numera contra `main`; hoy la última es `0004`, así que le toca la `0005`, pero hay que confirmarlo al aplicarla. La migración crea:
+La migración nueva se numera contra `main`; hoy la última es `0006`, así que le toca la `0007` (era `0005` hasta que main sumó la `0005` y la `0006` de Actividad; todavía no se había aplicado en Neon). La migración crea:
 
 - La tabla `receipt_scan_usage (user_id uuid, day date, reads int, PRIMARY KEY (user_id, day))`, con RLS activado. Cada persona puede leer solo su propia fila (una política de lectura y `GRANT SELECT`, que además pide `validate_schema.sql` para toda tabla). Nadie la escribe directo.
 - La función `claim_receipt_scan() RETURNS boolean`, `SECURITY DEFINER`, con `search_path` vacío y `GRANT EXECUTE … TO authenticated`. Lee quién llama con `public.current_user_id()`. Hace un upsert atómico que suma 1 solo si `reads < 5` y devuelve si sumó. El 5 vive en la función.

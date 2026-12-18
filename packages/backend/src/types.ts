@@ -1360,7 +1360,7 @@ export type Database = {
           },
         ]
       }
-      // 0005_receipt_scan_daily_cap: the receipt reader's daily count. The app
+      // 0007_receipt_scan_daily_cap: the receipt reader's daily count. The app
       // may read its own rows; writes only through claim_receipt_scan().
       receipt_scan_usage: {
         Row: {
@@ -1432,7 +1432,7 @@ export type Database = {
       // 0001_baseline (Neon): who the database sees, and the first-sign-in bootstrap.
       current_user_id: { Args: never; Returns: string | null }
       ensure_user_bootstrap: { Args: never; Returns: undefined }
-      // 0005_receipt_scan_daily_cap: spends one of today's 5 reads; false when none are left.
+      // 0007_receipt_scan_daily_cap: spends one of today's 5 reads; false when none are left.
       claim_receipt_scan: { Args: never; Returns: boolean }
       confirm_settlement: {
         Args: { p_account_id: string; p_date: string; p_settlement_id: string }
