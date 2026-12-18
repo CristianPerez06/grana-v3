@@ -1,4 +1,4 @@
-import { resendingFetch, userIdOfToken } from '@grana/backend'
+import { retryingUnreadPass, userIdOfToken } from '@grana/backend'
 import { type NextRequest, NextResponse } from 'next/server'
 
 import { neonAuth } from '@/lib/backend/auth'
@@ -85,7 +85,7 @@ async function onboardingPending(request: NextRequest): Promise<boolean> {
 
     // Resent while the database has not read the pass (PT503), like every
     // other Data API request: otherwise the read fails and the wizard is skipped.
-    const profileResponse = await resendingFetch(fetch)(
+    const profileResponse = await retryingUnreadPass(fetch)(
       `${dataApiUrl()}/profiles?select=onboarding_completed_at&id=eq.${userId}`,
       { headers: { authorization: `Bearer ${token}`, accept: 'application/json' } },
     )
