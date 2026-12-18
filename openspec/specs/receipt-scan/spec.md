@@ -185,6 +185,8 @@ Cuando el servicio responde `not_receipt`, la app SHALL avisar «No parece un ti
 
 Las dos apps SHALL mandar cada pedido de lectura directo al servicio, desde el dispositivo de la persona (el navegador en la web), con la sesión de Grana de la persona. Es el mismo mecanismo en la web y en la app nativa. El servicio de lectura SHALL leer el ticket solo si esa sesión es válida y pertenece a una rama de Neon en la que confía. Ninguna de las dos apps MUST llevar una clave fija del servicio, ni en el código que llega al navegador ni en el paquete de la app nativa. Ninguna app MUST depender de la otra para leer un ticket. El servicio SHALL aceptar pedidos de un navegador solo desde los sitios de Grana, y MUST NOT guardar ni registrar en el log la foto, la sesión ni la respuesta. Un pedido rechazado MUST NOT llegar a leerse ni consumir el tope diario.
 
+El pase que recibe el servicio es el de la sesión completa de la persona: durante sus 15 minutos de vida sirve para leer y modificar todos sus datos en Grana, no solo para el escaneo. Es un riesgo aceptado a propósito, porque la app no maneja dinero real, el servicio es propio, no guarda ni registra el pase, y el pase vence solo. Si algún día hiciera falta acotarlo, la salida es un pase que sirva solo para descontar una lectura.
+
 #### Scenario: Pedido sin sesión
 
 - **WHEN** llega al servicio de lectura un pedido sin sesión, con una sesión vencida o con una sesión inventada
