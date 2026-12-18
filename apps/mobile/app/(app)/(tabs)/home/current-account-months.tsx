@@ -51,8 +51,10 @@ export default function PastMonthsScreen() {
       <PageHeader
         title={t('shared.cuenta_corriente.previous_months')}
         backLink={{ href: '/home/current-account', label: t('common.back') }}
-        actions={
-          data ? (
+      />
+      <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
+        {data?.hasUsd && (
+          <View className="self-start">
             <CurrencyToggle
               value={currency}
               onChange={(c) => {
@@ -61,10 +63,8 @@ export default function PastMonthsScreen() {
                 setRestore(null)
               }}
             />
-          ) : undefined
-        }
-      />
-      <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
+          </View>
+        )}
         {query.isPending ? (
           <ListCardSkeleton rows={4} />
         ) : !people || months.length === 0 ? (

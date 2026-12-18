@@ -16,6 +16,7 @@ import {
   type BalanceDirection,
 } from '@grana/shared'
 import { deleteSettlement } from '@/app/_actions/shared'
+import { Segmented } from '@/components/ui/segmented'
 import { cn } from '@/lib/utils'
 import { fmtMoney } from '../../_components/money'
 
@@ -23,6 +24,8 @@ import { fmtMoney } from '../../_components/money'
 // anteriores». Colours are Grana's: the user is `slate`, the other member
 // `plum`; what favours the user is emerald with +, what goes against them is
 // terracotta with −, payments between them are neutral.
+
+const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
 
 export type People = {
   youId: string
@@ -487,7 +490,10 @@ export const CloseSummary = ({
   )
 }
 
-/** Pesos / Dólares. Dark on the phone's navy header, light from `md` up. */
+/**
+ * ARS | USD, the same compact `Segmented` as the settle drawer. Only when the
+ * household shares something in dollars; it lives in the page, never in the header.
+ */
 export const CurrencyToggle = ({
   value,
   onChange,
@@ -496,32 +502,13 @@ export const CurrencyToggle = ({
   onChange: (c: BalanceCurrency) => void
 }) => {
   const t = useTranslations('shared.cuenta_corriente')
-  const options: Array<[BalanceCurrency, string]> = [
-    ['ARS', t('currency_ars')],
-    ['USD', t('currency_usd')],
-  ]
   return (
-    <div
-      role="group"
-      aria-label={t('currency_label')}
-      className="inline-flex gap-0.5 rounded-full bg-white/10 p-[3px] md:bg-border"
-    >
-      {options.map(([c, label]) => (
-        <button
-          key={c}
-          type="button"
-          aria-pressed={value === c}
-          onClick={() => onChange(c)}
-          className={cn(
-            'min-h-8 rounded-full px-3 text-[12.5px] font-bold transition-colors',
-            value === c
-              ? 'bg-white text-navy md:shadow-sm'
-              : 'text-white/60 hover:text-white md:text-text-muted md:hover:text-text',
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      value={value}
+      onValueChange={(c) => onChange(c as BalanceCurrency)}
+      ariaLabel={t('currency_label')}
+      options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+      size="sm"
+    />
   )
 }

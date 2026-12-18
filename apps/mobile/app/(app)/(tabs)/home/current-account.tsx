@@ -52,7 +52,6 @@ export default function CuentaCorrienteScreen() {
       <PageHeader
         title={t('shared.cuenta_corriente.title')}
         backLink={{ href: '/home', label: t('common.back') }}
-        actions={query.data ? <CurrencyToggle value={currency} onChange={pickCurrency} /> : undefined}
       />
       <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
         {query.isPending ? (
@@ -67,6 +66,7 @@ export default function CuentaCorrienteScreen() {
           <Account
             data={query.data}
             currency={currency}
+            onCurrencyChange={pickCurrency}
             initialOpen={restore?.month === query.data.months[currency][0]?.month ? restore.list : null}
           />
         ) : (
@@ -132,10 +132,12 @@ function Note({ icon, text }: { icon: React.ReactNode; text: string }) {
 function Account({
   data,
   currency,
+  onCurrencyChange,
   initialOpen,
 }: {
   data: CurrentAccountData
   currency: BalanceCurrency
+  onCurrencyChange: (c: BalanceCurrency) => void
   initialOpen: AccountList | null
 }) {
   const t = useT()
@@ -179,6 +181,12 @@ function Account({
   return (
     <>
       <Card className="flex-col gap-3 px-5 py-4">
+        {/* ARS | USD at the top of the card, only when the household has dollars. */}
+        {data.hasUsd && (
+          <View className="self-center">
+            <CurrencyToggle value={currency} onChange={onCurrencyChange} />
+          </View>
+        )}
         <View className="items-center gap-0.5">
           {dir === 'settled' ? (
             <Text className="text-[20px] font-extrabold text-text">{sentence}</Text>

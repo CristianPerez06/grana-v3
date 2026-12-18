@@ -179,8 +179,8 @@ describe('deriveMonthlyAccounts', () => {
       }
     }
     const [dec] = months(splits, settlements)
-    expect(dec.youPaid.items.map((i) => i.amountForA)).toEqual([30_000, 20_000, 41_900])
-    expect(dec.theyPaid.items.map((i) => i.amountForA)).toEqual([-17_500, -20_000])
+    expect(dec.youPaid.items.map((i) => i.amountForA)).toEqual([41_900, 20_000, 30_000])
+    expect(dec.theyPaid.items.map((i) => i.amountForA)).toEqual([-20_000, -17_500])
   })
 
   it('lists an installment as that installment, with its number and due date', () => {
@@ -197,8 +197,8 @@ describe('deriveMonthlyAccounts', () => {
       [],
     )
     expect(dec.youPaid.items).toEqual([
-      expect.objectContaining({ date: '2026-12-02', installment: null }),
       { id: 'cuota-3', date: '2026-12-10', label: 'Heladera', amountForA: 15_000, installment: { n: 3, total: 6 } },
+      expect.objectContaining({ date: '2026-12-02', installment: null }),
     ])
   })
 

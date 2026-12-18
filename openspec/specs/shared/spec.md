@@ -1053,7 +1053,7 @@ El hero nativo SHALL mostrar las mismas secciones y en el mismo orden que la web
 
 El sistema SHALL ofrecer una pantalla (`/shared/current-account`) que explica la deuda entre los dos miembros **por moneda**, derivada de los mismos gastos compartidos, reintegros y pagos que la deuda (nunca persistida). De cara al usuario se titula en **lenguaje llano** ("Las cuentas entre ustedes"); "cuenta corriente" queda como nombre interno del dominio, y la ruta va en inglés como toda ruta (`current-account`, con sus meses anteriores en `current-account/months`).
 
-La pantalla SHALL mostrar una sola moneda por vez, elegida con un selector **Pesos / Dólares**; ARS y USD NO SHALL sumarse ni convertirse. Al abrir, el selector SHALL mostrar Pesos, salvo que en pesos estén a mano y en dólares haya deuda, en cuyo caso SHALL mostrar Dólares.
+La pantalla SHALL mostrar una sola moneda por vez; ARS y USD NO SHALL sumarse ni convertirse. Cuando el hogar comparte algo en dólares (un gasto, un reintegro o un pago en USD), la pantalla SHALL ofrecer un selector **ARS / USD** — el mismo control compacto que el de saldar, con los códigos de moneda como en el resto de la app — **arriba, dentro de la primera card** (la del saldo de hoy), nunca en el encabezado; en "Meses anteriores", arriba de los meses. Cuando el hogar no comparte nada en dólares, el selector NO SHALL mostrarse y la pantalla muestra pesos. Al abrir, SHALL mostrar pesos, salvo que en pesos estén a mano y en dólares haya deuda, en cuyo caso SHALL mostrar dólares.
 
 La pantalla SHALL tener, en este orden:
 
@@ -1088,10 +1088,15 @@ Los colores SHALL ser los de la paleta de Grana; la cara del usuario SHALL usar 
 - **THEN** la pantalla muestra una moneda por vez y el selector permite pasar a la otra
 - **AND** ningún número de la pantalla suma pesos y dólares
 
+#### Scenario: Sin dólares no hay selector
+
+- **WHEN** el hogar nunca compartió nada en dólares
+- **THEN** la pantalla muestra pesos y no muestra el selector ARS / USD
+
 #### Scenario: Abre en la moneda que tiene deuda
 
 - **WHEN** en pesos están a mano y en dólares hay deuda
-- **THEN** la pantalla abre mostrando Dólares
+- **THEN** la pantalla abre mostrando dólares
 
 #### Scenario: El saldo coincide con la deuda derivada
 
@@ -1106,7 +1111,7 @@ En `apps/mobile`, la pantalla de cuenta corriente SHALL mostrar lo mismo que la 
 
 - **WHEN** un usuario abre la pantalla en la app nativa
 - **THEN** ve el saldo de hoy y la cuenta del mes de la moneda elegida
-- **AND** puede pasar de Pesos a Dólares y viceversa
+- **AND** si el hogar comparte algo en dólares, puede pasar de ARS a USD y viceversa
 
 #### Scenario: Revertir un pago completado desde mobile
 
@@ -1228,7 +1233,7 @@ La lista SHALL salir del **mismo cálculo** que la fila: tiene exactamente tanta
 - para una cuota, "cuota {n} de {total}";
 - el **monto que cuenta en la deuda**: la parte del otro o la propia de ese movimiento, y para una cuota, la de esa cuota sola. En "Pagaste vos" y "Pagó {name}" el monto va sin signo, porque la fila ya lo lleva; en "Reintegros" cada línea lleva su signo y su color, porque un reintegro puede mover la cuenta para cualquiera de los dos lados.
 
-Las líneas SHALL ordenarse por esa fecha, de la más vieja a la más nueva. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro. «Volver» desde ese detalle SHALL regresar a la pantalla de la que salió («Las cuentas entre ustedes» o «Meses anteriores»), no a Actividad, y la SHALL mostrar como la dejó: en la misma moneda, con el mismo mes abierto en "Meses anteriores" y con la misma lista desplegada. Entrar a la pantalla de cualquier otra forma la abre con las listas plegadas.
+Las líneas SHALL ordenarse por esa fecha, de la más nueva a la más vieja, como las demás listas de la app. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro. «Volver» desde ese detalle SHALL regresar a la pantalla de la que salió («Las cuentas entre ustedes» o «Meses anteriores»), no a Actividad, y la SHALL mostrar como la dejó: en la misma moneda, con el mismo mes abierto en "Meses anteriores" y con la misma lista desplegada. Entrar a la pantalla de cualquier otra forma la abre con las listas plegadas.
 
 SHALL haber una sola lista abierta por vez en la pantalla: abrir otra pliega la anterior. Al cambiar de moneda, o al plegar un mes en "Meses anteriores", las listas SHALL quedar plegadas. La lista SHALL mostrarse al instante, sin una espera de carga propia. La fila de arranque, las filas de pago y la fila "=" NO SHALL desplegarse.
 

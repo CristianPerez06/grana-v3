@@ -33,7 +33,9 @@ export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccount
       <PageHeader
         title={t('previous_months')}
         backLink={{ href: '/shared/current-account', label: t('title') }}
-        actions={
+      />
+      {data.hasUsd && (
+        <div className="self-start">
           <CurrencyToggle
             value={currency}
             onChange={(c) => {
@@ -42,8 +44,8 @@ export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccount
               setRestore(null)
             }}
           />
-        }
-      />
+        </div>
+      )}
       {months.length === 0 ? (
         <Card className="p-5 text-sm text-text-muted">{t('previous_months_empty')}</Card>
       ) : (

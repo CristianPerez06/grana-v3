@@ -585,7 +585,7 @@ export type MonthlyItem = {
 
 /**
  * A group of shared movements of one month: the summed effect on A, how many,
- * and the movements themselves, oldest first. `count === items.length` and the
+ * and the movements themselves, newest first (display order). `count === items.length` and the
  * items add up to `amountForA`, by construction.
  */
 export type MonthlyGroup = { amountForA: number; count: number; items: MonthlyItem[] }
@@ -681,7 +681,8 @@ export function deriveMonthlyAccounts(
   const groupOut = (g: GroupAcc): MonthlyGroup => ({
     amountForA: Money.toNumber(g.amt),
     count: g.items.length,
-    items: g.items,
+    // Summed oldest first; shown newest first, like every list of the app.
+    items: [...g.items].reverse(),
   })
   const byMonth = new Map<string, Acc>()
   const accOf = (month: string): Acc => {

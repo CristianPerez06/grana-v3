@@ -2211,8 +2211,6 @@
     },
     "cuenta_corriente": {
       "title": "What you owe each other",
-      "currency_ars": "Pesos",
-      "currency_usd": "Dollars",
       "currency_label": "Currency",
       "you": "You",
       "hoy_owed": "Today {name} owes you",

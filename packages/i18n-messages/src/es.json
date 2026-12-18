@@ -2211,8 +2211,6 @@
     },
     "cuenta_corriente": {
       "title": "Las cuentas entre ustedes",
-      "currency_ars": "Pesos",
-      "currency_usd": "Dólares",
       "currency_label": "Moneda",
       "you": "Vos",
       "hoy_owed": "Hoy {name} te debe",

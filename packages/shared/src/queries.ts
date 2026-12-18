@@ -543,6 +543,8 @@ export type CurrentAccountData = {
   nextChange: Record<BalanceCurrency, CurrentAccountNextChange | null>
   /** The currency the screen opens on. */
   initialCurrency: BalanceCurrency
+  /** Whether the household shares anything in dollars: only then is there an ARS / USD switch. */
+  hasUsd: boolean
   /** Current user (member A — the perspective of the ledger). */
   memberAId: string
   partnerName: string
@@ -609,6 +611,7 @@ export async function getCurrentAccount(supabase: GranaDbClient): Promise<Curren
     months,
     nextChange,
     initialCurrency: pickInitialCurrency(byCurrency),
+    hasUsd: byCurrency.USD.entries.length > 0,
     memberAId: a,
     partnerName,
     nameById,

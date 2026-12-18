@@ -195,6 +195,15 @@ describe('shared debt read path — completeness by construction', () => {
     expect(data?.byCurrency.ARS.entries.map((e) => e.id)).toEqual(['tx2', 'tx1'])
   })
 
+  it('offers the dollar side only when the household shares something in dollars', async () => {
+    const db = baseDb()
+    addExpense(db, { id: 'tx1', payer: A, amount: 1000, date: '2020-01-10' })
+    expect((await getCurrentAccount(makeSupabase(db).supabase))?.hasUsd).toBe(false)
+
+    addExpense(db, { id: 'tx2', payer: B, amount: 40, date: '2020-01-20', currency: 'USD' })
+    expect((await getCurrentAccount(makeSupabase(db).supabase))?.hasUsd).toBe(true)
+  })
+
   it('hands each month its movements, an installment with its number', async () => {
     const db = baseDb()
     addExpense(db, { id: 'cuota3', payer: A, amount: 30_000, date: '2020-03-02' })
@@ -211,8 +220,8 @@ describe('shared debt read path — completeness by construction', () => {
 
     expect(may?.youPaid.count).toBe(2)
     expect(may?.youPaid.items).toEqual([
-      { id: 'cuota3', date: '2020-05-10', label: 'Heladera', amountForA: 15_000, installment: { n: 3, total: 6 } },
       { id: 'tx2', date: '2020-05-20', label: 'gasto tx2', amountForA: 200, installment: null },
+      { id: 'cuota3', date: '2020-05-10', label: 'Heladera', amountForA: 15_000, installment: { n: 3, total: 6 } },
     ])
   })
 

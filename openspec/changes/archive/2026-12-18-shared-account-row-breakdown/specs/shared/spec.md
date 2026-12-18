@@ -11,7 +11,7 @@ La lista SHALL salir del **mismo cálculo** que la fila: tiene exactamente tanta
 - para una cuota, "cuota {n} de {total}";
 - el **monto que cuenta en la deuda**: la parte del otro o la propia de ese movimiento, y para una cuota, la de esa cuota sola. En "Pagaste vos" y "Pagó {name}" el monto va sin signo, porque la fila ya lo lleva; en "Reintegros" cada línea lleva su signo y su color, porque un reintegro puede mover la cuenta para cualquiera de los dos lados.
 
-Las líneas SHALL ordenarse por esa fecha, de la más vieja a la más nueva. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro. «Volver» desde ese detalle SHALL regresar a la pantalla de la que salió («Las cuentas entre ustedes» o «Meses anteriores»), no a Actividad, y la SHALL mostrar como la dejó: en la misma moneda, con el mismo mes abierto en "Meses anteriores" y con la misma lista desplegada. Entrar a la pantalla de cualquier otra forma la abre con las listas plegadas.
+Las líneas SHALL ordenarse por esa fecha, de la más nueva a la más vieja, como las demás listas de la app. Tocar una línea SHALL abrir el detalle de ese movimiento (el de una cuota abre la cuota), el mismo que se abre desde Actividad, también cuando el movimiento lo cargó el otro miembro. «Volver» desde ese detalle SHALL regresar a la pantalla de la que salió («Las cuentas entre ustedes» o «Meses anteriores»), no a Actividad, y la SHALL mostrar como la dejó: en la misma moneda, con el mismo mes abierto en "Meses anteriores" y con la misma lista desplegada. Entrar a la pantalla de cualquier otra forma la abre con las listas plegadas.
 
 SHALL haber una sola lista abierta por vez en la pantalla: abrir otra pliega la anterior. Al cambiar de moneda, o al plegar un mes en "Meses anteriores", las listas SHALL quedar plegadas. La lista SHALL mostrarse al instante, sin una espera de carga propia. La fila de arranque, las filas de pago y la fila "=" NO SHALL desplegarse.
 
@@ -56,6 +56,60 @@ El comportamiento SHALL ser el mismo en la web en computadora, en la web en el t
 - **THEN** no se despliega ninguna lista
 
 ## MODIFIED Requirements
+
+### Requirement: El usuario ve el saldo del hogar explicado en una cuenta corta
+
+El sistema SHALL ofrecer una pantalla (`/shared/cuenta-corriente`) que explica la deuda entre los dos miembros **por moneda**, derivada de los mismos gastos compartidos, reintegros y pagos que la deuda (nunca persistida). De cara al usuario se titula en **lenguaje llano** ("Las cuentas entre ustedes"); "cuenta corriente" queda como nombre interno y de ruta.
+
+La pantalla SHALL mostrar una sola moneda por vez; ARS y USD NO SHALL sumarse ni convertirse. Cuando el hogar comparte algo en dólares (un gasto, un reintegro o un pago en USD), la pantalla SHALL ofrecer un selector **ARS / USD** — el mismo control compacto que el de saldar, con los códigos de moneda como en el resto de la app — **arriba, dentro de la primera card** (la del saldo de hoy), nunca en el encabezado; en "Meses anteriores", arriba de los meses. Cuando el hogar no comparte nada en dólares, el selector NO SHALL mostrarse y la pantalla muestra pesos. Al abrir, SHALL mostrar pesos, salvo que en pesos estén a mano y en dólares haya deuda, en cuyo caso SHALL mostrar dólares.
+
+La pantalla SHALL tener, en este orden:
+
+1. **El saldo de hoy**: una frase que expresa la relación entre personas ("Hoy le debés a {name}" / "Hoy {name} te debe" / "Hoy están a mano"), sin coma después de "Hoy"; el **monto**; y un **dibujo** con la cara de cada miembro (con su nombre) unidas por una flecha que va del que debe al que cobra — verde (`emerald`) cuando te deben, terracota cuando debés, y una línea gris sin dirección con un "=" o "$0" cuando están a mano. Cuando el usuario debe, SHALL ofrecer el botón **"Pagarle a {name}"**, que abre el flujo de saldar existente.
+2. **"¿De dónde sale?"**: la cuenta del mes en curso, hasta hoy (ver «La cuenta del mes explica el saldo de hoy»).
+3. **"Meses anteriores"**: el acceso a los meses cerrados (ver «Los meses anteriores se ven como la misma cuenta, encadenados»).
+
+Cuando la proyección del hogar indica que el mes siguiente cambia el saldo, la pantalla SHALL mostrar **una sola línea de aviso** con lo que entra y cómo quedaría el saldo (p. ej. "En enero entra la cuota 4 de 6 de la heladera: {name} te pasaría a deber $67.400"). Cuando hay un pago pendiente de confirmación, el saldo de hoy SHALL ir acompañado de una línea que lo dice ("Tu pago de $30.000 espera que {name} confirme que lo recibió").
+
+Los colores SHALL ser los de la paleta de Grana; la cara del usuario SHALL usar `slate` y la del otro miembro `plum`, en todas las superficies.
+
+#### Scenario: El saldo de hoy se lee como una relación entre personas
+
+- **WHEN** el usuario le debe `$18.600` a Ana en pesos
+- **THEN** ve "Hoy le debés a Ana", el monto `$18.600` y la flecha terracota que va de su cara a la de Ana
+- **AND** ve el botón "Pagarle a Ana"
+
+#### Scenario: Cuando te deben no hay botón de pago
+
+- **WHEN** Ana le debe al usuario
+- **THEN** ve "Hoy Ana te debe", el monto y la flecha verde de la cara de Ana a la suya
+- **AND** no ve ningún botón de pago
+
+#### Scenario: A mano
+
+- **WHEN** en la moneda elegida nadie le debe a nadie
+- **THEN** ve "Hoy están a mano" y el dibujo sin dirección, en gris
+
+#### Scenario: Una moneda por vez, sin fusionar
+
+- **WHEN** el hogar tiene deuda en pesos y en dólares
+- **THEN** la pantalla muestra una moneda por vez y el selector permite pasar a la otra
+- **AND** ningún número de la pantalla suma pesos y dólares
+
+#### Scenario: Sin dólares no hay selector
+
+- **WHEN** el hogar nunca compartió nada en dólares
+- **THEN** la pantalla muestra pesos y no muestra el selector ARS / USD
+
+#### Scenario: Abre en la moneda que tiene deuda
+
+- **WHEN** en pesos están a mano y en dólares hay deuda
+- **THEN** la pantalla abre mostrando dólares
+
+#### Scenario: El saldo coincide con la deuda derivada
+
+- **WHEN** el usuario abre la pantalla en una moneda
+- **THEN** el monto del saldo de hoy es exactamente la deuda neta derivada del hogar en esa moneda
 
 ### Requirement: La cuenta del mes explica el saldo de hoy
 
