@@ -1,24 +1,26 @@
 import { postScan, type ScanCatalogEntry, type ScanResponse } from '@grana/receipt-scan'
 
-export type ReceiptScanConfig = { url: string; key: string }
+export type ReceiptScanConfig = { url: string }
 
 /**
- * The service address and the proof-of-concept key, from the build's env.
- * `null` when either is missing: then the scan is not offered at all.
+ * The service address, from the build's env. `null` when it is missing: then
+ * the scan is not offered at all. Not a secret — the service checks the
+ * person's session, not anything in the app (spec `receipt-scan`).
  *
- * Read as literal `process.env.EXPO_PUBLIC_*` accesses, which is what Expo
- * inlines into the bundle. The key ships inside the app on purpose (PoC); the
- * spend cap on the Anthropic workspace is what bounds a leak. The web never
- * holds it: it goes through Grana's own server route.
+ * Read as a literal `process.env.EXPO_PUBLIC_*` access, which is what Expo
+ * inlines into the bundle.
  */
 export function receiptScanConfig(): ReceiptScanConfig | null {
   const url = process.env.EXPO_PUBLIC_RECEIPT_SCAN_URL?.trim().replace(/\/+$/, '') ?? ''
-  const key = process.env.EXPO_PUBLIC_RECEIPT_SCAN_KEY?.trim() ?? ''
-  return url !== '' && key !== '' ? { url, key } : null
+  return url !== '' ? { url } : null
 }
 
 type ScanRequest = {
   config: ReceiptScanConfig
+  /** This build's Data API: the branch the session pass belongs to. */
+  dataApiUrl: string
+  /** The person's pass, from `lib/backend` (kept out of this module so it stays pure). */
+  getToken: () => Promise<string | null>
   /** The already-downsized JPEG, base64-encoded (no data: prefix). */
   imageBase64: string
   /** Today in Argentina, YYYY-MM-DD. */
@@ -27,8 +29,16 @@ type ScanRequest = {
   fetchImpl?: typeof fetch
 }
 
-/** Native side of the request: straight to the service, key in the header. */
-export function scanReceipt({ config, imageBase64, today, catalog, fetchImpl }: ScanRequest): Promise<ScanResponse> {
+/** Native side of the request: straight to the service, with the person's session. */
+export function scanReceipt({
+  config,
+  dataApiUrl,
+  getToken,
+  imageBase64,
+  today,
+  catalog,
+  fetchImpl,
+}: ScanRequest): Promise<ScanResponse> {
   const body = new FormData()
   // Expo replaces the global `fetch` with `expo/fetch`, whose multipart encoder
   // rejects React Native's `{ uri, name, type }` file part ("Unsupported
@@ -39,8 +49,9 @@ export function scanReceipt({ config, imageBase64, today, catalog, fetchImpl }: 
   body.append('today', today)
   body.append('categories', JSON.stringify(catalog))
   return postScan({
-    endpoint: `${config.url}/receipts/extract`,
-    headers: { 'x-receipt-key': config.key },
+    serviceUrl: config.url,
+    dataApiUrl,
+    getToken,
     body,
     fetchImpl,
     onFailure: warnScanFailure,
@@ -48,8 +59,8 @@ export function scanReceipt({ config, imageBase64, today, catalog, fetchImpl }: 
 }
 
 /**
- * Development-only: why a read failed, so a bad key, a rejected request and a
- * timeout can be told apart in Metro's log. Carries no photo and no draft.
+ * Development-only: why a read failed, so a rejected session, a missing pass
+ * and a timeout can be told apart in Metro's log. Carries no photo and no draft.
  */
 export function warnScanFailure(reason: string): void {
   if (__DEV__) console.warn(`[receipt-scan] ${reason}`)

@@ -4,10 +4,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Home, List, Menu, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useQuery } from '@tanstack/react-query'
 import { useKeyboardOpen } from '@/lib/use-keyboard-open'
 import { isActive, isMenuSection } from '@/lib/nav'
-import { fetchReceiptScanEnabled } from '@/lib/receipt-scan/client'
+import { receiptScanEnabled } from '@/lib/receipt-scan/client'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
 import { QuickAddFan } from '@/lib/transactions/components/quick-add-fan'
 
@@ -34,7 +33,7 @@ const TAB_SLOTS: TabSlot[] = [
  *
  * The «+» opens the quick-add fan. It reads the movement drawer (null while the
  * drawer's catalogs load: the «+» renders disabled, never absent) and whether
- * the receipt reader is configured (the same query the form asks). It never
+ * the receipt reader is configured (the same check the form makes). It never
  * preselects an account: it does the same thing on every screen (spec
  * `movement-form`, «El «+» abre el alta sin ninguna cuenta elegida»).
  */
@@ -49,11 +48,6 @@ export const TabBar = ({
   const tNav = useTranslations('nav')
   const keyboardOpen = useKeyboardOpen()
   const drawer = useMovementDrawer()
-  const scanEnabledQ = useQuery({
-    queryKey: ['receiptScanEnabled'],
-    queryFn: fetchReceiptScanEnabled,
-    staleTime: Infinity,
-  })
 
   // Anchored to the bottom edge, the bar would sit on top of the keyboard — or
   // between it and the focused field, eating the room that field needs. It
@@ -82,7 +76,7 @@ export const TabBar = ({
         // Remounted per route, so a fan left open closes when the screen changes.
         key={pathname}
         disabled={!drawer}
-        photoEnabled={scanEnabledQ.data === true}
+        photoEnabled={receiptScanEnabled()}
         onWrite={() => drawer?.openCreate()}
         onPhoto={(file) => drawer?.openCreate({ scanFile: file })}
       />

@@ -358,6 +358,8 @@ export function createBackend(options: {
     storedAccount,
     onAccountChange,
     endSessionHere,
+    /** The Data API's pass, also sent to the receipt reader (spec `receipt-scan`). */
+    getToken,
   }
 }
 

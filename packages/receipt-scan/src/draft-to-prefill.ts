@@ -9,6 +9,7 @@ export type ScanField = 'amount' | 'currency' | 'date' | 'description' | 'catego
 export type ScanOutcome =
   | { kind: 'draft'; prefill: MovementFormPrefill; highlighted: ScanField[]; note: string | null }
   | { kind: 'not_receipt' }
+  | { kind: 'limit_reached' }
   | { kind: 'failed' }
 
 type Context = {
@@ -38,6 +39,7 @@ const FORM_FIELD: Record<string, ScanField> = {
  */
 export function draftToPrefill(response: ScanResponse, context: Context): ScanOutcome {
   if (response.status === 'not_receipt') return { kind: 'not_receipt' }
+  if (response.status === 'limit_reached') return { kind: 'limit_reached' }
   if (response.status !== 'ok') return { kind: 'failed' }
   const { draft, issues } = response
   if (!draft.is_receipt) return { kind: 'not_receipt' }

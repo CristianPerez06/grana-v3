@@ -2,10 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodeBase64, receiptScanConfig, scanReceipt } from '../client'
 
 describe('scanReceipt (native)', () => {
-  it('posts the photo, today and catalog straight to the service with the key', async () => {
+  it('posts the photo, today and catalog straight to the service with the session', async () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ status: 'not_receipt' }), { status: 200 }))
     const result = await scanReceipt({
-      config: { url: 'https://reader.test', key: 'secret' },
+      config: { url: 'https://reader.test' },
+      dataApiUrl: 'https://ep-dev.apirest.test/neondb/rest/v1',
+      getToken: async () => 'the-pass',
       imageBase64: '/9j/',
       today: '2026-12-09',
       catalog: [],
@@ -14,7 +16,10 @@ describe('scanReceipt (native)', () => {
     expect(result).toEqual({ status: 'not_receipt' })
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('https://reader.test/receipts/extract')
-    expect(init.headers).toEqual({ 'x-receipt-key': 'secret' })
+    expect(init.headers).toEqual({
+      authorization: 'Bearer the-pass',
+      'x-grana-data-api': 'https://ep-dev.apirest.test/neondb/rest/v1',
+    })
     const body = init.body as FormData
     expect(body.get('today')).toBe('2026-12-09')
     expect(body.get('categories')).toBe('[]')
@@ -25,12 +30,11 @@ describe('scanReceipt (native)', () => {
 describe('receiptScanConfig', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('is null unless both the address and the key are set', () => {
-    vi.stubEnv('EXPO_PUBLIC_RECEIPT_SCAN_URL', 'https://reader.test/')
-    vi.stubEnv('EXPO_PUBLIC_RECEIPT_SCAN_KEY', '')
+  it('needs only the address; no key exists any more', () => {
+    vi.stubEnv('EXPO_PUBLIC_RECEIPT_SCAN_URL', '')
     expect(receiptScanConfig()).toBeNull()
-    vi.stubEnv('EXPO_PUBLIC_RECEIPT_SCAN_KEY', 'secret')
-    expect(receiptScanConfig()).toEqual({ url: 'https://reader.test', key: 'secret' })
+    vi.stubEnv('EXPO_PUBLIC_RECEIPT_SCAN_URL', 'https://reader.test/')
+    expect(receiptScanConfig()).toEqual({ url: 'https://reader.test' })
   })
 })
 

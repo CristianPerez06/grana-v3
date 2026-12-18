@@ -25,7 +25,7 @@ type Props = {
 /**
  * «Escanear ticket» on the web — twin of the native `ReceiptScanButton`. A
  * hidden image input (a phone browser offers camera or library), a downsize in
- * the browser, and the request through Grana's own server, which holds the key.
+ * the browser, and the request straight to the reader with the person's session.
  * Nothing is kept: the photo only lives in memory for the request.
  */
 export function ReceiptScanButton({

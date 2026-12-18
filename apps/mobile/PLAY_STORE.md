@@ -43,7 +43,7 @@ Sin estos tres, la revisión de Google rechaza la app:
 
 - **#266** — Borrar la cuenta desde la app y desde una página web. Google lo exige a toda app que permita crear cuenta; la URL se carga en la Play Console.
 - **#267** — Política de privacidad en una página pública. La URL se carga en la ficha.
-- **#268** — La clave del lector de tickets no puede viajar dentro de la app publicada (`EXPO_PUBLIC_RECEIPT_SCAN_KEY`). O se autentica con la sesión, o el lector se apaga en la versión de tienda.
+- **#268** — Resuelto en el código: la app ya no lleva la clave del lector de tickets; el servicio exige la sesión de la persona y pone un tope de 5 lecturas por día (spec `receipt-scan`). Falta que el build de tienda se arme sin `EXPO_PUBLIC_RECEIPT_SCAN_KEY` (`EAS_SETUP.md` § 4.1).
 
 No bloquea, pero se nota: los emails con el código de ingreso salen en inglés con el texto de Neon (#217).
 

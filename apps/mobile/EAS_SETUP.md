@@ -13,7 +13,7 @@ EAS es el pipeline oficial de Expo para builds nativos en la nube, gestión de c
 | Bundle ID iOS / Android package | `ar.com.grana.app` | Refleja el mercado argentino (asume control del dominio `grana.com.ar`). El identificador no se puede cambiar una vez publicado en las stores. |
 | Perfiles de build | Solo `production` por ahora | Equipo chico, un solo flujo. Iteración día-a-día corre con `expo start` contra `.env` local; EAS se usa solo cuando hace falta un build nativo. Se agregan más perfiles cuando lo justifique CI, testers externos, o store launch (ver Fase 3 para el detalle). |
 | Distribución | `internal` (sideload APK en Android, simulator en iOS hasta tener Apple Dev) | Sin pasar por TestFlight / Play Store mientras estemos iterando. |
-| Manejo de env vars | Un único environment `production` en EAS, apuntando a la rama `production` de Neon | El desarrollo diario usa la rama `development` desde `apps/mobile/.env` local, sin EAS. Se agregan environments cuando haga falta un build distribuido contra otra rama. |
+| Manejo de env vars | Un único environment `production` en EAS, apuntando a la rama `production` de Neon | El desarrollo diario usa la misma rama `production` desde `apps/mobile/.env` local, sin EAS. Se agregan environments cuando haga falta un build distribuido contra otra rama. |
 | Plan de Expo | Free tier | Suficiente para uso solo. Upgrade solo si justificado. |
 
 ## Sobre las cuentas de Apple / Google
@@ -214,7 +214,7 @@ Con `eas.json` ya apuntando al environment `production`, hay que crear las varia
 
 ### 4.1 Qué variables necesita la app
 
-Hoy son cinco, todas con prefijo `EXPO_PUBLIC_`. Tres son de Neon (ver `apps/mobile/lib/config.ts` y `NEON_SETUP.md`) y dos del escaneo de tickets (ver `apps/mobile/lib/receipt-scan/client.ts`):
+Hoy son cuatro, todas con prefijo `EXPO_PUBLIC_`. Tres son de Neon (ver `apps/mobile/lib/config.ts` y `NEON_SETUP.md`) y una del escaneo de tickets (ver `apps/mobile/lib/receipt-scan/client.ts`):
 
 | Variable | Para qué |
 |----------|----------|
@@ -222,9 +222,8 @@ Hoy son cinco, todas con prefijo `EXPO_PUBLIC_`. Tres son de Neon (ver `apps/mob
 | `EXPO_PUBLIC_NEON_DATA_API_URL` | Dirección de la API de datos de la rama, termina en `/rest/v1`. Sin un pase de una persona logueada no devuelve nada. |
 | `EXPO_PUBLIC_WEB_ORIGIN` | La dirección del sitio web. El sign-in solo responde a direcciones de confianza y el teléfono no tiene una propia: manda esta. En `production`, el sitio real. |
 | `EXPO_PUBLIC_RECEIPT_SCAN_URL` | Dirección del servicio que lee tickets (`https://grana-receipt-reader.vercel.app`, sin barra final). Sin ella, el botón «Escanear ticket» no aparece. |
-| `EXPO_PUBLIC_RECEIPT_SCAN_KEY` | Clave compartida del PoC; el mismo valor que `RECEIPT_POC_KEY` en el servicio. Sin ella, el botón no aparece. |
 
-> **Sobre la clave del escaneo**: a diferencia de las direcciones de Neon, detrás de esta clave no hay una sesión ni reglas de acceso: quien la extraiga de la app puede mandar fotos al servicio, y cada lectura cuesta. Lo que pone el techo es el tope de gasto mensual (USD 5) del workspace de Anthropic del PoC. Si se filtra, se genera otra (`openssl rand -hex 32`), se cambia en Vercel (con redeploy) y acá, y se compila de nuevo. Antes de publicar en las tiendas se reemplaza por la sesión de Grana.
+> **Sobre el escaneo de tickets**: la app no lleva ninguna clave del servicio. Cada lectura viaja con el pase de la persona logueada y el nombre de su Data API; el servicio le pide a esa Data API que descuente una de las 5 lecturas del día, y la Data API rechaza un pase falso, vencido o de otra rama. Por eso el servicio tiene que tener la Data API de `production` en su `GRANA_DATA_API_URLS`. Si alguna variable `EXPO_PUBLIC_RECEIPT_SCAN_KEY` quedó cargada en EAS de antes, se borra: el código ya no la lee.
 
 > **Sobre el prefijo `EXPO_PUBLIC_`**: Expo inlinea estas variables en el bundle JS que se shipea al dispositivo. Cualquiera con la app puede extraerlas. Por eso `--visibility plaintext` es correcto en EAS — no hay nada que ocultar a nivel del CI/dashboard que no sea ya visible en el cliente. La seguridad real vive en la base: cada pedido lleva el pase de la persona logueada y las reglas de acceso (RLS) de cada tabla deciden qué ve. Las direcciones de Neon no son secretas.
 
@@ -232,7 +231,7 @@ Hoy son cinco, todas con prefijo `EXPO_PUBLIC_`. Tres son de Neon (ver `apps/mob
 
 Dos fuentes equivalentes:
 
-- **`apps/mobile/.env` local** — ojo: apunta a la rama `development`. Para EAS van las direcciones de `production`.
+- **`apps/mobile/.env` local** — apunta también a `production`. Solo cambia `EXPO_PUBLIC_WEB_ORIGIN`: local es `http://localhost:3000`, en EAS va el sitio real.
 - **Consola de Neon**, en la rama `production`: la dirección del sign-in desde la página de Auth y la de la API de datos desde su página (ver `NEON_SETUP.md` § 2).
 
 ### 4.3 Crear las variables con `eas env:create`
@@ -286,7 +285,7 @@ Flags relevantes:
 pnpm --filter mobile exec eas env:list --environment production --format short
 ```
 
-Tiene que listar las tres de Neon (`EXPO_PUBLIC_NEON_AUTH_URL`, `EXPO_PUBLIC_NEON_DATA_API_URL`, `EXPO_PUBLIC_WEB_ORIGIN`) y las dos del escaneo. Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
+Tiene que listar las tres de Neon (`EXPO_PUBLIC_NEON_AUTH_URL`, `EXPO_PUBLIC_NEON_DATA_API_URL`, `EXPO_PUBLIC_WEB_ORIGIN`) y la del escaneo (`EXPO_PUBLIC_RECEIPT_SCAN_URL`). Para inspeccionar valores completos (cuando hace falta), `--format long` (default).
 
 ### 4.5 Cuándo (re)crear estas vars
 

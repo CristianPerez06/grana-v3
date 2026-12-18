@@ -34,7 +34,7 @@ Esto aplica tanto a las funciones `SECURITY DEFINER` (donde el default sería di
 
 El sistema SHALL mantener una aserción automatizada que falle si alguna tabla de `public` no tiene RLS habilitado, o si tiene RLS habilitado pero cero policies. La aserción SHALL vivir en `database/validate_schema.sql`, junto al resto de las validaciones de schema del repo.
 
-La razón es operativa: en este proyecto las migraciones se aplican a mano desde el SQL Editor de la consola de Neon, primero en la rama `development` y después en `production`, sin CLI ni pipeline de deploy. Sin una aserción ejecutable, la única defensa contra una tabla nueva mal configurada es que alguien se acuerde de revisarla.
+La razón es operativa: en este proyecto las migraciones se aplican a mano desde el SQL Editor de la consola de Neon, en la rama `production`, sin CLI ni pipeline de deploy. Sin una aserción ejecutable, la única defensa contra una tabla nueva mal configurada es que alguien se acuerde de revisarla.
 
 #### Scenario: Tabla sin RLS habilitado
 

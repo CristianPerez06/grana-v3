@@ -149,7 +149,7 @@ export function MovementForm({
   // Offered on a fresh expense when the build carries the service config.
   const scanConfig = useMemo(() => receiptScanConfig(), [])
   const [scanning, setScanning] = useState(false)
-  const [scanNotice, setScanNotice] = useState<'not_receipt' | 'failed' | null>(null)
+  const [scanNotice, setScanNotice] = useState<'not_receipt' | 'limit_reached' | 'failed' | null>(null)
   const [scanNote, setScanNote] = useState<string | null>(null)
   const [scanLoaded, setScanLoaded] = useState(false)
   // Highlighted fields, each with the value the scan left in it: a highlight
@@ -177,7 +177,7 @@ export function MovementForm({
   const flagged = (field: ScanField): boolean => scanFlags[field] !== undefined
   const onScanOutcome = (outcome: ScanOutcome): void => {
     if (outcome.kind !== 'draft') {
-      // Not a receipt / couldn't read it: the form stays exactly as it was.
+      // Not a receipt / today's cap / couldn't read it: the form stays exactly as it was.
       setScanNotice(outcome.kind)
       return
     }
