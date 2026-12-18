@@ -195,6 +195,52 @@ describe('shared debt read path — completeness by construction', () => {
     expect(data?.byCurrency.ARS.entries.map((e) => e.id)).toEqual(['tx2', 'tx1'])
   })
 
+  it('offers the dollar side only when the household shares something in dollars', async () => {
+    const db = baseDb()
+    addExpense(db, { id: 'tx1', payer: A, amount: 1000, date: '2020-01-10' })
+    expect((await getCurrentAccount(makeSupabase(db).supabase))?.hasUsd).toBe(false)
+
+    addExpense(db, { id: 'tx2', payer: B, amount: 40, date: '2020-01-20', currency: 'USD' })
+    expect((await getCurrentAccount(makeSupabase(db).supabase))?.hasUsd).toBe(true)
+  })
+
+  it('names a movement without description by its subcategory, then its category', async () => {
+    const db = baseDb()
+    addExpense(db, { id: 'sub', payer: A, amount: 100, date: '2020-05-02' })
+    addExpense(db, { id: 'cat', payer: A, amount: 100, date: '2020-05-03' })
+    Object.assign(db.transactions[0], {
+      description: null,
+      category: { name: 'Supermercado' },
+      subcategory: { name: 'Verdulería' },
+    })
+    Object.assign(db.transactions[1], { description: null, category: { name: 'Supermercado' } })
+
+    const data = await getCurrentAccount(makeSupabase(db).supabase)
+    const may = data?.months.ARS.find((m) => m.month === '2020-05')
+    expect(may?.youPaid.items.map((i) => i.label)).toEqual(['Supermercado', 'Verdulería'])
+  })
+
+  it('hands each month its movements, an installment with its number', async () => {
+    const db = baseDb()
+    addExpense(db, { id: 'cuota3', payer: A, amount: 30_000, date: '2020-03-02' })
+    Object.assign(db.transactions[0], {
+      description: 'Heladera',
+      due_date: '2020-05-10',
+      installment_n: 3,
+      installments_total: 6,
+    })
+    addExpense(db, { id: 'tx2', payer: A, amount: 400, date: '2020-05-20' })
+
+    const data = await getCurrentAccount(makeSupabase(db).supabase)
+    const may = data?.months.ARS.find((m) => m.month === '2020-05')
+
+    expect(may?.youPaid.count).toBe(2)
+    expect(may?.youPaid.items).toEqual([
+      { id: 'tx2', date: '2020-05-20', label: 'gasto tx2', amountForA: 200, installment: null },
+      { id: 'cuota3', date: '2020-05-10', label: 'Heladera', amountForA: 15_000, installment: { n: 3, total: 6 } },
+    ])
+  })
+
   // ── The defect this change exists to close ─────────────────────────────────
   it('gives the same debt when the server caps every page well below the dataset', async () => {
     const build = () => {

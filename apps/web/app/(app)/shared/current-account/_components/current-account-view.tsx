@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { CalendarDays, ChevronRight, Clock } from 'lucide-react'
@@ -10,6 +10,9 @@ import {
   firstNameOf,
   initialOf,
   monthNameOf,
+  clearAccountReturn,
+  peekAccountReturn,
+  type AccountList,
   type BalanceDirection,
   type CurrentAccountData,
 } from '@grana/shared'
@@ -139,11 +142,14 @@ const BalanceHero = ({
   currency,
   people,
   settle,
+  toggle,
 }: {
   data: CurrentAccountData
   currency: BalanceCurrency
   people: People
   settle: SettleProps
+  /** ARS | USD, at the top of the card; null when the household has no dollars. */
+  toggle: React.ReactNode
 }) => {
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
@@ -202,6 +208,7 @@ const BalanceHero = ({
     <>
       {/* Phone */}
       <Card className="flex flex-col gap-3 px-5 py-4 md:hidden">
+        {toggle && <div className="self-center">{toggle}</div>}
         <div className="flex flex-col items-center gap-0.5 text-center">
           {dir === 'settled' ? (
             <span className="text-[20px] font-extrabold text-text">{sentence}</span>
@@ -226,6 +233,7 @@ const BalanceHero = ({
 
       {/* Desktop */}
       <Card className="hidden flex-col gap-3 px-7 py-[18px] md:flex">
+        {toggle && <div className="self-start">{toggle}</div>}
         <div className="flex items-center">
           <FlowWide
             dir={dir}
@@ -251,10 +259,12 @@ const WhereFrom = ({
   data,
   currency,
   people,
+  initialOpen,
 }: {
   data: CurrentAccountData
   currency: BalanceCurrency
   people: People
+  initialOpen: AccountList | null
 }) => {
   const t = useTranslations('shared.cuenta_corriente')
   const locale = useLocale()
@@ -283,7 +293,7 @@ const WhereFrom = ({
           </Link>
         )}
       </div>
-      <MonthRows month={month} currency={currency} people={people} isCurrent />
+      <MonthRows month={month} currency={currency} people={people} isCurrent initialOpen={initialOpen} />
 
     </Card>
   )
@@ -293,18 +303,36 @@ const WhereFrom = ({
 
 export function CurrentAccountView({ data, settle }: { data: CurrentAccountData; settle: SettleProps }) {
   const t = useTranslations('shared')
-  const [currency, setCurrency] = useState<BalanceCurrency>(data.initialCurrency)
+  // Back from a movement opened in an unfolded list: same currency, same list.
+  const [restore, setRestore] = useState(() => peekAccountReturn('current'))
+  useEffect(() => clearAccountReturn(), [])
+  const [currency, setCurrency] = useState<BalanceCurrency>(restore?.currency ?? data.initialCurrency)
   const people = peopleOf(data, t('cuenta_corriente.you'))
+  const pickCurrency = (c: BalanceCurrency) => {
+    setCurrency(c)
+    setRestore(null)
+  }
 
   return (
     <div className="flex flex-col gap-2.5 md:gap-3">
       <PageHeader
         title={t('cuenta_corriente.title')}
         backLink={{ href: '/shared', label: t('title') }}
-        actions={<CurrencyToggle value={currency} onChange={setCurrency} />}
       />
-      <BalanceHero data={data} currency={currency} people={people} settle={settle} />
-      <WhereFrom key={currency} data={data} currency={currency} people={people} />
+      <BalanceHero
+        data={data}
+        currency={currency}
+        people={people}
+        settle={settle}
+        toggle={data.hasUsd ? <CurrencyToggle value={currency} onChange={pickCurrency} /> : null}
+      />
+      <WhereFrom
+        key={currency}
+        data={data}
+        currency={currency}
+        people={people}
+        initialOpen={restore?.month === data.months[currency][0]?.month ? restore.list : null}
+      />
     </div>
   )
 }
