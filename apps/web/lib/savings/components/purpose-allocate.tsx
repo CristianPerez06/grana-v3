@@ -321,7 +321,7 @@ export function PurposeAllocate({
                     if (created) setChosen(created)
                     setCreating(false)
                   }}
-                  className="relative flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-2 text-[13px] font-semibold text-text-muted transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-state-hover disabled:opacity-50"
+                  className="relative flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-2 text-[13px] font-semibold text-text-muted transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] enabled:hover:bg-state-hover disabled:opacity-50"
                 >
                   <span aria-hidden>{seed.icon}</span>
                   {t(`purposes.seeds.${seed.key}`)}

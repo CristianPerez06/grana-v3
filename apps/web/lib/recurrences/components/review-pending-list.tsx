@@ -400,7 +400,7 @@ export const PendingRecurrencesList = ({
                       type="button"
                       onClick={() => startEditing(instance)}
                       disabled={busy}
-                      className="rounded-[9px] p-1.5 text-text-soft hover:bg-state-hover hover:text-text disabled:opacity-50"
+                      className="rounded-[9px] p-1.5 text-text-soft enabled:hover:bg-state-hover enabled:hover:text-text disabled:opacity-50"
                       aria-label={t('pending.edit_aria')}
                       title={t('pending.edit_aria')}
                     >
@@ -412,7 +412,7 @@ export const PendingRecurrencesList = ({
                       type="button"
                       onClick={cancelEditing}
                       disabled={busy}
-                      className="rounded-[9px] p-1.5 text-text-soft hover:bg-state-hover hover:text-text disabled:opacity-50"
+                      className="rounded-[9px] p-1.5 text-text-soft enabled:hover:bg-state-hover enabled:hover:text-text disabled:opacity-50"
                       aria-label={t('pending.cancel_edit_aria')}
                       title={t('pending.cancel_edit_aria')}
                     >

@@ -49,7 +49,7 @@ type RowProps = {
 }
 
 const textActionClass =
-  'text-xs font-bold text-text-muted transition-colors hover:text-text disabled:opacity-50'
+  'text-xs font-bold text-text-muted transition-colors enabled:hover:text-text disabled:opacity-50'
 
 const SubcategoryRow = ({ subcategory, displayName }: RowProps) => {
   const t = useTranslations('settings.categories')
@@ -106,7 +106,7 @@ const SubcategoryRow = ({ subcategory, displayName }: RowProps) => {
               type="button"
               onClick={handleDelete}
               disabled={isPending}
-              className="text-xs font-bold text-negative transition-colors hover:text-negative/80 disabled:opacity-50"
+              className="text-xs font-bold text-negative transition-colors enabled:hover:text-negative/80 disabled:opacity-50"
             >
               {t('actions.delete')}
             </button>

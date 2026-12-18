@@ -197,7 +197,7 @@ export const DetailActions = ({
                   type="button"
                   onClick={() => handleResolveSeeded('unlink')}
                   disabled={isPending}
-                  className="flex flex-col items-start gap-0.5 rounded-[12px] border border-border bg-card px-4 py-3 text-left transition-colors hover:border-navy/40 disabled:opacity-50"
+                  className="flex flex-col items-start gap-0.5 rounded-[12px] border border-border bg-card px-4 py-3 text-left transition-colors enabled:hover:border-navy/40 disabled:opacity-50"
                 >
                   <span className="text-[13.5px] font-semibold text-text">{tSeed('unlink')}</span>
                   <span className="text-[12px] leading-snug text-text-muted">
@@ -208,7 +208,7 @@ export const DetailActions = ({
                   type="button"
                   onClick={() => handleResolveSeeded('delete_rule')}
                   disabled={isPending}
-                  className="flex flex-col items-start gap-0.5 rounded-[12px] border border-[#EBC9C0] bg-error-soft px-4 py-3 text-left transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="flex flex-col items-start gap-0.5 rounded-[12px] border border-[#EBC9C0] bg-error-soft px-4 py-3 text-left transition-opacity enabled:hover:opacity-90 disabled:opacity-50"
                 >
                   <span className="text-[13.5px] font-semibold text-terracotta-deep">
                     {tSeed('delete_rule')}

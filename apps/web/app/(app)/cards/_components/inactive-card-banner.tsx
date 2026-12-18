@@ -21,7 +21,7 @@ export const InactiveCardBanner = ({ onReactivate, isPending }: Props) => {
         <button
           onClick={onReactivate}
           disabled={isPending}
-          className="shrink-0 text-xs font-medium text-amber-800 underline hover:no-underline disabled:opacity-50"
+          className="shrink-0 text-xs font-medium text-amber-800 underline enabled:hover:no-underline disabled:opacity-50"
         >
           {t('archived_banner.cta')}
         </button>

@@ -63,7 +63,7 @@ export const RecurrenceActions = ({ rule, onEdit }: Props) => {
   }
 
   const iconBtn =
-    'inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-text-muted transition-colors hover:bg-state-hover hover:text-text disabled:opacity-40'
+    'inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-text-muted transition-colors enabled:hover:bg-state-hover enabled:hover:text-text disabled:opacity-40'
 
   return (
     <div className="flex items-center justify-end gap-1">
@@ -99,7 +99,7 @@ export const RecurrenceActions = ({ rule, onEdit }: Props) => {
         disabled={isPending || isDeleted}
         aria-label={t('actions.delete')}
         title={t('actions.delete')}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-expense transition-colors hover:bg-expense/10 disabled:opacity-40"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-expense transition-colors enabled:hover:bg-expense/10 disabled:opacity-40"
       >
         <Trash2 size={17} strokeWidth={2} aria-hidden />
       </button>

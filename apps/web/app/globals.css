@@ -165,7 +165,8 @@ body {
   font-weight: 600;
   text-transform: lowercase;
 }
-.grana-datepicker .rdp-day_button:hover { background-color: var(--state-hover); }
+/* A day outside min/max is disabled: it does not answer the mouse (#301, finding 18). */
+.grana-datepicker .rdp-day_button:hover:not(:disabled) { background-color: var(--state-hover); }
 .grana-datepicker .rdp-selected .rdp-day_button {
   background-color: var(--primary);
   color: var(--primary-foreground);
