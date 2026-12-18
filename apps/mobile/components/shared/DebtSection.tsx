@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { getTodayAR, type BalanceCurrency, type PairwiseDebt } from '@grana/money-logic'
 import type { DebtRollforwardByCurrency } from '../../lib/shared/queries'
@@ -16,6 +16,8 @@ type Props = {
 }
 
 const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
+// The web's «Ver el detalle» background (`!bg-[#C2705C]`).
+const DETAIL_BG = '#C2705C'
 const firstName = (n: string) => (n || '').trim().split(/\s+/)[0] ?? ''
 const initial = (n: string) => (n.trim()[0] || '?').toUpperCase()
 
@@ -261,9 +263,19 @@ export function DebtSection({ roll, youId, youName, partnerName }: Props) {
           </View>
         )}
         <View className="flex-1">
-          <Button variant="secondary" onPress={() => router.push('/home/current-account')}>
-            {t('shared.dashboard.current_account_action')}
-          </Button>
+          {/* Same colour as the web's «Ver el detalle» (`debt-section.tsx`, an
+              override on its Button). The native Button takes no colour
+              override, so this is its `md` shape with that background. */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/home/current-account')}
+            className="w-full flex-row items-center justify-center rounded-xl px-4 py-2.5 active:opacity-90"
+            style={{ backgroundColor: DETAIL_BG }}
+          >
+            <Text className="text-sm font-semibold text-white">
+              🧾 {t('shared.dashboard.current_account_action')}
+            </Text>
+          </Pressable>
         </View>
       </View>
     </Card>
