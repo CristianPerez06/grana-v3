@@ -48,6 +48,12 @@ El `DatePicker` SHALL ofrecer un atajo "Hoy" que setea la fecha al día de hoy. 
 - **THEN** el campo toma la fecha de hoy según la zona horaria financiera
 - **AND** el calendario refleja ese día como seleccionado
 
+#### Scenario: Hoy se apaga cuando hoy queda fuera del rango
+
+- **WHEN** el campo tiene un `min` posterior a hoy o un `max` anterior a hoy (por ejemplo, el fin de una recurrencia que empieza el mes que viene)
+- **THEN** el atajo "Hoy" aparece deshabilitado y no cambia el valor
+- **AND** no reacciona al pasar el mouse
+
 ### Requirement: Contrato de valor en ISO sin desfase de zona
 
 El `DatePicker` SHALL recibir y emitir su valor como string ISO `YYYY-MM-DD` (fecha contable sin timezone). La conversión interna a/desde `Date` SHALL hacerse en horario local sin desfase de UTC, de modo que el día seleccionado por el usuario sea exactamente el día emitido.
@@ -60,7 +66,7 @@ El `DatePicker` SHALL recibir y emitir su valor como string ISO `YYYY-MM-DD` (fe
 
 ### Requirement: Restricciones de rango min/max
 
-El `DatePicker` SHALL aceptar límites opcionales `min` y/o `max` (ISO `YYYY-MM-DD`) y deshabilitar la selección de días fuera de ese rango.
+El `DatePicker` SHALL aceptar límites opcionales `min` y/o `max` (ISO `YYYY-MM-DD`) y deshabilitar la selección de días fuera de ese rango. Ningún atajo SHALL saltearse el rango: el atajo "Hoy" se deshabilita cuando hoy queda fuera.
 
 #### Scenario: Días fuera de rango no son seleccionables
 
