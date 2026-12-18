@@ -34,15 +34,12 @@ import {
  * the list with empty-state callbacks wired to the filter reducer.
  */
 export function MovementListContainer() {
-  const { filters, showShared, apply } = useTransactionsFilters();
+  const { filters, apply } = useTransactionsFilters();
   const drawer = useMovementDrawer();
   const tError = useTranslations("error");
   const t = useTranslations("transactions");
 
-  const adapted = useMemo(
-    () => adaptFiltersForQuery(filters, { showShared }),
-    [filters, showShared],
-  );
+  const adapted = useMemo(() => adaptFiltersForQuery(filters), [filters]);
 
   // Drilled reconciliation view: in the PURE drill state (a category selected —
   // via the donut or the filter bar — with no other content filter or search
@@ -97,15 +94,11 @@ export function MovementListContainer() {
         : undefined,
   });
 
-  // "Cuota n de N" chips for the drilled installment children, keyed by row id.
-  const installmentChips = useMemo(() => {
-    if (!pureCategoryDrill || !linesQ.data) return undefined;
-    const chips = new Map<string, string>();
-    for (const [id, { n, total }] of linesQ.data.installments) {
-      chips.set(id, t("installment_pair", { n, total }));
-    }
-    return chips;
-  }, [pureCategoryDrill, linesQ.data, t]);
+  // Installment position («2/6») of the drilled installment children, by row id.
+  const installments = useMemo(
+    () => (pureCategoryDrill && linesQ.data ? linesQ.data.installments : undefined),
+    [pureCategoryDrill, linesQ.data],
+  );
 
   // hasAny is only needed for the "none" empty variant: with no filters and no
   // search the list is the whole history, so empty means a first-time user.
@@ -182,7 +175,7 @@ export function MovementListContainer() {
       todayISO={formatDateISO(getTodayAR())}
       showAccount={showAccount}
       recurrenceLinkedIds={recurrenceLinkedIds}
-      installmentChips={installmentChips}
+      installments={installments}
       globalFrom={activityFrom(arrival)}
       sharedViewer={sharedViewer}
       dayCards

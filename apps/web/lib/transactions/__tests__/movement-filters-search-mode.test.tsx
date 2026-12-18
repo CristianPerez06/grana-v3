@@ -36,9 +36,8 @@ const setup = (searchMode?: 'inline' | 'expandable') => {
       onSetQuery={onSetQuery}
       accounts={[]}
       categories={[]}
-      showAccount={false}
       searchMode={searchMode}
-      sharedToggle={{ active: true, onToggle: vi.fn() }}
+      quickChips={searchMode === 'inline' ? { cardIds: ['card-1'], hasHousehold: true } : undefined}
     />,
   )
   return { onSetQuery }
@@ -47,14 +46,18 @@ const setup = (searchMode?: 'inline' | 'expandable') => {
 const field = () => screen.queryByRole('textbox', { name: 'transactions.filters.search' })
 
 describe('MovementFilters searchMode="inline"', () => {
-  it('shows the field from the start, next to the other three icons', () => {
+  it('shows the field from the start, the filters button and the quick chips', () => {
     setup('inline')
     expect(field()).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'transactions.filters.search' })).toBeNull()
-    expect(screen.getByLabelText('transactions.header.see_recurrences')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'transactions.filters.hide_shared' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'transactions.filters.filters_button' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'transactions.filters.filters_button' }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'transactions.filters.cancel' })).toBeNull()
+    // No Recurrencias link nor shared toggle in the bar any more (spec `activity`).
+    expect(screen.queryByLabelText('transactions.header.see_recurrences')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'transactions.filters.hide_shared' })).toBeNull()
+    for (const chip of ['out', 'in', 'card', 'recurring', 'usd', 'shared']) {
+      expect(screen.getAllByRole('button', { name: `transactions.filters.chip_${chip}` }).length).toBeGreaterThan(0)
+    }
   })
 
   it('applies the search 300ms after the last key, and clearing removes it', () => {

@@ -56,8 +56,8 @@ describe('resolveTone', () => {
 describe('toneToClass', () => {
   const cases: Array<[Tone, string]> = [
     ['income', 'text-income'],
-    ['expense', 'text-expense'],
-    ['neutral', 'text-neutral-amount'],
+    ['expense', 'text-text'],
+    ['neutral', 'text-text-neutral'],
     ['pending', 'text-pending'],
   ]
   it.each(cases)('%s → %s', (tone, expected) => {

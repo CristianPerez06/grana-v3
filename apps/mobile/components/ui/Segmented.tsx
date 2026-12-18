@@ -12,6 +12,9 @@ export function Segmented({
   onValueChange,
   ariaLabel,
   size = 'md',
+  activeTone = 'neutral',
+  neutralValue,
+  allowDeselect = false,
 }: SegmentedProps) {
   const sm = size === 'sm'
   return (
@@ -22,18 +25,26 @@ export function Segmented({
     >
       {options.map((option) => {
         const active = option.value === value
+        // Filter selectors: an option that narrows shows in slate; the one that
+        // narrows nothing stays white (same rule as web).
+        const slate = active && activeTone === 'slate' && option.value !== neutralValue
         return (
           <Pressable
             key={option.value}
             disabled={option.disabled}
             onPress={() => {
-              if (!option.disabled) onValueChange(option.value)
+              if (option.disabled) return
+              if (active) {
+                if (allowDeselect) onValueChange('')
+                return
+              }
+              onValueChange(option.value)
             }}
             accessibilityRole="radio"
             accessibilityState={{ selected: active, disabled: option.disabled }}
-            className={`flex-1 items-center ${sm ? 'rounded-md px-2.5 py-0.5' : 'rounded-lg px-3 py-1.5'} ${active ? 'bg-card' : ''} ${option.disabled ? 'opacity-40' : ''}`}
+            className={`flex-1 items-center ${sm ? 'rounded-md px-2.5 py-0.5' : 'rounded-lg px-3 py-1.5'} ${slate ? 'bg-slate' : active ? 'bg-card' : ''} ${option.disabled ? 'opacity-40' : ''}`}
           >
-            <Text className={`${sm ? 'text-xs font-semibold' : 'text-sm font-bold'} ${active ? 'text-text' : 'text-text-muted'}`}>
+            <Text className={`${sm ? 'text-xs font-semibold' : 'text-sm font-bold'} ${slate ? 'text-white' : active ? 'text-text' : 'text-text-muted'}`}>
               {option.label}
             </Text>
           </Pressable>

@@ -29,7 +29,11 @@ export type MovementFilterOptions = {
     icon: string | null
     color: string | null
   }>
-  /** Subcategories of the active category, or [] when no category is filtered. */
+  /**
+   * Every active subcategory the person can use, of every category. The panel's
+   * category choice drills into them without a second read (spec `activity`:
+   * «Categoría: se elige como en el alta de movimiento»).
+   */
   subcategories: Array<{
     id: string
     name: string
@@ -39,10 +43,7 @@ export type MovementFilterOptions = {
   }>
 }
 
-export async function getMovementFilterOptions(
-  supabase: GranaDbClient,
-  options: { categoryId?: string } = {},
-): Promise<MovementFilterOptions> {
+export async function getMovementFilterOptions(supabase: GranaDbClient): Promise<MovementFilterOptions> {
   const [accountsResult, categoriesResult, subcategoriesResult] = await Promise.all([
     supabase
       .from('accounts')
@@ -56,19 +57,14 @@ export async function getMovementFilterOptions(
       .eq('is_active', true)
       .order('type')
       .order('name'),
-    // Inlined rather than delegated: this is the only subcategory read the
-    // package needs, and promoting web's `getSubcategoriesByCategoryId` would
-    // have meant a `@grana/categories` package for eight lines. That function
-    // stays in web, where it still has a consumer of its own (the settings
-    // subcategories page).
-    options.categoryId
-      ? supabase
-          .from('subcategories')
-          .select('id, name, category_id, canonical_name, user_id')
-          .eq('category_id', options.categoryId)
-          .eq('is_active', true)
-          .order('name')
-      : Promise.resolve({ data: [], error: null }),
+    // All of them, not only the filtered category's: the category choice
+    // drills into any category. A small catalog (a few dozen system rows plus
+    // the person's own), so one read beats one per drill.
+    supabase
+      .from('subcategories')
+      .select('id, name, category_id, canonical_name, user_id')
+      .eq('is_active', true)
+      .order('name'),
   ])
 
   if (accountsResult.error) throw accountsResult.error

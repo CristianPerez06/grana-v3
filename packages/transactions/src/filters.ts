@@ -27,7 +27,10 @@ export type MovementFilters = {
   from?: string
   to?: string
   type?: MovementTypeFilter
+  /** Legacy single account. Read as `accountIds: [accountId]` when those are absent. */
   accountId?: string
+  /** «Pagado con»: a movement matches when ANY of these accounts takes part in it. */
+  accountIds?: string[]
   categoryId?: string
   /**
    * Subcategory id, or `SUBCATEGORY_NONE_MARKER` for "no subcategory assigned".
@@ -38,9 +41,8 @@ export type MovementFilters = {
   amountMin?: number
   amountMax?: number
   /**
-   * When `true`, the query excludes shared (Compartido) movements
-   * (`is_shared = true`). Absent/false ⇒ shared movements are included. Driven
-   * by the global module's "show shared" toggle (a persisted view preference).
+   * «Actividad = Solo mía»: the query excludes shared movements
+   * (`is_shared = true`). Absent/false ⇒ shared movements are included.
    */
   excludeShared?: boolean
   /**
@@ -51,12 +53,16 @@ export type MovementFilters = {
   onlyShared?: boolean
   /** «Pagó»: who loaded the shared movement. Ignored without `onlyShared`. */
   paidBy?: 'me' | 'other'
+  /** «Recurrencia = Solo recurrentes»: movements confirmed from a recurrence. */
+  recurringOnly?: boolean
 }
 
 /**
- * The `p_filters` payload of the `get_movements_page` RPC for a set of filters.
- * Pure, so the precedence rules (`onlyShared` over `excludeShared`, `paidBy`
- * only with `onlyShared`) are pinned by a test instead of by reading the RPC.
+ * The `p_filters` payload of `get_movements_page` AND `count_movements` for a
+ * set of filters — one payload, so «Ver N movimientos» counts exactly what the
+ * list shows. Pure, so the precedence rules (`onlyShared` over
+ * `excludeShared`, `paidBy` only with `onlyShared`, `accountIds` over the
+ * legacy `accountId`) are pinned by a test instead of by reading the RPC.
  */
 export function toMovementsPageFilters(filters: MovementFilters): Record<string, unknown> {
   const monthRange =
@@ -67,7 +73,12 @@ export function toMovementsPageFilters(filters: MovementFilters): Record<string,
     categoryId: filters.categoryId,
     subcategoryId: filters.subcategoryId,
     currency: filters.currency,
-    accountId: filters.accountId,
+    accountIds:
+      filters.accountIds && filters.accountIds.length > 0
+        ? filters.accountIds
+        : filters.accountId
+          ? [filters.accountId]
+          : undefined,
     type: filters.type,
     query: filters.query,
     amountMin: filters.amountMin,
@@ -75,6 +86,7 @@ export function toMovementsPageFilters(filters: MovementFilters): Record<string,
     excludeShared: filters.excludeShared && !filters.onlyShared ? true : undefined,
     onlyShared: filters.onlyShared ? true : undefined,
     paidBy: filters.onlyShared ? filters.paidBy : undefined,
+    recurringOnly: filters.recurringOnly ? true : undefined,
   }
 }
 

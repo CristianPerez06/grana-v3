@@ -20,8 +20,10 @@ export const QUERY_KEYS = {
   transactionsPage: (filters: MovementFiltersState) => ['transactions', 'page', filters] as const,
   transactionsLinkedRecurrenceIds: (txIds: readonly string[]) =>
     ['transactions', 'linked-recurrence-ids', txIds] as const,
-  transactionsFilterOptions: (categoryId: string | null) =>
-    ['transactions', 'filter-options', categoryId] as const,
+  // Every subcategory comes with the catalog, so one key serves every category.
+  transactionsFilterOptions: ['transactions', 'filter-options'] as const,
+  // «Ver N movimientos»: the count of the panel's draft, keyed like the page.
+  transactionsCount: (filters: MovementFiltersState) => ['transactions', 'count', filters] as const,
   transactionsPendingReimbursements: ['transactions', 'pending-reimbursements'] as const,
   transactionsHasAny: ['transactions', 'has-any'] as const,
 

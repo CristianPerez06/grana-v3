@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GranaDbClient } from '@grana/backend'
-import { getGlobalMovementsPage } from '../src/queries'
+import { countMovements, getGlobalMovementsPage } from '../src/queries'
 import type { TransactionWithDetails } from '../src/types'
 
 // Spec `transactions` — «El listado global está paginado». Actividad scrolls
@@ -61,5 +61,24 @@ describe('getGlobalMovementsPage', () => {
     expect(page.movements).toHaveLength(20)
     expect(page.hasMore).toBe(false)
     expect(page.nextOffset).toBe(620)
+  })
+})
+
+// Spec `activity` — «El panel de filtros dice cuántos movimientos va a dejar»:
+// the count sends exactly the payload the list sends, so the two agree.
+describe('countMovements', () => {
+  it('asks count_movements with the same p_filters as the page', async () => {
+    const sent: Record<string, unknown> = {}
+    const client = {
+      rpc: async (fn: string, args: { p_filters: unknown }) => {
+        sent[fn] = args.p_filters
+        return fn === 'count_movements' ? { data: 7, error: null } : { data: [], error: null }
+      },
+    } as unknown as GranaDbClient
+    const filters = { type: 'expense' as const, accountIds: ['b', 'a'], recurringOnly: true, query: 'coto' }
+    await getGlobalMovementsPage(client, { filters })
+    const n = await countMovements(client, filters)
+    expect(n).toBe(7)
+    expect(sent.count_movements).toEqual(sent.get_movements_page)
   })
 })

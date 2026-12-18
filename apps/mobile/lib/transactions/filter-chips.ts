@@ -1,5 +1,7 @@
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import {
+  joinNames,
+  paidWithSummary,
   SUBCATEGORY_NONE_MARKER,
   wholeMonth,
   type FilterChipKey,
@@ -43,6 +45,28 @@ type ChipContext = {
   showCents: boolean
 }
 
+/**
+ * «Pagado con»'s text — the closed field and its chip: the shared summary
+ * (`paidWithSummary`), in this app's words, with the badge count for names.
+ */
+export function paidWithText(
+  filters: MovementFiltersState,
+  accounts: MovementFilterOptions['accounts'],
+  t: TFn,
+): { text: string; badge?: number } {
+  const summary = paidWithSummary(filters, accounts)
+  switch (summary.kind) {
+    case 'all':
+      return { text: t('transactions.filters.paid_with_all') }
+    case 'allCards':
+      return { text: t('transactions.filters.paid_with_all_cards') }
+    case 'allAccounts':
+      return { text: t('transactions.filters.paid_with_all_accounts') }
+    case 'names':
+      return { text: joinNames(summary.names, t('transactions.filters.and')), badge: summary.count }
+  }
+}
+
 export function filterChipLabel(
   key: FilterChipKey,
   filters: MovementFiltersState,
@@ -67,10 +91,7 @@ export function filterChipLabel(
     case 'type':
       return t(`transactions.movement_kinds.${filters.type}`)
     case 'account':
-      return (
-        options?.accounts.find((a) => a.id === filters.accountId)?.name ??
-        t('transactions.filters.account')
-      )
+      return paidWithText(filters, options?.accounts ?? [], t).text
     case 'category': {
       const category = options?.categories.find((c) => c.id === filters.categoryId)
       if (!category) return t('transactions.filters.category')
@@ -84,8 +105,12 @@ export function filterChipLabel(
     }
     case 'currency':
       return filters.currency ?? ''
-    case 'shared':
-      return t('transactions.filters.shared')
+    case 'recurring':
+      return t('transactions.filters.recurrence_only')
+    case 'sharedScope':
+      return filters.sharedScope === 'mine'
+        ? t('transactions.filters.activity_mine')
+        : t('transactions.filters.activity_shared')
     case 'paidBy':
       return t('transactions.filters.active_chip_paid_by', {
         who:

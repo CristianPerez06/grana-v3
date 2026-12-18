@@ -430,7 +430,7 @@ Actividad NO SHALL tener en la barra un acceso a Recurrencias ni un botón de mo
 
 Los botones de ícono SHALL ser cuadrados redondeados de 36×36px con borde sutil (`border-border`, `bg-card`), sin label visible, con `aria-label`. La búsqueda SHALL aplicarse con un debounce de 300ms.
 
-El panel de filtros SHALL abrirse como **hoja desde la derecha** en web de escritorio (~440px) y como **hoja inferior** en web a ancho de teléfono y en nativo. En el teléfono SHALL entrar completo sin scroll, también con Actividad = Compartida y «Pagó» a la vista. SHALL trabajar sobre un **borrador**, igual en web y en nativo, en Actividad y en el detalle de cuenta:
+El panel de filtros SHALL abrirse como **hoja desde la derecha** en web de escritorio (~440px) y como **hoja inferior** en web a ancho de teléfono y en nativo. En el teléfono el título «Filtros» y el pie con los dos botones SHALL quedar siempre a la vista, y los campos SHALL desplazarse entre ellos cuando no entran, también con Actividad = Compartida y «Pagó» a la vista. SHALL trabajar sobre un **borrador**, igual en web y en nativo, en Actividad y en el detalle de cuenta:
 - lo que la persona elige dentro del panel NO SHALL cambiar la lista mientras el panel está abierto;
 - **«Ver N movimientos»** (ver «El panel de filtros dice cuántos movimientos va a dejar») SHALL llevar el borrador a la lista y cerrar el panel;
 - cerrar sin aplicar (tocar afuera, el gesto de cerrar, Escape, la cruz) SHALL descartar el borrador;
@@ -480,10 +480,11 @@ El panel SHALL titularse «Filtros», sin subtítulo, con la cruz de cerrar a la
 - **THEN** la lista y los chips quedan como estaban
 - **AND** al volver a abrir el panel, muestra los filtros vigentes
 
-#### Scenario: El panel entra en el teléfono sin scroll
+#### Scenario: En el teléfono el pie del panel queda siempre a la vista
 
 - **WHEN** en un teléfono de 390px de ancho la persona abre el panel y elige Actividad = Compartida
-- **THEN** se ven de una vez todos los campos, incluido «Pagó», y el pie con los dos botones
+- **THEN** los campos se desplazan dentro del panel hasta «Pagó»
+- **AND** el título «Filtros» y el pie con los dos botones no se mueven
 
 #### Scenario: La toolbar muestra cuatro íconos circulares cuando no hay búsqueda activa
 

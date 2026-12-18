@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { ChevronLeft, ChevronRight, Tag } from 'lucide-react-native'
+import { ChevronRight, Tag } from 'lucide-react-native'
 import {
   selectableSubcategories,
   type CategoryWithSubcategories,
@@ -10,11 +10,10 @@ import { Label } from '../ui/Label'
 import { AccountAvatar } from '../ui/AccountAvatar'
 import { SelectField, SheetRow } from '../ui/SelectField'
 import { SelectSheet } from '../ui/SelectSheet'
+import { CategoryDrillPicker } from './CategoryDrillPicker'
 import { Segmented } from '../ui/Segmented'
 import { colors } from '../../lib/colors'
 import { useT } from '../../lib/locale-context'
-
-type Subcategory = CategoryWithSubcategories['subcategories'][number]
 
 const CURRENCY_SYMBOL: Record<'ARS' | 'USD', string> = { ARS: '$', USD: 'U$D' }
 // Balance across the account's active currencies, e.g. "-$12.345 · U$D 100".
@@ -273,16 +272,9 @@ export function CategorySelectField({
 }) {
   const t = useT()
   const [open, setOpen] = useState(false)
-  const [drillId, setDrillId] = useState<string | null>(null)
 
   const selectedCat = categories.find((c) => c.id === categoryId)
   const selectedSub = selectedCat?.subcategories.find((s) => s.id === subcategoryId)
-  const drillCat = drillId ? categories.find((c) => c.id === drillId) ?? null : null
-
-  const close = () => {
-    setOpen(false)
-    setDrillId(null)
-  }
 
   // The slim, borderless "Elegir otra categoría" trigger is used both in compact
   // mode (below the frequent chips) and inside the grouped field card (card-row
@@ -352,90 +344,42 @@ export function CategorySelectField({
           />
         </View>
       )}
-      <SelectSheet<CategoryWithSubcategories | Subcategory>
+      <CategoryDrillPicker
         visible={open}
-        onClose={close}
+        onClose={() => setOpen(false)}
         title={t('transactions.form.category_label')}
-        items={drillCat ? drillCat.subcategories : categories}
-        keyExtractor={(item) => item.id}
-        header={
-          drillCat ? (
-            <View className="pb-1">
-              <Pressable
-                onPress={() => setDrillId(null)}
-                accessibilityRole="button"
-                className="flex-row items-center gap-1.5 py-3"
-              >
-                <ChevronLeft size={18} color={colors.textMuted} />
-                <Text className="text-sm font-semibold text-text-muted">{drillCat.name}</Text>
-              </Pressable>
-              <SheetRow
-                primary={t('transactions.drawer.whole_category')}
-                selected={categoryId === drillCat.id && !subcategoryId}
-                onPress={() => {
-                  onPick(drillCat.id, '')
-                  close()
-                }}
-              />
-            </View>
-          ) : undefined
-        }
-        renderRow={(item) => {
-          if ('subcategories' in item) {
-            // Only selectable subcategories make a category drillable: a grafted
-            // archived one is this movement's current value, not an option.
-            const drillable = selectableSubcategories(item).length > 0
-            // No forced drill: tapping the row assigns the bare category; the
-            // chevron (its own Pressable — RN routes the touch to the child)
-            // drills into subcategories for whoever wants to refine.
-            return (
-              <SheetRow
-                primary={item.name}
-                secondary={
-                  // "Hogar" tells a household category apart from an own one with
-                  // the same name (unique per scope, spec `categories`); mirror of
-                  // the web picker's badge.
-                  [
-                    item.household_id != null ? t('settings.categories.household_badge') : null,
-                    item.is_active === false ? t('transactions.drawer.archived') : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ') || undefined
-                }
-                selected={categoryId === item.id && !subcategoryId}
-                trailing={
-                  drillable ? (
-                    <Pressable
-                      onPress={() => setDrillId(item.id)}
-                      hitSlop={12}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('transactions.form.category_drill', {
-                        category: item.name,
-                      })}
-                    >
-                      <ChevronRight size={18} color={colors.textSoft} />
-                    </Pressable>
-                  ) : undefined
-                }
-                onPress={() => {
-                  onPick(item.id, '')
-                  close()
-                }}
-              />
-            )
-          }
-          return (
-            <SheetRow
-              primary={item.name}
-              secondary={item.is_active === false ? t('transactions.drawer.archived') : undefined}
-              selected={subcategoryId === item.id}
-              onPress={() => {
-                if (drillCat) onPick(drillCat.id, item.id)
-                close()
-              }}
-            />
-          )
-        }}
+        categories={categories.map((c) => ({
+          id: c.id,
+          label: c.name,
+          // "Hogar" tells a household category apart from an own one with the
+          // same name (unique per scope, spec `categories`); mirror of web.
+          badges: [
+            ...(c.household_id != null
+              ? [{ label: t('settings.categories.household_badge'), tone: 'household' as const }]
+              : []),
+            ...(c.is_active === false
+              ? [{ label: t('transactions.drawer.archived'), tone: 'archived' as const }]
+              : []),
+          ],
+          // Only selectable subcategories make a category drillable: a grafted
+          // archived one is this movement's current value, not an option.
+          subcategories:
+            selectableSubcategories(c).length > 0
+              ? c.subcategories.map((s) => ({
+                  id: s.id,
+                  label: s.name,
+                  badges:
+                    s.is_active === false
+                      ? [{ label: t('transactions.drawer.archived'), tone: 'archived' as const }]
+                      : [],
+                }))
+              : [],
+        }))}
+        categoryId={categoryId || null}
+        subcategoryId={subcategoryId || null}
+        onPick={(catId, subId) => onPick(catId, subId ?? '')}
+        wholeCategoryLabel={t('transactions.drawer.whole_category')}
+        drillLabel={(category) => t('transactions.form.category_drill', { category })}
       />
     </>
   )

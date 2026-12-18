@@ -123,7 +123,7 @@ La pantalla nativa reutiliza `getRecurrenceLinkedTransactionIds` igual que la we
 - **[Riesgo]** Deploy en dos pasos: la base cambia antes que el código. → **Mitigación:** la `0005` acepta `accountId` y `accountIds`, y no quita nada que el código viejo use.
 - **[Riesgo]** El conteo suma una consulta por cada cambio en el panel. → **Mitigación:** debounce de 250 ms, y la consulta usa los mismos índices que la lista y no trae filas.
 - **[Trade-off]** Quien tenía guardado «ocultar compartidos» vuelve a verlos. Es lo acordado: «Solo mía» es un filtro y no una preferencia (ver proposal, BREAKING).
-- **[Riesgo]** El panel en un teléfono angosto podría no entrar sin scroll. → **Mitigación:** tarea de verificación con capturas a 360 y 390 px, en web angosta y en nativo, con Compartida elegida.
+- **[Riesgo, confirmado al aplicar]** El panel en un teléfono no entra sin scroll: con Compartida son nueve campos. → **Decisión:** los campos se desplazan y el título y el pie con los botones quedan fijos.
 
 ## Migration Plan
 

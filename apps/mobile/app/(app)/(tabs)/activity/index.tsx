@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Pressable,
+  ScrollView,
   Text,
   TextInput,
   View,
@@ -13,8 +14,17 @@ import {
   KeyboardAwareScrollView,
 } from '../../../../components/layout/keyboard-aware-scroll-view'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Repeat, Search, SlidersHorizontal, Users, X } from 'lucide-react-native'
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CreditCard,
+  RotateCw,
+  Search,
+  SlidersHorizontal,
+  Users,
+  X,
+} from 'lucide-react-native'
 import { getTodayAR, formatDateISO } from '@grana/money-logic'
 import {
   activeFilterChips,
@@ -25,12 +35,16 @@ import {
   isPureCategoryDrill,
   parseActivityParams,
   pruneActivityParams,
+  quickChips,
   seedFilters,
+  setAccountIds,
   setCategory,
   setSubcategory,
+  toggleQuickChip,
   wholeMonth as wholeMonthOf,
   type ActivityParams,
   type MovementFiltersState,
+  type QuickChipKey,
 } from '@grana/transactions'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { MovementList } from '../../../../components/movements/MovementList'
@@ -44,6 +58,7 @@ import {
 } from '../../../../components/movements/ActiveFilterChips'
 import { MovementFiltersSheet } from '../../../../components/movements/MovementFiltersSheet'
 import { ToolbarIconButton } from '../../../../components/movements/ToolbarIconButton'
+import { ToggleChip } from '../../../../components/ui/ToggleChip'
 import { ReviewPendingButton } from '../../../../components/recurrences/ReviewPendingButton'
 import {
   getMonthCategoryLinesFeed,
@@ -52,9 +67,11 @@ import {
   hasAnyTransaction,
 } from '../../../../lib/transactions/queries'
 import { getHousehold } from '../../../../lib/shared/queries'
+import { getRecurrenceLinkedTransactionIds } from '../../../../lib/recurrences/queries'
+import { useActivityDraftCount } from '../../../../lib/transactions/use-draft-count'
 import { useLocale, useT } from '../../../../lib/locale-context'
-import { usePreferences, useShowCents } from '../../../../lib/preferences-context'
-import { colors } from '../../../../lib/colors'
+import { useShowCents } from '../../../../lib/preferences-context'
+import { accountColors, colors } from '../../../../lib/colors'
 import { filterChipLabel } from '../../../../lib/transactions/filter-chips'
 import { activityVisitKey } from '../../../../lib/transactions/activity-route'
 import { TabBarSpacer } from '../../../../components/layout/TabBar'
@@ -91,9 +108,6 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const locale = useLocale()
   const router = useRouter()
   const showCents = useShowCents()
-  // «Mostrar/ocultar compartidos»: a view preference kept on the device, not a
-  // chip filter. `null` while it loads — the feed waits for it.
-  const { showShared, setShowShared } = usePreferences()
 
   const todayISO = formatDateISO(getTodayAR())
   const { height: windowHeight } = useWindowDimensions()
@@ -102,12 +116,9 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const [filters, setFilters] = useState<MovementFiltersState>(() => seedFilters(arrival))
   const [searchDraft, setSearchDraft] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
-  // Which category the OPTIONS catalog is fetched for. Tracks the sheet's draft
-  // (not the committed filter) so picking a category surfaces its subcategories
-  // without a second pass through the sheet.
-  const [optionsCategoryId, setOptionsCategoryId] = useState<string | null>(
-    arrival.categoryId ?? null,
-  )
+  // The sheet's draft while it is open, for «Ver N movimientos».
+  const [draft, setDraft] = useState<MovementFiltersState | null>(null)
+  const draftCount = useActivityDraftCount(filtersOpen ? draft : null)
 
   // Single mutation point for the filters. The feed is keyed by the projected
   // query, so a change that moves it starts a new list on its first page by
@@ -129,10 +140,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   // the drilled list reads and the one the chip names.
   const wholeMonth = wholeMonthOf(filters)
 
-  const adapted = useMemo(
-    () => adaptFiltersForQuery(filters, { showShared: showShared ?? true }),
-    [filters, showShared],
-  )
+  const adapted = useMemo(() => adaptFiltersForQuery(filters), [filters])
 
   // ── Which lens the list below reads ────────────────────────────────────────
   // In a PURE CATEGORY DRILL (the category is the only content filter) the list
@@ -154,7 +162,7 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
     queryFn: ({ pageParam }) => getMovementsFeedPage(adapted, pageParam),
     initialPageParam: 0,
     getNextPageParam: (last) => (last.hasMore ? last.nextOffset : undefined),
-    enabled: !drilling && showShared !== null,
+    enabled: !drilling,
   })
 
   const drillQuery = useQuery({
@@ -181,26 +189,23 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
   const listQuery = drilling ? drillQuery : feedQuery
   // Plain derivation: the React Compiler memoizes it (a manual `useMemo` here
   // tripped its "memoization could not be preserved" check).
-  let installmentChips: Map<string, string> | undefined
-  if (drilling && drillQuery.data) {
-    installmentChips = new Map<string, string>()
-    for (const [id, { n, total }] of drillQuery.data.installments) {
-      installmentChips.set(id, t('cards.detail.installment_chip', { n, total }))
-    }
-  }
+  // Installment position («2/6») of the drilled installment children.
+  const installments = drilling ? drillQuery.data?.installments : undefined
 
   const optionsQuery = useQuery({
-    queryKey: ['transactions', 'filter-options', optionsCategoryId] as const,
-    queryFn: () => getMovementFilterOptions(optionsCategoryId),
+    queryKey: ['transactions', 'filter-options'] as const,
+    queryFn: getMovementFilterOptions,
   })
   const options = optionsQuery.data
+  const accounts = options?.accounts ?? []
+  const cardIds = accounts.filter((a) => a.type === 'credit').map((a) => a.id)
 
   // The ids that arrived were only checked by FORM. Once the catalog for the
   // arriving category is in, drop the ones this person does not have — silently,
   // once per visit.
   const [arrivalChecked, setArrivalChecked] = useState(false)
   useEffect(() => {
-    if (arrivalChecked || !options || optionsCategoryId !== (arrival.categoryId ?? null)) return
+    if (arrivalChecked || !options) return
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- one-time check of the arrival */
     setArrivalChecked(true)
     const pruned = pruneActivityParams(arrival, options)
@@ -208,10 +213,10 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       let next = prev
       if (arrival.categoryId && !pruned.categoryId) next = setCategory(next, null)
       else if (arrival.subcategoryId && !pruned.subcategoryId) next = setSubcategory(next, null)
-      if (arrival.accountId && !pruned.accountId) next = { ...next, accountId: null }
+      if (arrival.accountId && !pruned.accountId) next = setAccountIds(next, [])
       return next
     })
-  }, [arrivalChecked, options, optionsCategoryId, arrival])
+  }, [arrivalChecked, options, arrival])
 
   // Who is looking, for the «Compartido» filter and the shared rows. Members are
   // ordered caller-first.
@@ -228,6 +233,23 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       ? drillQuery.data?.movements
       : feedQuery.data?.pages.flatMap((page) => page.movements)) ?? []
   const hasData = drilling ? drillQuery.data !== undefined : feedQuery.data !== undefined
+
+  // ↻ on the rows: which loaded movements confirmed a recurring occurrence,
+  // asked once per loaded page (or once for the drilled list), like web.
+  const idBatches = drilling
+    ? drillQuery.data
+      ? [drillQuery.data.movements.map((m) => m.id)]
+      : []
+    : (feedQuery.data?.pages ?? []).map((page) => page.movements.map((m) => m.id))
+  const recurrenceLinkedIds = useQueries({
+    queries: idBatches
+      .filter((ids) => ids.length > 0)
+      .map((ids) => ({
+        queryKey: ['transactions', 'linked-recurrence-ids', ids] as const,
+        queryFn: () => getRecurrenceLinkedTransactionIds(ids),
+      })),
+    combine: (results) => new Set(results.flatMap((r) => (r.data ? [...r.data] : []))),
+  })
   const isEmpty = hasData && movements.length === 0
   // The dates are a filter like any other: there is no empty-month variant.
   const variant = emptyVariant(filters)
@@ -293,20 +315,44 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
             body: t('transactions.list.global_empty_description'),
           }
 
-  const activeCount = activeFilterCount(filters)
+  // The quick chips' context: which cards there are, whether there is a household.
+  const quickChipCtx = { cardIds, hasHousehold: household != null }
+  const surface = { quickChips: quickChipCtx, showAccountFilter: accounts.length >= 2 }
+  const activeCount = activeFilterCount(filters, surface)
 
   // Active-filter chips (removable): the list, order and what each one removes
-  // come from the shared module; only the words are native. The query has its
-  // own control.
-  const chips: ActiveFilterChip[] = activeFilterChips(filters).map((chip) => ({
+  // come from the shared module; only the words are native. A filter a lit
+  // quick chip already shows has no text chip. The query has its own control.
+  const chips: ActiveFilterChip[] = activeFilterChips(filters, surface).map((chip) => ({
     key: chip.key,
     label: filterChipLabel(chip.key, filters, { t, locale, options, otherName, showCents }),
     onRemove: () => applyFilters(chip.clear(filters)),
   }))
 
-  // The visible set changes: the projected query moves, so the feed starts over.
-  const toggleShared = () => {
-    void setShowShared(!(showShared ?? true))
+  // The quick chips: drawing and name (the accessible label). Which chips
+  // exist and what each toggles come from `@grana/transactions`, as on web.
+  const quickChipLook: Record<QuickChipKey, { label: string; draw: (on: boolean) => React.ReactNode }> = {
+    out: {
+      label: t('transactions.filters.chip_out'),
+      draw: (on) => <ArrowUpRight size={16} strokeWidth={2.4} color={on ? colors.white : colors.text} />,
+    },
+    in: {
+      label: t('transactions.filters.chip_in'),
+      draw: (on) => <ArrowDownLeft size={16} strokeWidth={2.4} color={on ? colors.white : colors.positive} />,
+    },
+    card: {
+      label: t('transactions.filters.chip_card'),
+      draw: (on) => <CreditCard size={16} color={on ? colors.white : colors.text} />,
+    },
+    recurring: {
+      label: t('transactions.filters.chip_recurring'),
+      draw: (on) => <RotateCw size={15} strokeWidth={2.4} color={on ? colors.white : accountColors.indigo} />,
+    },
+    usd: { label: t('transactions.filters.chip_usd'), draw: () => 'US$' },
+    shared: {
+      label: t('transactions.filters.chip_shared'),
+      draw: (on) => <Users size={16} color={on ? colors.white : colors.slate} />,
+    },
   }
 
   // Clearing does not wait for the debounce: the field empties and the search
@@ -325,13 +371,14 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
       perspective={{ kind: 'global' }}
       todayISO={todayISO}
       emptyState={emptyState}
-      showAccount
-      showFeedBadges
+      // The account in the subtitle only means something with several.
+      showAccount={accounts.length >= 2}
+      recurrenceLinkedIds={recurrenceLinkedIds}
       dayCards
-      // Only set while drilled: the "Cuota n de N" chip is what tells the user
-      // the row is the cuota of THIS month and not the whole purchase — which is
-      // exactly why the amounts add up to the donut.
-      installmentChips={installmentChips}
+      // Only set while drilled: the «2/6» is what tells the user the row is the
+      // cuota of THIS month and not the whole purchase — which is exactly why
+      // the amounts add up to the donut.
+      installments={installments}
       // Not in the drilled list: it shows the caller's part of a shared
       // movement already, as the amount the donut counted.
       sharedViewer={drilling ? null : sharedViewer}
@@ -356,70 +403,68 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         onContentSizeChange={onContentSizeChange}
       >
         {/* Toolbar: the search field, always in view, takes the free width;
-            Recurrencias · Compartidos · Filtros sit right of it — the same
-            controls, in the same order, as web's Actividad. The field wears the
-            icon buttons' border and radius. */}
-        <View className="flex-row items-center gap-1.5">
-          <View className="h-9 flex-1 flex-row items-center gap-2 rounded-[10px] border border-border bg-card px-3">
-            <Search size={16} color={colors.textSoft} />
-            <TextInput
-              value={searchDraft}
-              onChangeText={setSearchDraft}
-              placeholder={t('transactions.filters.search_placeholder')}
-              placeholderTextColor={colors.textSoft}
-              accessibilityLabel={t('transactions.filters.search')}
-              autoCorrect={false}
-              returnKeyType="search"
-              className="h-9 flex-1 py-0 text-sm text-text"
+            the filters button sits right of it with its count. The quick
+            chips and the text chips go on the line below, scrolling sideways
+            — the same layout as web at phone width (spec `activity`). */}
+        <View className="gap-2.5">
+          <View className="flex-row items-center gap-1.5">
+            <View className="h-9 flex-1 flex-row items-center gap-2 rounded-[10px] border border-border bg-card px-3">
+              <Search size={16} color={colors.textSoft} />
+              <TextInput
+                value={searchDraft}
+                onChangeText={setSearchDraft}
+                placeholder={t('transactions.filters.search_placeholder')}
+                placeholderTextColor={colors.textSoft}
+                accessibilityLabel={t('transactions.filters.search')}
+                autoCorrect={false}
+                returnKeyType="search"
+                className="h-9 flex-1 py-0 text-sm text-text"
+              />
+              {searchDraft.length > 0 && (
+                <Pressable
+                  onPress={clearSearch}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('transactions.filters.clear_search')}
+                  hitSlop={10}
+                >
+                  <X size={16} color={colors.textMuted} />
+                </Pressable>
+              )}
+            </View>
+            <ToolbarIconButton
+              icon={
+                <SlidersHorizontal
+                  size={16}
+                  color={activeCount > 0 ? colors.emeraldDeep : colors.textMuted}
+                />
+              }
+              label={t('transactions.filters.filters_button')}
+              active={activeCount > 0}
+              badge={activeCount > 0 ? activeCount : undefined}
+              onPress={() => setFiltersOpen(true)}
             />
-            {searchDraft.length > 0 && (
-              <Pressable
-                onPress={clearSearch}
-                accessibilityRole="button"
-                accessibilityLabel={t('transactions.filters.clear_search')}
-                hitSlop={10}
-              >
-                <X size={16} color={colors.textMuted} />
-              </Pressable>
-            )}
           </View>
-          <ToolbarIconButton
-            icon={<Repeat size={16} color={colors.textMuted} />}
-            label={t('transactions.header.see_recurrences')}
-            onPress={() => router.push('/activity/recurring')}
-          />
-          <ToolbarIconButton
-            icon={
-              <Users
-                size={16}
-                color={showShared === false ? colors.emeraldDeep : colors.textMuted}
-              />
-            }
-            label={
-              showShared === false
-                ? t('transactions.filters.show_shared')
-                : t('transactions.filters.hide_shared')
-            }
-            // Highlighted while shared movements are HIDDEN: the narrowing is
-            // what needs noticing, as on web.
-            active={showShared === false}
-            onPress={toggleShared}
-          />
-          <ToolbarIconButton
-            icon={
-              <SlidersHorizontal
-                size={16}
-                color={activeCount > 0 ? colors.emeraldDeep : colors.textMuted}
-              />
-            }
-            label={t('transactions.filters.filters_button')}
-            active={activeCount > 0}
-            badge={activeCount > 0 ? activeCount : undefined}
-            onPress={() => setFiltersOpen(true)}
-          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerClassName="items-center gap-1.5"
+          >
+            {quickChips(filters, quickChipCtx).map((chip) => (
+              <ToggleChip
+                key={chip.key}
+                pressed={chip.on}
+                label={quickChipLook[chip.key].label}
+                // Chips apply at once, without the sheet's draft.
+                onPressedChange={() => applyFilters(toggleQuickChip(filters, chip.key, quickChipCtx))}
+              >
+                {quickChipLook[chip.key].draw(chip.on)}
+              </ToggleChip>
+            ))}
+            {chips.length > 0 && <ActiveFilterChips chips={chips} inline />}
+          </ScrollView>
         </View>
 
-        <ActiveFilterChips chips={chips} />
 
         {listQuery.isPending ? (
           <MovementListSkeleton dayCards />
@@ -470,10 +515,12 @@ function ActivityFeed({ arrival }: { arrival: ActivityParams }) {
         filters={filters}
         onApply={applyFilters}
         options={options}
-        onDraftCategoryChange={setOptionsCategoryId}
         // No month selector: Desde/Hasta are the period (spec `activity`).
         showDateRange
-        sharedFilter={household ? { otherName } : undefined}
+        showRecurrence
+        sharedFilter={{ available: household != null, otherName }}
+        onDraftChange={setDraft}
+        draftCount={draftCount}
       />
     </View>
   )

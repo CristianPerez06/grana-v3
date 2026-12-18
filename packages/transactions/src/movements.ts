@@ -46,6 +46,13 @@ type BaseMovement = {
    * Activity feed). Null/absent when not shared or not read.
    */
   ownShare?: number | null
+  /**
+   * Type of the movement's own account, when the read knows it: `credit` puts
+   * the card badge on the row's icon (spec `activity`). Absent on synthetic rows.
+   */
+  account_type?: 'cash' | 'bank' | 'credit' | null
+  /** Card rows: whether the statement it belongs to was paid. Null off-card. */
+  card_status?: 'pending' | 'paid' | null
 }
 
 export type IncomeMovement = BaseMovement & {
@@ -252,6 +259,8 @@ export const toFinancialMovement = (tx: TransactionWithDetails): FinancialMoveme
     isShared: tx.is_shared ?? false,
     payerUserId: tx.user_id ?? null,
     ownShare: tx.own_share == null ? null : Math.abs(tx.own_share),
+    account_type: tx.source_account?.type ?? null,
+    card_status: tx.status ?? null,
   }
 
   if (tx.is_parent) {

@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { CreditCard, PiggyBank, LogOut, Settings, Wallet, X } from 'lucide-react-native'
+import { CreditCard, PiggyBank, LogOut, Repeat, Settings, Wallet, X } from 'lucide-react-native'
 import { signOut } from '@grana/backend'
 import { clients, endSessionHere } from '../../lib/backend'
 import { colors } from '../../lib/colors'
@@ -27,7 +27,7 @@ export function AppMenu({ onClose }: Props) {
   }
 
   const navigateAndClose = (
-    path: '/accounts' | '/cards' | '/(app)/savings' | '/(app)/settings',
+    path: '/accounts' | '/cards' | '/(app)/savings' | '/(app)/settings' | '/activity/recurring',
   ) => {
     onClose()
     router.push(path)
@@ -56,24 +56,29 @@ export function AppMenu({ onClose }: Props) {
       <ProfileBlock name={identity?.name ?? null} email={identity?.email ?? null} />
 
       <View className="gap-[2px] px-4">
+        {/* Same order as web's phone menu (spec `mobile-app-shell`). «Ahorro e
+            inversión» lives here and not in the tab bar, like Cuentas and
+            Tarjetas: the tab bar keeps the everyday destinations. */}
         <SheetItem
           Icon={Wallet}
           label={t('nav.accounts')}
           onPress={() => navigateAndClose('/accounts')}
         />
         <SheetItem
+          Icon={PiggyBank}
+          label={t('nav.savings')}
+          onPress={() => navigateAndClose('/(app)/savings')}
+        />
+        <SheetItem
           Icon={CreditCard}
           label={t('nav.cards')}
           onPress={() => navigateAndClose('/cards')}
         />
-        {/* «Ahorro e inversión» va acá y no en el tab bar, por lo mismo que
-            Cuentas y Tarjetas: el tab bar son los cuatro destinos del día a día
-            y sumar un quinto le saca ancho a los que sí se usan todos los días.
-            En el sidebar de la web vive en este mismo grupo. */}
+        {/* Recurrencias hangs from Actividad: opening it marks the Actividad tab. */}
         <SheetItem
-          Icon={PiggyBank}
-          label={t('nav.savings')}
-          onPress={() => navigateAndClose('/(app)/savings')}
+          Icon={Repeat}
+          label={t('nav.recurrences')}
+          onPress={() => navigateAndClose('/activity/recurring')}
         />
         <SheetItem
           Icon={Settings}

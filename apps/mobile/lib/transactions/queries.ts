@@ -6,6 +6,7 @@
 
 import { db } from '../backend'
 import {
+  countMovements as countMovementsImpl,
   DEFAULT_MOVEMENTS_LIMIT,
   getGlobalMovementsPage,
   getInstallmentFamily,
@@ -70,18 +71,20 @@ export async function getMonthCategoryLinesFeed(
   return getMonthCategoryLines(db, month, categoryId, currency, subcategoryId)
 }
 
-// Option catalog for the filters sheet (active accounts + active categories +
-// the active category's subcategories). Shared with web — same implementation,
+// Option catalog for the filters sheet (active accounts, active categories and
+// every active subcategory — the category choice drills into them). Shared with web — same implementation,
 // same RLS path. The options come from the CATALOG and not from the loaded rows:
 // on a paginated feed, row-derived options would grow the filter menu every time
 // the user pressed "load more".
 export type { MovementFilterOptions } from '@grana/transactions'
-export async function getMovementFilterOptions(
-  categoryId: string | null,
-): Promise<MovementFilterOptions> {
-  return getMovementFilterOptionsImpl(db, {
-    categoryId: categoryId ?? undefined,
-  })
+export async function getMovementFilterOptions(): Promise<MovementFilterOptions> {
+  return getMovementFilterOptionsImpl(db)
+}
+
+// «Ver N movimientos»: how many movements a draft of Actividad's filters leaves,
+// counted by the database with the same projection the feed uses.
+export async function countMovements(filters: MovementFilters): Promise<number> {
+  return countMovementsImpl(db, filters)
 }
 
 // Whether the person ever registered a movement (LIMIT 1, constant cost): an

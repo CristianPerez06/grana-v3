@@ -31,3 +31,17 @@ describe('toMovementsPageFilters', () => {
     expect(toMovementsPageFilters({ excludeShared: true }).excludeShared).toBe(true)
   })
 })
+
+describe('toMovementsPageFilters — «Pagado con» and Recurrencia', () => {
+  it('sends accountIds, and reads the legacy accountId as an array of one', () => {
+    expect(toMovementsPageFilters({ accountIds: ['a', 'b'] }).accountIds).toEqual(['a', 'b'])
+    expect(toMovementsPageFilters({ accountId: 'a' }).accountIds).toEqual(['a'])
+    expect(toMovementsPageFilters({}).accountIds).toBeUndefined()
+    expect(toMovementsPageFilters({ accountId: 'a' })).not.toHaveProperty('accountId')
+  })
+
+  it('sends recurringOnly only when on', () => {
+    expect(toMovementsPageFilters({ recurringOnly: true }).recurringOnly).toBe(true)
+    expect(toMovementsPageFilters({ recurringOnly: false }).recurringOnly).toBeUndefined()
+  })
+})

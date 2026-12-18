@@ -42,3 +42,39 @@ export const WithDisabledOptions: Story = {
     )
   },
 }
+
+// Filter selectors (Actividad's panel): the option that narrows nothing stays
+// white; any other active option shows in slate.
+export const FilterSlate: Story = {
+  render: () => {
+    const [scope, setScope] = useState('all')
+    const [currency, setCurrency] = useState('')
+    return (
+      <div className="flex w-[360px] flex-col gap-3">
+        <Segmented
+          value={scope}
+          activeTone="slate"
+          neutralValue="all"
+          options={[
+            { value: 'all', label: 'Toda' },
+            { value: 'mine', label: 'Solo mía' },
+            { value: 'shared', label: 'Compartida' },
+          ]}
+          onValueChange={setScope}
+          ariaLabel="Actividad"
+        />
+        <Segmented
+          value={currency}
+          activeTone="slate"
+          allowDeselect
+          options={[
+            { value: 'ARS', label: 'ARS' },
+            { value: 'USD', label: 'USD' },
+          ]}
+          onValueChange={setCurrency}
+          ariaLabel="Moneda"
+        />
+      </div>
+    )
+  },
+}

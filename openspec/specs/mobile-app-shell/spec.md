@@ -120,29 +120,35 @@ El componente `AppMenu` (bottom sheet modal abierto por el botón de menú) SHAL
 
 El `Modal` que aloja al `AppMenu` SHALL configurarse con `statusBarTranslucent` y `navigationBarTranslucent` para que el overlay dim cubra la pantalla completa en Android (incluyendo status bar y nav bar del sistema).
 
-El `AppMenu` SHALL contener los siguientes items en este orden:
+El `AppMenu` SHALL contener los siguientes items en este orden, el mismo que el menú de la web a ancho de teléfono (spec `web-app-shell`):
 
-1. **Tarjetas** (route `/cards`) — item habilitado; al press cierra el sheet y navega a la ruta.
-2. **Configuración** (route `/(app)/settings`) — item habilitado; al press cierra el sheet y navega a `/(app)/settings`. La pantalla destino existe y entrega las tres secciones de paridad con web (Visualización, Idioma, Categorías).
-3. (divisor)
-4. **Salir** — item destructivo que cierra la sesión (`signOut` de `@grana/backend`).
+1. **Cuentas** (route `/accounts`).
+2. **Ahorro e inversión** (route `/savings`).
+3. **Tarjetas** (route `/cards`).
+4. **Recurrencias** (route `/activity/recurring`).
+5. **Configuración** (route `/(app)/settings`).
+6. (divisor)
+7. **Salir** — item destructivo que cierra la sesión (`signOut` de `@grana/backend`).
 
-"Ahorros" NO SHALL aparecer en el `AppMenu`: la capability `savings` no está en el roadmap por ahora, así que el item comingSoon se retira en lugar de anunciar una feature que no llega. "Hogar" NO SHALL aparecer en el `AppMenu` (vive en el tab bar). "Mis tarjetas" NO SHALL aparecer como label (se renombra a "Tarjetas").
+Cada item habilitado, al presionarlo, SHALL cerrar el sheet y navegar a su ruta. "Hogar" NO SHALL aparecer en el `AppMenu` (vive en el tab bar).
 
 #### Scenario: El AppMenu contiene los items en el orden definido
 
 - **WHEN** un usuario abre el `AppMenu`
-- **THEN** ve, de arriba a abajo: Tarjetas, Configuración, (divisor), Salir
-- **AND** no ve un item llamado "Ahorros"
+- **THEN** ve, de arriba a abajo: Cuentas, Ahorro e inversión, Tarjetas, Recurrencias, Configuración, (divisor), Salir
 - **AND** no ve un item llamado "Hogar"
-- **AND** no ve un item llamado "Mis tarjetas"
+
+#### Scenario: Press de Recurrencias navega a la gestión de recurrencias
+
+- **WHEN** un usuario presiona el item "Recurrencias" en el `AppMenu`
+- **THEN** el sheet del menú se cierra
+- **AND** la app navega a `/activity/recurring`
 
 #### Scenario: Press del item Configuración navega a /settings
 
 - **WHEN** un usuario presiona el item "Configuración" en el `AppMenu`
 - **THEN** el sheet del menú se cierra
 - **AND** la app navega a `/(app)/settings`
-- **AND** la pantalla destino renderea el `PageHeader` con título "Configuración" y las tres secciones (Visualización, Idioma, Categorías)
 
 #### Scenario: Press de un item muestra feedback emerald
 

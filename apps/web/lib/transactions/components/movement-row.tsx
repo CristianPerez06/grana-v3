@@ -6,7 +6,7 @@ import {
   ArrowLeftRight,
   Coins,
   CreditCard,
-  Repeat,
+  RotateCw,
   Scale,
   Tag,
   Users,
@@ -23,11 +23,15 @@ import {
 import { useShowCents } from '@/lib/preferences-context'
 import { translateCategoryLabel, translateSubcategoryLabel } from '@/lib/categories/display'
 import {
-  resolveTone,
+  rowHasCardBadge,
+  rowIsCardPending,
+  rowTitleAndTaxonomy,
+  rowTone,
   sharedRowInfo,
   toMovementViewInput,
   type FinancialMovement,
 } from '@grana/transactions'
+import { CategoryGlyph } from './category-glyph'
 import { toneToClass } from './tone'
 
 /** Lucide icon for the "structure" family (movements with no category). */
@@ -76,10 +80,10 @@ type Props = {
    * the movement's own currency and, for that exchange, both legs.
    */
   currencyLens?: BalanceCurrency | null
-  /** Installment chip label (e.g. "Cuota 2 de 6"); shown on card-statement rows. */
-  installmentChip?: string | null
-  /** Render the installment chip on its own line below the subtitle (card statement layout). */
-  installmentChipBelow?: boolean
+  /** Position of a card installment (1 of 6): a segment bar and «1/6» under the amount. */
+  installment?: { n: number; total: number } | null
+  /** Dated after today: dashed icon border and a gray amount. */
+  isFuture?: boolean
   /**
    * Who is looking, so a shared row can say who paid («Pagaste» / «Pagó
    * {nombre}») and show «Tu parte» under the total (spec `shared`). Activity
@@ -95,8 +99,8 @@ export const MovementRow = ({
   isRecurrent = false,
   runningBalanceSnapshot = null,
   currencyLens = null,
-  installmentChip = null,
-  installmentChipBelow = false,
+  installment = null,
+  isFuture = false,
   sharedViewer = null,
 }: Props) => {
   const t = useTranslations('transactions')
@@ -123,31 +127,25 @@ export const MovementRow = ({
     tRoot,
   )
 
-  // Installment purchases always carry their cuotas count as a chip, so the
-  // list says "en cuotas" even when the host doesn't inject per-row chips
-  // (the card-period view injects "Cuota X de Y" for the children instead).
-  const chip =
-    installmentChip ??
-    (movement.kind === 'installment_purchase' && movement.installments_total
-      ? t('installments_count', { count: movement.installments_total })
-      : null)
   const runningBalance = runningBalanceSnapshot ? runningBalanceSnapshot[view.currencyCode] : null
   const hasRunningBalance = runningBalance != null
   const isPendingReimbursement =
     movement.kind === 'reimbursement' && movement.state !== 'received'
 
-  // Primary line: what the user wrote; falls back to the category or type name.
-  // Adjustments carry a meaningful title (real "Ajuste", or a settlement label
-  // like "Pago de deuda compartida"), so prefer it over the generic type label.
-  const fallbackLabel = view.isCategorized ? categoryLabel ?? typeLabel : typeLabel
-  const primary =
-    movement.description ?? (movement.kind === 'adjustment' ? movement.title : fallbackLabel)
-
   // Account display: institution leads, the account's own name is the fallback
-  // (cash/wallet accounts have no institution). Keeps the compact row to one
-  // line while matching the "institution principal" treatment elsewhere.
+  // (cash/wallet accounts have no institution).
   const accountLabel = (name: string | null, institutionName: string | null | undefined): string =>
     institutionName?.trim() || name || '?'
+
+  // Title and taxonomy: one rule for web and native (`@grana/transactions`).
+  const { title: primary, taxonomy } = rowTitleAndTaxonomy({
+    description: movement.description,
+    adjustmentTitle: movement.kind === 'adjustment' ? movement.title : null,
+    isCategorized: view.isCategorized,
+    categoryLabel,
+    subcategoryLabel,
+    typeLabel,
+  })
 
   const shared = sharedViewer ? sharedRowInfo(movement, sharedViewer.currentUserId) : null
   const payerLabel = shared
@@ -175,27 +173,30 @@ export const MovementRow = ({
         ? t('list.card_payment_from', { accountName: accountLabel(movement.account_name, movement.account_institution_name) })
         : null
     }
-    // Categorized line. The category only repeats here when the description
-    // already takes the primary slot; otherwise it's already the primary and
-    // the secondary leads with the subcategory (when set).
-    const taxonomy = movement.description
-      ? subcategoryLabel
-        ? `${categoryLabel} › ${subcategoryLabel}`
-        : categoryLabel
-      : subcategoryLabel
+    // «subcategoría · cuenta»; the account only when the person has several.
     const parts: string[] = []
     if (taxonomy) parts.push(taxonomy)
     if (showAccount && movement.account_name) {
       parts.push(accountLabel(movement.account_name, movement.account_institution_name))
+    }
+    if (movement.kind === 'installment_purchase' && movement.installments_total && !installment) {
+      parts.push(t('installments_count', { count: movement.installments_total }))
     }
     return parts.length > 0 ? parts.join(' · ') : null
   })()
   const secondary =
     [payerLabel, familySecondary].filter((part): part is string => Boolean(part)).join(' · ') || null
 
-  const CategoryEmoji = view.isCategorized && movement.category_icon
-  const FallbackIcon =
+  const fallbackIcon =
     structureIcon[movement.kind] ?? categorizedFallbackIcon[movement.kind] ?? Tag
+  const glyphCategory = view.isCategorized && movement.category_id
+    ? {
+        canonicalName: movement.category_canonical_name,
+        isSystem: movement.category_is_system,
+        icon: movement.category_icon,
+        color: movement.category_color,
+      }
+    : null
 
   // Layout — the amount always stays inline with the title (web parity on every
   // width), right-aligned in its own column; the title truncates (`min-w-0`)
@@ -208,62 +209,57 @@ export const MovementRow = ({
     ? 'grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-muted/40 transition-colors'
     : 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-muted/40 transition-colors'
 
-  const amountCls = 'text-right'
-  const amountTone = toneToClass(resolveTone(movement.kind, view.sign, isPendingReimbursement))
+  const amountTone = toneToClass(
+    rowTone(movement.kind, view.sign, isPendingReimbursement, isFuture),
+  )
+  const cardPending = rowIsCardPending(movement)
 
   return (
     <div className={gridCls}>
       <div className="flex min-w-0 items-center gap-2.5">
-        {CategoryEmoji ? (
-          <span
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-base"
-            style={{ backgroundColor: `${movement.category_color ?? '#888'}1A` }}
-          >
-            {movement.category_icon}
-          </span>
-        ) : (
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
-            <FallbackIcon size={17} />
-          </span>
-        )}
+        <CategoryGlyph
+          category={glyphCategory}
+          fallback={fallbackIcon}
+          cardBadge={rowHasCardBadge(movement)}
+          future={isFuture}
+        />
 
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="min-w-0 truncate text-[13px] font-extrabold leading-tight">{primary}</span>
-            {chip && !installmentChipBelow && (
-              <span className="inline-flex shrink-0 items-center rounded-full bg-border-soft px-1.5 py-0.5 text-[11px] font-semibold text-text-muted">
-                {chip}
-              </span>
-            )}
+        <div className="min-w-0 flex-1">
+          {/* The title truncates; the marks after it never shrink. */}
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="min-w-0 truncate text-base font-extrabold leading-tight md:text-sm">{primary}</span>
             {isRecurrent && (
               <span
-                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-soft px-1.5 py-0.5 text-[11px] font-semibold text-slate"
-                aria-label={t('generated_by_rule')}
+                role="img"
+                className="shrink-0 text-account-indigo"
+                aria-label={t('list.recurrent_short')}
+                title={t('list.recurrent_short')}
               >
-                <Repeat size={10} />
-                {t('list.recurrent_short')}
-              </span>
-            )}
-            {movement.review_flags.length > 0 && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
-                <AlertTriangle size={12} />
-                {t('list.review_short')}
+                <RotateCw size={14} strokeWidth={2.5} aria-hidden />
               </span>
             )}
             {movement.isShared && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-border-soft px-1.5 py-0.5 text-[11px] font-semibold text-text-muted">
-                <Users size={10} />
-                {t('list.shared_short')}
+              <span
+                role="img"
+                className="shrink-0 text-slate"
+                aria-label={t('list.shared_short')}
+                title={t('list.shared_short')}
+              >
+                <Users size={14} strokeWidth={2.5} aria-hidden />
               </span>
             )}
-            {movement.kind === 'reimbursement' && (
+            {movement.review_flags.length > 0 && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning-deep">
+                <AlertTriangle size={12} aria-hidden />
+                {t('list.review_short')}
+              </span>
+            )}
+            {movement.kind === 'reimbursement' && movement.state !== 'pending' && (
               <span
-                className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
+                className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-xs font-semibold ${
                   movement.state === 'received'
-                    ? 'bg-green-100 text-green-800'
-                    : movement.state === 'cancelled'
-                      ? 'bg-muted text-muted-foreground line-through'
-                      : 'bg-amber-100 text-amber-800'
+                    ? 'bg-emerald-soft text-emerald-deep'
+                    : 'bg-muted text-muted-foreground line-through'
                 }`}
               >
                 {t(`reimbursement.state.${movement.state}`)}
@@ -271,32 +267,32 @@ export const MovementRow = ({
             )}
           </div>
           {secondary && (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{secondary}</p>
-          )}
-          {chip && installmentChipBelow && (
-            <span className="mt-1.5 inline-flex items-center rounded-full bg-border-soft px-2 py-0.5 text-[11px] font-bold text-text-muted">
-              {chip}
-            </span>
+            <p className="mt-0.5 truncate text-sm text-muted-foreground md:text-xs">{secondary}</p>
           )}
         </div>
       </div>
 
-      <div className={amountCls}>
-        <p
-          className={`text-[14px] font-extrabold tabular-nums ${amountTone}`}
-        >
+      <div className="text-right">
+        <p className={`text-base font-extrabold tabular-nums md:text-sm ${amountTone}`}>
           {view.sign}
           {formatAmount(view.amount, view.currencyCode, showCents)}
         </p>
         {/* Same-account exchange: the leg that came back into this account. */}
         {view.receivedLeg && (
-          <p className={`text-[13px] font-extrabold tabular-nums ${amountTone}`}>
+          <p className={`text-base font-extrabold tabular-nums md:text-sm ${amountTone}`}>
             +{formatAmount(view.receivedLeg.amount, view.receivedLeg.currencyCode, showCents)}
           </p>
         )}
+        {movement.kind === 'reimbursement' && movement.state === 'pending' && (
+          <p className="mt-0.5 text-xs font-semibold text-pending">{t('list.expected')}</p>
+        )}
+        {cardPending && (
+          <p className="mt-0.5 text-xs font-semibold text-text-muted">{t('list.card_pending')}</p>
+        )}
+        {installment && <InstallmentBar n={installment.n} total={installment.total} />}
         {/* Shared row: the total leads, the caller's part is the detail. */}
         {shared?.ownShare != null && (
-          <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+          <p className="mt-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
             {t('shared_row.own_share', {
               amount: formatAmount(shared.ownShare, view.currencyCode, showCents),
             })}
@@ -304,14 +300,14 @@ export const MovementRow = ({
         )}
         {/* Below md the balance has no column of its own: it sits under the amount. */}
         {runningBalance != null && (
-          <p className="mt-1 text-[12px] font-bold tabular-nums text-muted-foreground md:hidden">
+          <p className="mt-1 text-xs font-bold tabular-nums text-muted-foreground md:hidden">
             {formatAmount(runningBalance, view.currencyCode, showCents)}
           </p>
         )}
       </div>
 
       {runningBalance != null && (
-        <div className="hidden text-right text-[12px] font-bold text-muted-foreground tabular-nums md:block">
+        <div className="hidden text-right text-xs font-bold text-muted-foreground tabular-nums md:block">
           {formatAmount(runningBalance, view.currencyCode, showCents)}
         </div>
       )}
@@ -319,3 +315,25 @@ export const MovementRow = ({
   )
 }
 
+
+/** Card installment position: one segment per installment, the current one lit, and «n/total». */
+const InstallmentBar = ({ n, total }: { n: number; total: number }) => {
+  const t = useTranslations('transactions')
+  return (
+    <div className="mt-1 flex items-center justify-end gap-1.5">
+      {total <= 24 && (
+        <span className="flex gap-0.5" aria-hidden>
+          {Array.from({ length: total }, (_, i) => (
+            <span
+              key={i}
+              className={`h-1 w-1.5 rounded-full ${i + 1 === n ? 'bg-text' : i + 1 < n ? 'bg-text-soft' : 'bg-border'}`}
+            />
+          ))}
+        </span>
+      )}
+      <span className="text-xs font-semibold tabular-nums text-text-muted">
+        {t('list.installment_position', { n, total })}
+      </span>
+    </div>
+  )
+}
