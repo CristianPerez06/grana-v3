@@ -225,7 +225,7 @@ const PaymentAction = ({ payment }: { payment: MonthlyPayment }) => {
   return (
     <span className="inline-flex flex-wrap items-center gap-2 text-[12px] font-bold">
       <span className="text-text-muted">{pending ? t('cancel_confirm') : t('revert_confirm')}</span>
-      <button type="button" onClick={run} disabled={busy} className="text-terracotta-deep hover:underline disabled:opacity-50">
+      <button type="button" onClick={run} disabled={busy} className="text-terracotta-deep enabled:hover:underline disabled:opacity-50">
         {pending ? t('cancel_yes') : t('revert_yes')}
       </button>
       <button type="button" onClick={() => setConfirming(false)} className="text-text-muted hover:underline">

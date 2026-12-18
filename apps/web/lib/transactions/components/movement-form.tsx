@@ -995,7 +995,7 @@ export const MovementForm = ({
               type="button"
               onClick={cycleCurrency}
               disabled={currencyOptions.length < 2}
-              className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100 ${
+              className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-50 ${
                 flagged('currency') ? 'border-warning' : 'border-border'
               }`}
               style={{ backgroundColor: flagged('currency') ? 'var(--warning-soft)' : FIELD_BG }}
@@ -1035,7 +1035,7 @@ export const MovementForm = ({
                 type="button"
                 onClick={cycleCurrency}
                 disabled={currencyOptions.length < 2}
-                className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100 ${
+                className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-1 text-xs font-bold text-text disabled:opacity-50 ${
                   flagged('currency') ? 'border-warning' : 'border-border'
                 }`}
                 style={{ backgroundColor: flagged('currency') ? 'var(--warning-soft)' : FIELD_BG }}
@@ -1566,9 +1566,11 @@ export const MovementForm = ({
                 onClick={() => stepInstallments(-1)}
                 disabled={installmentsNum <= 1}
                 aria-label={t('installments_options.custom_decrease')}
-                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:bg-state-hover disabled:opacity-40 ${
+                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:veil-hover enabled:active:veil-pressed disabled:opacity-40 ${
                   isMobile ? 'size-7 text-base' : 'size-9 text-xl'
                 }`}
+                // The fill is inline, so a hover background would lose to it: the
+                // veil lays the state layer OVER the fill instead (#301, finding 19).
                 style={{ backgroundColor: FIELD_BG }}
               >
                 −
@@ -1595,9 +1597,11 @@ export const MovementForm = ({
                 onClick={() => stepInstallments(1)}
                 disabled={installmentsNum >= MAX_INSTALLMENTS}
                 aria-label={t('installments_options.custom_increase')}
-                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:bg-state-hover disabled:opacity-40 ${
+                className={`flex items-center justify-center rounded-[10px] border border-border font-bold leading-none text-navy transition-colors enabled:hover:veil-hover enabled:active:veil-pressed disabled:opacity-40 ${
                   isMobile ? 'size-7 text-base' : 'size-9 text-xl'
                 }`}
+                // The fill is inline, so a hover background would lose to it: the
+                // veil lays the state layer OVER the fill instead (#301, finding 19).
                 style={{ backgroundColor: FIELD_BG }}
               >
                 +

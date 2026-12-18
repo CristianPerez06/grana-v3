@@ -67,7 +67,7 @@ export function DropdownMenuContent({
           // Bound the menu to the available space (post-flip, minus collisionPadding)
           // and scroll internally — `overflow-hidden` alone clipped long menus with
           // no way to reach the rest. `max-w` caps long items to the viewport too.
-          'grana-dropdown-menu z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-[0_20px_50px_-12px_rgba(11,26,43,0.30)] outline-none',
+          'grana-dropdown-menu z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-24px)] overflow-y-auto rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-popover outline-none',
           className,
         )}
       >

@@ -61,18 +61,21 @@ const SkeletonDayCard = ({ rows }: { rows: number }) => (
  * day is a label plus its own card. Without it, the day groups share the host's
  * single surface (account detail, card statement).
  */
-export const MovementListSkeleton = ({ dayCards = false }: { dayCards?: boolean } = {}) =>
-  dayCards ? (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Cargando movimientos">
+export const MovementListSkeleton = ({ dayCards = false }: { dayCards?: boolean } = {}) => {
+  const t = useTranslations('transactions.route')
+  const label = t('list_loading')
+  return dayCards ? (
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label={label}>
       <SkeletonDayCard rows={3} />
       <SkeletonDayCard rows={4} />
     </div>
   ) : (
-    <div className="flex flex-col" aria-busy="true" aria-label="Cargando movimientos">
+    <div className="flex flex-col" aria-busy="true" aria-label={label}>
       <SkeletonDayGroup rows={3} />
       <SkeletonDayGroup rows={4} withTopBorder />
     </div>
   )
+}
 
 // The next page of Actividad's infinite list, after the last card: one more day
 // card, date placeholder included, the same shape as the initial skeleton. The

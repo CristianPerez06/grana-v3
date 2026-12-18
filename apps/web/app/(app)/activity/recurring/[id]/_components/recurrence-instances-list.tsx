@@ -17,8 +17,9 @@ type Props = {
 }
 
 const statusClass: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  confirmed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
+  // Palette tones, which already carry their dark-theme values (#301, finding 27).
+  pending: 'bg-warning-soft text-warning-deep',
+  confirmed: 'bg-emerald-soft text-emerald-deep',
   skipped: 'bg-muted text-text-muted',
 }
 

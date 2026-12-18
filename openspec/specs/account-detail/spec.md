@@ -131,7 +131,7 @@ La fila SHALL renderizarse usando el contrato funcional `Movimiento` reutilizand
 
 La fila SHALL ordenarse cronológicamente como cualquier otra fila del listado, usando la fecha de creación de la moneda en la cuenta (`account_currencies.initial_balance_date`). Cuando exista una transacción real con esa misma fecha, la fila "Saldo inicial" SHALL ordenarse antes — el detalle muestra primero el saldo inicial, después los movimientos del mismo día.
 
-La fila SHALL ser **no navegable** (sin `detail_href`): un click NO SHALL abrir un detalle de movimiento.
+La fila SHALL ser **no navegable** (sin `detail_href`): un click NO SHALL abrir un detalle de movimiento. Como no abre nada, tampoco SHALL reaccionar al mouse: no se pinta al pasar por encima, como sí lo hacen las filas que abren un detalle.
 
 La fila SHALL quedar **excluida del recurrence-link lookup** del listado: el identificador sintético de la fila NO SHALL formar parte del input de la query que resuelve qué movimientos están vinculados a una recurrencia (esa query rechazaría un id sintético al castearlo a `uuid`). La regla es independiente del transporte de la query (server action o lectura directa browser → API de datos).
 
@@ -163,6 +163,7 @@ El running balance del listado scoped a cuenta SHALL incluir la fila "Saldo inic
 
 - **WHEN** el usuario hace click sobre la fila "Saldo inicial" del detalle de cuenta
 - **THEN** el sistema NO navega a un detalle de movimiento
+- **AND** al pasar el mouse por encima, la fila no se pinta
 - **AND** ninguna pantalla de detalle existe para esa fila
 
 #### Scenario: La fila se ordena antes de las transacciones del mismo día

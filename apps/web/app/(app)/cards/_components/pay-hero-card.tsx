@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useId } from 'react'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle } from 'lucide-react'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
@@ -22,7 +23,13 @@ type Props = {
  * subordinate and separate), one line with close/due dates and the countdown
  * ("en 3 días" / "vencido hace 2 días"), and the
  * "Registrar pago" CTA. The whole card selects the `apagar` period; the CTA
- * stops propagation so it navigates to the payment flow instead.
+ * navigates to the payment flow instead.
+ *
+ * The card is NOT one big `<button>` with the CTA inside — a link nested in a
+ * button is invalid and screen readers cannot reach it (#301, finding 7). The
+ * select action is a transparent button stretched over the card, a sibling of
+ * the content; the content ignores the pointer except for the CTA, which sits
+ * above the stretched button.
  */
 export const PayHeroCard = ({
   cardId,
@@ -34,22 +41,35 @@ export const PayHeroCard = ({
 }: Props) => {
   const t = useTranslations('cards')
   const overdue = daysToDue < 0
+  const eyebrowId = useId()
+  const amountId = useId()
 
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="w-full rounded-[20px] border border-[#EEDAD2] bg-gradient-to-b from-[#FBF1ED] to-card p-5 text-left outline-none transition-shadow sm:p-7"
+    <div
+      className="relative w-full rounded-[20px] border border-[#EEDAD2] bg-gradient-to-b from-[#FBF1ED] to-card p-5 text-left transition-shadow sm:p-7"
       style={selected ? { boxShadow: 'inset 0 0 0 2px var(--terracotta)' } : undefined}
     >
-      <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={selected}
+        aria-labelledby={`${eyebrowId} ${amountId}`}
+        className="absolute inset-0 rounded-[20px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
+      <div className="pointer-events-none relative flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
-          <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-terracotta">
+          <span
+            id={eyebrowId}
+            className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-terracotta"
+          >
             <AlertTriangle size={14} />
             {t('detail.pay_eyebrow')}
           </span>
           <div className="flex min-w-0 flex-wrap items-baseline gap-2">
-            <span className="text-[clamp(2.25rem,12vw,56px)] font-extrabold leading-none tracking-[-0.045em] tabular-nums">
+            <span
+              id={amountId}
+              className="text-[clamp(2.25rem,12vw,56px)] font-extrabold leading-none tracking-[-0.045em] tabular-nums"
+            >
               {formatARS(period.pendingAmountARS, showCents)}
             </span>
             {period.pendingAmountUSD > 0 && (
@@ -76,20 +96,17 @@ export const PayHeroCard = ({
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
+        <div className="pointer-events-auto flex shrink-0 flex-col items-start gap-3 md:items-end">
           <Button
             asChild
             className="w-auto bg-terracotta px-7 not-disabled:hover:bg-terracotta/90 not-disabled:hover:shadow-button-primary not-disabled:active:bg-terracotta/90"
           >
-            <Link
-              href={`/cards/${cardId}/periods/${period.id}/pay?from=card`}
-              onClick={(e) => e.stopPropagation()}
-            >
+            <Link href={`/cards/${cardId}/periods/${period.id}/pay?from=card`}>
               {t('detail.pay_cta')}
             </Link>
           </Button>
         </div>
       </div>
-    </button>
+    </div>
   )
 }

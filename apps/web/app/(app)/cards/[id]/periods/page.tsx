@@ -34,7 +34,9 @@ const CardPeriodsPage = async ({ params }: Props) => {
     <div className="flex flex-col gap-6 max-w-2xl">
       <PageHeader
         title={t('list.periods_title')}
-        backLink={{ href: `/cards/${id}`, label: t('back_label') }}
+        // «Volver» names where it goes: this card, not the cards list (#301,
+        // finding 16).
+        backLink={{ href: `/cards/${id}`, label: cardDetail.name }}
       />
       <PeriodsList periods={periods} cardId={id} hasUSD={hasUSD} showCents={showCents} />
     </div>

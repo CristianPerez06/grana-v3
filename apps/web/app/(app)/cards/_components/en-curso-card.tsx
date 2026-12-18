@@ -42,7 +42,9 @@ export const EnCursoCard = ({
     <button
       type="button"
       onClick={onSelect}
-      className="w-full p-5 text-left outline-none transition-shadow sm:p-7"
+      // The focus mark is an outline, not a ring: the selection ring below is an
+      // inline box-shadow and would hide a ring (#301, finding 8).
+      className="w-full p-5 text-left outline-none transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-7"
       style={selected || isHero ? { boxShadow: `inset 0 0 0 2px ${accent}` } : undefined}
     >
         <div className="flex min-w-0 flex-col gap-3">

@@ -217,7 +217,7 @@ export function PurposeAllocate({
             }
             disabled={currencies.length < 2}
             aria-label={t('currency_label')}
-            className="inline-flex items-center gap-1 rounded-[9px] border border-border bg-[#FAFBFC] px-2.5 py-1 text-xs font-bold text-text disabled:opacity-100"
+            className="inline-flex items-center gap-1 rounded-[9px] border border-border bg-[#FAFBFC] px-2.5 py-1 text-xs font-bold text-text disabled:opacity-50"
           >
             {currency}
             {currencies.length > 1 && <ChevronDown className="size-3" aria-hidden />}
@@ -321,7 +321,7 @@ export function PurposeAllocate({
                     if (created) setChosen(created)
                     setCreating(false)
                   }}
-                  className="relative flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-2 text-[13px] font-semibold text-text-muted transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-state-hover disabled:opacity-50"
+                  className="relative flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-2 text-[13px] font-semibold text-text-muted transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] enabled:hover:bg-state-hover disabled:opacity-50"
                 >
                   <span aria-hidden>{seed.icon}</span>
                   {t(`purposes.seeds.${seed.key}`)}

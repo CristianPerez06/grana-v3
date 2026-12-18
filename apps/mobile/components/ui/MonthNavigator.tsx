@@ -1,21 +1,7 @@
 import { Pressable, Text, View } from 'react-native'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { colors } from '../../lib/colors'
-
-const MONTH_NAMES_ES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-]
+import { useT } from '../../lib/locale-context'
 
 type Props = {
   year: number
@@ -35,7 +21,9 @@ type Props = {
 // prop-driven; used by the dashboard header and the Movimientos feed. Stretches
 // to the available width.
 export const MonthNavigator = ({ year, month, onPrev, onNext, compact = false }: Props) => {
-  const name = MONTH_NAMES_ES[month - 1]!
+  // Same catalog as the web selector (#301, finding 10).
+  const t = useT()
+  const name = t(`common.months.${month}`)
   const label = `${compact ? name.slice(0, 3) : name} ${year}`
 
   return (
@@ -43,7 +31,7 @@ export const MonthNavigator = ({ year, month, onPrev, onNext, compact = false }:
       {onPrev ? (
         <Pressable
           onPress={onPrev}
-          accessibilityLabel="Mes anterior"
+          accessibilityLabel={t('common.prev_month')}
           className="h-8 w-8 items-center justify-center rounded-[10px]"
         >
           <ChevronLeft size={16} color={colors.textMuted} />
@@ -63,7 +51,7 @@ export const MonthNavigator = ({ year, month, onPrev, onNext, compact = false }:
       {onNext ? (
         <Pressable
           onPress={onNext}
-          accessibilityLabel="Mes siguiente"
+          accessibilityLabel={t('common.next_month')}
           className="h-8 w-8 items-center justify-center rounded-[10px]"
         >
           <ChevronRight size={16} color={colors.textMuted} />

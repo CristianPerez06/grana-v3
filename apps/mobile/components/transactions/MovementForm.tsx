@@ -574,7 +574,7 @@ export function MovementForm({
                 accessibilityLabel={t('transactions.form.currency_label')}
                 className={`flex-row items-center gap-1 rounded-lg border px-2.5 py-1 ${
                   flagged('currency') ? 'border-warning bg-warning-soft' : 'border-border bg-border-soft'
-                }`}
+                } ${form.currencyOptions.length < 2 ? 'opacity-50' : ''}`}
               >
                 <Text className="text-xs font-bold text-text">{form.currencyCode}</Text>
                 {form.currencyOptions.length > 1 && (

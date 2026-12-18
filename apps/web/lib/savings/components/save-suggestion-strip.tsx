@@ -263,7 +263,7 @@ export const SaveSuggestionStrip = ({ year, month }: { year: number; month: numb
           type="button"
           onClick={() => close(false)}
           disabled={pending}
-          className="whitespace-nowrap rounded text-[13.5px] font-semibold text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="whitespace-nowrap rounded text-[13.5px] font-semibold text-text-muted transition-colors enabled:hover:text-text disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('later')}
         </button>
@@ -271,7 +271,7 @@ export const SaveSuggestionStrip = ({ year, month }: { year: number; month: numb
           type="button"
           onClick={() => close(true)}
           disabled={pending}
-          className="whitespace-nowrap rounded text-[13.5px] font-semibold text-text-soft transition-colors hover:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="whitespace-nowrap rounded text-[13.5px] font-semibold text-text-soft transition-colors enabled:hover:text-text-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('enough_this_month')}
         </button>

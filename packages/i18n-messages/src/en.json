@@ -373,6 +373,24 @@
   },
   "common": {
     "app_name": "grana",
+    "prev_month": "Previous month",
+    "next_month": "Next month",
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "show_password": "Show password",
+    "hide_password": "Hide password",
     "logout": "Sign out",
     "back": "Back",
     "cancel": "Cancel",
@@ -406,6 +424,7 @@
     }
   },
   "nav": {
+    "sidebar": "Sidebar",
     "dashboard": "Home",
     "accounts": "Accounts",
     "cards": "Cards",
@@ -639,6 +658,7 @@
   "cards": {
     "title": "Cards",
     "back_label": "Cards",
+    "card_back_label": "Card",
     "new": {
       "title": "New credit card",
       "subtitle_full": "Enter your card details and the current cycle dates.",
@@ -1062,6 +1082,7 @@
   },
   "transactions": {
     "route": {
+      "list_loading": "Loading movements",
       "feed_loading": "Loading your transactions…",
       "feed_error": "We couldn't load your transactions.",
       "more_error": "We couldn't load more transactions.",
@@ -1234,7 +1255,6 @@
       "income_empty": "No income this month.",
       "categories_caption": "across {count} categories",
       "off_ledger_note": "Includes card spending and installments",
-      "see_detail": "See the breakdown",
       "others": "Other",
       "others_label": "+ {count} more categories",
       "others_meta": "{share}% of total",
@@ -1300,7 +1320,6 @@
         "count": "{count} pending",
         "real_amount": "Actual amount",
         "real_date": "Date",
-        "confirming": "Confirming…",
         "confirmed_success": "Reimbursement confirmed.",
         "cancelled_success": "Reimbursement cancelled.",
         "close_notice": "Close notice",
@@ -1859,7 +1878,6 @@
       "title": "Looks like this is recurring",
       "basis": "Based on {count} transactions in the last 6 months.",
       "create_rule": "Create rule",
-      "processing": "Processing…",
       "dismiss": "Dismiss"
     },
     "errors_extra": {

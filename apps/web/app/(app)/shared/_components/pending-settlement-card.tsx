@@ -71,7 +71,7 @@ export function PendingSettlementCard({ settlement, accounts }: Props) {
     <div className="flex flex-col gap-4 rounded-2xl border border-warning/30 bg-warning-soft p-4 shadow-sm">
       {/* header — quién pagó + qué hacer */}
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-deep">
           <ClipboardCheck size={20} />
         </span>
         <div className="min-w-0">
@@ -115,7 +115,7 @@ export function PendingSettlementCard({ settlement, accounts }: Props) {
             />
           </button>
           {pickerOpen && (
-            <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 rounded-xl border border-border bg-card p-1.5 shadow-[0_18px_44px_-16px_rgba(11,26,43,0.45)]">
+            <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 rounded-xl border border-border bg-card p-1.5 shadow-popover">
               {accounts.map((a, i) => {
                 const secondary = accountSecondaryName(a)
                 const on = a.id === accountId

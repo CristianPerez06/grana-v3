@@ -2,6 +2,7 @@
 
 import { forwardRef, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { PasswordFieldProps as ContractPasswordFieldProps } from '@grana/ui-contracts'
 import { cn } from '@/lib/utils'
 import { FormField, type FormFieldProps } from './form-field'
@@ -13,12 +14,16 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   (
     {
       className,
-      toggleLabelShow = 'Show password',
-      toggleLabelHide = 'Hide password',
+      toggleLabelShow,
+      toggleLabelHide,
       ...props
     },
     ref,
   ) => {
+    // The eye's name comes from the catalog, so screen readers hear it in the
+    // app's language on every screen, not only where a caller passes one
+    // (#301, finding 9).
+    const t = useTranslations('common')
     const [visible, setVisible] = useState(false)
     const Icon = visible ? EyeOff : Eye
 
@@ -33,7 +38,9 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? toggleLabelHide : toggleLabelShow}
+          aria-label={
+            visible ? (toggleLabelHide ?? t('hide_password')) : (toggleLabelShow ?? t('show_password'))
+          }
           aria-pressed={visible}
           className={cn(
             'absolute right-2 top-7 inline-flex h-7 w-7 items-center justify-center rounded-md',

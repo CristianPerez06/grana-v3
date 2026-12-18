@@ -161,7 +161,7 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
               const pesified = pesifiedUsdOf(d)
               return (
                 <div key={d.transactionId} className="mt-1 text-xs">
-                  <p className="text-green-700">
+                  <p className="text-emerald-deep">
                     {t('period.paid_on_prefix')} {d.date ? formatDate(d.date) : '—'}
                     {d.accountName ? ` · ${d.accountName}` : ''} ·{' '}
                     {d.currencyCode === 'USD'
@@ -281,7 +281,7 @@ const PeriodDetailPage = async ({ params, searchParams }: Props) => {
                               hover and for screen readers. Pending carries no mark: every unpaid
                               statement is pending and the header already says so. */}
                           <p
-                            className={`flex items-center justify-end gap-1 text-sm font-medium ${isReimbursement ? 'text-green-600' : ''}`}
+                            className={`flex items-center justify-end gap-1 text-sm font-medium ${isReimbursement ? 'text-positive' : ''}`}
                           >
                             {isReimbursement ? '−' : ''}
                             {tx.currency_code === 'ARS'

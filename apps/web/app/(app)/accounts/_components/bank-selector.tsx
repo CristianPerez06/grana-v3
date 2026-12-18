@@ -15,6 +15,10 @@ import { useDrawerContainer } from '@/components/ui/drawer'
 import { createCustomInstitution } from '@/app/_actions/institutions'
 import type { Institution } from '@/lib/accounts/types'
 import { Button } from '@/components/ui/button'
+import { useComboboxKeys } from '@/lib/use-combobox-keys'
+
+// The list's last option: «+ Agregar institución».
+const ADD_OPTION = 'add' as const
 
 /**
  * Institution selector for the account drawers. Visual model of the "Alta de
@@ -64,6 +68,20 @@ export const BankSelector = ({
     setFocused(false)
   }
 
+  const pick = (inst: Institution) => {
+    onSelect(inst)
+    setFocused(false)
+  }
+
+  // ↓/↑ walk the banks and then «+ Agregar», Enter picks: the list is usable
+  // without a mouse (#301, finding 6).
+  const combobox = useComboboxKeys<Institution | typeof ADD_OPTION>({
+    items: [...filtered, ADD_OPTION],
+    open: showDropdown,
+    onOpen: () => setFocused(true),
+    onPick: (item) => (item === ADD_OPTION ? openCreate(search.trim()) : pick(item)),
+  })
+
   if (mode === 'create') {
     return (
       <CustomInstitutionInlineForm
@@ -112,6 +130,7 @@ export const BankSelector = ({
               onBlur={() => setTimeout(() => setFocused(false), 150)}
               placeholder={placeholder}
               aria-label={label}
+              {...combobox.inputProps}
               className="w-full border-none bg-transparent p-0 text-[15px] font-semibold tracking-[-0.01em] text-text outline-none placeholder:font-medium placeholder:text-text-soft"
             />
           </div>
@@ -127,17 +146,16 @@ export const BankSelector = ({
           onInteractOutside={(e) => e.preventDefault()}
           style={{ width: 'var(--radix-popover-trigger-width)' }}
           className="z-50 max-h-[min(18rem,var(--radix-popover-content-available-height))] overflow-y-auto rounded-md border border-border bg-card shadow-md"
+          {...combobox.listProps}
         >
-          {filtered.map((inst) => (
+          {filtered.map((inst, index) => (
             <button
               key={inst.id}
               type="button"
+              {...combobox.optionProps(index)}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                onSelect(inst)
-                setFocused(false)
-              }}
-              className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:veil-hover ${
+              onClick={() => pick(inst)}
+              className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors aria-selected:veil-hover ${
                 inst.id === institutionId ? 'bg-page font-semibold' : ''
               }`}
             >
@@ -155,12 +173,13 @@ export const BankSelector = ({
               query) when the search has no matches. */}
           <button
             type="button"
+            {...combobox.optionProps(filtered.length)}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => openCreate(search.trim())}
             className={`flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-sm transition-colors ${
               noMatches
-                ? 'bg-emerald-soft font-medium text-emerald-deep hover:bg-emerald-bg'
-                : 'text-text-muted hover:bg-state-hover hover:text-text'
+                ? 'bg-emerald-soft font-medium text-emerald-deep aria-selected:bg-emerald-bg'
+                : 'text-text-muted aria-selected:bg-state-hover aria-selected:text-text'
             }`}
           >
             {noMatches

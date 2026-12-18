@@ -101,6 +101,12 @@ export function DatePicker({
   const selected = parseISODate(value)
   const today = parseISODate(todayISO())!
 
+  // «Hoy» follows the same bounds as the grid: when today falls outside
+  // min/max it is switched off instead of writing a date the field forbids.
+  // ISO `YYYY-MM-DD` strings compare correctly as plain strings.
+  const todayIso = todayISO()
+  const todayAllowed = (!min || todayIso >= min) && (!max || todayIso <= max)
+
   const select = (iso: string) => {
     onChange(iso)
     setOpen(false)
@@ -166,8 +172,9 @@ export function DatePicker({
       />
       <button
         type="button"
-        onClick={() => select(todayISO())}
-        className="mt-1 w-full rounded-[10px] px-2.5 py-2 text-sm font-semibold text-text transition-colors hover:bg-state-hover"
+        onClick={() => select(todayIso)}
+        disabled={!todayAllowed}
+        className="mt-1 w-full rounded-[10px] px-2.5 py-2 text-sm font-semibold text-text transition-colors enabled:hover:bg-state-hover disabled:cursor-default disabled:opacity-40"
       >
         {t('today')}
       </button>

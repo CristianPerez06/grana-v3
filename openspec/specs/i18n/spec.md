@@ -124,7 +124,7 @@ El helper `t()` global existente en `apps/mobile/lib/i18n.ts` SHALL mantenerse e
 
 ### Requirement: Cobertura i18n completa en rutas autenticadas web
 
-Toda ruta bajo `apps/web/app/(app)/**` SHALL renderizar texto exclusivamente vía `next-intl` (`getTranslations` en Server Components, `useTranslations` en Client Components). Ningún string visible al usuario en estas rutas SHALL estar hardcoded en código JSX o en `string` literales de TypeScript que se rendereen al DOM.
+Toda ruta bajo `apps/web/app/(app)/**` SHALL renderizar texto exclusivamente vía `next-intl` (`getTranslations` en Server Components, `useTranslations` en Client Components). Ningún string visible al usuario en estas rutas SHALL estar hardcoded en código JSX o en `string` literales de TypeScript que se rendereen al DOM. Esto incluye el texto que solo lee un lector de pantalla (`aria-label` en la web, `accessibilityLabel` en la app nativa) y los nombres de los meses: con la app en inglés, un lector de pantalla NO SHALL leer español originado en código.
 
 Quedan explícitamente cubiertas, sin que esta lista sea taxativa: `accounts/**` (lista, alta, detalle y todos sus componentes), `cards/**` (lista, alta, detalle y todos sus componentes), `transactions/**` (lista, alta, detalle y todos sus componentes). El `<Footer />` y el `<Header />` ya están cubiertos por el requirement de language switcher existente. Esta cobertura SHALL incluir además los componentes compartidos que viven fuera del árbol de rutas pero son consumidos por ellas — en particular `apps/web/lib/transactions/components/**` y `apps/web/lib/recurrences/components/**`.
 
@@ -152,6 +152,12 @@ Excepciones permitidas (no se consideran "strings hardcoded"):
 - **WHEN** un usuario autenticado tiene `NEXT_LOCALE=en` y navega a `/activity` o `/activity/<id>`, o abre el panel de alta de movimiento
 - **THEN** la página renderiza encabezados, labels, filtros y CTAs en inglés
 - **AND** los componentes compartidos consumidos por la ruta (`MovementFilters`, `GlobalMovementList`, `PendingRecurrencesBlock`, `RecurrenceSuggestionBanner`) también renderean en inglés
+
+#### Scenario: Los nombres para lectores de pantalla siguen el idioma de la app
+
+- **WHEN** la app está en inglés y un lector de pantalla recorre el selector de mes del Inicio o el menú lateral
+- **THEN** lee «Previous month», «Next month», el mes en inglés («December 2026») y «Sidebar»
+- **AND** en la app nativa el selector de mes lee lo mismo
 
 #### Scenario: Una clave i18n usada en un componente debe existir en ambos catálogos
 

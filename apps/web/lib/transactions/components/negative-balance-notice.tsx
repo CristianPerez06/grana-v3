@@ -30,7 +30,7 @@ export const NegativeBalanceNotice = ({ projected, currency, compact = false }: 
     return (
       <p
         role="status"
-        className="flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-900"
+        className="flex items-center gap-1.5 rounded-md border border-warning-border bg-warning-bg px-2.5 py-1 text-xs text-warning-deep"
       >
         <AlertTriangle className="shrink-0" size={13} aria-hidden />
         <span className="truncate">{t('compact', { formatted: `−${formatted}` })}</span>
@@ -41,7 +41,7 @@ export const NegativeBalanceNotice = ({ projected, currency, compact = false }: 
   return (
     <div
       role="status"
-      className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+      className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-deep"
     >
       <AlertTriangle className="mt-0.5 shrink-0" size={16} aria-hidden />
       <div>

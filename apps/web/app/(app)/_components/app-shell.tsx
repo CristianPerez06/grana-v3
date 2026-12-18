@@ -165,10 +165,11 @@ const Sidebar = ({
 }) => {
   const pathname = usePathname();
   const activeHref = findActiveHref(pathname);
+  const tNav = useTranslations("nav");
 
   return (
     <aside
-      aria-label="Menú lateral"
+      aria-label={tNav("sidebar")}
       className={`relative hidden shrink-0 md:flex md:flex-col md:gap-1 md:my-3 md:ml-3 md:rounded-3xl md:border md:border-border-soft md:bg-card md:py-5 md:shadow-sm md:transition-[width] md:duration-200 ${
         collapsed ? "md:w-16" : "md:w-64"
       }`}

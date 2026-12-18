@@ -373,6 +373,24 @@
   },
   "common": {
     "app_name": "grana",
+    "prev_month": "Mes anterior",
+    "next_month": "Mes siguiente",
+    "months": {
+      "1": "Enero",
+      "2": "Febrero",
+      "3": "Marzo",
+      "4": "Abril",
+      "5": "Mayo",
+      "6": "Junio",
+      "7": "Julio",
+      "8": "Agosto",
+      "9": "Septiembre",
+      "10": "Octubre",
+      "11": "Noviembre",
+      "12": "Diciembre"
+    },
+    "show_password": "Ver contraseña",
+    "hide_password": "Ocultar contraseña",
     "logout": "Cerrar sesión",
     "back": "Volver",
     "cancel": "Cancelar",
@@ -406,6 +424,7 @@
     }
   },
   "nav": {
+    "sidebar": "Menú lateral",
     "dashboard": "Inicio",
     "accounts": "Cuentas",
     "cards": "Tarjetas",
@@ -639,6 +658,7 @@
   "cards": {
     "title": "Tarjetas",
     "back_label": "Tarjetas",
+    "card_back_label": "Tarjeta",
     "new": {
       "title": "Nueva tarjeta de crédito",
       "subtitle_full": "Ingresá los datos de tu tarjeta y las fechas del ciclo actual.",
@@ -1062,6 +1082,7 @@
   },
   "transactions": {
     "route": {
+      "list_loading": "Cargando movimientos",
       "feed_loading": "Cargando tus movimientos…",
       "feed_error": "No pudimos cargar tus movimientos.",
       "more_error": "No pudimos cargar más movimientos.",
@@ -1234,7 +1255,6 @@
       "income_empty": "Sin ingresos este mes.",
       "categories_caption": "en {count} categorías",
       "off_ledger_note": "Incluye consumos y cuotas de tarjeta",
-      "see_detail": "Ver el detalle",
       "others": "Otros",
       "others_label": "+ {count} categorías más",
       "others_meta": "{share}% del total",
@@ -1300,7 +1320,6 @@
         "count": "{count} pendientes",
         "real_amount": "Monto real",
         "real_date": "Fecha",
-        "confirming": "Confirmando…",
         "confirmed_success": "Reintegro confirmado.",
         "cancelled_success": "Reintegro cancelado.",
         "close_notice": "Cerrar aviso",
@@ -1859,7 +1878,6 @@
       "title": "Parece que esto se repite",
       "basis": "Basado en {count} movimientos en los últimos 6 meses.",
       "create_rule": "Crear regla",
-      "processing": "Procesando…",
       "dismiss": "Descartar"
     },
     "errors_extra": {

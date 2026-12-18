@@ -12,7 +12,7 @@ El sistema SHALL mantener una tabla `public.profiles` con una fila por cada cuen
 
 #### Scenario: Un nuevo usuario de auth obtiene su fila en profiles
 
-- **WHEN** se crea una cuenta en el servicio de autenticación (vía signup)
+- **WHEN** una cuenta nueva del servicio de autenticación inicia sesión por primera vez (no hay trigger sobre `neon_auth."user"`: la fila la crea `ensure_user_bootstrap()` durante el sign-in)
 - **THEN** existe una fila en `public.profiles` con el mismo `id`, el `full_name` tomado del nombre con el que se registró (string vacío si falta) y el mismo `email`
 
 #### Scenario: Eliminar el usuario de auth cascadea hacia profiles
@@ -22,7 +22,7 @@ El sistema SHALL mantener una tabla `public.profiles` con una fila por cada cuen
 
 ### Requirement: Row Level Security sobre profiles
 
-El sistema SHALL habilitar RLS en `public.profiles`. Las policies sobre la tabla SHALL restringir el acceso a las filas donde `public.current_user_id() = id`: una de select y una de update. El sistema SHALL NOT definir policy de insert (las escrituras pasan por el trigger) ni policy de delete (los deletes cascadean desde `auth.users`).
+El sistema SHALL habilitar RLS en `public.profiles`. Las policies sobre la tabla SHALL restringir el acceso a las filas donde `public.current_user_id() = id`: una de select y una de update. El sistema SHALL NOT definir policy de insert (la fila la crea `ensure_user_bootstrap()`, con privilegios elevados) ni policy de delete (los deletes cascadean desde `neon_auth."user"`).
 
 El sistema SHALL NOT definir sobre la tabla ninguna policy adicional que ensanche el select a filas de otros usuarios. La lectura del profile de un conviviente — necesaria para que la UI del módulo Compartido pueda decir "Juan te debe …" — SHALL resolverse mediante un RPC con allowlist de columnas (ver el requirement siguiente), no mediante una policy sobre `profiles`. El motivo es que RLS no tiene granularidad de columna: una policy que habilite leer la fila del conviviente habilita leerla **entera**, incluidas las columnas que `profiles` tenga en el futuro.
 
@@ -56,9 +56,9 @@ El sistema SHALL extender la tabla `public.profiles` con dos columnas adicionale
 
 #### Scenario: Inserción de nuevo profile rellena los defaults
 
-- **WHEN** se inserta una fila nueva en `public.profiles` vía el trigger `handle_new_user`
+- **WHEN** `ensure_user_bootstrap()` inserta la fila de una cuenta nueva en `public.profiles`
 - **THEN** la fila tiene `financial_timezone='America/Argentina/Buenos_Aires'`, `onboarding_completed_at=NULL`
-- **AND** estos valores provienen de los defaults declarados en el schema, no de literales en la función del trigger
+- **AND** estos valores provienen de los defaults declarados en el schema, no de literales en la función
 
 #### Scenario: Usuario existente al aplicar la migración hereda los defaults
 

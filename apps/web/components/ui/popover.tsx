@@ -40,7 +40,7 @@ export function Popover({
             // panel never runs off-screen when it opens up or down. `min()` keeps
             // 60vh as an aesthetic ceiling on tall viewports. Internal scroll then
             // operates entirely within the visible band, so every option is reachable.
-            'grana-popover z-50 max-h-[min(60vh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-[0_20px_50px_-12px_rgba(11,26,43,0.30)] outline-none',
+            'grana-popover z-50 max-h-[min(60vh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-[var(--radius-xl)] border border-border bg-card p-1.5 shadow-popover outline-none',
             className,
           )}
         >

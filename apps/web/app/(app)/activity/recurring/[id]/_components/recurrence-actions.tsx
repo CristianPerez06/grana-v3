@@ -3,7 +3,6 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pause, Pencil, Play, Trash2 } from 'lucide-react'
-import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useTranslations } from 'next-intl'
 import {
   deleteRecurrence,
@@ -12,6 +11,7 @@ import {
 } from '@/app/_actions/recurrences'
 import type { RecurrenceDetail } from '@/lib/recurrences/types'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogBody, DialogFooter, DialogHeader } from '@/components/ui/dialog'
 
 type Props = {
   rule: RecurrenceDetail
@@ -22,7 +22,7 @@ type Props = {
 // Header actions for the recurrence detail, anchored top-right (A1 pattern):
 // three direct icon-buttons — Edit / Pause-Resume (a single toggle keyed on
 // status) / Delete. Edit defers to the parent (drawer); pause/resume and delete
-// call their existing server actions. Delete confirms via a Radix AlertDialog
+// call their existing server actions. Delete confirms in the `Dialog` primitive
 // (not a native confirm) with recurrence-contextual copy.
 export const RecurrenceActions = ({ rule, onEdit }: Props) => {
   const t = useTranslations('recurrences')
@@ -63,7 +63,7 @@ export const RecurrenceActions = ({ rule, onEdit }: Props) => {
   }
 
   const iconBtn =
-    'inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-text-muted transition-colors hover:bg-state-hover hover:text-text disabled:opacity-40'
+    'inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-text-muted transition-colors enabled:hover:bg-state-hover enabled:hover:text-text disabled:opacity-40'
 
   return (
     <div className="flex items-center justify-end gap-1">
@@ -99,41 +99,32 @@ export const RecurrenceActions = ({ rule, onEdit }: Props) => {
         disabled={isPending || isDeleted}
         aria-label={t('actions.delete')}
         title={t('actions.delete')}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-expense transition-colors hover:bg-expense/10 disabled:opacity-40"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-expense transition-colors enabled:hover:bg-expense/10 disabled:opacity-40"
       >
         <Trash2 size={17} strokeWidth={2} aria-hidden />
       </button>
 
-      <AlertDialog.Root open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
-          <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[90vw] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-border bg-card p-6 shadow-xl">
-            <AlertDialog.Title className="text-[16px] font-bold text-text">
-              {t('actions.delete')}
-            </AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 text-[13.5px] leading-relaxed text-text-muted">
-              {t('confirmations.delete')}
-            </AlertDialog.Description>
-            {error && <p className="mt-3 text-[13px] text-expense">{error}</p>}
-            <div className="mt-5 flex justify-end gap-2">
-              <AlertDialog.Cancel asChild>
-                <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
-                  {tCommon('cancel')}
-                </Button>
-              </AlertDialog.Cancel>
-              <Button
-                type="button"
-                variant="destructive"
-                onPress={handleDelete}
-                disabled={isPending}
-                className="w-auto"
-              >
-                {t('actions.delete_confirm')}
-              </Button>
-            </div>
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+      <Dialog
+        open={deleteOpen}
+        onClose={() => {
+          if (!isPending) setDeleteOpen(false)
+        }}
+        ariaLabel={t('actions.delete')}
+      >
+        <DialogHeader>{t('actions.delete')}</DialogHeader>
+        <DialogBody>
+          <p>{t('confirmations.delete')}</p>
+          {error && <p className="text-sm font-medium text-negative">{error}</p>}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onPress={() => setDeleteOpen(false)} disabled={isPending}>
+            {tCommon('cancel')}
+          </Button>
+          <Button variant="destructive" onPress={handleDelete} loading={isPending}>
+            {t('actions.delete_confirm')}
+          </Button>
+        </DialogFooter>
+      </Dialog>
     </div>
   )
 }

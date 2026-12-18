@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useQueryClient } from '@tanstack/react-query'
 import { formatARS, formatUSD } from '@grana/i18n-messages'
 import { recurrenceTitle } from '@grana/recurrences'
@@ -121,15 +121,10 @@ export function RecurrenceSuggestionCard({
       {error ? <Text className="text-[12px] text-error">{error}</Text> : null}
 
       <View className="flex-row gap-2">
-        <Pressable
-          onPress={onAccept}
-          disabled={busy}
-          className="flex-1 items-center rounded-xl bg-navy py-3 active:opacity-90 disabled:opacity-60"
-        >
-          <Text className="text-sm font-bold text-white">
-            {busy ? t('recurrences.suggestion.processing') : t('recurrences.suggestion.create_rule')}
-          </Text>
-        </Pressable>
+        {/* The primary Button, the same green as the web's (#301, finding 14). */}
+        <Button className="flex-1" onPress={onAccept} loading={busy}>
+          {t('recurrences.suggestion.create_rule')}
+        </Button>
         <Button variant="secondary" className="w-auto" onPress={onDismiss} disabled={busy}>
           {t('recurrences.suggestion.dismiss')}
         </Button>

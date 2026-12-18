@@ -1,11 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { NextIntlClientProvider } from 'next-intl'
+import esMessages from '@grana/i18n-messages/es.json'
 import { PasswordField } from './password-field'
 
 const meta: Meta<typeof PasswordField> = {
   title: 'UI/PasswordField',
   component: PasswordField,
   parameters: { layout: 'centered' },
-  decorators: [(Story) => <div className="w-80">{Story()}</div>],
+  decorators: [
+    (Story) => (
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <div className="w-80">{Story()}</div>
+      </NextIntlClientProvider>
+    ),
+  ],
 }
 export default meta
 

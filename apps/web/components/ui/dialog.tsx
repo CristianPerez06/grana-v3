@@ -37,7 +37,7 @@ export function Dialog({ open, onClose, ariaLabel, children, className }: Dialog
           aria-label={ariaLabel}
           aria-describedby={undefined}
           className={cn(
-            'fixed z-50 flex flex-col overflow-hidden bg-card shadow-[0_24px_60px_-20px_rgba(11,26,43,0.30)] outline-none',
+            'fixed z-50 flex flex-col overflow-hidden bg-card shadow-dialog outline-none',
             // Mobile: bottom sheet, full width, rounded top
             'inset-x-0 bottom-0 max-h-[90dvh] rounded-t-2xl',
             // Desktop (>= sm): centered modal, fixed width, rounded all corners

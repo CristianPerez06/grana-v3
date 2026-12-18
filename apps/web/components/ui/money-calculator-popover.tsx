@@ -124,7 +124,7 @@ export const MoneyCalculatorPopover = ({ onResult, seed, allowNegative = false, 
           role="dialog"
           aria-label={t('title')}
           onKeyDown={handleKey}
-          className="grana-popover z-50 w-[252px] rounded-[var(--radius-xl)] border border-border bg-card p-3 shadow-[0_20px_50px_-12px_rgba(11,26,43,0.30)] outline-none"
+          className="grana-popover z-50 w-[252px] rounded-[var(--radius-xl)] border border-border bg-card p-3 shadow-popover outline-none"
         >
           {/* Display: running expression + live grouped result */}
           <div className="mb-2 rounded-[10px] bg-page px-3 py-2 text-right">

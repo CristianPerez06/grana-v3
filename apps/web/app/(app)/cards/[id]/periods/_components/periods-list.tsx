@@ -31,13 +31,15 @@ const variantLabelKey: Record<PeriodVariant, string> = {
   sin_consumos: 'period.no_charges',
 }
 
+// The palette's own tones, the same the native `PeriodStatusPill` uses — not
+// Tailwind's blue/amber/red/green (#301, finding 27).
 const variantColors: Record<PeriodVariant, string> = {
   futuro: 'text-muted-foreground bg-muted',
-  actual: 'text-blue-700 bg-blue-50',
+  actual: 'text-slate-deep bg-slate-soft',
   tarjeta_nueva: 'text-muted-foreground bg-muted',
-  cerrado_esperando_pago: 'text-amber-700 bg-amber-50',
-  vencido: 'text-red-700 bg-red-50',
-  pagado: 'text-green-700 bg-green-50',
+  cerrado_esperando_pago: 'text-warning-deep bg-warning-soft',
+  vencido: 'text-terracotta bg-terracotta-soft',
+  pagado: 'text-emerald-deep bg-emerald-soft',
   sin_consumos: 'text-muted-foreground bg-muted',
 }
 

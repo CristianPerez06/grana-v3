@@ -18,7 +18,7 @@ Los componentes de UI de Grana SHALL organizarse en tres capas según su reutili
 
 La divergencia de ubicación de los compartidos de feature entre web y mobile es intencional y la fuerza el router; NO viola la política Web↔Mobile (que prohíbe compartir JSX y exige paridad de API por contratos, no rutas de carpeta idénticas).
 
-Como regla de uso derivada: pantallas equivalentes en web y mobile SHALL usar el primitivo equivalente de su plataforma. En particular, un campo de contraseña SHALL usar el primitivo `PasswordField` (con toggle ver/ocultar) en ambas plataformas, NUNCA un input crudo con `secureTextEntry`. Un campo de dinero SHALL usar el primitivo `MoneyAmountInput` (sanitización de keystrokes + `inputMode="decimal"` / `keyboardType="decimal-pad"`) en ambas plataformas, NUNCA un `<input type="number">` (web) ni un `TextInput` crudo (mobile).
+Como regla de uso derivada: pantallas equivalentes en web y mobile SHALL usar el primitivo equivalente de su plataforma. En particular, un campo de contraseña SHALL usar el primitivo `PasswordField` (con toggle ver/ocultar) en ambas plataformas, NUNCA un input crudo con `secureTextEntry`. El nombre accesible del toggle SHALL salir del catálogo de traducciones por defecto (`common.show_password` / `common.hide_password`), en las dos plataformas: un primitivo NO SHALL traer texto de cara al usuario escrito a mano, ni en inglés ni en español. Un campo de dinero SHALL usar el primitivo `MoneyAmountInput` (sanitización de keystrokes + `inputMode="decimal"` / `keyboardType="decimal-pad"`) en ambas plataformas, NUNCA un `<input type="number">` (web) ni un `TextInput` crudo (mobile).
 
 #### Scenario: Un primitivo nuevo vive en components/ui de ambas apps con story en web
 
@@ -37,6 +37,11 @@ Como regla de uso derivada: pantallas equivalentes en web y mobile SHALL usar el
 - **WHEN** una pantalla de auth necesita un campo de contraseña en web y en mobile
 - **THEN** ambas plataformas usan el primitivo `PasswordField` (con toggle ver/ocultar)
 - **AND** ninguna usa un input crudo con `secureTextEntry`
+
+#### Scenario: El ojito de la contraseña se lee en el idioma de la app
+
+- **WHEN** un lector de pantalla llega al toggle de «Iniciar sesión», «Crear cuenta» o «Nueva contraseña», sin que la pantalla pase un nombre propio
+- **THEN** lee «Ver contraseña» u «Ocultar contraseña» con la app en español, y «Show password» o «Hide password» con la app en inglés
 
 #### Scenario: Un campo de dinero usa MoneyAmountInput en ambas plataformas
 
@@ -60,6 +65,8 @@ Los aliases SHALL resolver en **ambas** plataformas. Para eso, el bloque `:root`
 
 Sin ese `:root`, cualquier clase cuyo token sea un alias compila a `var(--…)`, la variable no existe en React Native y la superficie o el texto **no toman color** — un fallo silencioso que NO detectan `pnpm typecheck` ni `pnpm lint`.
 
+Donde la app nativa necesita el **valor** de un color y no una clase (la prop `color` de un ícono, un `style` en línea), SHALL leerlo de `@grana/ui-tokens/tokens` — el `tokens.cjs` del codegen —, nunca copiarlo a mano: `apps/mobile/lib/colors.ts` expone esos valores con nombres en camelCase y NO SHALL contener colores literales.
+
 `apps/mobile` MAY usar indistintamente aliases y tokens estructurales una vez declarado el `:root`. NO SHALL asumirse que el nombre de la clase revela a qué token apunta: el utility prefix se concatena con la key del color, así que `text-muted` es el prefijo `text-` sobre el alias `muted` (un color de **borde**), mientras que el token estructural `text-muted` se escribe `text-text-muted`. Ante la duda, la resolución SHALL verificarse compilando la config de Tailwind, no leyendo el nombre.
 
 #### Scenario: Un alias resuelve en mobile
@@ -74,11 +81,23 @@ Sin ese `:root`, cualquier clase cuyo token sea un alias compila a `var(--…)`,
 - **THEN** se regeneran tanto `tokens.cjs` como el CSS con el bloque `:root`
 - **AND** ambos quedan derivados de la misma fuente, sin listas de colores mantenidas a mano
 
+#### Scenario: Un color cambiado en `theme.css` llega al ícono nativo
+
+- **WHEN** un colaborador cambia el valor de `--text-soft` en `theme.css` y corre el codegen
+- **THEN** los íconos nativos que usan `colors.textSoft` toman el valor nuevo sin tocar `apps/mobile/lib/colors.ts`
+- **AND** una prueba falla si `colors.ts` vuelve a escribir un color literal
+
 #### Scenario: El nombre de la clase no revela el token
 
 - **WHEN** un colaborador necesita el color de texto secundario en `apps/mobile`
 - **THEN** sabe que `text-muted` apunta al alias `muted` (`var(--border-soft)`, un color de borde) y que el token de texto es `text-text-muted`
 - **AND** elige la clase compilando la config o consultando `tokens.cjs`, no por el nombre
+
+#### Scenario: Un aviso o un estado usa los tonos de la paleta
+
+- **WHEN** una pantalla de cualquiera de las dos apps pinta un aviso (tarjeta archivada, saldo que queda negativo, fechas de un resumen) o un estado (los de un resumen, una ocurrencia pendiente)
+- **THEN** usa los tokens de la paleta: `warning-*` para lo que pide atención, `terracotta` para lo vencido, `emerald-*` para lo pagado o confirmado, `slate-*` para lo que está en curso
+- **AND** NO usa las familias propias de Tailwind que la paleta no define (`amber-700`, `red-50`, `green-600`, `blue-50`, …); una prueba falla si vuelven
 
 ### Requirement: Las superficies tipo tarjeta componen el primitivo `Card`, no recrean su shell
 
@@ -174,7 +193,7 @@ No son tarjetas, y quedan fuera de esta regla en las dos plataformas: los contro
 
 Cuando una superficie de UI necesita una **acción tipo botón** —un CTA primario, secundario, ghost, destructivo o un link estilizado como botón— SHALL **componer el primitivo `Button`** (`apps/web/components/ui/button.tsx`, contraparte mobile en `apps/mobile/components/ui/Button.tsx`) en lugar de re-tipear las clases de un botón (`bg-primary`/`bg-emerald`/`rounded-* px-* py-* text-… font-…`) inline en un `<button>` o un `<Link>`/`<a>`.
 
-El estilo canónico de las acciones —color por variante, alto, padding, radio, estado de foco/disabled/loading— SHALL vivir en una sola fuente: el primitivo `Button` y sus `variant`/`size` (`primary | secondary | ghost | destructive | link` × `sm | md | lg | icon`). Las pantallas equivalentes en web y mobile SHALL usar el primitivo `Button` de su plataforma, nunca un control estilizado a mano (misma regla de uso que ya rige para `PasswordField` y `MoneyAmountInput`).
+El estilo canónico de las acciones —color por variante, alto, padding, radio, estado de foco/disabled/loading— SHALL vivir en una sola fuente: el primitivo `Button` y sus `variant`/`size` (`primary | secondary | ghost | destructive | link` × `2xs | xs | sm | md | lg | icon`, los mismos de `ButtonSize` en `@grana/ui-contracts`). `xs` es la acción compacta que vive dentro de una fila densa y `2xs` la que convive con una píldora de estado, a su misma altura; las dos son más bajas que el área de toque de 44px y cada plataforma la recupera a su manera (`::after` en la web, `hitSlop` en la app nativa). Las pantallas equivalentes en web y mobile SHALL usar el primitivo `Button` de su plataforma, nunca un control estilizado a mano (misma regla de uso que ya rige para `PasswordField` y `MoneyAmountInput`).
 
 Cuando la acción navega (es un link), SHALL componerse como `<Button asChild><Link href=…>…</Link></Button>` en web, de modo que el `Link` reciba el estilo del primitivo sin duplicar clases. Esta regla es el gemelo, para acciones, de la regla de superficies tipo tarjeta (que compone `Card`).
 
@@ -213,6 +232,12 @@ Excepciones acotadas y legítimas (NO requieren `Button`): los links de navegaci
 - **WHEN** una pantalla nativa necesita un botón verde con un ícono al lado del texto, o uno más alto y con otro radio, como el «Guardar» de un formulario
 - **THEN** compone el `Button` nativo, con el ícono como hijo y el alto, el radio y el texto en el `className`
 - **AND** el botón conserva la sombra, la respuesta al tocar y el estado deshabilitado del primitivo
+
+#### Scenario: Las acciones principales son verdes en las dos apps
+
+- **WHEN** la persona ve «Confirmar recepción» de un reintegro o «Crear regla» de una sugerencia de recurrencia, en la web o en la app nativa
+- **THEN** el botón es el `Button` primario, verde, en las dos plataformas
+- **AND** ninguna de las dos apps lo arma a mano en azul oscuro
 
 #### Scenario: Mientras guarda, el botón muestra la ruedita y el texto
 
@@ -305,6 +330,24 @@ En la app nativa no hay cursor y esta regla no aplica.
 - **WHEN** un colaborador escribe el cursor de «prohibido» en el código de la web
 - **THEN** la prueba que recorre el código de la web falla y nombra el archivo
 
+### Requirement: Un control deshabilitado se ve deshabilitado
+
+En las dos plataformas, un control que no se puede usar en ese momento —un botón, un chip, una opción— SHALL verse atenuado (opacidad reducida), y NO SHALL verse igual que cuando se puede usar. En particular, el chip de moneda de un monto (formulario de movimiento, «Nueva recurrencia», Ahorro) cuando hay una sola moneda posible SHALL verse atenuado: tocarlo no cambia nada. NO SHALL anularse la atenuación con una clase que la deje en opacidad plena (`disabled:opacity-100`).
+
+En la web, un control deshabilitado NO SHALL reaccionar al mouse: no cambia de fondo, de color de texto, de subrayado ni de borde al pasar por encima. En las clases de Tailwind, la reacción al mouse de un control que se puede deshabilitar va detrás de `enabled:` (`enabled:hover:…`); en el calendario, un día fuera del rango permitido no se resalta.
+
+#### Scenario: El chip de moneda con una sola moneda se ve atenuado
+
+- **WHEN** el formulario ofrece una sola moneda para el monto
+- **THEN** el chip de moneda se ve atenuado y sin flecha, en la web y en la app nativa
+- **AND** con dos monedas se ve con opacidad plena y con la flecha
+
+#### Scenario: Un botón deshabilitado no cambia al pasar el mouse
+
+- **WHEN** la persona pasa el mouse sobre «Sí, revertir» mientras se está guardando, sobre un propósito sugerido mientras se crea otro, o sobre un día del calendario fuera del rango
+- **THEN** el control se ve atenuado y no cambia de color, de fondo ni de subrayado
+- **AND** una prueba falla si una lista de clases con `disabled:` vuelve a tener un `hover:` sin `enabled:`
+
 ### Requirement: Al pasar el mouse o al tocar, lo que no tiene relleno propio se cubre con un velo translúcido
 
 `@grana/ui-tokens` SHALL definir dos tokens de estado translúcidos, hechos con el navy de la marca:
@@ -317,6 +360,10 @@ En el tema oscuro el velo SHALL ser blanco.
 Algunos elementos clickeables no tienen relleno propio: filas, ítems de menú y de listas de opciones, ítems de la barra lateral, botones sin relleno, chips sin relleno y botones de ícono. Esos elementos SHALL usar el velo como hover en la web, y como estado de toque en la web y en la app nativa. Como es translúcido, el velo se suma al color de lo que está debajo. Por eso se nota igual sobre una tarjeta blanca que sobre el fondo gris de la página.
 
 NO SHALL usarse como hover ni como estado de toque un gris opaco de la paleta: `page`, `border-soft`, `border`, `muted` ni `surface-sunken`. Tampoco un gris escrito como valor literal. Esos grises son casi el color del fondo de la página, y el elemento parece un hueco en vez de reaccionar.
+
+Un control que SÍ tiene relleno propio (una tecla de la calculadora, los − y + de las cuotas, un disparador gris) SHALL poner el velo POR ENCIMA de su relleno (`hover:veil-hover`, `active:veil-pressed`), nunca como fondo: el fondo reemplazaría su gris, y si el relleno está puesto en línea (`style`), el fondo de hover ni siquiera se ve.
+
+Un enlace o una acción de texto que se subraya al pasar el mouse SHALL subrayarse al pasar el mouse, no perder el subrayado: el gesto es el mismo en toda la web (`hover:underline`, como la variante `link` de `Button`). NO SHALL usarse `hover:no-underline`.
 
 Dos cosas quedan como están:
 
@@ -335,6 +382,18 @@ Dos cosas quedan como están:
 - **THEN** mientras lo mantiene tocado se ve el velo
 - **AND** no un gris opaco de la paleta
 
+#### Scenario: Los − y + de las cuotas responden al mouse
+
+- **WHEN** el mouse pasa sobre el − o el + de las cuotas, en el formulario de un movimiento con tarjeta
+- **THEN** el botón se oscurece apenas con el velo, encima de su gris
+- **AND** una prueba falla si un elemento con relleno en línea vuelve a usar un fondo de hover
+
+#### Scenario: «Reactivar» se subraya al pasar el mouse
+
+- **WHEN** el mouse pasa sobre «Reactivar» en el aviso de una tarjeta archivada
+- **THEN** el texto se subraya, como cualquier otro enlace de texto
+- **AND** sin el mouse encima no lleva subrayado
+
 #### Scenario: Un hover de color no cambia
 
 - **WHEN** el mouse pasa sobre «Cerrar sesión» en la barra lateral
@@ -351,7 +410,7 @@ El fondo de las pantallas (`--page`) SHALL ser `#F1F3F6`, en la web y en la app 
 
 Toda tarjeta SHALL llevar la misma sombra suave: el token `--shadow-sm` de `@grana/ui-tokens`. Es una sombra de dos capas, teñidas del navy de la marca.
 
-El valor de cada sombra de la app SHALL vivir una sola vez en `@grana/ui-tokens`, tanto la de las tarjetas como las de los botones. El codegen del package SHALL entregarlo también a la app nativa, igual que ya entrega los colores y los radios.
+El valor de cada sombra de la app SHALL vivir una sola vez en `@grana/ui-tokens`, tanto la de las tarjetas como las de los botones y las de lo que flota sobre la página: `--shadow-popover` (menús, listas que se abren bajo un campo, la calculadora, el calendario), `--shadow-dialog` (una confirmación), `--shadow-sheet` (un panel que sube desde abajo) y `--shadow-sheet-side` (un panel que entra por la derecha). Todas SHALL estar teñidas del navy de la marca, también `--shadow-md`, `--shadow-lg` y `--shadow-xl`. Un overlay NO SHALL escribir su sombra a mano. El codegen del package SHALL entregarlo también a la app nativa, igual que ya entrega los colores y los radios.
 
 La app nativa SHALL dibujar esas sombras con el mismo valor que la web, con sus dos capas y su brillo interno. NO SHALL usar las clases de sombra de su librería de estilos: esas clases conservan solo la primera capa de una sombra y no leen el token.
 
@@ -360,6 +419,12 @@ La app nativa SHALL dibujar esas sombras con el mismo valor que la web, con sus 
 - **WHEN** se ve una tarjeta de un día de Actividad en la web a ancho de teléfono y en la app nativa
 - **THEN** las dos se apoyan sobre el mismo gris de fondo
 - **AND** las dos tienen la misma sombra suave
+
+#### Scenario: Lo que flota tiene la sombra de la paleta
+
+- **WHEN** se abre un menú, el calendario, una confirmación o un panel lateral
+- **THEN** su sombra sale del token que le corresponde, en el navy de la marca
+- **AND** una prueba falla si un overlay vuelve a escribir su sombra a mano o si una sombra vuelve al negro cálido de la paleta anterior
 
 #### Scenario: Cambiar una sombra cambia las dos apps
 

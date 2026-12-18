@@ -175,7 +175,7 @@ Las tres variantes NO reemplazan al requirement general de cobertura de loading/
 - `apps/web/app/(app)/accounts/`: **Variant C**. El `<AccountsHeader />` (Client Component que fetchea `institutions` con el cliente de datos del browser) vive en `accounts/layout.tsx`. `accounts/loading.tsx` renderiza los skeletons shape-matched de las dos secciones (active accounts + archived accounts). `page.tsx` queda sync (o async solo para `getTranslations()` si las strings de `<SectionFallback>` de los Suspense internos siguen viviendo en page; ver Decision 3 del design.md de `complete-shell-loading-coverage` para opciones). Internamente, el scaffold de Suspense + containers async aislados con `try/catch` + `AccountsErrorBoundary` se mantiene.
 - `apps/web/app/(app)/cards/`: **Variant C**. El `<CardsHeader />` (Client Component que fetchea count + institutions + card_networks) vive en `cards/layout.tsx`. `cards/loading.tsx` renderiza los skeletons shape-matched de las tres secciones (month hero + wallet + archived). `page.tsx` simétrico a accounts. Scaffold de Suspense + containers async aislados + `CardsErrorBoundary` se mantienen.
 - `apps/web/app/(app)/accounts/[id]/`: **Variant B** (sin cambios). Shell cliente + TanStack Query.
-- `apps/web/app/(app)/shared/(home)/` y sub-rutas `apps/web/app/(app)/shared/{settings,settle,setup}/`: **Variant C** para las cuatro rutas paralelas. Como el header de `/shared` depende del estado (`household.name | t('title')` + SettingsLink condicional) y cada sub-ruta tiene su PageHeader propio con backLink distinto, se usa un **route group** `/shared/(home)/` que aloja layout+page+loading de la home. Los sub-routes (`settings`, `settle`, `setup`) son hermanos del `(home)` group en el filesystem (no descendientes), cada uno con su propio `layout.tsx` async que awaitea `getHousehold` + `getTranslations`, ejecuta sus guards de redirect, y monta su `<PageHeader>` con título + backLink. Sus `loading.tsx` son cuerpo-only (sin `PageHeaderSkeleton` — el header vive en layout y persiste durante la transición). Esta estructura evita la herencia de header que ocurriría con un `/shared/layout.tsx` global y mantiene a cada ruta como un segmento Variant C aislado.
+- `apps/web/app/(app)/shared/(home)/` y sub-rutas `apps/web/app/(app)/shared/{settings,settle,setup}/`: **Variant C** para las cuatro rutas paralelas. Como el header de `/shared` depende del estado (`household.name | t('title')` + SettingsLink condicional) y cada sub-ruta tiene su PageHeader propio con backLink distinto, se usa un **route group** `/shared/(home)/` que aloja layout+page+loading de la home. Los sub-routes (`settings`, `settle`, `setup`) son hermanos del `(home)` group en el filesystem (no descendientes), cada uno con su propio `layout.tsx` async que awaitea `getHousehold` + `getTranslations`, ejecuta sus guards de redirect, y monta su `<PageHeader>` con título + backLink. Sus `loading.tsx` son cuerpo-only (sin skeleton del header — el header vive en layout y persiste durante la transición). Esta estructura evita la herencia de header que ocurriría con un `/shared/layout.tsx` global y mantiene a cada ruta como un segmento Variant C aislado.
 
 Otras rutas (ej. `/cards/[id]`) MAY adoptar cualquiera de las tres variantes cuando se justifique, o seguir con el patrón estándar de `loading.tsx`/`error.tsx` de layout group.
 
@@ -286,14 +286,14 @@ La distribución concreta es:
 2. `apps/web/app/(app)/settings/categories/layout.tsx` SHALL montar `<CategoriesHeader />` envolviendo `{children}`. `CategoriesHeader` es un Client Component que renderiza el header de la lista (`/settings/categories`) y retorna `null` en su única sub-ruta, `/settings/categories/[id]/subcategories`, que declara su propio chrome en su `layout.tsx` (ver «Las rutas hijas con loading.tsx declaran su chrome en su propio layout»).
 3. El header de `/settings/categories/[id]/subcategories` SHALL mostrar su título y su acción «Agregar» desde el primer paint. La acción SHALL quedar deshabilitada hasta que la categoría resuelva, en vez de ocultarse o taparse con un skeleton.
 4. Las acciones de los headers de `/settings/categories` y `/settings/categories/[id]/subcategories` SHALL componerse con el primitivo `Button` del UI library y abrir el panel de alta, sin navegar; nunca como `<Link>` con clases inline de botón. Esta regla ya está specceada en `ui-foundations` y este requirement la aplica explícitamente al segmento de settings.
-5. `apps/web/app/(app)/settings/loading.tsx` NO SHALL renderizar `<PageHeaderSkeleton />`: el header ya vive en el layout y no necesita placeholder. SHALL renderizar únicamente skeletons del cuerpo.
-6. `apps/web/app/(app)/settings/categories/loading.tsx` SHALL renderizar un skeleton shape-matched de la lista de categorías. NO SHALL renderizar `<PageHeaderSkeleton />`.
+5. `apps/web/app/(app)/settings/loading.tsx` NO SHALL renderizar un skeleton del header: el header ya vive en el layout y no necesita placeholder. SHALL renderizar únicamente skeletons del cuerpo.
+6. `apps/web/app/(app)/settings/categories/loading.tsx` SHALL renderizar un skeleton shape-matched de la lista de categorías. NO SHALL renderizar un skeleton del header.
 
 #### Scenario: /settings mantiene el header durante el loading del contenido
 
 - **WHEN** un usuario navega a `/settings` y el server tarda > 200ms en resolver el RSC payload (por ejemplo, mientras `getShowCents()` o `getLocale()` resuelven)
 - **THEN** `<SettingsHeader />` con el título "Configuración" aparece desde el primer paint, montado por `settings/layout.tsx`
-- **AND** el cuerpo de la página se reemplaza por los skeletons de `settings/loading.tsx` (sin `PageHeaderSkeleton`)
+- **AND** el cuerpo de la página se reemplaza por los skeletons de `settings/loading.tsx` (sin skeleton del header)
 - **AND** una vez que el contenido resuelve, el cuerpo reemplaza a los skeletons sin remontar el header
 
 #### Scenario: /settings/categories mantiene el header durante el loading del contenido
@@ -331,7 +331,7 @@ Cualquier ruta hija bajo `apps/web/app/(app)/<section>/**` que actualmente rende
 
 1. La ruta SHALL definir un `<ruta>/layout.tsx` (server component) que renderice el chrome persistente del segmento. El layout SHALL ser **efectivamente sync**: los únicos `await` permitidos son operaciones rápidas in-memory (`await params`, `await getTranslations()`). El layout NO SHALL hacer fetches a DB / red / cualquier I/O lento antes de renderizar el chrome, porque Next bloquea el output del layout hasta que todos sus awaits resuelven — durante ese tiempo, lo que el usuario ve es el `loading.tsx` del segmento padre, no el chrome del layout. El chrome SHALL incluir como mínimo el back-link al parent inmediato, usando el estilo canónico `← {label}` (clases `text-sm text-muted-foreground hover:text-foreground transition-colors`). El chrome MAY incluir título textual, descripción y action slot según el shape de la ruta. Si el chrome necesita data dinámica (nombre del recurso, descripción), las opciones son: (a) usar label/título estático de translation-key y mover la info dinámica al cuerpo del page como sub-header; (b) usar `<Suspense>` con un async child component que fetchea y se streamea (requiere que la prop del consumer acepte ReactNode). Opción (a) es la default.
 
-2. La ruta SHALL definir un `<ruta>/loading.tsx` que renderice **solo skeletons del cuerpo** del segmento (filas, cards, secciones), encapsulados en los mismos containers de layout (max-w, gap) que el `page.tsx`. El `loading.tsx` SHALL NO usar `PageHeaderSkeleton` ni ningún otro skeleton que tape el back-link, el título o el action slot del chrome.
+2. La ruta SHALL definir un `<ruta>/loading.tsx` que renderice **solo skeletons del cuerpo** del segmento (filas, cards, secciones), encapsulados en los mismos containers de layout (max-w, gap) que el `page.tsx`. El `loading.tsx` SHALL NO usar ningún skeleton que tape el back-link, el título o el action slot del chrome.
 
 3. Si el chrome incluye acciones que dependen de data asincrónica para habilitarse (botones que abren drawers, navegación gateada), el slot de acciones SHALL renderizar el botón en su posición final con `disabled={true}` mientras la data no esté lista. NO SHALL ocultarse, reemplazarse por skeleton, ni renderizar `null`.
 
@@ -358,7 +358,7 @@ Componentes que conmutan chrome por pathname desde el cliente (como el viejo `Ca
 - **WHEN** un usuario navega a `/activity/recurring` y el `page.tsx` está en flight (fetcheando `getRecurrences`, `getPendingRecurrenceInstances`, etc.)
 - **THEN** `transactions/recurring/layout.tsx` ya pinta el `PageHeader` con título "Recurrencias", back-link `← Actividad` y el botón `CreateRecurrenceButton` en su slot de acciones
 - **AND** el botón `CreateRecurrenceButton` aparece con `disabled={true}` hasta que sus dependencias (`accounts`, `categories`) resuelvan via `useQueries`
-- **AND** `transactions/recurring/loading.tsx` renderiza solo skeletons de las tabs y de las filas de la lista, NO incluye `PageHeaderSkeleton`
+- **AND** `transactions/recurring/loading.tsx` renderiza solo skeletons de las tabs y de las filas de la lista, NO incluye un skeleton del header
 - **AND** una vez que el page resuelve, las secciones internas pintan inline sin reflow del chrome
 
 #### Scenario: /cards/[id]/periods mantiene chrome durante el loading sin fetches en el layout
@@ -366,7 +366,7 @@ Componentes que conmutan chrome por pathname desde el cliente (como el viejo `Ca
 - **WHEN** un usuario navega a `/cards/[id]/periods` y el `page.tsx` está en flight
 - **THEN** `cards/[id]/periods/layout.tsx` (server async, fetchea el nombre de la tarjeta) pinta el `PageHeader` con back-link `← {cardName}` y título "Resúmenes" desde el first paint
 - **AND** si el fetch del layout falla o devuelve null, el back-link cae a `← {placeholder}` (`' '`) pero la flecha y el link al parent siguen siendo navegables
-- **AND** `cards/[id]/periods/loading.tsx` renderiza solo skeletons de las filas de períodos, NO un `PageHeaderSkeleton`
+- **AND** `cards/[id]/periods/loading.tsx` renderiza solo skeletons de las filas de períodos, NO un skeleton del header
 
 #### Scenario: Layouts introducidos por este change no bloquean chrome con fetches a DB
 
@@ -386,7 +386,7 @@ Componentes que conmutan chrome por pathname desde el cliente (como el viejo `Ca
 
 - **WHEN** se introduce una page nueva bajo `apps/web/app/(app)/<section>/<child>/page.tsx` que awaitea data server-side y necesita fallback de loading
 - **THEN** la ruta SHALL definir `<child>/layout.tsx` con el chrome persistente Y `<child>/loading.tsx` con skeletons solo del cuerpo
-- **AND** ningún `loading.tsx` nuevo SHALL usar `PageHeaderSkeleton` excepto en casos excepcionales documentados (no hay hoy)
+- **AND** ningún `loading.tsx` nuevo SHALL usar un skeleton del header: el componente que lo hacía (`PageHeaderSkeleton`) se borró por no tener uso
 - **AND** las acciones del chrome con dependencia asincrónica SHALL aparecer disabled hasta que la data resuelva
 
 #### Scenario: Las sub-rutas de categorías no comparten un componente que conmuta el chrome

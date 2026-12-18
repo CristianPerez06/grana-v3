@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/backend/server'
 import { getCreditCardDetail, getCardPeriodDetail } from '@/lib/cards/queries'
@@ -107,13 +106,14 @@ const PayPeriodPage = async ({ params, searchParams }: Props) => {
       {/* Rich header: card identity (mark) + statement context, per the handoff. */}
       <header className="flex flex-col gap-3">
         {/* «Back» returns to where the payment was opened: the card detail (named by
-            the card) or the statement. Native gets this from `router.back()`. */}
+            the card) or the statement. Native gets this from `router.back()`. It is
+            the «ficha con encabezado propio» form of spec `page-header`, the same
+            line as the card detail's (#301, finding 33). */}
         <Link
           href={from === 'card' ? `/cards/${id}` : `/cards/${id}/periods/${periodId}`}
-          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="w-fit text-[13px] font-extrabold text-text-muted transition-colors hover:text-foreground"
         >
-          <ChevronLeft className="size-4" aria-hidden />
-          {from === 'card' ? cardDetail.name : t('payment.back_label')}
+          {`← ${from === 'card' ? cardDetail.name : t('payment.back_label')}`}
         </Link>
         <div className="flex items-center gap-3">
           <span

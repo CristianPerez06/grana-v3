@@ -3,9 +3,9 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Archive, Pencil, Plus, Trash2 } from 'lucide-react'
-import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogBody, DialogFooter, DialogHeader } from '@/components/ui/dialog'
 import { useMovementDrawer } from '@/lib/transactions/movement-drawer-context'
 import { deactivateCreditCardAccount } from '@/app/_actions/credit-cards'
 import { deleteAccount } from '@/app/_actions/accounts'
@@ -111,36 +111,29 @@ export const CardHeaderActions = ({ cardId, showAdd = true, hasMovements = false
         {hasMovements ? <Archive className="size-[17px]" aria-hidden /> : <Trash2 className="size-[17px]" aria-hidden />}
       </button>
 
-      <AlertDialog.Root open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
-          <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[90vw] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-border bg-card p-6 shadow-xl">
-            <AlertDialog.Title className="text-[16px] font-bold text-text">{dangerLabel}</AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 text-[13.5px] leading-relaxed text-text-muted">
-              {dangerBody}
-            </AlertDialog.Description>
-            {error && <p className="mt-3 text-[13px] text-expense">{error}</p>}
-            <div className="mt-5 flex justify-end gap-2">
-              <AlertDialog.Cancel asChild>
-                <Button type="button" variant="secondary" className="w-auto" disabled={isPending}>
-                  {tCommon('cancel')}
-                </Button>
-              </AlertDialog.Cancel>
-              {/* Archiving and deleting confirm the same way: the soft red of
-                  `account-confirm-dialog`. */}
-              <Button
-                type="button"
-                variant="destructive"
-                onPress={handleConfirm}
-                disabled={isPending}
-                className="w-auto"
-              >
-                {dangerLabel}
-              </Button>
-            </div>
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+      <Dialog
+        open={confirmOpen}
+        onClose={() => {
+          if (!isPending) setConfirmOpen(false)
+        }}
+        ariaLabel={dangerLabel}
+      >
+        <DialogHeader>{dangerLabel}</DialogHeader>
+        <DialogBody>
+          <p>{dangerBody}</p>
+          {error && <p className="text-sm font-medium text-negative">{error}</p>}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onPress={() => setConfirmOpen(false)} disabled={isPending}>
+            {tCommon('cancel')}
+          </Button>
+          {/* Archiving and deleting confirm the same way: the soft red of
+              `account-confirm-dialog`. */}
+          <Button variant="destructive" onPress={handleConfirm} loading={isPending}>
+            {dangerLabel}
+          </Button>
+        </DialogFooter>
+      </Dialog>
 
       <DeactivateBlockDialog open={blockOpen} onClose={() => setBlockOpen(false)} />
     </>

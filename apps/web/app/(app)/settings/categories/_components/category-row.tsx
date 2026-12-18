@@ -40,7 +40,7 @@ const pillClassByType: Record<CategoryType, string> = {
 }
 
 const textActionClass =
-  'text-xs font-bold text-text-muted transition-colors hover:text-text disabled:opacity-50'
+  'text-xs font-bold text-text-muted transition-colors enabled:hover:text-text disabled:opacity-50'
 
 export const CategoryRow = ({ category, displayName, subcategoryCount, scope, hasHousehold }: Props) => {
   const t = useTranslations('settings.categories')
@@ -152,7 +152,7 @@ export const CategoryRow = ({ category, displayName, subcategoryCount, scope, ha
               type="button"
               onClick={handleDelete}
               disabled={isPending}
-              className="text-xs font-bold text-negative transition-colors hover:text-negative/80 disabled:opacity-50"
+              className="text-xs font-bold text-negative transition-colors enabled:hover:text-negative/80 disabled:opacity-50"
             >
               {t('actions.delete')}
             </button>
