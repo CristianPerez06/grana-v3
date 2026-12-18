@@ -357,6 +357,8 @@ NO SHALL usarse como hover ni como estado de toque un gris opaco de la paleta: `
 
 Un control que SÍ tiene relleno propio (una tecla de la calculadora, los − y + de las cuotas, un disparador gris) SHALL poner el velo POR ENCIMA de su relleno (`hover:veil-hover`, `active:veil-pressed`), nunca como fondo: el fondo reemplazaría su gris, y si el relleno está puesto en línea (`style`), el fondo de hover ni siquiera se ve.
 
+Un enlace o una acción de texto que se subraya al pasar el mouse SHALL subrayarse al pasar el mouse, no perder el subrayado: el gesto es el mismo en toda la web (`hover:underline`, como la variante `link` de `Button`). NO SHALL usarse `hover:no-underline`.
+
 Dos cosas quedan como están:
 
 - Los hovers de color: el verde, el rojo y los tonos claros sobre fondos oscuros.
@@ -379,6 +381,12 @@ Dos cosas quedan como están:
 - **WHEN** el mouse pasa sobre el − o el + de las cuotas, en el formulario de un movimiento con tarjeta
 - **THEN** el botón se oscurece apenas con el velo, encima de su gris
 - **AND** una prueba falla si un elemento con relleno en línea vuelve a usar un fondo de hover
+
+#### Scenario: «Reactivar» se subraya al pasar el mouse
+
+- **WHEN** el mouse pasa sobre «Reactivar» en el aviso de una tarjeta archivada
+- **THEN** el texto se subraya, como cualquier otro enlace de texto
+- **AND** sin el mouse encima no lleva subrayado
 
 #### Scenario: Un hover de color no cambia
 

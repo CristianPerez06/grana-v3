@@ -21,7 +21,9 @@ export const InactiveCardBanner = ({ onReactivate, isPending }: Props) => {
         <button
           onClick={onReactivate}
           disabled={isPending}
-          className="shrink-0 text-xs font-medium text-amber-800 underline enabled:hover:no-underline disabled:opacity-50"
+          // Underlined on hover, like every text link in the app — it used to be
+          // underlined at rest and lose it under the mouse (#301, finding 21).
+          className="shrink-0 text-xs font-medium text-amber-800 underline-offset-4 enabled:hover:underline disabled:opacity-50"
         >
           {t('archived_banner.cta')}
         </button>
