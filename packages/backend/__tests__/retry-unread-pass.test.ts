@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createGranaClient } from '../src/client'
-import { resendingFetch } from '../src/resend'
+import { retryingUnreadPass } from '../src/retry-unread-pass'
 
 const unread = () =>
   new Response(
@@ -36,11 +36,11 @@ function scripted(answers: (() => Response)[]) {
   return { send, sent }
 }
 
-describe('resendingFetch', () => {
+describe('retryingUnreadPass', () => {
   it('sends again, a second apart, until the database reads the pass', async () => {
     const c = clock()
     const { send, sent } = scripted([unread, unread, () => rows([{ id: 1 }])])
-    const response = await resendingFetch(send, c)('https://db/rest/v1/accounts', {
+    const response = await retryingUnreadPass(send, c)('https://db/rest/v1/accounts', {
       method: 'POST',
       body: '{"name":"Banco"}',
     })
@@ -55,7 +55,7 @@ describe('resendingFetch', () => {
   it('gives up after ten seconds and hands the refusal back as an ordinary error', async () => {
     const c = clock()
     const { send, sent } = scripted([unread])
-    const response = await resendingFetch(send, c)('https://db/rest/v1/accounts')
+    const response = await retryingUnreadPass(send, c)('https://db/rest/v1/accounts')
     expect(response.status).toBe(503)
     expect(((await response.json()) as { code: string }).code).toBe('PT503')
     expect(sent).toHaveLength(11)
@@ -70,7 +70,7 @@ describe('resendingFetch', () => {
       () => new Response('upstream down', { status: 503 }),
     ]) {
       const { send, sent } = scripted([answer])
-      await resendingFetch(send, c)('https://db/rest/v1/x')
+      await retryingUnreadPass(send, c)('https://db/rest/v1/x')
       expect(sent).toHaveLength(1)
     }
     expect(c.waits).toEqual([])

@@ -1,5 +1,8 @@
 /**
- * Resending a request the database refused because it had not read its pass.
+ * Retrying a request the database refused because it had not read its pass.
+ *
+ * Not related to Resend, the email service: this module sends nothing but the
+ * same Data API request again.
  *
  * On the first request served over a new backend connection, Neon's Data API
  * sometimes switches to `authenticated` without the pass's id reaching
@@ -16,7 +19,7 @@
 /** The code `current_user_id()` raises when no id was read. */
 export const UNREAD_PASS = 'PT503'
 
-export interface ResendTiming {
+export interface RetryTiming {
   /** Pause between attempts. */
   retryMs?: number
   /** After this long the refusal goes back to the caller as an ordinary error. */
@@ -29,7 +32,7 @@ export interface ResendTiming {
 const RETRY_MS = 1_000
 const LIMIT_MS = 10_000
 
-export function resendingFetch(send: typeof fetch, timing: ResendTiming = {}): typeof fetch {
+export function retryingUnreadPass(send: typeof fetch, timing: RetryTiming = {}): typeof fetch {
   const retryMs = timing.retryMs ?? RETRY_MS
   const limitMs = timing.limitMs ?? LIMIT_MS
   const wait = timing.wait ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)))
