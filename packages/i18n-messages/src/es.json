@@ -1236,7 +1236,6 @@
       "income_empty": "Sin ingresos este mes.",
       "categories_caption": "en {count} categorías",
       "off_ledger_note": "Incluye consumos y cuotas de tarjeta",
-      "see_detail": "Ver el detalle",
       "others": "Otros",
       "others_label": "+ {count} categorías más",
       "others_meta": "{share}% del total",

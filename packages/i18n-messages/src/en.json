@@ -1236,7 +1236,6 @@
       "income_empty": "No income this month.",
       "categories_caption": "across {count} categories",
       "off_ledger_note": "Includes card spending and installments",
-      "see_detail": "See the breakdown",
       "others": "Other",
       "others_label": "+ {count} more categories",
       "others_meta": "{share}% of total",

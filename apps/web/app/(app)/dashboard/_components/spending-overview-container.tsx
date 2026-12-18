@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useQueries } from '@tanstack/react-query'
 import {
   buildCategorySlices,
@@ -49,7 +49,6 @@ export function SpendingOverviewContainer() {
   const router = useRouter()
   const t = useTranslations('transactions')
   const tRoot = useTranslations()
-  const locale = useLocale()
 
   const [usdQ, expenseQ, incomeQ] = useQueries({
     queries: [
@@ -110,9 +109,6 @@ export function SpendingOverviewContainer() {
 
   const controller: CategorySpendingOverviewController = useMemo(
     () => ({
-      // The month lives in the header; the card shows no control for it.
-      onPrevMonth: () => {},
-      onNextMonth: () => {},
       onSetCurrency: setCurrency,
       onSetMode: setMode,
       onSelectCategory: (categoryId) =>
@@ -143,38 +139,22 @@ export function SpendingOverviewContainer() {
     return <CategorySpendingOverviewSkeleton mode={mode} />
   }
 
-  const monthLabel = new Date(selected.year, selected.month - 1, 1).toLocaleDateString(
-    locale === 'en' ? 'en-US' : 'es-AR',
-    { month: 'long', year: 'numeric' },
-  )
   const ingresos = mode === 'ingresos'
 
   return (
     <CategorySpendingOverview
-      monthLabel={monthLabel}
-      hideMonthNav
-      // Required by the component contract; unused while `controller` is set.
-      prevHref="#"
-      nextHref="#"
-      egresosHref="#"
-      ingresosHref="#"
-      arsHref="#"
-      usdHref="#"
       currency={currency}
       mode={mode}
       breakdown={donutBreakdown}
       rankingSlices={breakdown.slices}
       hasUsd={Boolean(usdQ.data)}
-      month={month}
       controller={controller}
       credits={credits}
       labels={{
         eyebrow: ingresos ? t('spending.income_eyebrow') : t('spending.eyebrow'),
-        baseEyebrow: ingresos ? t('spending.income_eyebrow') : t('spending.eyebrow'),
         centerLabel: ingresos ? t('spending.income_center_label') : t('spending.center_label'),
         categoriesCaptionTemplate: t.raw('spending.categories_caption') as string,
         offLedgerNote: t('spending.off_ledger_note'),
-        seeDetail: t('spending.see_detail'),
         othersLabelTemplate: t.raw('spending.others_label') as string,
         seeAllCategories: t('spending.see_all_categories'),
         showLess: t('spending.show_less'),
