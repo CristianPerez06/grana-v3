@@ -323,7 +323,7 @@ const PurposeCard = ({ group, onOpen }: { group: ModuleGroup; onOpen: () => void
   const visible = moduleVisibleAmounts(group.amounts)
 
   return (
-    <Card asChild className="flex min-h-[72px] w-full items-center gap-[13px] px-3.5 py-[13px] text-left transition-shadow hover:shadow-[0_8px_20px_-14px_rgba(11,26,43,0.4)]">
+    <Card asChild className="flex min-h-[72px] w-full items-center gap-[13px] px-3.5 py-[13px] text-left transition-shadow hover:shadow-md">
       <button
         type="button"
         onClick={onOpen}

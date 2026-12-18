@@ -410,7 +410,7 @@ El fondo de las pantallas (`--page`) SHALL ser `#F1F3F6`, en la web y en la app 
 
 Toda tarjeta SHALL llevar la misma sombra suave: el token `--shadow-sm` de `@grana/ui-tokens`. Es una sombra de dos capas, teñidas del navy de la marca.
 
-El valor de cada sombra de la app SHALL vivir una sola vez en `@grana/ui-tokens`, tanto la de las tarjetas como las de los botones. El codegen del package SHALL entregarlo también a la app nativa, igual que ya entrega los colores y los radios.
+El valor de cada sombra de la app SHALL vivir una sola vez en `@grana/ui-tokens`, tanto la de las tarjetas como las de los botones y las de lo que flota sobre la página: `--shadow-popover` (menús, listas que se abren bajo un campo, la calculadora, el calendario), `--shadow-dialog` (una confirmación), `--shadow-sheet` (un panel que sube desde abajo) y `--shadow-sheet-side` (un panel que entra por la derecha). Todas SHALL estar teñidas del navy de la marca, también `--shadow-md`, `--shadow-lg` y `--shadow-xl`. Un overlay NO SHALL escribir su sombra a mano. El codegen del package SHALL entregarlo también a la app nativa, igual que ya entrega los colores y los radios.
 
 La app nativa SHALL dibujar esas sombras con el mismo valor que la web, con sus dos capas y su brillo interno. NO SHALL usar las clases de sombra de su librería de estilos: esas clases conservan solo la primera capa de una sombra y no leen el token.
 
@@ -419,6 +419,12 @@ La app nativa SHALL dibujar esas sombras con el mismo valor que la web, con sus 
 - **WHEN** se ve una tarjeta de un día de Actividad en la web a ancho de teléfono y en la app nativa
 - **THEN** las dos se apoyan sobre el mismo gris de fondo
 - **AND** las dos tienen la misma sombra suave
+
+#### Scenario: Lo que flota tiene la sombra de la paleta
+
+- **WHEN** se abre un menú, el calendario, una confirmación o un panel lateral
+- **THEN** su sombra sale del token que le corresponde, en el navy de la marca
+- **AND** una prueba falla si un overlay vuelve a escribir su sombra a mano o si una sombra vuelve al negro cálido de la paleta anterior
 
 #### Scenario: Cambiar una sombra cambia las dos apps
 

@@ -271,7 +271,7 @@ export function SettleForm({ owed, accounts, partnerName, appStartDate = null, o
             <ChevronDown size={16} className={`ml-auto shrink-0 text-text-muted transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
           </button>
           {pickerOpen && (
-            <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 rounded-xl border border-border bg-card p-1.5 shadow-[0_18px_44px_-16px_rgba(11,26,43,0.45)]">
+            <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 rounded-xl border border-border bg-card p-1.5 shadow-popover">
               {accounts.map((a) => {
                 const secondary = accountSecondaryName(a)
                 const sel = a.id === accountId

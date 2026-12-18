@@ -115,7 +115,7 @@ export function PendingSettlementCard({ settlement, accounts }: Props) {
             />
           </button>
           {pickerOpen && (
-            <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 rounded-xl border border-border bg-card p-1.5 shadow-[0_18px_44px_-16px_rgba(11,26,43,0.45)]">
+            <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 rounded-xl border border-border bg-card p-1.5 shadow-popover">
               {accounts.map((a, i) => {
                 const secondary = accountSecondaryName(a)
                 const on = a.id === accountId

@@ -62,9 +62,9 @@ export function Drawer({
             // Below `md`: bottom sheet. `max-h` bounds the panel so the
             // consumer's `min-h-0 flex-1` body still gets a scroll region once
             // the content outgrows the screen.
-            'inset-x-0 bottom-0 max-h-[90dvh] rounded-t-[20px] shadow-[0_-24px_60px_-20px_rgba(11,26,43,0.30)]',
+            'inset-x-0 bottom-0 max-h-[90dvh] rounded-t-[20px] shadow-sheet',
             // `md` and up: the side panel, unchanged.
-            'md:inset-y-0 md:bottom-auto md:h-dvh md:max-h-none md:w-[var(--drawer-width)] md:rounded-none md:shadow-[-24px_0_60px_-20px_rgba(11,26,43,0.30)]',
+            'md:inset-y-0 md:bottom-auto md:h-dvh md:max-h-none md:w-[var(--drawer-width)] md:rounded-none md:shadow-sheet-side',
             side === 'right'
               ? 'md:right-0 md:left-auto grana-drawer-right'
               : 'md:left-0 md:right-auto grana-drawer-left',

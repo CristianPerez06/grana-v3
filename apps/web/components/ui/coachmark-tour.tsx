@@ -161,7 +161,7 @@ export function CoachmarkTour({ steps, containerRef, labels, onFinish, onSkip }:
       <div
         ref={bubbleRef}
         style={bubbleStyle}
-        className="rounded-2xl border border-border bg-card p-5 shadow-[0_18px_50px_-12px_rgba(11,26,43,0.45)]"
+        className="rounded-2xl border border-border bg-card p-5 shadow-popover"
       >
         <div className="flex items-start justify-between gap-3">
           {!step.finale ? (
