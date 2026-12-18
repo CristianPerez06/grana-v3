@@ -1257,7 +1257,8 @@
       "uncategorized": "Uncategorized",
       "empty": "No spending this month.",
       "usd_heading": "In dollars",
-      "load_error": "We couldn't load where your money went. Try again in a moment."
+      "load_error": "We couldn't load where your money went. Try again in a moment.",
+      "loading": "Loading where this month's money went…"
     },
     "header": {
       "eyebrow": "Activity",

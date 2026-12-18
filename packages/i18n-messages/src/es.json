@@ -1257,7 +1257,8 @@
       "uncategorized": "Sin categoría",
       "empty": "Sin gastos este mes.",
       "usd_heading": "En dólares",
-      "load_error": "No pudimos cargar en qué se fue tu plata. Probá de nuevo en un rato."
+      "load_error": "No pudimos cargar en qué se fue tu plata. Probá de nuevo en un rato.",
+      "loading": "Cargando en qué se fue el mes…"
     },
     "header": {
       "eyebrow": "Actividad",
