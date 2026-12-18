@@ -205,9 +205,13 @@ export const MovementRow = ({
   //     (running balance hidden), 3 cols ≥md.
   //   • Without running balance (/activity, generic list): 2 cols, the
   //     amount column sized to its content.
+  //   • Only a row that opens something answers the mouse: «Saldo inicial» has no
+  //     detail (`detail_href: null`), and a hover there promised a click that did
+  //     nothing (#301, finding 20).
+  const hoverCls = movement.detail_href ? ' hover:bg-state-hover transition-colors' : ''
   const gridCls = hasRunningBalance
-    ? 'grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-state-hover transition-colors'
-    : 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-[18px] min-h-[62px] px-4 py-3 hover:bg-state-hover transition-colors'
+    ? `grid grid-cols-[minmax(0,1fr)_112px] md:grid-cols-[minmax(0,1fr)_126px_126px] items-center gap-4 md:gap-[18px] min-h-[62px] px-4 py-3${hoverCls}`
+    : `grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-[18px] min-h-[62px] px-4 py-3${hoverCls}`
 
   const amountTone = toneToClass(
     rowTone(movement.kind, view.sign, isPendingReimbursement, isFuture),
