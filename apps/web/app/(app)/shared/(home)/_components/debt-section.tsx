@@ -284,7 +284,7 @@ export const DebtSection = async () => {
           />
         )}
         <Button asChild className="flex-1 justify-center px-4 !bg-[#C2705C] text-white hover:opacity-90">
-          <Link href="/shared/cuenta-corriente">🧾 {t('dashboard.current_account_action')}</Link>
+          <Link href="/shared/current-account">🧾 {t('dashboard.current_account_action')}</Link>
         </Button>
       </div>
     </Card>

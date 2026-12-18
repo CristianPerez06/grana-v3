@@ -11,7 +11,7 @@ describe('isLoadScreen', () => {
     '/settings/categories',
     '/shared',
     '/shared/settings',
-    '/shared/cuenta-corriente',
+    '/shared/current-account',
     '/savings',
     '/dashboard',
     '/activity',

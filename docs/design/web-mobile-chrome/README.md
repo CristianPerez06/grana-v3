@@ -59,7 +59,7 @@ Compartido:
 Dos reglas de visibilidad que el web no tiene, ambas en `TabBar.tsx:16-30` y `:84-92`:
 
 - `CHROMELESS_SECTIONS` = `accounts`, `cards`, `settings` — las secciones que cuelgan del Menú renderizan **sin tab bar**, y a cambio están obligadas a declarar `backLink` en su root.
-- `CHROMELESS_SCREENS` = `transactions/new`, `home/settle`, `home/settings`, `home/cuenta-corriente` — flows pushed que se leen como pantalla completa.
+- `CHROMELESS_SCREENS` = `transactions/new`, `home/settle`, `home/settings`, `home/current-account` — flows pushed que se leen como pantalla completa.
 - Además la tab bar se esconde con el teclado abierto (`keyboardVisible`), porque el navegador la monta fuera del contenedor de la pantalla y si no se comería el espacio del campo enfocado.
 
 ## Mapeo componente → componente

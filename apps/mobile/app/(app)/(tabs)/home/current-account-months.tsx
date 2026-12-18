@@ -45,7 +45,7 @@ export default function PastMonthsScreen() {
     <View className="flex-1 bg-page">
       <PageHeader
         title={t('shared.cuenta_corriente.previous_months')}
-        backLink={{ href: '/home/cuenta-corriente', label: t('common.back') }}
+        backLink={{ href: '/home/current-account', label: t('common.back') }}
         actions={
           data ? (
             <CurrencyToggle

@@ -105,6 +105,12 @@ La regla tiene una excepción explícita: los **valores** de las strings en los 
 - **AND** las referencias al path en `<Link href>`, `router.push`, `redirect()`, `<Stack.Screen name>`, `<Tabs.Screen name>` usan los nombres en inglés
 - **AND** el copy visible que el usuario lee sobre esa pantalla se sirve desde `@grana/i18n-messages` (en cualquier idioma), no desde el segmento de URL
 
+#### Scenario: Un nombre de dominio en castellano no habilita una ruta en castellano
+
+- **WHEN** una pantalla representa un concepto que el dominio nombra en castellano (p. ej. la «cuenta corriente» de Compartido)
+- **THEN** su segmento de ruta se traduce al inglés (`/shared/current-account`, no `/shared/cuenta-corriente`), en web y en nativo
+- **AND** ninguna spec de módulo puede declarar una excepción a esta regla para sus rutas
+
 #### Scenario: Un directorio de route group se nombra en inglés
 
 - **WHEN** un colaborador agrega un route group (carpeta entre paréntesis) en `apps/web/app/` o `apps/mobile/app/`

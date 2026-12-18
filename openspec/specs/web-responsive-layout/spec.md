@@ -14,7 +14,7 @@ El piso de soporte es 320px; anchos menores quedan fuera de alcance. El contrato
 
 #### Scenario: Ninguna ruta autenticada scrollea horizontal a 360px
 
-- **WHEN** un usuario carga cualquier ruta autenticada (dashboard, accounts, accounts/[id], cards, cards/[id], transactions, transactions/[txId], shared, shared/cuenta-corriente, shared/settle, settings y sus subrutas) en un viewport de 360px de ancho
+- **WHEN** un usuario carga cualquier ruta autenticada (dashboard, accounts, accounts/[id], cards, cards/[id], transactions, transactions/[txId], shared, shared/current-account, shared/settle, settings y sus subrutas) en un viewport de 360px de ancho
 - **THEN** el contenido se ajusta al ancho disponible sin generar scroll horizontal
 - **AND** ningún texto, monto, chip o control queda cortado fuera del viewport
 

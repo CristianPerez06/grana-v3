@@ -551,7 +551,7 @@ El sistema SHALL garantizar en la base que un usuario sea miembro de **a lo sumo
 
 ### Requirement: Las superficies visibles de Compartido usan lenguaje llano, sin jerga contable
 
-El sistema SHALL nombrar las superficies y los rótulos visibles del módulo Compartido en **castellano natural, sin jerga contable**, de modo que un usuario sin background financiero entienda qué hace cada pantalla y de dónde sale cada número. El **modelo interno** (libro derivado por moneda, contraasiento, deuda en reloj de impacto) y la **ruta** `/shared/cuenta-corriente` NO forman parte de este requisito: son internos y pueden conservar su nomenclatura de dominio.
+El sistema SHALL nombrar las superficies y los rótulos visibles del módulo Compartido en **castellano natural, sin jerga contable**, de modo que un usuario sin background financiero entienda qué hace cada pantalla y de dónde sale cada número. El **modelo interno** (libro derivado por moneda, contraasiento, deuda en reloj de impacto) NO forma parte de este requisito: es interno y puede conservar su nomenclatura de dominio. Las **rutas** tampoco: son código y SHALL estar en inglés (spec `project-conventions`), como `/shared/current-account`.
 
 En particular: el acceso desde el hub SHALL llamarse en términos de la acción ("ver el detalle"), no del objeto interno ("cuenta corriente"); la dirección de la deuda SHALL expresarse como una relación entre personas ("le debés a {name}" / "{name} te debe" / "están al día"), no con fórmulas ("a favor de"); los términos de asiento ("liquidación", "contraasiento", "importe", "ecuación") SHALL presentarse en su equivalente llano ("pago", "anulación", "monto", "desglose"), de forma **consistente** (un mismo concepto, una sola palabra en toda la superficie). El término **"reintegro"** SHALL conservarse (es preciso y conocido por la base de usuarios).
 
@@ -1051,7 +1051,7 @@ El hero nativo SHALL mostrar las mismas secciones y en el mismo orden que la web
 
 ### Requirement: El usuario ve el saldo del hogar explicado en una cuenta corta
 
-El sistema SHALL ofrecer una pantalla (`/shared/cuenta-corriente`) que explica la deuda entre los dos miembros **por moneda**, derivada de los mismos gastos compartidos, reintegros y pagos que la deuda (nunca persistida). De cara al usuario se titula en **lenguaje llano** ("Las cuentas entre ustedes"); "cuenta corriente" queda como nombre interno y de ruta.
+El sistema SHALL ofrecer una pantalla (`/shared/current-account`) que explica la deuda entre los dos miembros **por moneda**, derivada de los mismos gastos compartidos, reintegros y pagos que la deuda (nunca persistida). De cara al usuario se titula en **lenguaje llano** ("Las cuentas entre ustedes"); "cuenta corriente" queda como nombre interno del dominio, y la ruta va en inglés como toda ruta (`current-account`, con sus meses anteriores en `current-account/months`).
 
 La pantalla SHALL mostrar una sola moneda por vez, elegida con un selector **Pesos / Dólares**; ARS y USD NO SHALL sumarse ni convertirse. Al abrir, el selector SHALL mostrar Pesos, salvo que en pesos estén a mano y en dólares haya deuda, en cuyo caso SHALL mostrar Dólares.
 
