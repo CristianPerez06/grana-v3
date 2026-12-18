@@ -95,7 +95,7 @@ export function SpendingOverviewContainer() {
   }
 
   if (!rankingBreakdown || !donutBreakdown || usdQ.data === undefined) {
-    return <CategorySpendingOverviewSkeleton />
+    return <CategorySpendingOverviewSkeleton mode={mode} />
   }
 
   return (

@@ -8,6 +8,7 @@ import {
   buildCategorySlices,
   DONUT_TOP,
   groupForDonut,
+  MODE_ACCENT,
   NO_OTHERS_CAP,
   type CategoryBreakdown,
 } from '@grana/money-logic'
@@ -136,7 +137,7 @@ export function SpendingOverviewContainer() {
     )
   }
   if (!breakdown || !donutBreakdown || usdQ.data === undefined) {
-    return <CategorySpendingOverviewSkeleton />
+    return <CategorySpendingOverviewSkeleton mode={mode} />
   }
 
   const monthLabel = new Date(selected.year, selected.month - 1, 1).toLocaleDateString(
@@ -186,33 +187,63 @@ export function SpendingOverviewContainer() {
 }
 
 /**
- * Layout-stable skeleton for the spending overview card. Mirrors the real
- * card's geometry (month header + mode tabs + donut + ranking rows) so the
- * page does not jolt when the data resolves.
+ * Loading state for «¿En qué se fue?» (spec `dashboard`, loading requirement).
+ *
+ * The header is real from the first paint, for the mode the card is in: title,
+ * subtitle and the Egresos / Ingresos tabs, which stay disabled until the data
+ * arrives. Only the body — donut and ranking — is skeleton. The ARS | USD pills
+ * are left out: whether they exist depends on a read.
+ *
+ * The tabs copy the real card's markup (`CategorySpendingOverview`): keep them
+ * in step with it, or the card jumps when the data lands.
  */
-export function CategorySpendingOverviewSkeleton() {
+export function CategorySpendingOverviewSkeleton({ mode }: { mode: 'egresos' | 'ingresos' }) {
+  const t = useTranslations('transactions')
+  const ingresos = mode === 'ingresos'
+
   return (
     <section
-      aria-busy
-      aria-label="Cargando desglose por categoría"
+      aria-busy="true"
+      aria-label={t('spending.loading')}
       className="flex flex-col gap-5 rounded-2xl border border-border bg-card px-5 py-6 sm:px-7"
     >
-      {/* Header row: title + subtitle (no month control on the dashboard). */}
-      <div className="flex flex-col gap-1.5">
-        <div className="h-6 w-40 rounded bg-muted animate-pulse" />
-        <div className="h-3.5 w-56 rounded bg-muted/70 animate-pulse" />
+      {/* Header row 1: title + subtitle (no month control on the dashboard). */}
+      <div className="flex flex-col gap-0.5 min-w-0">
+        <span
+          className="text-xl font-extrabold tracking-tight"
+          style={{ color: MODE_ACCENT[mode] }}
+        >
+          {ingresos ? t('spending.income_eyebrow') : t('spending.eyebrow')}
+        </span>
+        <p className="text-sm font-medium text-text-soft">
+          {ingresos ? t('spending.income_subtitle') : t('spending.subtitle_egresos')}
+        </p>
       </div>
 
-      {/* Mode tabs (Egresos / Ingresos) */}
-      <div className="flex flex-col gap-2">
-        <div className="inline-flex w-fit gap-1 rounded-xl p-1" style={{ backgroundColor: '#EEF1F5' }}>
-          <div className="h-8 w-24 rounded-lg bg-muted animate-pulse" />
-          <div className="h-8 w-24 rounded-lg bg-muted/70 animate-pulse" />
-        </div>
-        <div className="h-3.5 w-56 rounded bg-muted/70 animate-pulse" />
+      {/* Header row 2: the real mode tabs, inert and dimmed until the data
+          arrives — the same treatment the native skeleton gives them. */}
+      <div
+        className="inline-flex w-fit gap-1 rounded-xl p-1 opacity-60 pointer-events-none"
+        style={{ backgroundColor: '#EEF1F5' }}
+      >
+        {(['egresos', 'ingresos'] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            disabled
+            className="rounded-lg px-4 py-1.5 text-sm font-bold"
+            style={
+              mode === key
+                ? { backgroundColor: MODE_ACCENT[key], color: '#fff' }
+                : { color: '#6B7683' }
+            }
+          >
+            {key === 'egresos' ? t('spending.mode_egresos') : t('spending.mode_ingresos')}
+          </button>
+        ))}
       </div>
 
-      {/* Donut + ranking */}
+      {/* Body: donut + ranking */}
       <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
         <div className="size-[200px] shrink-0 rounded-full bg-muted animate-pulse" />
         <ul className="flex flex-1 min-w-0 w-full flex-col gap-3">

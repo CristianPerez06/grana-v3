@@ -10,38 +10,52 @@ import { useT } from '../../lib/locale-context'
 const DONUT_CLASS = 'h-[168px] w-[168px]'
 
 /**
- * Loading state for the "En qué se fue" card.
+ * Loading state for the "En qué se fue" card (spec `dashboard`, loading
+ * requirement).
  *
  * It calques the real card's geometry — eyebrow, mode tabs, donut ring, ranking
- * rows — so the screen does not jolt when the data lands. Two rules from
- * `route-loading-and-errors` are visible here:
+ * rows — so the screen does not jolt when the data lands. Two rules are visible
+ * here:
  *
- *   - the CHROME is real from the first paint (the eyebrow text and the
- *     Egresos / Ingresos tabs render for real, inert until data arrives), and
+ *   - the HEADER is real from the first paint, for the mode the card is in
+ *     (title, subtitle and the Egresos / Ingresos tabs, inert until data
+ *     arrives); the ARS | USD pills are left out, since whether they exist
+ *     depends on a read, and
  *   - the placeholders have the SHAPE of what is coming — a ring and rows, not
  *     a spinner, which would say "something is loading" and nothing else.
  *
  * "Sin gastos este mes" is the genuine empty state and belongs to the real card,
  * only after the queries resolve with no slices.
  */
-export const CategorySpendingOverviewSkeleton = () => {
+export const CategorySpendingOverviewSkeleton = ({ mode }: { mode: 'egresos' | 'ingresos' }) => {
   const t = useT()
+  const ingresos = mode === 'ingresos'
 
   return (
-    <Card className="gap-4 px-4 py-5" accessibilityState={{ busy: true }}>
+    <Card
+      className="gap-4 px-4 py-5"
+      accessibilityState={{ busy: true }}
+      accessibilityLabel={t('transactions.spending.loading')}
+    >
       <View className="flex-row items-start justify-between gap-3">
-        <View className="min-w-0 flex-1 gap-1">
-          <Text className="text-[15px] font-extrabold text-text">
-            {t('transactions.spending.eyebrow')}
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text numberOfLines={2} className="text-[15px] font-extrabold text-text">
+            {ingresos
+              ? t('transactions.spending.income_eyebrow')
+              : t('transactions.spending.eyebrow')}
           </Text>
-          <SkeletonBlock className="h-3 w-36 rounded bg-border-soft" />
+          <Text className="text-[11px] text-text-soft">
+            {ingresos
+              ? t('transactions.spending.income_subtitle')
+              : t('transactions.spending.subtitle_egresos')}
+          </Text>
         </View>
       </View>
 
       {/* Real tabs, inert: the user sees where the control is before it works. */}
       <View pointerEvents="none" className="opacity-60">
         <Segmented
-          value="egresos"
+          value={mode}
           ariaLabel={t('transactions.spending.title')}
           options={[
             { value: 'egresos', label: t('transactions.spending.mode_egresos') },
