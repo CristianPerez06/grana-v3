@@ -89,8 +89,8 @@ const backFor = (from: string | undefined): string => {
   if (from?.startsWith('account:')) return `/accounts/${from.slice('account:'.length)}`
   if (from?.startsWith('card:')) return `/cards/${from.slice('card:'.length)}`
   // A line of «Las cuentas entre ustedes» unfolded (spec `shared`).
-  if (from === 'shared') return '/shared/cuenta-corriente'
-  if (from === 'shared-months') return '/shared/cuenta-corriente/meses'
+  if (from === 'shared') return '/shared/current-account'
+  if (from === 'shared-months') return '/shared/current-account/months'
   // A row of Activity carries the filters the list was entered with, so «Volver»
   // lands on the same view (`activityFrom` / `activityBackHref`).
   if (from?.startsWith('activity')) return activityBackHref(from)

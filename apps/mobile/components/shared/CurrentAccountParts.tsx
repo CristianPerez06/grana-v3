@@ -198,7 +198,7 @@ function Breakdown({
             router.push(`/activity/${it.id}?from=${from}`)
           }}
           accessibilityRole="link"
-          className={`min-h-11 flex-row items-center gap-2.5 pl-3 pr-2.5 active:bg-page ${i > 0 ? 'border-t border-border-soft' : ''}`}
+          className={`min-h-11 flex-row items-center gap-2.5 pl-3 pr-2.5 active:bg-state-pressed ${i > 0 ? 'border-t border-border-soft' : ''}`}
         >
           <Text className="w-10 text-[12px] font-semibold text-text-muted">{dayMonthShortOf(it.date, locale)}</Text>
           <View className="min-w-0 flex-1 flex-col">

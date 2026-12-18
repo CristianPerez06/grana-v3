@@ -160,7 +160,7 @@ const Breakdown = ({
           <Link
             href={`/activity/${it.id}?from=${from}`}
             onClick={onLeave}
-            className="flex min-h-11 items-center gap-2.5 pr-2.5 pl-3 transition-colors hover:bg-page"
+            className="flex min-h-11 items-center gap-2.5 pr-2.5 pl-3 transition-colors hover:bg-state-hover"
           >
             <span className="w-10 shrink-0 text-[12px] font-semibold tabular-nums text-text-muted md:w-[52px]">
               {dayMonthShortOf(it.date, locale)}

@@ -92,11 +92,11 @@ export default function MovementDetailScreen() {
     }
     // A line of «Las cuentas entre ustedes» unfolded (spec `shared`).
     if (from === 'shared') {
-      router.push('/home/cuenta-corriente')
+      router.push('/home/current-account')
       return
     }
     if (from === 'shared-months') {
-      router.push('/home/cuenta-corriente-meses')
+      router.push('/home/current-account-months')
       return
     }
     if (router.canGoBack()) {
