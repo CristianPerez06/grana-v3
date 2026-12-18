@@ -40,7 +40,6 @@ import {
   createPurpose,
 } from '@/app/_actions/savings'
 import { DrawerBackHeader } from './drawer-back-header'
-import { PurposePicker } from './purpose-picker'
 import { PurposeForm } from './purpose-form'
 import { PurposeDelete } from './purpose-delete'
 import { PurposeAllocate } from './purpose-allocate'
@@ -81,17 +80,6 @@ type View =
        * eligió y se elige con los chips, en esta misma pantalla.
        */
       locked: boolean
-    }
-  | {
-      kind: 'picker'
-      currency: Currency
-      /**
-       * Qué hacer con lo elegido. `form` vuelve al formulario que lo pidió;
-       * `allocate` sigue a apartar. Sin esto, el selector no sabría a dónde ir y
-       * cada llamador tendría que acordarse — que es la pila escrita a mano que
-       * la pila vino a evitar.
-       */
-      intent: 'form' | 'allocate'
     }
   | { kind: 'purposeForm'; purpose: Purpose | null; name?: string; icon?: string }
   | { kind: 'purposeDelete'; purpose: Purpose }
@@ -334,32 +322,12 @@ export function SavingsDrawer({
 
   /**
    * Elegir un propósito vuelve AL FORMULARIO que lo pidió, con el propósito ya
-   * puesto — no al detalle. Se llega al selector desde el medio de una operación
-   * y perder el monto tipeado para elegir una etiqueta sería cobrarle al usuario
-   * haber querido ser prolijo.
+   * puesto — no al detalle. Se llega desde el medio de una operación y perder el
+   * monto tipeado para elegir una etiqueta sería cobrarle al usuario haber
+   * querido ser prolijo.
    */
-  const pickPurpose = (purposeId: string | null, known?: Purpose) =>
+  const pickPurpose = (purposeId: string | null) =>
     setStack((prev) => {
-      const picker = [...prev].reverse().find((v) => v.kind === 'picker') as
-        | Extract<View, { kind: 'picker' }>
-        | undefined
-
-      if (picker?.intent === 'allocate') {
-        // `known` viene de quien ACABA de crear el propósito, y es necesario: la
-        // lista de acá es la del render anterior, así que un propósito recién
-        // creado todavía no está en ella. Buscarlo y no encontrarlo devolvía al
-        // detalle sin decir nada — la operación se perdía en silencio.
-        const target = known ?? purposes.find((p) => p.id === purposeId)
-        if (!target) return prev.slice(0, 1)
-        // Reemplaza al selector en vez de apilarse encima: volver desde apartar
-        // tiene que llevar al grupo, no a la lista que ya cumplió su función.
-        const at = prev.indexOf(picker)
-        return [
-          ...prev.slice(0, at),
-          { kind: 'allocate', currency: picker.currency, purpose: target, direction: 'allocate' },
-        ]
-      }
-
       const at = prev.map((v) => v.kind).lastIndexOf('form')
       if (at < 0) return prev.slice(0, 1)
       const target = prev[at] as Extract<View, { kind: 'form' }>
@@ -394,12 +362,6 @@ export function SavingsDrawer({
     return { id: result.id, name, icon: seed?.icon ?? null }
   }
 
-  /** Desde el selector: crea y sigue al paso que lo pidió. */
-  const createFromSeedAndPick = async (seedKey: string) => {
-    const created = await createFromSeed(seedKey)
-    if (created) pickPurpose(created.id, created)
-    else push({ kind: 'purposeForm', purpose: null })
-  }
 
 
   return (
@@ -430,26 +392,6 @@ export function SavingsDrawer({
           />
         )}
 
-        {view.kind === 'picker' && (
-          <PurposePicker
-            purposes={purposes}
-            sums={purposeSums}
-            currency={view.currency}
-            allowNone={view.intent === 'form'}
-            selectedId={
-              (stack.find((v) => v.kind === 'form') as Extract<View, { kind: 'form' }>)
-                ?.purposeId ?? null
-            }
-            onPick={pickPurpose}
-            onCreate={(seedKey) =>
-              seedKey != null
-                ? createFromSeedAndPick(seedKey)
-                : push({ kind: 'purposeForm', purpose: null })
-            }
-            onBack={back}
-          />
-        )}
-
         {view.kind === 'purposeForm' && (
           <PurposeForm
             purpose={view.purpose}
@@ -460,8 +402,8 @@ export function SavingsDrawer({
               // buscarlo de nuevo en la lista sería un paso que no decide nada.
               if (view.purpose != null) {
                 back()
-              } else if (stack.some((v) => v.kind === 'form' || v.kind === 'picker')) {
-                pickPurpose(created.id, created)
+              } else if (stack.some((v) => v.kind === 'form')) {
+                pickPurpose(created.id)
               } else {
                 // Creado desde la página, donde no hay operación en curso a la
                 // que volver. Un propósito recién creado está en cero y no sirve
