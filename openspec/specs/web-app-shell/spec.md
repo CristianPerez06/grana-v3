@@ -374,7 +374,7 @@ Mientras la acción no está disponible (catálogos cargando), el botón SHALL r
 
 ### Requirement: La tab bar se ve en toda la app, salvo en las pantallas de carga
 
-Bajo `md`, la tab bar SHALL renderizarse en **todas las rutas de la app autenticada**, incluidas las secciones que se abren desde el menú (`/accounts`, `/cards`, `/savings`, `/settings`) y todas sus rutas internas, y las pantallas internas de los tabs (por ejemplo `/shared/settings` y `/shared/cuenta-corriente`).
+Bajo `md`, la tab bar SHALL renderizarse en **todas las rutas de la app autenticada**, incluidas las secciones que se abren desde el menú (`/accounts`, `/cards`, `/savings`, `/settings`) y todas sus rutas internas, y las pantallas internas de los tabs (por ejemplo `/shared/settings` y `/shared/current-account`).
 
 La única excepción son las **pantallas de carga**: rutas a pantalla completa cuyo propósito es completar un formulario y confirmarlo. Hoy son las rutas de alta y edición (`…/new`, `…/edit`), el pago de un resumen (`/cards/[id]/periods/[periodId]/pay`), el cambio de contraseña (`/settings/password`) y saldar una deuda del hogar (`/shared/settle`). En esas rutas la tab bar NO SHALL renderizarse. Una pantalla de carga nueva SHALL sumarse a esa excepción; cualquier otra ruta nueva muestra la barra sin hacer nada.
 

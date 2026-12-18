@@ -188,7 +188,7 @@ function Account({ data, currency }: { data: CurrentAccountData; currency: Balan
               <Pressable
                 hitSlop={12}
                 onPress={() =>
-                  router.push({ pathname: '/home/cuenta-corriente-meses', params: { currency } })
+                  router.push({ pathname: '/home/current-account-months', params: { currency } })
                 }
                 className="flex-row items-center gap-0.5"
               >

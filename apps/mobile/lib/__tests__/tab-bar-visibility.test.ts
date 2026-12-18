@@ -9,7 +9,7 @@ describe('isLoadScreen', () => {
     'activity',
     'home',
     'home/settings',
-    'home/cuenta-corriente',
+    'home/current-account',
     'accounts',
     'accounts/[id]',
     'cards',

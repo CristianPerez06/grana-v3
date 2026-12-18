@@ -81,7 +81,7 @@ Mobile has **no `/shared` route**. The "Hogar" tab in the bottom bar is a disabl
 - [ ] Recent shared expenses list (who paid, category, your share) · `read`
 - [ ] Pending shared-recurrence teaser → recurring hub · `nav`
 
-### Cuenta corriente / debt ledger (`/shared/cuenta-corriente`)
+### Cuenta corriente / debt ledger (`/shared/current-account`)
 - [ ] Dual-currency balance cards with settlement status · `read`
 - [ ] Current-account equation (4-box ledger, each drillable) · `read`
 - [ ] Extracto: full ledger history, filterable by currency/person/settlements · `read`

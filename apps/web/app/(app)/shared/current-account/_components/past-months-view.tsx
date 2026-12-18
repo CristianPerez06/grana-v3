@@ -29,7 +29,7 @@ export function PastMonthsView({ data, initialCurrency }: { data: CurrentAccount
     <div className="flex flex-col gap-2.5">
       <PageHeader
         title={t('previous_months')}
-        backLink={{ href: '/shared/cuenta-corriente', label: t('title') }}
+        backLink={{ href: '/shared/current-account', label: t('title') }}
         actions={
           <CurrencyToggle
             value={currency}

@@ -275,7 +275,7 @@ const WhereFrom = ({
         </div>
         {months.length > 1 && (
           <Link
-            href={`/shared/cuenta-corriente/meses?currency=${currency}`}
+            href={`/shared/current-account/months?currency=${currency}`}
             className="inline-flex items-center gap-0.5 text-[13px] font-bold text-slate hover:underline"
           >
             {t('previous_months')}

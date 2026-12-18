@@ -261,7 +261,7 @@ export function DebtSection({ roll, youId, youName, partnerName }: Props) {
           </View>
         )}
         <View className="flex-1">
-          <Button variant="secondary" onPress={() => router.push('/home/cuenta-corriente')}>
+          <Button variant="secondary" onPress={() => router.push('/home/current-account')}>
             {t('shared.dashboard.current_account_action')}
           </Button>
         </View>
