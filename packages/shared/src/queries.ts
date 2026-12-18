@@ -192,12 +192,15 @@ async function collectDebtInputs(
     cancelled_at: string | null
     description: string | null
     linked_transaction_id: string | null
+    installment_n: number | null
+    installments_total: number | null
     category: { name: string } | null
+    subcategory: { name: string } | null
   }>((from, to) =>
     supabase
       .from('transactions')
       .select(
-        'id, user_id, type, is_shared, currency_code, date, due_date, received_at, cancelled_at, description, linked_transaction_id, category:categories(name)',
+        'id, user_id, type, is_shared, currency_code, date, due_date, received_at, cancelled_at, description, linked_transaction_id, installment_n, installments_total, category:categories(name), subcategory:subcategories(name)',
       )
       .eq('household_id', householdId)
       .eq('is_shared', true)
@@ -223,7 +226,12 @@ async function collectDebtInputs(
         cancelled_at: t.cancelled_at,
         description: t.description,
         category: (t.category as unknown as { name: string } | null) ?? null,
+        subcategory: (t.subcategory as unknown as { name: string } | null) ?? null,
         linked_transaction_id: t.linked_transaction_id,
+        installment:
+          t.installment_n != null && t.installments_total != null && t.installments_total > 1
+            ? { n: t.installment_n, total: t.installments_total }
+            : null,
       },
     ]),
   )
@@ -234,8 +242,13 @@ async function collectDebtInputs(
   // already in `txById`; the residual read below covers only ids that are not,
   // and is expected to stay empty (it costs no round-trip when it is).
   const linkedLabelById = new Map<string, string>()
-  const labelOf = (t: { description: string | null; category: { name: string } | null }) =>
-    t.description ?? t.category?.name ?? null
+  // A movement is named by what was written; without it, by its subcategory,
+  // the more precise of the two; then by its category.
+  const labelOf = (t: {
+    description: string | null
+    subcategory: { name: string } | null
+    category: { name: string } | null
+  }) => t.description ?? t.subcategory?.name ?? t.category?.name ?? null
 
   const missingLinkedIds: string[] = []
   for (const t of txById.values()) {
@@ -254,10 +267,11 @@ async function collectDebtInputs(
       id: string
       description: string | null
       category: { name: string } | null
+      subcategory: { name: string } | null
     }>((from, to) =>
       supabase
         .from('transactions')
-        .select('id, description, category:categories(name)')
+        .select('id, description, category:categories(name), subcategory:subcategories(name)')
         .in('id', [...new Set(missingLinkedIds)])
         .order('id', { ascending: true })
         .range(from, to),
@@ -265,6 +279,7 @@ async function collectDebtInputs(
     for (const e of linked) {
       const label = labelOf({
         description: e.description,
+        subcategory: (e.subcategory as unknown as { name: string } | null) ?? null,
         category: (e.category as unknown as { name: string } | null) ?? null,
       })
       if (label) linkedLabelById.set(e.id, label)
@@ -287,7 +302,7 @@ async function collectDebtInputs(
         ? linkedLabel
           ? `Reintegro · ${linkedLabel}`
           : 'Reintegro'
-        : (tx.description ?? tx.category?.name ?? 'Gasto compartido')
+        : (labelOf(tx) ?? 'Gasto compartido')
     return [
       {
         currencyCode: tx.currency_code,
@@ -301,6 +316,7 @@ async function collectDebtInputs(
         transactionId: row.transaction_id,
         label,
         date: tx.date,
+        installment: tx.installment,
       },
     ]
   })
@@ -536,6 +552,8 @@ export type CurrentAccountData = {
   nextChange: Record<BalanceCurrency, CurrentAccountNextChange | null>
   /** The currency the screen opens on. */
   initialCurrency: BalanceCurrency
+  /** Whether the household shares anything in dollars: only then is there an ARS / USD switch. */
+  hasUsd: boolean
   /** Current user (member A — the perspective of the ledger). */
   memberAId: string
   partnerName: string
@@ -602,6 +620,7 @@ export async function getCurrentAccount(supabase: GranaDbClient): Promise<Curren
     months,
     nextChange,
     initialCurrency: pickInitialCurrency(byCurrency),
+    hasUsd: byCurrency.USD.entries.length > 0,
     memberAId: a,
     partnerName,
     nameById,

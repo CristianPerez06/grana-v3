@@ -75,9 +75,9 @@ describe('deriveMonthlyAccounts', () => {
 
     expect(dec.month).toBe(MONTH)
     expect(dec.openingForA).toBe(43_000)
-    expect(dec.youPaid).toEqual({ amountForA: 91_900, count: 3 })
-    expect(dec.theyPaid).toEqual({ amountForA: -37_500, count: 2 })
-    expect(dec.reimbursements).toEqual({ amountForA: 0, count: 0 })
+    expect(dec.youPaid).toMatchObject({ amountForA: 91_900, count: 3 })
+    expect(dec.theyPaid).toMatchObject({ amountForA: -37_500, count: 2 })
+    expect(dec.reimbursements).toMatchObject({ amountForA: 0, count: 0 })
     expect(dec.payments.map((p) => [p.id, p.amountForA])).toEqual([['p1', -40_000]])
     expect(dec.closingForA).toBe(57_400)
   })
@@ -155,7 +155,7 @@ describe('deriveMonthlyAccounts', () => {
   it('puts an installment in the month it falls due', () => {
     const [dec] = months([expense(A, 500, '2026-10-01', { gateDueDate: '2026-12-10' })], [])
     expect(dec.openingForA).toBe(0)
-    expect(dec.youPaid).toEqual({ amountForA: 500, count: 1 })
+    expect(dec.youPaid).toMatchObject({ amountForA: 500, count: 1 })
   })
 
   it('groups received reimbursements on their own', () => {
@@ -166,7 +166,50 @@ describe('deriveMonthlyAccounts', () => {
       ],
       [],
     )
-    expect(dec.reimbursements).toEqual({ amountForA: -200, count: 1 })
+    expect(dec.reimbursements).toMatchObject({ amountForA: -200, count: 1 })
     expect(dec.closingForA).toBe(800)
+  })
+
+  it('lists the movements of each group, adding up to its total', () => {
+    const { splits, settlements } = sketch()
+    for (const m of months(splits, settlements)) {
+      for (const g of [m.youPaid, m.theyPaid, m.reimbursements]) {
+        expect(g.items).toHaveLength(g.count)
+        expect(g.items.reduce((s, i) => s + i.amountForA, 0)).toBeCloseTo(g.amountForA, 2)
+      }
+    }
+    const [dec] = months(splits, settlements)
+    expect(dec.youPaid.items.map((i) => i.amountForA)).toEqual([41_900, 20_000, 30_000])
+    expect(dec.theyPaid.items.map((i) => i.amountForA)).toEqual([-20_000, -17_500])
+  })
+
+  it('lists an installment as that installment, with its number and due date', () => {
+    const [dec] = months(
+      [
+        expense(A, 15_000, '2026-10-01', {
+          transactionId: 'cuota-3',
+          label: 'Heladera',
+          gateDueDate: '2026-12-10',
+          installment: { n: 3, total: 6 },
+        }),
+        expense(A, 2_000, '2026-12-02'),
+      ],
+      [],
+    )
+    expect(dec.youPaid.items).toEqual([
+      { id: 'cuota-3', date: '2026-12-10', label: 'Heladera', amountForA: 15_000, installment: { n: 3, total: 6 } },
+      expect.objectContaining({ date: '2026-12-02', installment: null }),
+    ])
+  })
+
+  it('keeps the sign of a reimbursement in its line', () => {
+    const [dec] = months(
+      [
+        expense(A, 1_000, '2026-12-01'),
+        expense(A, 200, '2026-12-01', { movementKind: 'reimbursement', receivedAt: '2026-12-06T12:00:00Z' }),
+      ],
+      [],
+    )
+    expect(dec.reimbursements.items).toEqual([expect.objectContaining({ date: '2026-12-06', amountForA: -200 })])
   })
 })

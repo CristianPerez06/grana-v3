@@ -11,7 +11,7 @@ El sistema SHALL exponer una pantalla de detalle `/activity/[txId]` para cada mo
 
 La **presentación visual** SHALL seguir una **anatomía fija** que se adapta al tipo, con tres bloques:
 
-- **TOPBAR**: a la izquierda un link "Volver" (flecha + label "Actividad") que resuelve al destino del back (ver el requirement "El back del detalle muestra una flecha con texto, no un ícono solo (web)"); a la derecha las acciones disponibles, **Eliminar** y **Editar**, como dos icon buttons contiguos con la misma disposición en todos los viewports (ver el requirement "Las acciones del detalle viven en la topbar"): Editar abre el drawer de edición en contexto; Eliminar abre el `AlertDialog` con copy contextual. En viewport angosto la topbar es sticky.
+- **TOPBAR**: una sola fila; a la izquierda el «Volver» (chevron + label «Actividad») que resuelve al destino del back; a la derecha las acciones disponibles. En este alcance las acciones son **dos íconos**: **Eliminar** (tacho, borde neutro, hover en tono peligro) y **Editar** (lápiz, fondo navy), sin menú. Editar abre el panel de edición en contexto (no existe una página de edición en la web); Eliminar abre un diálogo de confirmación con copy contextual. Bajo `sm` la fila es sticky; las acciones son las mismas en todos los anchos.
 - **HERO**: una tarjeta con banda superior tintada por el tono del tipo (`radial-gradient` con `--tone-soft`). Contiene el **ícono de categoría** en un cuadro redondeado tintado (88px desktop / 72px mobile), un **título** (descripción o categoría del movimiento), el **monto grande** tonal (60px desktop / 46px mobile) con el currency symbol más chico y opaco y los decimales según `showCents`, una **línea de contexto** (ej. "Gasto · pago único en efectivo"), y una fila de **chips**: `fecha` · `medio de pago` · `categoría` · `subcategoría`. Para transferencias el hero lleva además un eyebrow "Transferencia interna" sobre el título.
 - **GRILLA "de un vistazo"**: tiles en cards blancos (radius ~20px) en **2 columnas desktop / 1 columna mobile** que **cambian por tipo**. El tile **"Peso en el mes"** SHALL ir **siempre al final** (primero el detalle del movimiento, después el contexto del mes).
 
@@ -83,6 +83,8 @@ La lógica de qué campos mostrar por kind, el manejo de cuotas hermanas, los re
 
 - **WHEN** el usuario abre `/activity/[txId]?from=account:abc-123` y hace click en "Volver"
 - **THEN** el sistema navega a `/accounts/abc-123`
+- **AND** cuando `?from=card:xyz`, navega a `/cards/xyz`
+- **AND** cuando no hay `?from=`, navega a `/activity`
 
 #### Scenario: El AlertDialog de eliminar tiene copy contextual
 
@@ -237,24 +239,6 @@ Una hija navegable: al hacer click en una fila de cuota (que no es la actual), e
 
 - **WHEN** el usuario está en el detalle de la madre y hace click en la fila de la cuota 2
 - **THEN** el sistema navega a `/activity/[txId-de-la-cuota-2]` preservando el `from` si corresponde
-
-### Requirement: El back del detalle muestra una flecha con texto, no un ícono solo (web)
-
-El sistema SHALL renderizar el back de la topbar del detalle como un link con una **flecha** seguida del texto **"Actividad"** (`transactions.back_label`), en el slot izquierdo de la topbar. El destino del back se sigue resolviendo por `?from=` query param (account:<id>, card:<id>, o `/activity` por defecto).
-
-Razón: el back de solo ícono que se había elegido antes quedó revertido en favor de la consistencia con el resto de la app (spec `page-header`), y la web muestra la flecha con el texto.
-
-#### Scenario: El back muestra la flecha y el texto
-
-- **WHEN** el sistema renderiza la topbar del detalle
-- **THEN** a la izquierda aparece un link con una flecha y el texto "Actividad"
-
-#### Scenario: El back lleva al destino del `from` query param
-
-- **WHEN** la URL es `/activity/[txId]?from=account:abc` y el usuario hace click en el back
-- **THEN** el sistema navega a `/accounts/abc`
-- **AND** cuando `?from=card:xyz`, navega a `/cards/xyz`
-- **AND** cuando no hay `?from=`, navega a `/activity`
 
 ### Requirement: El detalle ofrece pedagogía in-context sobre off-ledger y reintegros pendientes
 

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { useRouter } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Clock, Undo2 } from 'lucide-react-native'
-import type { BalanceCurrency, MonthlyAccount, MonthlyPayment } from '@grana/money-logic'
+import { CalendarDays, ChevronDown, ChevronRight, Clock, Undo2 } from 'lucide-react-native'
+import type { BalanceCurrency, MonthlyAccount, MonthlyItem, MonthlyPayment } from '@grana/money-logic'
 import {
   dayMonthShortOf,
   directionOf,
@@ -10,9 +11,12 @@ import {
   initialOf,
   monthEndShortOf,
   monthNameOf,
+  rememberAccountReturn,
+  type AccountList,
   type BalanceDirection,
 } from '@grana/shared'
 import { deleteSettlement } from '../../lib/shared/mutators'
+import { Segmented } from '../ui/Segmented'
 import { useLocale, useT } from '../../lib/locale-context'
 import type { CurrentAccountData } from '../../lib/shared/queries'
 import { fmtMoney } from './money'
@@ -25,6 +29,8 @@ import { fmtMoney } from './money'
 // Hex twins of the tokens for the lucide icons, which take a colour prop and
 // not a class. Same values as `@grana/ui-tokens`.
 const TEXT_MUTED = '#6B7683'
+const TEXT_SOFT = '#8A94A3'
+const SLATE = '#3A6B8A'
 const WARNING_DEEP = '#B45309'
 
 export type People = {
@@ -34,6 +40,8 @@ export type People = {
   youInitial: string
   partnerInitial: string
 }
+
+const CURRENCIES: BalanceCurrency[] = ['ARS', 'USD']
 
 /** The people of the household, from the user's point of view. */
 export const peopleOf = (data: CurrentAccountData, youLabel: string): People => {
@@ -72,6 +80,12 @@ export const signedMoney = (n: number, currency: BalanceCurrency): string =>
 const toneOf = (n: number) =>
   Math.abs(n) < 0.01 ? 'text-text' : n > 0 ? 'text-emerald-deep' : 'text-terracotta-deep'
 
+/** Where the movement detail's «Volver» leads back to (see its `onBack`). */
+export type AccountFrom = 'shared' | 'shared-months'
+
+/** A row that unfolds the movements behind its amount. */
+type Expand = { open: boolean; onToggle: () => void }
+
 function Row({
   icon,
   title,
@@ -81,6 +95,7 @@ function Row({
   className,
   titleClass,
   amountClass,
+  expand,
   children,
 }: {
   icon: React.ReactNode
@@ -91,30 +106,117 @@ function Row({
   className?: string
   titleClass?: string
   amountClass?: string
+  expand?: Expand
   children?: React.ReactNode
 }) {
-  return (
-    <View className={`flex-col gap-1.5 rounded-xl px-3 py-2 ${className ?? ''}`}>
-      <View className="flex-row items-center gap-2.5">
-        <View className="w-[26px] flex-row items-center">{icon}</View>
-        <View className="min-w-0 flex-1 flex-col">
-          <Text numberOfLines={1} className={`text-[14px] font-bold ${titleClass ?? 'text-text'}`}>
-            {title}
-          </Text>
-          {(sub || subExtra) && (
-            <View className="flex-row items-center gap-2">
-              {sub && (
+  const head = (
+    <>
+      <View className="w-[26px] flex-row items-center">{icon}</View>
+      <View className="min-w-0 flex-1 flex-col">
+        <Text numberOfLines={1} className={`text-[14px] font-bold ${titleClass ?? 'text-text'}`}>
+          {title}
+        </Text>
+        {(sub || subExtra) && (
+          <View className="flex-row items-center gap-2">
+            {sub &&
+              (expand ? (
+                // Reads as the thing to tap: the count that the list unfolds.
+                <View className="min-w-0 flex-row items-center gap-0.5">
+                  <Text numberOfLines={1} className="text-[12px] font-bold text-slate">
+                    {sub}
+                  </Text>
+                  <View style={expand.open ? { transform: [{ rotate: '180deg' }] } : undefined}>
+                    <ChevronDown size={13} color={SLATE} />
+                  </View>
+                </View>
+              ) : (
                 <Text numberOfLines={1} className="text-[12px] font-medium text-text-muted">
                   {sub}
                 </Text>
-              )}
-              {subExtra}
-            </View>
-          )}
-        </View>
-        <Text className={`text-[14.5px] font-extrabold ${amountClass ?? 'text-text'}`}>{amount}</Text>
+              ))}
+            {subExtra}
+          </View>
+        )}
       </View>
+      <Text className={`text-[14.5px] font-extrabold ${amountClass ?? 'text-text'}`}>{amount}</Text>
+    </>
+  )
+  return (
+    <View className={`flex-col gap-1.5 rounded-xl px-3 py-2 ${className ?? ''}`}>
+      {expand ? (
+        <Pressable
+          onPress={expand.onToggle}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: expand.open }}
+          // The row is ~52px tall with its padding; the slop reaches the row's edges.
+          hitSlop={8}
+          className="flex-row items-center gap-2.5"
+        >
+          {head}
+        </Pressable>
+      ) : (
+        <View className="flex-row items-center gap-2.5">{head}</View>
+      )}
       {children}
+    </View>
+  )
+}
+
+/**
+ * The movements behind a row, as the account counted them: same items, so the
+ * lines add up to the row. Each opens its movement; «Volver» comes back here.
+ * `signed`: reimbursements can go either way, so each line carries its sign.
+ * Twin of the web's `Breakdown`.
+ */
+function Breakdown({
+  items,
+  currency,
+  signed,
+  from,
+  onLeave,
+}: {
+  items: MonthlyItem[]
+  currency: BalanceCurrency
+  signed: boolean
+  from: AccountFrom
+  /** Remembers the open list, so «Volver» finds it as it was left. */
+  onLeave: () => void
+}) {
+  const t = useT()
+  const locale = useLocale()
+  const router = useRouter()
+  return (
+    <View
+      accessibilityLabel={t('shared.cuenta_corriente.breakdown_label')}
+      className="mb-1 overflow-hidden rounded-[10px] bg-card"
+    >
+      {items.map((it, i) => (
+        <Pressable
+          key={it.id}
+          onPress={() => {
+            onLeave()
+            router.push(`/activity/${it.id}?from=${from}`)
+          }}
+          accessibilityRole="link"
+          className={`min-h-11 flex-row items-center gap-2.5 pl-3 pr-2.5 active:bg-state-pressed ${i > 0 ? 'border-t border-border-soft' : ''}`}
+        >
+          <Text className="w-10 text-[12px] font-semibold text-text-muted">{dayMonthShortOf(it.date, locale)}</Text>
+          <View className="min-w-0 flex-1 flex-col">
+            <Text numberOfLines={1} className="text-[13px] font-semibold text-text">
+              {it.label}
+            </Text>
+            {it.installment && (
+              <Text className="text-[11.5px] font-medium text-text-muted">
+                {t('shared.cuenta_corriente.installment', it.installment)}
+              </Text>
+            )}
+          </View>
+          <Text className={`text-[13px] font-bold ${signed ? toneOf(it.amountForA) : 'text-text'}`}>
+            {signed ? signedMoney(it.amountForA, currency) : fmtMoney(Math.abs(it.amountForA), currency)}
+          </Text>
+          <ChevronRight size={14} color={TEXT_SOFT} />
+        </Pressable>
+      ))}
     </View>
   )
 }
@@ -291,15 +393,28 @@ export function MonthRows({
   currency,
   people,
   isCurrent,
+  initialOpen = null,
 }: {
   month: MonthlyAccount
   currency: BalanceCurrency
   people: People
   isCurrent: boolean
+  /** The list that was open when a line was opened, back from its detail. */
+  initialOpen?: AccountList | null
 }) {
   const t = useT()
   const locale = useLocale()
   const k = (key: string, params?: Record<string, string | number>) => t(`shared.cuenta_corriente.${key}`, params)
+  // One list open at a time. Lives here: a folded month unmounts its rows, and
+  // the screens key them by currency, so both fold the list.
+  const [open, setOpen] = useState<AccountList | null>(initialOpen)
+  const expand = (key: AccountList): Expand => ({
+    open: open === key,
+    onToggle: () => setOpen(open === key ? null : key),
+  })
+  const from: AccountFrom = isCurrent ? 'shared' : 'shared-months'
+  const leave = (list: AccountList) => () =>
+    rememberAccountReturn({ screen: isCurrent ? 'current' : 'months', currency, month: month.month, list })
   const name = people.partnerName
   const openDir = directionOf(month.openingForA)
   const closeDir = directionOf(month.closingForA)
@@ -340,7 +455,10 @@ export function MonthRows({
           className="bg-emerald-bg"
           titleClass="text-emerald-deep"
           amountClass="text-emerald-deep"
-        />
+          expand={expand('you')}
+        >
+          {open === 'you' && <Breakdown items={month.youPaid.items} currency={currency} signed={false} from={from} onLeave={leave('you')} />}
+        </Row>
       )}
       {month.theyPaid.count > 0 && (
         <Row
@@ -351,7 +469,10 @@ export function MonthRows({
           className="bg-terracotta-soft"
           titleClass="text-terracotta-deep"
           amountClass="text-terracotta-deep"
-        />
+          expand={expand('they')}
+        >
+          {open === 'they' && <Breakdown items={month.theyPaid.items} currency={currency} signed={false} from={from} onLeave={leave('they')} />}
+        </Row>
       )}
       {month.reimbursements.count > 0 && (
         <Row
@@ -361,7 +482,12 @@ export function MonthRows({
           amount={signedMoney(month.reimbursements.amountForA, currency)}
           className="bg-page"
           amountClass={toneOf(month.reimbursements.amountForA)}
-        />
+          expand={expand('reimb')}
+        >
+          {open === 'reimb' && (
+            <Breakdown items={month.reimbursements.items} currency={currency} signed from={from} onLeave={leave('reimb')} />
+          )}
+        </Row>
       )}
       {month.payments.map((p) => (
         <PaymentRow key={p.id} p={p} people={people} currency={currency} />
@@ -403,7 +529,10 @@ export function CloseSummary({
   )
 }
 
-/** Pesos / Dólares, drawn on the navy header. */
+/**
+ * ARS | USD, the same compact `Segmented` as the settle screen. Only when the
+ * household shares something in dollars; it lives in the page, never in the header.
+ */
 export function CurrencyToggle({
   value,
   onChange,
@@ -412,23 +541,13 @@ export function CurrencyToggle({
   onChange: (c: BalanceCurrency) => void
 }) {
   const t = useT()
-  const options: [BalanceCurrency, string][] = [
-    ['ARS', t('shared.cuenta_corriente.currency_ars')],
-    ['USD', t('shared.cuenta_corriente.currency_usd')],
-  ]
   return (
-    <View accessibilityLabel={t('shared.cuenta_corriente.currency_label')} className="flex-row gap-0.5 rounded-full bg-white/10 p-[3px]">
-      {options.map(([c, label]) => (
-        <Pressable
-          key={c}
-          accessibilityRole="button"
-          accessibilityState={{ selected: value === c }}
-          onPress={() => onChange(c)}
-          className={`min-h-8 justify-center rounded-full px-3 ${value === c ? 'bg-white' : ''}`}
-        >
-          <Text className={`text-[12.5px] font-bold ${value === c ? 'text-navy' : 'text-white/60'}`}>{label}</Text>
-        </Pressable>
-      ))}
-    </View>
+    <Segmented
+      ariaLabel={t('shared.cuenta_corriente.currency_label')}
+      size="sm"
+      value={value}
+      onValueChange={(c) => onChange(c as BalanceCurrency)}
+      options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+    />
   )
 }

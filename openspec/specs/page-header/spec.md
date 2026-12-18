@@ -376,58 +376,51 @@ Sub-section headers que ya conmutan por pathname (como `CategoriesHeader` en `/s
 - **THEN** el componente `SectionHeader` SHALL incluir `if (pathname !== '/<section>') return null` antes de renderizar su `PageHeader`
 - **AND** las rutas hijas SHALL renderizar su propio header sin verse afectadas por el section header
 
-### Requirement: Las rutas hijas bajo (app) usan el back-link canónico de PageHeader (web)
+### Requirement: Las rutas hijas bajo (app) muestran un «Volver» con label hacia su padre (web)
 
-Toda ruta hija de una section bajo `apps/web/app/(app)/<section>/**/page.tsx` (es decir, cualquier path distinto a la section root) SHALL renderizar un back-link al parent inmediato, usando el estilo canónico:
+Toda ruta hija de una section bajo `apps/web/app/(app)/<section>/**` (es decir, cualquier path distinto a la section root) SHALL mostrar arriba de todo un «Volver» hacia la pantalla de la que cuelga. Lo que esta regla fija es lo que la persona ve y hace, no qué componente lo dibuja:
 
-- Texto: `← {label}` (la flecha Unicode `←` seguida de un espacio y el label legible).
-- Clases CSS: `text-sm text-muted-foreground hover:text-foreground transition-colors`.
-- Implementación con `next/link` (no `<a>` raw) apuntando al `href` del parent.
+- El «Volver» SHALL ser un link con una flecha hacia la izquierda **y un texto visible** que nombra el destino (la sección, la tarjeta, la cuenta o el resumen al que vuelve). NO SHALL ser un ícono solo, sin texto.
+- El destino SHALL ser determinístico: un `href` al padre (o al origen declarado en la URL, como el `?from=` del detalle de un movimiento), nunca `history.back()`, para que un deep link vuelva al mismo lugar que una navegación desde la app.
+- SHALL implementarse con `next/link`.
+- SHALL estar visible desde el primer paint, sin esperar datos (chrome siempre visible, capability `route-loading-and-errors`).
 
-El estilo canónico es el que `PageHeader` aplica cuando recibe `backLink={{ href, label }}` (definido en `apps/web/components/ui/page-header.tsx`). Las rutas hijas SHOULD usar `<PageHeader backLink={...} />` directamente. Si una ruta hija usa un widget compuesto (`AccountDetailHeader`, `CardDetailHeader`, header interno de `GlobalTransactionDetail`) en lugar de `PageHeader`, el back-link SHALL renderizarse como elemento separado encima del widget, usando exactamente el mismo markup que produce `PageHeader.backLink`.
+La forma por defecto es la de `PageHeader` con `backLink={{ href, label }}`: `← {label}` en texto chico y apagado, arriba del título. Toda ruta hija cuyo encabezado es un título de página SHOULD usarla.
 
-Implementaciones explícitamente cubiertas por esta regla (rutas que hoy se desvían del estilo canónico y SHALL converger):
+Hoy conviven otras dos formas, que esta regla admite porque su pantalla no tiene un título de página sino otro encabezado:
 
-- `/cards/[id]` (`apps/web/app/(app)/cards/[id]/page.tsx`): el componente local `Breadcrumb` que renderiza `‹ {label}` SHALL ser reemplazado por el estilo canónico (`← {label}` con las clases canónicas).
-- `/accounts/[id]` (`apps/web/app/(app)/accounts/[id]/_components/account-detail-content.tsx`): el `Link` inline que renderiza `← {label}` con clases distintas SHALL alinearse al markup canónico.
-- `/activity/[txId]` (`apps/web/app/(app)/activity/[txId]/_components/tx-header.tsx`): el `TxHeader` SHALL renderizar `← {backLabel}` con el estilo canónico en su slot izquierdo (en lugar de un icon-only `ArrowLeft`), preservando el slot derecho para el actions menu. La justificación previa de "icon-only porque el browser-back carga la semántica" queda revertida en favor de la consistencia con el resto del app.
+- **Fichas con encabezado propio** (el detalle de una cuenta y el de una tarjeta): el «Volver» es una línea propia arriba del encabezado de la ficha, con el texto `← {label}` en negrita y apagado. En el detalle de una tarjeta, bajo `md`, esa misma línea lleva a la derecha las acciones de la tarjeta.
+- **Fichas con barra superior** (el detalle de un movimiento y el de una regla recurrente): una sola fila con el «Volver» a la izquierda —un chevron y el label en negrita, por ejemplo «Actividad»— y las acciones de la ficha a la derecha. Bajo `sm` la fila queda fija arriba al hacer scroll.
 
-Rutas hijas que ya cumplen (porque usan `<PageHeader backLink={...} />`) NO requieren cambios.
+Una ruta hija nueva SHALL usar una de estas tres formas; NO SHALL inventar una cuarta.
 
-#### Scenario: Una ruta hija sin widget compuesto usa PageHeader.backLink
+#### Scenario: Una ruta hija con título de página usa PageHeader.backLink
 
-- **WHEN** se renderiza una page bajo `app/(app)/<section>/<child>/page.tsx` que no usa widget compuesto
-- **THEN** la page importa y monta `<PageHeader title="..." backLink={{ href: "/<section>...", label: "..." }} />`
-- **AND** el back-link visible es `← {label}` con las clases canónicas
+- **WHEN** se renderiza una ruta hija cuyo encabezado es un título de página (por ejemplo `/cards/[id]/periods` o `/settings/password`)
+- **THEN** el back-link es el de `PageHeader`: `← {label}` arriba del título
+- **AND** el `href` apunta a la pantalla padre
 
-#### Scenario: Una ruta hija con widget compuesto monta el back-link canónico arriba del widget
+#### Scenario: El detalle de una cuenta o de una tarjeta muestra el «Volver» arriba de su encabezado
 
-- **WHEN** se renderiza una page bajo `app/(app)/<section>/<child>/page.tsx` que usa un widget compuesto de detalle (`AccountDetailHeader`, `CardDetailHeader`, `GlobalTransactionDetail` u otro listado como excepción en la regla "Las pages no declaran títulos top-level por fuera de PageHeader (web)")
-- **THEN** la page renderiza, como hermano arriba del widget, un `<Link>` con texto `← {label}` y clases `text-sm text-muted-foreground hover:text-foreground transition-colors`
-- **AND** el widget compuesto se mantiene sin cambios debajo
+- **WHEN** se navega a `/accounts/[id]` o a `/cards/[id]`
+- **THEN** arriba del encabezado de la ficha aparece una línea con `← Cuentas` o `← Tarjetas`, en negrita
+- **AND** presionarlo lleva a `/accounts` o a `/cards`
 
-#### Scenario: TxHeader muestra label en lugar de icon-only
+#### Scenario: El detalle de un movimiento muestra el «Volver» con label en su barra superior
 
 - **WHEN** se navega a `/activity/[txId]` (con cualquier `from` query param o sin él)
-- **THEN** `TxHeader` renderiza un `<Link>` con texto `← {backLabel}` (ej. `← Actividad`, `← Visa Galicia`) en su slot izquierdo
-- **AND** el slot derecho (`actions`) sigue montando el `TxActionsMenu` cuando aplique
-- **AND** el componente NO renderiza únicamente un icono `ArrowLeft` sin label
+- **THEN** la barra superior muestra a la izquierda un chevron y el texto «Actividad»
+- **AND** a la derecha muestra las acciones de la ficha (ver capability `movement-detail`)
+- **AND** el «Volver» NO es un ícono solo, sin texto
 
-#### Scenario: /cards/[id] usa el back-link canónico
+#### Scenario: Ningún «Volver» depende del historial
 
-- **WHEN** se navega a `/cards/[id]` (cualquier variante: con history, sin history, archivada sin pendings)
-- **THEN** el back-link arriba de `CardDetailHeader` es un `<Link>` con texto `← {t('back_label')}` y clases canónicas
-- **AND** el `CardDetailHeader` (avatar + nombre + status pill + bank) sigue renderizándose debajo sin cambios
-
-#### Scenario: /accounts/[id] usa el back-link canónico
-
-- **WHEN** se navega a `/accounts/[id]`
-- **THEN** el back-link arriba de `AccountDetailHeader` es un `<Link>` con texto `← {t('title')}` (o el label que aplique) y clases canónicas
-- **AND** el `AccountDetailHeader` sigue renderizándose debajo sin cambios
+- **WHEN** una persona abre una ruta hija como deep link, sin historial previo
+- **THEN** el «Volver» lleva igualmente a la pantalla padre (o al origen del `?from=`)
 
 ### Requirement: Las pantallas raíz de las secciones del Menú usan el back-link canónico (mobile)
 
-El requirement "Las rutas hijas bajo (app) usan el back-link canónico de PageHeader (web)" cubre las rutas **hijas** de web. Esta regla cubre las pantallas raíz de las secciones que se abren desde el `AppMenu` en `apps/mobile` (ver capability `mobile-app-shell`). Esas secciones muestran el tab bar, con Menú marcado; el back-link al dashboard se mantiene como salida directa a Inicio desde el header.
+El requirement "Las rutas hijas bajo (app) muestran un «Volver» con label hacia su padre (web)" cubre las rutas **hijas** de web. Esta regla cubre las pantallas raíz de las secciones que se abren desde el `AppMenu` en `apps/mobile` (ver capability `mobile-app-shell`). Esas secciones muestran el tab bar, con Menú marcado; el back-link al dashboard se mantiene como salida directa a Inicio desde el header.
 
 Toda pantalla raíz de una sección del `AppMenu` de `apps/mobile/app/(app)/<section>/index.tsx` SHALL renderizar un back-link al dashboard con el estilo canónico de `PageHeader`:
 
@@ -477,7 +470,7 @@ La ruta raíz de cada una de esas secciones SHALL declarar `backLink` en su `Pag
 
 El `backLink` SHALL declararse aunque en `md+` la sección tenga sidebar: el componente es el mismo en los dos anchos, y el link es inocuo en desktop.
 
-Este requirement cubre las **raíces** de sección. Las rutas hijas ya están cubiertas por el requirement "Las rutas hijas bajo (app) usan el back-link canónico de PageHeader (web)", cuyo `backLink` apunta al padre y no al dashboard.
+Este requirement cubre las **raíces** de sección. Las rutas hijas ya están cubiertas por el requirement "Las rutas hijas bajo (app) muestran un «Volver» con label hacia su padre (web)", cuyo `backLink` apunta al padre y no al dashboard.
 
 #### Scenario: La raíz de Cuentas declara su salida
 

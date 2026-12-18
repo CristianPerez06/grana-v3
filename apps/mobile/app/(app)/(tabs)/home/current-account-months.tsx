@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown } from 'lucide-react-native'
 import type { BalanceCurrency } from '@grana/money-logic'
-import { monthTitleOf } from '@grana/shared'
+import { clearAccountReturn, monthTitleOf, peekAccountReturn } from '@grana/shared'
 import { getCurrentAccount } from '../../../../lib/shared/queries'
 import { PageHeader } from '../../../../components/ui/PageHeader'
 import { Card } from '../../../../components/ui/Card'
@@ -31,14 +31,19 @@ export default function PastMonthsScreen() {
   const locale = useLocale()
   const params = useLocalSearchParams<{ currency?: string }>()
   const query = useQuery({ queryKey: currentAccountQueryKey, queryFn: getCurrentAccount })
+  // Back from a movement opened in an unfolded list: same currency, month and list.
+  const [restore, setRestore] = useState(() => peekAccountReturn('months'))
+  useEffect(() => clearAccountReturn(), [])
   const [picked, setPicked] = useState<BalanceCurrency | null>(
-    params.currency === 'USD' ? 'USD' : params.currency === 'ARS' ? 'ARS' : null,
+    restore?.currency ?? (params.currency === 'USD' ? 'USD' : params.currency === 'ARS' ? 'ARS' : null),
   )
-  // Index of the open month; -1 when all are folded (tapping the open one closes it).
-  const [open, setOpen] = useState(0)
+  // The open month; null when all are folded (tapping the open one closes it),
+  // undefined for the default: the most recent one.
+  const [openMonth, setOpenMonth] = useState<string | null | undefined>(restore?.month)
   const currency = picked ?? query.data?.initialCurrency ?? 'ARS'
   const data = query.data
   const months = data ? data.months[currency].slice(1) : []
+  const open = openMonth === null ? -1 : Math.max(0, months.findIndex((m) => m.month === openMonth))
   const people = data ? peopleOf(data, t('shared.cuenta_corriente.you')) : null
 
   return (
@@ -46,19 +51,20 @@ export default function PastMonthsScreen() {
       <PageHeader
         title={t('shared.cuenta_corriente.previous_months')}
         backLink={{ href: '/home/current-account', label: t('common.back') }}
-        actions={
-          data ? (
+      />
+      <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
+        {data?.hasUsd && (
+          <View className="self-start">
             <CurrencyToggle
               value={currency}
               onChange={(c) => {
                 setPicked(c)
-                setOpen(0)
+                setOpenMonth(undefined)
+                setRestore(null)
               }}
             />
-          ) : undefined
-        }
-      />
-      <ScrollView contentContainerClassName="gap-2.5 px-4 pt-3 pb-10">
+          </View>
+        )}
         {query.isPending ? (
           <ListCardSkeleton rows={4} />
         ) : !people || months.length === 0 ? (
@@ -71,7 +77,10 @@ export default function PastMonthsScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: i === open }}
-                onPress={() => setOpen(i === open ? -1 : i)}
+                onPress={() => {
+                  setOpenMonth(i === open ? null : m.month)
+                  setRestore(null)
+                }}
                 className="flex-row items-center justify-between gap-3"
               >
                 <Text className="text-[16px] font-extrabold text-text">{monthTitleOf(m.month, locale)}</Text>
@@ -82,7 +91,16 @@ export default function PastMonthsScreen() {
                   </View>
                 </View>
               </Pressable>
-              {i === open && <MonthRows month={m} currency={currency} people={people} isCurrent={false} />}
+              {i === open && (
+                <MonthRows
+                  key={currency}
+                  month={m}
+                  currency={currency}
+                  people={people}
+                  isCurrent={false}
+                  initialOpen={restore?.month === m.month ? restore.list : null}
+                />
+              )}
             </Card>
           ))
         )}
