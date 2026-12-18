@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Pressable, Text, View } from 'react-native'
+import { Alert, Text, View } from 'react-native'
 import { useQueryClient } from '@tanstack/react-query'
 import { parseMoneyInput } from '@grana/validation'
 import type { PendingReimbursementVM } from '../../lib/transactions/queries'
@@ -141,17 +141,10 @@ function PendingRow({
       </View>
 
       <View className="flex-row gap-2">
-        <Pressable
-          onPress={commit}
-          disabled={busy}
-          className="flex-1 items-center rounded-xl bg-navy py-2.5 active:opacity-90 disabled:opacity-60"
-        >
-          <Text className="text-[13px] font-bold text-white">
-            {busy
-              ? t('transactions.reimbursement.pending.confirming')
-              : t('transactions.reimbursement.confirm')}
-          </Text>
-        </Pressable>
+        {/* The primary Button, the same green as the web's (#301, finding 14). */}
+        <Button className="flex-1" onPress={commit} loading={busy}>
+          {t('transactions.reimbursement.confirm')}
+        </Button>
         <Button variant="secondary" className="w-auto" onPress={confirmCancel} disabled={busy}>
           {t('transactions.reimbursement.cancel')}
         </Button>

@@ -1319,7 +1319,6 @@
         "count": "{count} pending",
         "real_amount": "Actual amount",
         "real_date": "Date",
-        "confirming": "Confirming…",
         "confirmed_success": "Reimbursement confirmed.",
         "cancelled_success": "Reimbursement cancelled.",
         "close_notice": "Close notice",
@@ -1878,7 +1877,6 @@
       "title": "Looks like this is recurring",
       "basis": "Based on {count} transactions in the last 6 months.",
       "create_rule": "Create rule",
-      "processing": "Processing…",
       "dismiss": "Dismiss"
     },
     "errors_extra": {

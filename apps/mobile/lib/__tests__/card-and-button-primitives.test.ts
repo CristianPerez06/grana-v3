@@ -42,14 +42,6 @@ const KNOWN: Record<string, Partial<Record<Kind, number>> & { why: string }> = {
     card: 1,
     why: 'a notice with its own slate border',
   },
-  [path.join('components', 'recurrences', 'RecurrenceSuggestionCard.tsx')]: {
-    action: 1,
-    why: '«Crear regla» is dark blue, and `Button` has no dark-blue fill',
-  },
-  [path.join('components', 'transactions', 'PendingReimbursementsList.tsx')]: {
-    action: 1,
-    why: '«Confirmar recepción» is dark blue, and `Button` has no dark-blue fill',
-  },
 }
 
 const CARD_CORNER = /^rounded-(2xl|3xl|4xl|\[(1[89]|[2-9]\d)px\])$/

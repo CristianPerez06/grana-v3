@@ -219,6 +219,12 @@ Excepciones acotadas y legítimas (NO requieren `Button`): los links de navegaci
 - **THEN** compone el `Button` nativo, con el ícono como hijo y el alto, el radio y el texto en el `className`
 - **AND** el botón conserva la sombra, la respuesta al tocar y el estado deshabilitado del primitivo
 
+#### Scenario: Las acciones principales son verdes en las dos apps
+
+- **WHEN** la persona ve «Confirmar recepción» de un reintegro o «Crear regla» de una sugerencia de recurrencia, en la web o en la app nativa
+- **THEN** el botón es el `Button` primario, verde, en las dos plataformas
+- **AND** ninguna de las dos apps lo arma a mano en azul oscuro
+
 #### Scenario: Mientras guarda, el botón muestra la ruedita y el texto
 
 - **WHEN** la persona toca «Guardar» en un formulario, en la web o en la app nativa

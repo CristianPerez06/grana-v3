@@ -1319,7 +1319,6 @@
         "count": "{count} pendientes",
         "real_amount": "Monto real",
         "real_date": "Fecha",
-        "confirming": "Confirmando…",
         "confirmed_success": "Reintegro confirmado.",
         "cancelled_success": "Reintegro cancelado.",
         "close_notice": "Cerrar aviso",
@@ -1878,7 +1877,6 @@
       "title": "Parece que esto se repite",
       "basis": "Basado en {count} movimientos en los últimos 6 meses.",
       "create_rule": "Crear regla",
-      "processing": "Procesando…",
       "dismiss": "Descartar"
     },
     "errors_extra": {
