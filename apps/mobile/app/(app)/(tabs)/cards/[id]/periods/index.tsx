@@ -46,7 +46,8 @@ export default function CardPeriodsScreen() {
     <View className="flex-1 bg-page">
       <PageHeader
         title={t('cards.list.periods_title')}
-        backLink={{ href: '/(app)/cards/[id]', label: t('cards.back_label') }}
+        // Back goes to the card, not the cards list, and says so (#301, finding 16).
+        backLink={{ href: '/(app)/cards/[id]', label: t('cards.card_back_label') }}
         onBackPress={() => router.back()}
       />
       <ScrollView contentContainerClassName="px-6 py-6">

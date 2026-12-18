@@ -658,6 +658,7 @@
   "cards": {
     "title": "Tarjetas",
     "back_label": "Tarjetas",
+    "card_back_label": "Tarjeta",
     "new": {
       "title": "Nueva tarjeta de crédito",
       "subtitle_full": "Ingresá los datos de tu tarjeta y las fechas del ciclo actual.",

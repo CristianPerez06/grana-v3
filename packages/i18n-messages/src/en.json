@@ -658,6 +658,7 @@
   "cards": {
     "title": "Cards",
     "back_label": "Cards",
+    "card_back_label": "Card",
     "new": {
       "title": "New credit card",
       "subtitle_full": "Enter your card details and the current cycle dates.",

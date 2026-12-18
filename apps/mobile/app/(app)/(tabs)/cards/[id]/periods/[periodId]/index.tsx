@@ -81,7 +81,10 @@ export default function StatementDetailScreen() {
     <View className="flex-1 bg-page">
       <PageHeader
         title={t('cards.period.detail_title')}
-        backLink={{ href: '/(app)/cards/[id]', label: t('cards.back_label') }}
+        // `router.back()` returns to whichever screen opened this one (the card or
+        // its statements), so the label names no destination — «Tarjetas» named one it
+        // never went to (#301, finding 16).
+        backLink={{ href: '/(app)/cards/[id]', label: t('common.back') }}
         onBackPress={() => router.back()}
         actions={
           canEditDates ? (

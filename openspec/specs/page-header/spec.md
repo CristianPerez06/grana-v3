@@ -400,6 +400,12 @@ Una ruta hija nueva SHALL usar una de estas tres formas; NO SHALL inventar una c
 - **THEN** el back-link es el de `PageHeader`: `← {label}` arriba del título
 - **AND** el `href` apunta a la pantalla padre
 
+#### Scenario: El label nombra la pantalla a la que se vuelve
+
+- **WHEN** la persona está en «Resúmenes» de una tarjeta (`/cards/[id]/periods`), que vuelve al detalle de esa tarjeta
+- **THEN** el «Volver» dice el nombre de la tarjeta, no «Tarjetas», que es la lista a la que no lleva
+- **AND** en la app nativa, la lista de resúmenes dice «← Tarjeta»; el detalle de un resumen y el pago, que vuelven a la pantalla que los abrió (la tarjeta o sus resúmenes), dicen «Volver»
+
 #### Scenario: El detalle de una cuenta o de una tarjeta muestra el «Volver» arriba de su encabezado
 
 - **WHEN** se navega a `/accounts/[id]` o a `/cards/[id]`
