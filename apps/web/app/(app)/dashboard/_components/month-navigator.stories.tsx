@@ -1,11 +1,20 @@
 import { fn } from 'storybook/test'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { NextIntlClientProvider } from 'next-intl'
+import esMessages from '@grana/i18n-messages/es.json'
 import { MonthNavigator } from './month-navigator'
 
 const meta: Meta<typeof MonthNavigator> = {
   title: 'Dashboard/MonthNavigator',
   component: MonthNavigator,
   parameters: { layout: 'centered' },
+  decorators: [
+    (Story) => (
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <Story />
+      </NextIntlClientProvider>
+    ),
+  ],
   args: {
     onPrev: fn(),
     onNext: fn(),

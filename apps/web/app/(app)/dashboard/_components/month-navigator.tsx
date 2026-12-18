@@ -1,22 +1,8 @@
 'use client'
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
-
-const MONTH_NAMES_ES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-]
 
 type Props = {
   year: number
@@ -42,14 +28,17 @@ const disabledClass = 'opacity-30 pointer-events-none'
 // Header month selector ("monthsel" in the design handoff): a white bordered
 // pill containing the two arrows and a bold capitalized label.
 export const MonthNavigator = ({ year, month, onPrev, onNext, responsive = false }: Props) => {
-  const name = MONTH_NAMES_ES[month - 1]!
+  // Month names and the arrows' names come from the catalog, so the selector
+  // reads in the app's language (#301, finding 10).
+  const t = useTranslations('common')
+  const name = t(`months.${month}`)
   const label = `${name} ${year}`
   const shortLabel = `${name.slice(0, 3)} ${year}`
 
   return (
     <div className="flex shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-border bg-card p-1">
       {onPrev ? (
-        <button type="button" onClick={onPrev} aria-label="Mes anterior" className={buttonClass}>
+        <button type="button" onClick={onPrev} aria-label={t('prev_month')} className={buttonClass}>
           <ChevronLeft size={16} />
         </button>
       ) : (
@@ -73,7 +62,7 @@ export const MonthNavigator = ({ year, month, onPrev, onNext, responsive = false
         )}
       </span>
       {onNext ? (
-        <button type="button" onClick={onNext} aria-label="Mes siguiente" className={buttonClass}>
+        <button type="button" onClick={onNext} aria-label={t('next_month')} className={buttonClass}>
           <ChevronRight size={16} />
         </button>
       ) : (

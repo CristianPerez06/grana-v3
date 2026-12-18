@@ -373,6 +373,22 @@
   },
   "common": {
     "app_name": "grana",
+    "prev_month": "Previous month",
+    "next_month": "Next month",
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
     "show_password": "Show password",
     "hide_password": "Hide password",
     "logout": "Sign out",
@@ -408,6 +424,7 @@
     }
   },
   "nav": {
+    "sidebar": "Sidebar",
     "dashboard": "Home",
     "accounts": "Accounts",
     "cards": "Cards",
@@ -1064,6 +1081,7 @@
   },
   "transactions": {
     "route": {
+      "list_loading": "Loading movements",
       "feed_loading": "Loading your transactions…",
       "feed_error": "We couldn't load your transactions.",
       "more_error": "We couldn't load more transactions.",
